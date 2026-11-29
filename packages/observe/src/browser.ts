@@ -21,13 +21,13 @@ export function createBrowserCollector(
   }
   return {
     attach(kinds, record) {
-      const cleanup: (() => void)[] = [];
+      const cleanup: ((() => void) | undefined)[] = [];
       const activations = new Set(registered.filter(binding => binding.activation).map(binding => binding.element));
       let attached = true;
 
       function stop() {
         attached = false;
-        for (const dispose of cleanup.splice(0)) dispose();
+        for (const dispose of cleanup.splice(0)) dispose?.();
       }
 
       function emit(binding: BrowserBinding, event: Pick<ObserveEventV1, "kind" | "detail">) {
@@ -54,17 +54,15 @@ export function createBrowserCollector(
           }
           if (binding.exposure && kinds.includes("exposure.qualified")) {
             const { key, rule } = binding.exposure;
-            const stopExposure = observeExposure(element, rule, () => {
+            cleanup.push(observeExposure(element, rule, () => {
               emit(binding, { kind: "exposure.qualified", detail: { source: "viewport-intersection", rule: key } });
-            });
-            if (stopExposure) cleanup.push(stopExposure);
+            }));
           }
           if (binding.hover && kinds.includes("hover.qualified")) {
             const { key, rule } = binding.hover;
-            const stopHover = observeHover(element, rule, () => {
+            cleanup.push(observeHover(element, rule, () => {
               emit(binding, { kind: "hover.qualified", detail: { source: "pointer-hover", rule: key } });
-            });
-            if (stopHover) cleanup.push(stopHover);
+            }));
           }
         }
       } catch (error) {
