@@ -196,7 +196,7 @@
   .site__masthead .site-repo { grid-area: repo; }
   #site-profile-picker { grid-area: profile; }
   .site__masthead .site__theme-toggle { grid-area: mode; }
-  .site__masthead-links { grid-area: links; }
+  .site__navigation { grid-area: links; }
   .site-profile-select { inline-size: 100%; }
 }
 @media (max-width: 25rem) {
@@ -205,18 +205,14 @@
   .site-profile-select { min-width: 0; }
   .site-profile-select .site-profile-option { gap: .3rem; }
   .site-profile-select .site-profile-option__swatches > span { width: .33rem; }
-  .site__masthead-links a { font-size: .8125rem; }
 }
-@media (max-width: 22rem) {
-  .site__masthead-links a { font-size: .75rem; letter-spacing: -.01em; }
-}
-@media (max-width: 30rem) {
-  .site__masthead-links .elea-navigation-list {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: start;
-    justify-items: start;
-    gap: 0 .9rem;
+/* A folded navigation keeps the height of its menu button and, until its script runs, shows the button's place instead of the open list */
+@container elea-navbar (max-width: 42rem) {
+  .site__masthead-links .elea-navbar__bar { min-block-size: 2.75rem; }
+  .site__masthead-links .elea-navbar__toggle { margin-inline-start: 0; }
+  .site__masthead-links .elea-navbar__panel { padding-block-end: var(--elea-space-2); }
+  @media (scripting: enabled) {
+    .site__masthead-links .elea-navbar__toggle[hidden] + .elea-navbar__panel { display: none; }
   }
 }
 @media not all and (min-width: 48rem) {

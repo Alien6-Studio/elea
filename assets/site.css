@@ -112,6 +112,16 @@ main .elea-content { max-width: none; overflow-wrap: normal; }
   font-size: var(--elea-font-size-base);
 }
 
+.docs-trail { margin-block-end: var(--elea-space-5); font-size: var(--elea-font-size-sm); }
+.research-lab > .docs-trail { margin-block-start: var(--elea-space-6); }
+.docs-contents { display: none; margin-block-end: var(--elea-space-5); }
+.docs-article .elea-block--code { position: relative; }
+.docs-article .elea-block--code pre { padding-inline-end: var(--elea-space-10); }
+.docs-code-copy { position: absolute; inset-block-start: var(--elea-space-2); inset-inline-end: var(--elea-space-2); }
+.docs-code-copy .elea-button { color: var(--elea-color-neutral-100); }
+.docs-code-copy .elea-button:hover { background: var(--elea-color-neutral-800); }
+.docs-pager { justify-content: center; margin-block-start: var(--elea-space-10); padding-block-start: var(--elea-space-5); border-block-start: 1px solid var(--elea-color-border-default); }
+
 .typography-page {
   --elea-font-family-content: var(--elea-font-family-sans);
   --elea-font-family-sans: "ELEA Sans", system-ui, sans-serif;
@@ -370,6 +380,7 @@ main .elea-content { max-width: none; overflow-wrap: normal; }
 }
 @media not all and (min-width: 48rem) {
   .docs-rail { display: none; }
+  .docs-contents { display: block; }
 }
 @media (max-width: 30rem) {
   .home-spread { padding-block: 2rem; }
