@@ -12,11 +12,15 @@ test("a study part shows its trail and links back to the study", async ({ page }
 
 test("the guides link to the previous and the next one", async ({ page }) => {
   await page.goto("/getting-started/");
-  const pager = page.getByRole("navigation", { name: "Previous and next guide" });
-  await expect(pager.getByRole("link")).toHaveAccessibleName("Content");
+  const pager = page.getByRole("navigation", { name: "Guides in order" });
+  await expect(pager.getByRole("link", { name: "Guide 1" })).toHaveAttribute("aria-current", "page");
+  await expect(pager.getByRole("link").first()).toBeDisabled();
   await pager.getByRole("link", { name: "Content" }).click();
   await expect(page).toHaveURL(/\/content\/$/);
-  await expect(page.getByRole("navigation", { name: "Previous and next guide" }).getByRole("link").first()).toHaveAccessibleName("Getting started");
+  await expect(pager.getByRole("link", { name: "Guide 2" })).toHaveAttribute("aria-current", "page");
+  await expect(pager.getByRole("link").first()).toHaveAccessibleName("Getting started");
+  await pager.getByRole("link", { name: "Guide 5" }).click();
+  await expect(page).toHaveURL(/\/versions\/$/);
 });
 
 test.describe("copying a code sample", () => {

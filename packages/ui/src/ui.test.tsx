@@ -747,6 +747,42 @@ test("Pagination shows the labels of previous and next beside their arrows when 
   assert.match(sheet, /\.elea-pagination__arrow:dir\(rtl\) \{ scale: -1 1; \}/);
 });
 
+test("Pagination links its pages where they have addresses", async () => {
+  const labels = { navigation: "Pages", previous: "Previous", next: "Next", page: "Page {page}" };
+  const address = (page: number) => `/articles/${page}/`;
+  assert.equal(renderToStaticMarkup(<Pagination page={1} pageCount={2} href={address} labels={labels} />), [
+    '<nav class="elea-pagination" aria-label="Pages"><ul class="elea-pagination__list">',
+    '<li><a class="elea-pagination__button" aria-label="Previous" role="link" aria-disabled="true">‹</a></li>',
+    '<li><a class="elea-pagination__button elea-pagination__button--current" aria-label="Page 1" aria-current="page" href="/articles/1/">1</a></li>',
+    '<li><a class="elea-pagination__button" aria-label="Page 2" href="/articles/2/">2</a></li>',
+    '<li><a class="elea-pagination__button" aria-label="Next" href="/articles/2/">›</a></li>',
+    "</ul></nav>",
+  ].join(""), "the links need no script");
+
+  const pages: number[] = [];
+  const routed: string[] = [];
+  render(<Pagination page={2} pageCount={2} href={address} onPageChange={(page) => pages.push(page)} labels={labels} showLabels
+    render={({ children, ...link }) => { routed.push(link.href); return <a {...link} data-router="">{children}</a>; }} />);
+  const nav = screen.getByRole("navigation", { name: "Pages" });
+  assert.equal(within(nav).queryByRole("button"), null);
+  assert.equal(within(nav).getByRole("link", { name: "Previous" }).getAttribute("href"), "/articles/1/");
+  assert.equal(within(nav).getByRole("link", { name: "Previous" }).dataset.router, "", "the host router renders the links");
+  assert.deepEqual(routed, ["/articles/1/", "/articles/1/", "/articles/2/"]);
+  const next = within(nav).getByRole("link", { name: "Next" });
+  assert.equal(next.getAttribute("aria-disabled"), "true");
+  assert.equal(next.hasAttribute("href"), false, "the last page has no next one to go to");
+  assert.equal(next.dataset.router, undefined);
+  next.addEventListener("click", event => event.preventDefault());
+  within(nav).getByRole("link", { name: "Page 1" }).addEventListener("click", event => event.preventDefault());
+  fireEvent.click(next);
+  fireEvent.click(within(nav).getByRole("link", { name: "Page 1" }));
+  assert.deepEqual(pages, [1], "a followed link is reported, a step with nowhere to go is not");
+  assert.deepEqual(await violations(<Pagination page={2} pageCount={3} href={address} labels={labels} />), []);
+
+  const sheet = readFileSync(new URL("css/pagination.css", import.meta.url), "utf8");
+  assert.match(sheet, /\.elea-pagination__button:is\(:disabled, \[aria-disabled="true"\]\) \{ opacity/);
+});
+
 test("the primitives render on the server and pass an axe audit", async () => {
   const markup = renderToStaticMarkup(<Button>Server</Button>);
   assert.equal(markup, '<button class="elea-button elea-button--primary elea-button--md" type="button"><span class="elea-button__label">Server</span></button>');

@@ -6,7 +6,7 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { htmlToText, markdownToBlocks, type BlockLike } from "@alien6-studio/elea-content";
 import { ContentView, type BlockRendererProps } from "@alien6-studio/elea-content-viewer";
-import { Breadcrumb, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@alien6-studio/elea-ui";
+import { Breadcrumb, Pagination, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@alien6-studio/elea-ui";
 import { sitePath } from "../src/links.js";
 import { ContrastFigure, DwellFigure, ExposureFigure, OutcomeFigure, SlotFigure, TimestampFigure } from "./observatory-figures.js";
 
@@ -106,6 +106,22 @@ function trail(page: string): string | undefined {
   return renderToStaticMarkup(<Breadcrumb className="docs-trail" label="Breadcrumb" overflowLabel="Earlier pages" items={items} />);
 }
 
+/** The guides in the order of the navigation, the overview aside. */
+const guides = [...readFileSync(new URL("../../mkdocs.yml", import.meta.url), "utf8").split(/^nav:\n/m)[1]!.split(/^\S/m)[0]!
+  .matchAll(/^ {2}- (.+): (.+\.md)$/gm)].map(([, title, file]) => ({ title: title!, file: file! })).filter(guide => guide.file !== "index.md");
+
+/** The place of a guide among the others, with the names of its neighbours on the steps. */
+function pager(page: string): string | undefined {
+  const index = guides.findIndex(guide => guide.file === page);
+  if (index < 0) return undefined;
+  const labels = {
+    navigation: "Guides in order", page: "Guide {page}",
+    previous: guides[index - 1]?.title ?? "Previous guide", next: guides[index + 1]?.title ?? "Next guide",
+  };
+  return renderToStaticMarkup(<Pagination className="docs-pager" page={index + 1} pageCount={guides.length} showLabels labels={labels}
+    href={number => `${sitePath}${served(guides[number - 1]!.file)}`} />);
+}
+
 function render(page: string): string {
   const source = readFileSync(new URL(page, docs), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
   const lifted = liftHtml(source);
@@ -149,6 +165,7 @@ for (const page of pages()) {
   const target = new URL(`${page}.html`, fragments);
   mkdirSync(new URL(".", target), { recursive: true });
   writeFileSync(target, render(page));
-  const crumbs = trail(page);
-  if (crumbs) writeFileSync(new URL(`${page}.trail.html`, fragments), crumbs);
+  for (const [name, markup] of Object.entries({ trail: trail(page), pager: pager(page) })) {
+    if (markup) writeFileSync(new URL(`${page}.${name}.html`, fragments), markup);
+  }
 }

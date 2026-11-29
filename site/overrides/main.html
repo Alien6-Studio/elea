@@ -101,7 +101,7 @@
         {{ page.meta.trail | default('') }}
         {% if page.toc.items and page.toc.items[0].children %}<div id="docs-contents" class="docs-contents"></div>{% endif %}
         {{ page.content }}
-        {% if page.previous_page or page.next_page %}{% include "docs-pager.html" %}{% endif %}
+        {{ page.meta.pager | default('') }}
       </article>
     </main>
   {% endif %}

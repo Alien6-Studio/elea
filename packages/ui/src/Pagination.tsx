@@ -1,3 +1,5 @@
+import type { ReactElement, ReactNode } from "react";
+import type { ButtonLinkRenderProps } from "./Button.js";
 import { cx } from "./cx.js";
 
 export interface PaginationLabels {
@@ -11,10 +13,9 @@ export interface PaginationLabels {
   summary?: string | undefined;
 }
 
-export interface PaginationProps {
+interface PaginationBaseProps {
   page: number;
   pageCount: number;
-  onPageChange: (page: number) => void;
   labels: PaginationLabels;
   /** Number of page buttons shown around the current one; defaults to 5. */
   window?: number | undefined;
@@ -27,6 +28,19 @@ export interface PaginationProps {
   showLabels?: boolean | undefined;
   className?: string | undefined;
 }
+
+export type PaginationProps = PaginationBaseProps & ({
+  onPageChange: (page: number) => void;
+  href?: undefined;
+  render?: undefined;
+} | {
+  /** The address of a page. The pages are then links, which work without a script; the current one included. */
+  href: (page: number) => string;
+  /** Hears of a followed link, for a router or a measurement; the link still navigates. */
+  onPageChange?: ((page: number) => void) | undefined;
+  /** Renders a router link. A step with no page to go to stays a native anchor without a destination, as a disabled Button link does. */
+  render?: ((props: ButtonLinkRenderProps) => ReactElement) | undefined;
+});
 
 /** The pages to show: first and last always, a window around the current page, gaps as null. */
 export function paginationRange(page: number, pageCount: number, window = 5): Array<number | null> {
@@ -46,7 +60,7 @@ export function paginationRange(page: number, pageCount: number, window = 5): Ar
 const fill = (template: string, values: Record<string, number>) => template.replaceAll(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 
 /** Page navigation with previous and next, as arrows or with their labels, numbered pages and an optional summary. */
-export function Pagination({ page, pageCount, onPageChange, labels, window = 5, totalItems, pageSize, showLabels = false, className }: Readonly<PaginationProps>) {
+export function Pagination({ page, pageCount, onPageChange, href, render, labels, window = 5, totalItems, pageSize, showLabels = false, className }: Readonly<PaginationProps>) {
   if (pageCount <= 1 && totalItems === undefined) return null;
   const pages = paginationRange(page, pageCount, window);
   const from = totalItems !== undefined && pageSize ? Math.min(totalItems, (page - 1) * pageSize + 1) : 0;
@@ -54,31 +68,35 @@ export function Pagination({ page, pageCount, onPageChange, labels, window = 5, 
   const arrow = (glyph: string) => <span className="elea-pagination__arrow" aria-hidden="true">{glyph}</span>;
   const label = (text: string) => <span className="elea-pagination__label">{text}</span>;
   const step = cx("elea-pagination__button", showLabels && "elea-pagination__button--step");
+  /** A page as a button, or as a link where the pages have addresses. */
+  const control = (target: number, name: string, className: string, children: ReactNode, current = false) => {
+    const disabled = target < 1 || target > pageCount;
+    const shared = { className, "aria-label": name, "aria-current": current ? "page" as const : undefined, onClick: () => onPageChange?.(target) };
+    if (!href) return <button type="button" {...shared} disabled={disabled}>{children}</button>;
+    const inert = { className, "aria-label": name, role: "link", "aria-disabled": true };
+    if (disabled) return <a {...inert}>{children}</a>;
+    const link = { ...shared, href: href(target) };
+    return render ? render({ ...link, children }) : <a {...link}>{children}</a>;
+  };
   return (
     <nav className={cx("elea-pagination", showLabels && "elea-pagination--labels", className)} aria-label={labels.navigation}>
       {labels.summary && totalItems !== undefined && <span className="elea-pagination__summary">{fill(labels.summary, { from, to, total: totalItems })}</span>}
       {pageCount > 1 && (
         <ul className="elea-pagination__list">
           <li>
-            <button type="button" className={step} onClick={() => onPageChange(page - 1)} disabled={page <= 1} aria-label={labels.previous}>
-              {showLabels ? <>{arrow("‹")}{label(labels.previous)}</> : "‹"}
-            </button>
+            {control(page - 1, labels.previous, step, showLabels ? <>{arrow("‹")}{label(labels.previous)}</> : "‹")}
           </li>
           {pages.map((candidate, index) =>
             candidate === null ? (
               <li key={index === 1 ? "gap-start" : "gap-end"} className="elea-pagination__gap" aria-hidden="true">…</li>
             ) : (
               <li key={candidate}>
-                <button type="button" className={cx("elea-pagination__button", candidate === page && "elea-pagination__button--current")} onClick={() => onPageChange(candidate)} aria-current={candidate === page ? "page" : undefined} aria-label={fill(labels.page, { page: candidate })}>
-                  {candidate}
-                </button>
+                {control(candidate, fill(labels.page, { page: candidate }), cx("elea-pagination__button", candidate === page && "elea-pagination__button--current"), candidate, candidate === page)}
               </li>
             ),
           )}
           <li>
-            <button type="button" className={step} onClick={() => onPageChange(page + 1)} disabled={page >= pageCount} aria-label={labels.next}>
-              {showLabels ? <>{label(labels.next)}{arrow("›")}</> : "›"}
-            </button>
+            {control(page + 1, labels.next, step, showLabels ? <>{label(labels.next)}{arrow("›")}</> : "›")}
           </li>
         </ul>
       )}

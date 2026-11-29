@@ -517,7 +517,9 @@ for text on the active fill and `--elea-stepper-track` for the upcoming line.
 - `Pagination` with a sliding window, previous and next, optional summary. `showLabels` writes
   `labels.previous` and `labels.next` beside the arrows, which are mirrored in right-to-left; the
   navigation then measures its own width, and in a narrow one the text gives way to the arrows
-  alone, the accessible names staying.
+  alone, the accessible names staying. Give `href` the address of a page, as `page => string`, and
+  the pages are links that work without a script; `onPageChange` is then optional and `render`
+  hands the links to the host router, as with `Button`.
 - `Select` for a single choice or a checklist.
 - `ColorPicker` pairs a native colour swatch with a hex input. Supply `value`, `onChange`,
   `label`, `hexLabel` and `invalidMessage`. The swatch applies immediately. Enter or blur applies

@@ -74,14 +74,4 @@ writeFileSync(new URL("typography-cover.html", templates), renderToString(
   </header>
 ));
 writeFileSync(new URL("site-home.html", templates), renderToStaticMarkup(<SiteHome />));
-// MkDocs fills the links of the pager: its expressions pass through the markup of the buttons untouched
-writeFileSync(new URL("docs-pager.html", templates), renderToStaticMarkup(
-  <nav className="docs-pager" aria-label="Previous and next guide">
-    {"{% if page.previous_page and not page.previous_page.is_homepage %}"}
-    <Button variant="ghost" href="{{ page.previous_page.url | url }}" icon="←" rel="prev">{"{{ page.previous_page.title | e }}"}</Button>
-    {"{% endif %}{% if page.next_page %}"}
-    <Button variant="ghost" className="docs-pager__next" href="{{ page.next_page.url | url }}" trailingIcon="→" rel="next">{"{{ page.next_page.title | e }}"}</Button>
-    {"{% endif %}"}
-  </nav>
-));
 writeFileSync(new URL("site-footer.html", templates), renderToStaticMarkup(<SiteFooter />));
