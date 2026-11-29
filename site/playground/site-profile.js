@@ -33,3 +33,6 @@ if (comparison) {
   const { ThemeComparison } = await import("./src/components/ThemeComparison.tsx");
   createRoot(comparison).render(createElement(ThemeComparison));
 }
+
+const { mountSiteObserve } = await import("./src/components/SiteObserve.tsx");
+mountSiteObserve();

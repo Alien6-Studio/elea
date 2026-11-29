@@ -422,3 +422,6 @@ main .elea-content { max-width: none; overflow-wrap: normal; }
   .type-uses dl > div { grid-template-columns: minmax(0, 1fr); }
   .type-ledger { min-width: 31rem; }
 }
+
+.site-observe__panel { display: grid; gap: var(--elea-space-4); }
+.site-observe__panel > * { margin: 0; }

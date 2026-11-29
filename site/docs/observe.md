@@ -112,5 +112,6 @@ action: the click binding or the application command, not both.
 The [Interaction Observatory](research/interaction-observatory.md) explains
 what each event can support as a claim, and its
 [laboratory](research/interaction-observatory/laboratory.md) runs this SDK on
-a save. To display records, the UI package provides
+a save. This site applies it to its own menu, search and guide tools: start it
+from **Observe this page** in the footer. To display records, the UI package provides
 [measurement displays](https://github.com/Alien6-Studio/elea/tree/main/packages/ui#measurement-displays).
