@@ -4,9 +4,8 @@ import { createRoot } from "react-dom/client";
 import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@alien6-studio/elea-ui";
 import { MeasurementLog, MeasurementMap, MeasurementRecord } from "@alien6-studio/elea-ui/measurement";
 import { createEventValidator, createLocalObserve, type LocalObservation } from "@alien6-studio/observe";
-import { createBrowserCollector } from "@alien6-studio/observe/browser";
 import { sitePath } from "../links.js";
-import { bindings, catalog, context, kinds, purpose, zones } from "../observe/site.js";
+import { catalog, collector, kinds, purpose, zones } from "../observe/site.js";
 
 const storageKey = "elea-site-observe";
 const openKey = "elea-site-observe-open";
@@ -82,7 +81,7 @@ function SiteObserve({ mount }: Readonly<{ mount: HTMLElement }>) {
   useEffect(() => {
     if (!granted) return;
     const before = earlier();
-    const observe = createLocalObserve({ catalog, purpose, capacity, collectors: [createBrowserCollector(bindings(), context)] });
+    const observe = createLocalObserve({ catalog, purpose, capacity, collectors: [collector()] });
     // The list numbers the records of the tab in order, across the pages visited
     const all = () => [...before, ...observe.snapshot()].slice(-capacity).map((record, index) => ({ ...record, index: index + 1 }));
     let frame: number | undefined;

@@ -1,5 +1,5 @@
-import type { ObserveCatalogV1, ObserveContextV1, ObserveEventKindV1, ObserveTargetV1 } from "@alien6-studio/observe";
-import type { BrowserBinding } from "@alien6-studio/observe/browser";
+import type { ObserveCatalogV1, ObserveCollectorV1, ObserveContextV1, ObserveEventKindV1, ObserveTargetV1 } from "@alien6-studio/observe";
+import { createBrowserCollector, type BrowserBinding } from "@alien6-studio/observe/browser";
 import { siteNavigation } from "../links.js";
 import { featuredColourThemes } from "../pages/brandTheme.js";
 import { siteScope } from "../siteProfile.js";
@@ -66,8 +66,8 @@ export const catalog: ObserveCatalogV1 = {
   })))),
 };
 
-/** Binds the registered zones this page displays. */
-export function bindings(): BrowserBinding[] {
+/** The registered zones this page displays now. */
+function bindings(): BrowserBinding[] {
   return zones.flatMap(zone => [...document.querySelectorAll(zone.selector)].map(element => ({
     element, target: () => target(zone),
     activation: zone.kinds.includes("interaction.activated"),
@@ -75,4 +75,31 @@ export function bindings(): BrowserBinding[] {
     ...(zone.kinds.includes("exposure.qualified") ? { exposure: { key: exposureKey, rule: exposureRule } } : {}),
     ...(zone.kinds.includes("hover.qualified") ? { hover: { key: hoverKey, rule: hoverRule } } : {}),
   })));
+}
+
+/**
+ * Collects from the registered zones of the page and follows them as the page changes: the menu,
+ * the search and the tools of an article are rendered after the page loads, and may be rendered again.
+ */
+export function collector(): ObserveCollectorV1 {
+  return {
+    attach(kinds, record) {
+      let bound: readonly Element[] = [];
+      let stop: (() => void) | undefined;
+      const bind = () => {
+        const next = bindings();
+        if (next.length === bound.length && next.every((binding, index) => binding.element === bound[index])) return;
+        stop?.();
+        bound = next.map(binding => binding.element);
+        stop = createBrowserCollector(next, context).attach(kinds, record);
+      };
+      bind();
+      const watcher = new MutationObserver(bind);
+      watcher.observe(document.body, { childList: true, subtree: true });
+      return () => {
+        watcher.disconnect();
+        stop?.();
+      };
+    },
+  };
 }

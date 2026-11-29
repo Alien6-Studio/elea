@@ -69,6 +69,10 @@ test("the panel, the choice and the records follow the visitor to the next page"
   // The link that left the page was recorded on the way out
   await expect(panel(page).getByRole("button", { name: /Activation · Next guide/ })).toHaveCount(1);
 
+  // The zones rendered after the page loaded are observed as well
+  await page.getByRole("button", { name: "Copy code" }).first().click();
+  await expect(panel(page).getByRole("button", { name: /Activation · Copy code/ })).toHaveCount(1);
+
   await panel(page).getByRole("button", { name: "Stop and clear" }).click();
   expect(await page.evaluate(() => sessionStorage.getItem("elea-site-observe-records"))).toBeNull();
   await panel(page).getByRole("button", { name: "Close" }).click();
