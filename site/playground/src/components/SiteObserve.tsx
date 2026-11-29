@@ -128,6 +128,7 @@ export function SiteObserve({ mount }: Readonly<{ mount?: HTMLElement }>) {
     if (!next) (mount ?? holder.current)?.querySelector("button")?.focus();
   }
 
+  const count = `${records.length} ${records.length === 1 ? "record" : "records"}`;
   const button = (
     <Button variant="ghost" size="sm" aria-expanded={open} aria-controls="site-observe" onClick={() => show(!open)}>
       {granted ? "Observing this page" : "Observe this page"}
@@ -146,7 +147,7 @@ export function SiteObserve({ mount }: Readonly<{ mount?: HTMLElement }>) {
               <Button variant="ghost" size="sm" onClick={() => show(false)}>Close</Button>
             </CardHeader>
             <CardContent className="site-observe__panel">
-              <output>{granted ? `Collection on · ${records.length} ${records.length === 1 ? "record" : "records"}` : "Collection off"}</output>
+              <output>{granted ? `Collection on · ${count}` : "Collection off"}</output>
               {granted && <Records records={records} />}
               <CardDescription>
                 Elea Observe can record which parts of this site you use or rest the pointer over, by their function:

@@ -43,32 +43,14 @@ export function createBrowserCollector(
         for (const binding of registered) {
           const { element } = binding;
           if (binding.activation && kinds.includes("interaction.activated")) {
-            const click = (event: Event) => {
-              if (!event.isTrusted || event.composedPath().find(node => activations.has(node as Element)) !== element
-                || element.matches(":disabled") || element.closest("[inert], [aria-disabled='true']")) return;
-              const pointerType = (event as PointerEvent).pointerType;
-              emit(binding, {
-                kind: "interaction.activated",
-                detail: { source: "browser-click", modality: pointerType ? "pointer" : "unknown" },
-              });
-            };
-            element.addEventListener("click", click);
-            cleanup.push(() => element.removeEventListener("click", click));
+            cleanup.push(observeActivation(element, activations, modality => {
+              emit(binding, { kind: "interaction.activated", detail: { source: "browser-click", modality } });
+            }));
           }
           if (binding.focus && kinds.includes("focus.changed")) {
-            const focus = (event: Event) => {
-              if (event.target !== element || !event.isTrusted) return;
-              emit(binding, {
-                kind: "focus.changed",
-                detail: { source: "browser-focus", phase: event.type === "focus" ? "entered" : "left" },
-              });
-            };
-            element.addEventListener("focus", focus);
-            element.addEventListener("blur", focus);
-            cleanup.push(() => {
-              element.removeEventListener("focus", focus);
-              element.removeEventListener("blur", focus);
-            });
+            cleanup.push(observeFocus(element, phase => {
+              emit(binding, { kind: "focus.changed", detail: { source: "browser-focus", phase } });
+            }));
           }
           if (binding.exposure && kinds.includes("exposure.qualified")) {
             const { key, rule } = binding.exposure;
@@ -91,6 +73,28 @@ export function createBrowserCollector(
       }
       return stop;
     },
+  };
+}
+
+function observeActivation(element: Element, activations: ReadonlySet<Element>, emit: (modality: "pointer" | "unknown") => void) {
+  const click = (event: Event) => {
+    if (!event.isTrusted || event.composedPath().find(node => activations.has(node as Element)) !== element
+      || element.matches(":disabled") || element.closest("[inert], [aria-disabled='true']")) return;
+    emit((event as PointerEvent).pointerType ? "pointer" : "unknown");
+  };
+  element.addEventListener("click", click);
+  return () => element.removeEventListener("click", click);
+}
+
+function observeFocus(element: Element, emit: (phase: "entered" | "left") => void) {
+  const focus = (event: Event) => {
+    if (event.target === element && event.isTrusted) emit(event.type === "focus" ? "entered" : "left");
+  };
+  element.addEventListener("focus", focus);
+  element.addEventListener("blur", focus);
+  return () => {
+    element.removeEventListener("focus", focus);
+    element.removeEventListener("blur", focus);
   };
 }
 
