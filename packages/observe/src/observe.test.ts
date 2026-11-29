@@ -26,15 +26,17 @@ const activated = {
 const catalog: ObserveCatalogV1 = {
   revision: "document-1",
   exposureRules: { "visible-half": { minimumIntersectionRatio: 0.5, minimumVisibleMs: 200 } },
+  hoverRules: { "rest-400ms": { minimumHoverMs: 400 } },
   entries: [
-    { target, context, kinds: ["interaction.activated", "focus.changed", "exposure.qualified"], exposureRules: ["visible-half"] },
+    { target, context, kinds: ["interaction.activated", "focus.changed", "exposure.qualified", "hover.qualified"],
+      exposureRules: ["visible-half"], hoverRules: ["rest-400ms"] },
     { target: { ...target, state: "saved" }, context, kinds: ["state.transitioned", "task.outcome"],
       tasks: ["save-document"], fromStates: ["ready"] },
   ],
 };
 const grant: CollectionGrantV1 = {
   destination: "memory", purpose: "demo",
-  kinds: ["interaction.activated", "focus.changed", "exposure.qualified", "state.transitioned", "task.outcome"],
+  kinds: ["interaction.activated", "focus.changed", "exposure.qualified", "hover.qualified", "state.transitioned", "task.outcome"],
 };
 
 test("validates each event type and takes a deeply immutable snapshot of the approved wire fields", () => {
@@ -44,6 +46,7 @@ test("validates each event type and takes a deeply immutable snapshot of the app
     activated,
     { ...activated, kind: "focus.changed", detail: { source: "browser-focus", phase: "left" } },
     { ...activated, kind: "exposure.qualified", detail: { source: "viewport-intersection", rule: "visible-half" } },
+    { ...activated, kind: "hover.qualified", detail: { source: "pointer-hover", rule: "rest-400ms" } },
     { ...activated, kind: "state.transitioned", target: destination,
       detail: { source: "application-state", fromState: "ready" } },
     { ...activated, kind: "task.outcome", target: destination,
@@ -77,6 +80,8 @@ test("rejects unexpected fields, unregistered tuples, invalid provenance and for
     { ...activated, detail: { ...activated.detail, modality: "keyboard" } },
     { ...activated, kind: "focus.changed", detail: { source: "browser-focus", phase: "unknown" } },
     { ...activated, kind: "exposure.qualified", detail: { source: "viewport-intersection", rule: "unregistered" } },
+    { ...activated, kind: "hover.qualified", detail: { source: "pointer-hover", rule: "visible-half" } },
+    { ...activated, kind: "hover.qualified", detail: { source: "pointer-hover", rule: "rest-400ms", x: 100, y: 150 } },
     { ...activated, kind: "state.transitioned", target: destination,
       detail: { source: "application-state", fromState: "saved" } },
     { ...activated, kind: "task.outcome", target: destination,
@@ -173,4 +178,9 @@ test("fails closed on filter errors and cleans up after a collector attachment e
   assert.equal(cleaned, true);
   assert.equal(observe.active, false);
   assert.deepEqual(observe.snapshot(), []);
+});
+
+test("rejects a catalog whose hover rule is out of bounds or unregistered", () => {
+  assert.throws(() => createEventValidator({ ...catalog, hoverRules: { "rest-400ms": { minimumHoverMs: 0 } } }), /hover rule/);
+  assert.throws(() => createEventValidator({ ...catalog, hoverRules: {} }), /catalog entry/);
 });

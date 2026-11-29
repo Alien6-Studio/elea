@@ -25,6 +25,7 @@ existing refs, events and controlled state.
 | `interaction.activated` | A trusted browser click or an explicit application command. Choose one source per registered action. | Activation of the target. Keep input modality unknown unless the source establishes it. |
 | `focus.changed` | Native focus or blur on a registered element. | DOM focus entered or left. An unmatched entry can occur during removal. |
 | `exposure.qualified` | `IntersectionObserver` with the viewport root and zero margins, plus a visible-document gate and a catalog dwell rule. | A nonzero-area target met the geometric threshold for the specified interval. |
+| `hover.qualified` | Trusted `pointerenter` and `pointerleave` from a mouse or pen on a registered element, plus a catalog rest rule. | The pointer stayed over the target for the specified interval. No position is recorded. |
 | `state.transitioned` | The application reports a committed change between two distinct registered states. | Semantic state changed. CSS transition timing describes a separate effect. |
 | `task.outcome` | The application reports its terminal success, failure or cancellation criterion once. | The outcome has domain evidence. Silence leaves the attempt unresolved. |
 
@@ -39,7 +40,8 @@ are omitted. Event Timing can measure responsiveness in a separate pipeline.
 [Event Timing](https://www.w3.org/TR/event-timing/).
 
 Exposure describes geometry. Gaze requires a separate measurement such as
-calibrated eye tracking. Cursor position describes pointer movement.
+calibrated eye tracking. Cursor position describes pointer movement, and a
+hover describes where the pointer rested: neither establishes attention.
 Keep duration, task completion and reported satisfaction distinct.
 [Simons and Chabris](https://www.chabris.com/Simons1999.pdf) ·
 [Huang, White and Buscher](https://jeffhuang.com/papers/GazeCursor_CHI12.pdf) ·

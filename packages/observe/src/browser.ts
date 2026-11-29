@@ -1,5 +1,5 @@
 import type {
-  ExposureRuleV1, ObserveCollectorV1, ObserveContextV1, ObserveEventV1, ObserveTargetV1,
+  ExposureRuleV1, HoverRuleV1, ObserveCollectorV1, ObserveContextV1, ObserveEventV1, ObserveTargetV1,
 } from "./contract.js";
 
 export interface BrowserBinding {
@@ -8,6 +8,7 @@ export interface BrowserBinding {
   readonly activation?: boolean;
   readonly focus?: boolean;
   readonly exposure?: { readonly key: string; readonly rule: ExposureRuleV1 };
+  readonly hover?: { readonly key: string; readonly rule: HoverRuleV1 };
 }
 
 export function createBrowserCollector(
@@ -76,6 +77,13 @@ export function createBrowserCollector(
             });
             if (stopExposure) cleanup.push(stopExposure);
           }
+          if (binding.hover && kinds.includes("hover.qualified")) {
+            const { key, rule } = binding.hover;
+            const stopHover = observeHover(element, rule, () => {
+              emit(binding, { kind: "hover.qualified", detail: { source: "pointer-hover", rule: key } });
+            });
+            if (stopHover) cleanup.push(stopHover);
+          }
         }
       } catch (error) {
         stop();
@@ -83,6 +91,41 @@ export function createBrowserCollector(
       }
       return stop;
     },
+  };
+}
+
+function observeHover(element: Element, { minimumHoverMs }: HoverRuleV1, emit: () => void): (() => void) | undefined {
+  const view = element.ownerDocument.defaultView;
+  if (!view) return;
+  if (!Number.isSafeInteger(minimumHoverMs) || minimumHoverMs < 1 || minimumHoverMs > 60_000) {
+    throw new RangeError("Invalid Observe hover rule");
+  }
+
+  let timer: number | undefined;
+
+  function leave() {
+    if (timer !== undefined) view!.clearTimeout(timer);
+    timer = undefined;
+  }
+
+  function enter(event: Event) {
+    // A touch pointer presses a target; it never rests over one
+    if (!event.isTrusted || (event as PointerEvent).pointerType === "touch") return;
+    leave();
+    timer = view!.setTimeout(() => {
+      timer = undefined;
+      emit();
+    }, minimumHoverMs);
+  }
+
+  element.addEventListener("pointerenter", enter);
+  element.addEventListener("pointerleave", leave);
+  element.addEventListener("pointercancel", leave);
+  return () => {
+    element.removeEventListener("pointerenter", enter);
+    element.removeEventListener("pointerleave", leave);
+    element.removeEventListener("pointercancel", leave);
+    leave();
   };
 }
 

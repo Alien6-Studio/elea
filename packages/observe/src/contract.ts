@@ -50,6 +50,16 @@ export interface ExposureRuleV1 {
   readonly minimumVisibleMs: number;
 }
 
+export interface HoverV1 {
+  readonly source: "pointer-hover";
+  readonly rule: string;
+}
+
+/** A catalog entry for a mouse or pen pointer that rests over the target. It holds no position. */
+export interface HoverRuleV1 {
+  readonly minimumHoverMs: number;
+}
+
 export interface StateTransitionV1 {
   readonly source: "application-state";
   readonly fromState: string;
@@ -67,6 +77,7 @@ interface EventDetailsV1 {
   readonly "interaction.activated": ActivationV1;
   readonly "focus.changed": FocusChangeV1;
   readonly "exposure.qualified": ExposureV1;
+  readonly "hover.qualified": HoverV1;
   readonly "state.transitioned": StateTransitionV1;
   readonly "task.outcome": TaskOutcomeV1;
 }
@@ -85,7 +96,7 @@ export type ObserveEventV1 = {
 }[ObserveEventKindV1];
 
 export interface ObserveBatchV1 {
-  /** Revision of the agreed code catalog, including exposure rules. */
+  /** Revision of the agreed code catalog, including exposure and hover rules. */
   readonly catalogRevision: string;
   readonly events: readonly ObserveEventV1[];
 }
@@ -109,6 +120,7 @@ export interface CatalogEntryV1 {
   readonly context: ObserveContextV1;
   readonly kinds: readonly ObserveEventKindV1[];
   readonly exposureRules?: readonly string[];
+  readonly hoverRules?: readonly string[];
   readonly fromStates?: readonly string[];
   readonly tasks?: readonly string[];
 }
@@ -117,6 +129,7 @@ export interface ObserveCatalogV1 {
   readonly revision: string;
   readonly entries: readonly CatalogEntryV1[];
   readonly exposureRules?: Readonly<Record<string, ExposureRuleV1>>;
+  readonly hoverRules?: Readonly<Record<string, HoverRuleV1>>;
 }
 
 export type ObserveRecorderV1 = (event: ObserveEventV1) => void;

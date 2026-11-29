@@ -41,6 +41,19 @@ test("the visitor observes their own use of the page, then clears it", async ({ 
     context: { theme: "site", appearance: "light" },
   });
   expect(requests).toEqual([]);
+  await page.keyboard.press("Escape");
+
+  // Resting the pointer over a zone names the zone; passing over it or pointing elsewhere records nothing
+  await page.locator(".site-repo").hover();
+  await page.getByRole("heading", { level: 1 }).hover();
+  await page.waitForTimeout(600);
+  await page.locator("#elea-site-query").hover();
+  await page.waitForTimeout(600);
+  await openPanel(page);
+  await expect(sequence.getByRole("button", { name: /Hover · Repository/ })).toHaveCount(0);
+  await sequence.getByRole("button", { name: /Hover · Search/ }).click();
+  const hover = JSON.parse(await panel(page).locator("#site-observe-record").innerText());
+  expect(hover.detail).toEqual({ source: "pointer-hover", rule: "pointer-rest-400ms" });
 
   await panel(page).getByRole("button", { name: "Stop and clear" }).click();
   await expect(panel(page).getByRole("status")).toHaveText("Collection off");

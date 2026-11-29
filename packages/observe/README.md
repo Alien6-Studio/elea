@@ -4,7 +4,7 @@ Observe is a dependency-free TypeScript SDK for registered, semantic interface
 events. The root export runs without a DOM. The browser collector is in
 `@alien6-studio/observe/browser` and works with native HTML or forwarded
 component refs. The [guide](https://elea.alien6.com/observe/) explains the
-catalog, the grant and the five events.
+catalog, the grant and the six events.
 
 ```sh
 npm install @alien6-studio/observe
@@ -53,7 +53,7 @@ export function bind(button: HTMLButtonElement, enable: HTMLButtonElement, disab
   measurements; release any snapshot you kept.
 - The SDK stores, transfers and exports nothing, and refuses export grants.
 - A catalog entry lists one approved target and context, its event kinds and
-  its transition, task or exposure codes. Review it as application code.
+  its transition, task, exposure or hover codes. Review it as application code.
 - `createEventValidator(catalog)` rejects unknown fields and unregistered
   combinations and returns a frozen event. Filters receive that event and
   return `true` to keep it; keep them pure.
@@ -62,7 +62,8 @@ export function bind(button: HTMLButtonElement, enable: HTMLButtonElement, disab
   `unknown`; an application keyboard command can report `keyboard`.
 - A local record adds a sequence number and a relative time rounded to 10 ms.
   Both stay outside the wire event. A full buffer drops its oldest record.
-- Keep coordinates and form content out of the catalog and the events.
+- Keep coordinates and form content out of the catalog and the events. A hover
+  names the target a pointer rested over, never where the pointer was.
 
 ## Extension points
 

@@ -83,13 +83,14 @@ records, each with an `index`, an `elapsedMs` rounded to 10 ms and the
 the oldest first. `subscribe` calls a listener after each change, to refresh
 a display. `dispose` ends the instance.
 
-## The five events
+## The six events
 
 | Event | Reported by | It establishes |
 | --- | --- | --- |
 | `interaction.activated` | A binding with `activation`, or `record` for an application command | The target was activated. The modality stays `unknown` unless the source proves it. |
 | `focus.changed` | A binding with `focus` | DOM focus entered or left the element. |
 | `exposure.qualified` | A binding with `exposure` and a catalog rule | The element kept a minimum share of its area in the viewport of a visible document for a minimum time. It does not establish that anyone looked at it. |
+| `hover.qualified` | A binding with `hover` and a catalog rule | A mouse or pen pointer stayed over the element for a minimum time. It records no position and does not establish that anyone read the element. |
 | `state.transitioned` | `record` | The target moved from a state listed in `fromStates` to its current `state`. |
 | `task.outcome` | `record` | A task listed in `tasks` succeeded, failed or was cancelled, with a duration band or `null`. |
 

@@ -94,3 +94,24 @@ test("exposure resets on hidden documents and pending dwell is cancelled on deta
     window.close();
   }
 });
+
+test("a scripted pointer never qualifies a hover and an invalid rest rule is refused", async () => {
+  const { window } = new JSDOM("<a href='/guide/'>Guide</a>", { pretendToBeVisual: true });
+  try {
+    const element = window.document.querySelector("a")!;
+    const bind = (minimumHoverMs: number) => createBrowserCollector([{
+      element, target: () => ({ ...target, role: "link" }), hover: { key: "rest", rule: { minimumHoverMs } },
+    }], () => context);
+    const records: ObserveEventV1[] = [];
+    const stop = bind(5).attach(["hover.qualified"], event => records.push(event));
+    // A trusted pointer comes from a browser only; the site tests cover it
+    element.dispatchEvent(new window.Event("pointerenter"));
+    await new Promise(resolve => setTimeout(resolve, 15));
+    element.dispatchEvent(new window.Event("pointerleave"));
+    stop();
+    assert.equal(records.length, 0);
+    assert.throws(() => bind(0).attach(["hover.qualified"], () => {}), /hover rule/);
+  } finally {
+    window.close();
+  }
+});

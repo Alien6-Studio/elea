@@ -4,6 +4,7 @@ const detailKeys = {
   "interaction.activated": ["source", "modality"],
   "focus.changed": ["source", "phase"],
   "exposure.qualified": ["source", "rule"],
+  "hover.qualified": ["source", "rule"],
   "state.transitioned": ["source", "fromState"],
   "task.outcome": ["source", "task", "outcome", "duration"],
 } as const satisfies Record<ObserveEventKindV1, readonly string[]>;
@@ -66,7 +67,7 @@ function registrationKey(target: ObserveTargetV1, context: ObserveContextV1) {
 }
 
 function allowsDetail(kind: ObserveEventKindV1, state: string | null, detail: Record<string, unknown>, entry: {
-  exposureRules: ReadonlySet<string>; fromStates: ReadonlySet<string>; tasks: ReadonlySet<string>;
+  exposureRules: ReadonlySet<string>; hoverRules: ReadonlySet<string>; fromStates: ReadonlySet<string>; tasks: ReadonlySet<string>;
 }): boolean {
   switch (kind) {
     case "interaction.activated":
@@ -77,6 +78,8 @@ function allowsDetail(kind: ObserveEventKindV1, state: string | null, detail: Re
       return detail.source === "browser-focus" && (detail.phase === "entered" || detail.phase === "left");
     case "exposure.qualified":
       return detail.source === "viewport-intersection" && code(detail.rule) && entry.exposureRules.has(detail.rule);
+    case "hover.qualified":
+      return detail.source === "pointer-hover" && code(detail.rule) && entry.hoverRules.has(detail.rule);
     case "state.transitioned":
       return detail.source === "application-state" && state !== null && code(detail.fromState)
         && state !== detail.fromState && entry.fromStates.has(detail.fromState);
@@ -97,17 +100,26 @@ export function createEventValidator(catalog: ObserveCatalogV1): (value: unknown
     }
     rules.add(key);
   }
+  const hovers = new Set<string>();
+  for (const [key, rule] of Object.entries(catalog.hoverRules ?? {})) {
+    if (!code(key) || !Number.isSafeInteger(rule.minimumHoverMs) || rule.minimumHoverMs <= 0 || rule.minimumHoverMs > 60_000) {
+      throw new TypeError("Invalid Observe hover rule");
+    }
+    hovers.add(key);
+  }
   const index = new Map(catalog.entries.map(entry => {
     const target = parseTarget(entry.target);
     const context = parseContext(entry.context);
     if (!target || !context || !entry.kinds.every(isEventKind)
       || !(entry.exposureRules ?? []).every(rule => rules.has(rule))
+      || !(entry.hoverRules ?? []).every(rule => hovers.has(rule))
       || !(entry.fromStates ?? []).every(code) || !(entry.tasks ?? []).every(code)) {
       throw new TypeError("Invalid Observe catalog entry");
     }
     return [registrationKey(target, context), {
       kinds: new Set(entry.kinds),
       exposureRules: new Set(entry.exposureRules),
+      hoverRules: new Set(entry.hoverRules),
       fromStates: new Set(entry.fromStates),
       tasks: new Set(entry.tasks),
     }] as const;

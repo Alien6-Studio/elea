@@ -6,14 +6,13 @@ import { MeasurementLog, MeasurementMap, MeasurementRecord } from "@alien6-studi
 import { createLocalObserve, type LocalObservation } from "@alien6-studio/observe";
 import { createBrowserCollector } from "@alien6-studio/observe/browser";
 import { sitePath } from "../links.js";
-import { signals } from "../observe/model.js";
-import { bindings, catalog, context, purpose, zones } from "../observe/site.js";
+import { bindings, catalog, context, kinds, purpose, zones } from "../observe/site.js";
 
 const storageKey = "elea-site-observe";
 const noRecords: readonly LocalObservation[] = [];
 const seconds = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
 const zoneLabel = (slot: string) => zones.find(zone => zone.slot === slot)?.label ?? slot;
-const signalLabel = (kind: string) => signals.find(signal => signal.kind === kind)?.label ?? kind;
+const signalLabel = (kind: string) => kinds.find(signal => signal.kind === kind)?.label ?? kind;
 
 /** The visitor's choice lasts for the tab, so it follows them from page to page. */
 function stored() {
@@ -65,7 +64,7 @@ function SiteObserve({ mount }: Readonly<{ mount: HTMLElement }>) {
         setRecords(observe.snapshot());
       });
     });
-    observe.setGrant({ purpose, destination: "memory", kinds: signals.map(signal => signal.kind) });
+    observe.setGrant({ purpose, destination: "memory", kinds: kinds.map(signal => signal.kind) });
     // Leaving the page discards its records; a page restored from the history starts again
     const leave = () => observe.dispose();
     const restore = (event: PageTransitionEvent) => { if (event.persisted) setSession(count => count + 1); };
@@ -93,7 +92,7 @@ function SiteObserve({ mount }: Readonly<{ mount: HTMLElement }>) {
           {granted ? "Observing this page" : "Observe this page"}
         </Button>, mount)}
       <Sheet open={open} onClose={() => setOpen(false)} size="sm" title="Observe on this page" closeLabel="Close"
-        description="Elea Observe can record which registered controls of this site you use: the menu, the search, the theme controls and the tools of a guide. The records stay in the memory of this tab, are discarded when you leave the page, and are sent nowhere."
+        description="Elea Observe can record which registered controls of this site you use or rest the pointer over, never where the pointer is: the menu, the search, the theme controls and the tools of a guide. The records stay in the memory of this tab, are discarded when you leave the page, and are sent nowhere."
         actions={
           <Button variant={granted ? "outline" : "solid"} onClick={() => grant(!granted)}>
             {granted ? "Stop and clear" : "Start observing"}
