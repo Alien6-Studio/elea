@@ -31,8 +31,7 @@ plugins:
 hooks:
   - scripts/package_typeface.py
   - scripts/research_redirects.py
-  - scripts/document_tables.py
-  - scripts/observatory_figures.py
+  - scripts/elea_content.py
 nav:
   - Overview: index.md
   - Getting started: getting-started.md

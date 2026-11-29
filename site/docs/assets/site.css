@@ -75,6 +75,21 @@ a { text-underline-offset: 0.18em; }
 .docs-article h1 { margin: 0; font-size: var(--site-page-title); font-weight: 620; line-height: 1.03; letter-spacing: -.052em; }
 .docs-article h2 { margin: var(--elea-space-8) 0 var(--elea-space-3); font-size: var(--elea-font-size-2xl); }
 .docs-article p { margin: var(--elea-space-4) 0; color: var(--elea-color-text-muted); }
+/* The pages are rendered by the ELEA viewer; the layout of the site sets their measure */
+main .elea-content { max-width: none; overflow-wrap: normal; }
+.docs-article .elea-block + .elea-block { margin-top: var(--elea-space-4); }
+@media (min-width: 72rem) {
+  /* The prose measure of the grid, which reads the direct children of the article */
+  .docs-article .elea-block:not(.elea-block--table) { max-inline-size: calc((100% + var(--elea-layout-gutter)) * 8 / 10 - var(--elea-layout-gutter)); }
+}
+.docs-article .elea-paragraph { color: var(--elea-color-text-muted); }
+.docs-article .elea-heading--3 { font-size: 1.17em; }
+.docs-article .elea-list { padding-left: 2.5rem; }
+.docs-article .elea-list__item { padding-left: 0; }
+.docs-article .elea-list__item + .elea-list__item { margin-top: 0; }
+/* Code keeps the plain block of the site instead of the window of the viewer */
+.docs-article .elea-code::before { display: none; }
+.docs-article .elea-code > code { display: inline; padding: 0; overflow-x: visible; white-space: inherit; }
 .docs-article code {
   font-family: var(--elea-font-family-mono);
   font-size: 0.82em;

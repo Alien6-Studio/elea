@@ -33,8 +33,8 @@ test("the research page lists its studies and is reachable from the navigation",
   await expect(nav.getByRole("link", { name: "Research", exact: true })).toHaveAttribute("aria-current", "true");
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: "Research" })).toBeVisible();
-  await expect(main.getByRole("link", { name: "Open the atlas" })).toHaveAttribute("href", "geometry-of-interfaces/atlas/");
-  await expect(main.getByRole("link", { name: "Open the laboratory" })).toHaveAttribute("href", "geometry-of-interfaces/laboratory/");
+  await expect(main.getByRole("link", { name: "Open the atlas" })).toHaveAttribute("href", "./geometry-of-interfaces/atlas/");
+  await expect(main.getByRole("link", { name: "Open the laboratory" })).toHaveAttribute("href", "./geometry-of-interfaces/laboratory/");
   await main.getByRole("link", { name: "Read the study" }).click();
   await expect(page).toHaveURL(/\/research\/geometry-of-interfaces\/$/);
   await expect(nav.getByRole("link", { name: "Research", exact: true })).toHaveAttribute("aria-current", "true");

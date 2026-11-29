@@ -18,6 +18,11 @@ the checkout and compiles the private Next.js fixture in
 `playground/tests/fixtures/next` against those archives. The Interaction
 Observatory uses the independent Observe archive from `packages/observe`.
 
+The pages are written in Markdown under `docs`. The build reads each one with
+`markdownToBlocks` and renders it with `ContentView`
+(`playground/scripts/render-docs.tsx`); MkDocs supplies the routes, the
+navigation and the search index around that content.
+
 ## Browser checks
 
 Run `scripts/browser-check.sh` after building the site. CI uses the same pinned

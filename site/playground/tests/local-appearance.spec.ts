@@ -68,7 +68,7 @@ for (const host of ["light", "dark"] as const) {
     for (const name of ["Primary", "Secondary", "Outline", "Ghost", "Danger", "Success", "Info", "Warning"]) {
       const button = variants.getByRole("button", { name, exact: true });
       const label = button.locator(".elea-button__label");
-      expect(await textContrast(label), name).toBeGreaterThanOrEqual(4.5);
+      await expect.poll(() => textContrast(label), name).toBeGreaterThanOrEqual(4.5);
       await button.hover();
       await expect.poll(() => textContrast(label)).toBeGreaterThanOrEqual(4.5);
     }

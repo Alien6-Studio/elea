@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The editor sanitizes rich text before removing restricted marks or clipping a paste to the character limit. The link preview opens a browser-validated HTTP or HTTPS address.
+- `markdownToBlocks` accepts `softLineBreaks`: a line end inside a paragraph or a quote reads as a space, as in CommonMark, and two trailing spaces or a backslash still break the line. Without the option a line end stays a line break.
 
 ## 0.1.5 - 2026-11-28
 

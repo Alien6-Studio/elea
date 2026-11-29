@@ -1,0 +1,140 @@
+// Renders each Markdown page of the site with the ELEA content model and viewer.
+// MkDocs keeps the routes, the search index and the link checks, and takes these fragments as page content.
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { posix } from "node:path";
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { htmlToText, markdownToBlocks, type BlockLike } from "@alien6-studio/elea-content";
+import { ContentView, type BlockRendererProps } from "@alien6-studio/elea-content-viewer";
+import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@alien6-studio/elea-ui";
+import { ContrastFigure, DwellFigure, ExposureFigure, OutcomeFigure, SlotFigure, TimestampFigure } from "./observatory-figures.js";
+
+const docs = new URL("../../docs/", import.meta.url);
+const fragments = new URL("../../.build/elea-docs/", import.meta.url);
+
+const figures: Record<string, () => ReactElement> = {
+  exposure: ExposureFigure, outcomes: OutcomeFigure, slot: SlotFigure,
+  timestamp: TimestampFigure, dwell: DwellFigure, contrast: ContrastFigure,
+};
+
+function pages(directory = ""): string[] {
+  return readdirSync(new URL(directory, docs), { withFileTypes: true }).flatMap(entry => {
+    if (entry.isDirectory()) return entry.name === "node_modules" ? [] : pages(`${directory}${entry.name}/`);
+    return entry.name.endsWith(".md") ? [`${directory}${entry.name}`] : [];
+  });
+}
+
+const BLOCK_HTML = /^<(address|article|aside|blockquote|details|div|dl|figure|footer|form|h[1-6]|header|main|nav|ol|p|pre|section|table|ul)\b/;
+const FENCE = /^\s*```/;
+
+/** The last line of the HTML element that opens on a line. */
+function elementEnd(lines: string[], start: number, tag: string): number {
+  const edge = new RegExp(String.raw`<(/?)${tag}\b`, "g");
+  let depth = 0;
+  for (let end = start; end < lines.length; end++) {
+    for (const match of lines[end]!.matchAll(edge)) depth += match[1] ? -1 : 1;
+    if (depth <= 0) return end;
+  }
+  throw new Error(`Unclosed <${tag}> at line ${start + 1}`);
+}
+
+/** Sets the author's HTML aside as comments the parser hands back, so Markdown never rewrites it. */
+function liftHtml(markdown: string) {
+  const html: string[] = [];
+  const lines = markdown.split("\n");
+  const kept: string[] = [];
+  let fenced = false;
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index]!;
+    if (FENCE.test(line)) fenced = !fenced;
+    const tag = fenced ? undefined : BLOCK_HTML.exec(line)?.[1];
+    const end = tag ? elementEnd(lines, index, tag) : index;
+    if (tag) kept.push("", `<!-- site-html:${html.push(lines.slice(index, end + 1).join("\n")) - 1} -->`, "");
+    else kept.push(line);
+    index = end + 1;
+  }
+  return { markdown: kept.join("\n"), html };
+}
+
+/** The identifier MkDocs gives a heading, so its table of contents and stored links keep their targets. */
+function slug(text: string, taken: Set<string>): string {
+  const base = text.normalize("NFKD").replaceAll(/\P{ASCII}/gu, "").replaceAll(/[^\w\s-]/g, "").trim().toLowerCase().replaceAll(/[-\s]+/g, "-");
+  let id = base;
+  let count = 0;
+  while (taken.has(id) || !id) id = `${base}_${++count}`;
+  taken.add(id);
+  return id;
+}
+
+const plainText = (html: string) => html.replaceAll(/<[^>]+>/g, "")
+  .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+
+/** Where a page or a file of the documentation is served, from the root of the site. */
+const served = (source: string) => source.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "/");
+
+/** Points the relative links of a page at the served location of their target. */
+function relink(html: string, page: string): string {
+  return html.replaceAll(/\b(href|src)="([^"]*)"/g, (attribute, name: string, target: string) => {
+    if (/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(target) || !target) return attribute;
+    const [path = "", suffix = ""] = target.split(/(?=[?#])/, 2);
+    const to = served(posix.join(posix.dirname(page), path));
+    const relative = posix.relative(`/${served(page)}`, `/${to}`);
+    // The link policy of the viewer takes a relative path that says so
+    const link = `${relative.startsWith(".") ? "" : "./"}${relative}${to.endsWith("/") && relative ? "/" : ""}`;
+    return `${name}="${link}${suffix}"`;
+  });
+}
+
+/** Applies a rewrite to the rich text of a block, leaving its other values as they are. */
+function mapText(value: unknown, rewrite: (html: string) => string): unknown {
+  if (typeof value === "string") return rewrite(value);
+  if (Array.isArray(value)) return value.map(item => mapText(item, rewrite));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, mapText(item, rewrite)]));
+  return value;
+}
+
+function render(page: string): string {
+  const source = readFileSync(new URL(page, docs), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
+  const lifted = liftHtml(source);
+  const resolveComment = (comment: string): BlockLike => {
+    const [kind, name = ""] = comment.split(":");
+    if (kind === "site-html") return { type: "site-html", data: { html: lifted.html[Number(name)]! } };
+    const Figure = kind === "elea-observatory" ? figures[name] : undefined;
+    if (kind === "elea-observatory" && !Figure) throw new Error(`Unknown Observatory figure ${name} in ${page}`);
+    // Other comments are markers for the scripts that maintain the page
+    return { type: "site-html", data: { html: Figure ? renderToStaticMarkup(<Figure />) : `<!-- ${comment} -->` } };
+  };
+  const blocks = markdownToBlocks(lifted.markdown, { resolveComment, softLineBreaks: true }).map(block =>
+    block.type === "code" || block.type === "site-html" ? block : { ...block, data: mapText(block.data, html => relink(html, page)) });
+
+  const taken = new Set<string>();
+  const renderers = {
+    header: ({ block, context }: Readonly<BlockRendererProps>) => {
+      const Heading = `h${block.data.level}` as "h2";
+      const html = String(block.data.text);
+      return <Heading id={slug(plainText(html), taken)} className={`elea-heading elea-heading--${block.data.level}`} dangerouslySetInnerHTML={{ __html: context.sanitizer.sanitize(html) }} />;
+    },
+    // A document table is the Table of the UI package, named after its column headings
+    table: ({ block, context }: Readonly<BlockRendererProps>) => {
+      const [headings = [], ...rows] = block.data.content as string[][];
+      const cell = (html: string) => ({ dangerouslySetInnerHTML: { __html: context.sanitizer.sanitize(html) } });
+      // Rows and cells are positional children: a table has no identity to key them by
+      const line = (Cell: typeof TableCell | typeof TableHeaderCell, cells: string[]) => createElement(TableRow, null, ...cells.map(html => createElement(Cell, cell(html))));
+      return (
+        <Table label={headings.map(heading => htmlToText(heading)).filter(Boolean).join(", ")}>
+          <TableHead>{line(TableHeaderCell, headings)}</TableHead>
+          {createElement(TableBody, null, ...rows.map(row => line(TableCell, row)))}
+        </Table>
+      );
+    },
+    "site-html": ({ block }: Readonly<BlockRendererProps>) => <div className="site-html" dangerouslySetInnerHTML={{ __html: String(block.data.html) }} />,
+  };
+  return renderToStaticMarkup(<ContentView data={{ blocks }} renderers={renderers} typography="inherit" siteHostnames={["elea.alien6.com"]} />);
+}
+
+for (const page of pages()) {
+  const target = new URL(`${page}.html`, fragments);
+  mkdirSync(new URL(".", target), { recursive: true });
+  writeFileSync(target, render(page));
+}

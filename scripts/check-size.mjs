@@ -7,7 +7,8 @@ import { gzipSync } from "node:zlib";
 // tokens: core styles include regional density and semantic motion durations, including the scoped shapes and opt-in profile Button radius scale, the ELEA Sans declarations, scoped colour roles, local feedback aliases and the optional brand generator, three
 // prebuilt CSS editions with paired palettes and control proportions and depth, motion tokens, the Tailwind v3 presets, the shadcn/ui aliases and the
 // cascade layer every sheet states, with scoped appearance color pairs and portal-compatible brand classes.
-// content includes HTML field conversion, the clipboard block parser, the comparison of two versions and both message catalogues. The Markdown parser and
+// content includes HTML field conversion, the clipboard block parser, the comparison of two versions and both message catalogues. The Markdown parser,
+// with its optional soft line breaks, and the
 // serializer compress separately so the editor can load the serializer with its Markdown mode.
 // content-viewer: 14.4 KB including checklists, the comparison view, the core entry, the viewer without a bundled sanitizer and the
 // one-import bundle beside the layered sheet.
@@ -22,7 +23,7 @@ import { gzipSync } from "node:zlib";
 // control tokens, independent feedback fills and foregrounds with local host fallbacks,
 // the font on standalone controls and surfaces, and the optional Tabs presentations.
 // observe holds the event contract, its validator, the local buffer and the browser collector, without a dependency.
-const BUDGETS = { tokens: 25_000, content: 37_000, "content-viewer": 14_400, media: 8_200, "content-editor": 83_200, observe: 5_200 };
+const BUDGETS = { tokens: 25_000, content: 37_150, "content-viewer": 14_400, media: 8_200, "content-editor": 83_200, observe: 5_200 };
 const referencePaletteFiles = new Set(["palette.js", "palette.css", "color-themes.js"]);
 // The optional atlas includes nine sets of component shapes, thirteen colour schemes and five surface scales.
 const referencePaletteBudget = 6_225;

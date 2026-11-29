@@ -4,11 +4,11 @@ const study = "/research/interaction-observatory/";
 const route = study + "laboratory/";
 
 async function expectFiguresWithinReadingColumn(page: Page, figureCount: number) {
-  const figures = page.locator(".docs-article > .elea-card");
+  const figures = page.locator(".docs-article .site-html > .elea-card");
   await expect(figures).toHaveCount(figureCount);
   for (const width of [320, 390, 768, 1024, 1152, 1440, 1571]) {
     await page.setViewportSize({ width, height: 740 });
-    const prose = (await page.locator(".docs-article > p").first().boundingBox())!;
+    const prose = (await page.locator(".docs-article .elea-block--paragraph").first().boundingBox())!;
     const edges = await figures.evaluateAll(cards => cards.map(card => {
       const { left, right } = card.getBoundingClientRect();
       return { left, right };

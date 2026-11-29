@@ -273,3 +273,13 @@ test("a checklist keeps the state of its tasks through normalization, HTML and M
   // A marker has no say in a checklist
   assert.equal(documentToMarkdown({ blocks: [block("m", "list", { style: "checklist", marker: "decimal", items: ["a"] })] }), "- [ ] a");
 });
+
+test("reads soft line ends as spaces on request", () => {
+  const wrapped = "A line that\nwraps, then  \nbreaks\\\nand > quotes.\n\n> quoted\n> lines";
+  assert.deepEqual(markdownToBlocks(wrapped, { softLineBreaks: true }), [
+    { type: "paragraph", data: { text: "A line that wraps, then<br>breaks<br>and &gt; quotes." } },
+    { type: "quote", data: { text: "quoted lines", caption: "" } },
+  ]);
+  // Every line end breaks by default, as a writer expects in the source mode of the editor
+  assert.deepEqual(markdownToBlocks("one\ntwo"), [{ type: "paragraph", data: { text: "one<br>two" } }]);
+});

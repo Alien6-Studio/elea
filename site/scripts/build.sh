@@ -26,6 +26,7 @@ cp "$site_root/docs/assets/elea-mark.svg" "$playground/public/favicon.svg"
   export VITE_ELEA_REPOSITORY_METADATA
   VITE_ELEA_REPOSITORY_METADATA=$(node --import tsx scripts/repository-metadata.ts)
   node --import tsx scripts/render-site.tsx
+  node --import tsx scripts/render-docs.tsx
   npm run build
 )
 

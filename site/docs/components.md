@@ -1,4 +1,6 @@
-# <span id="components">UI integration</span>
+# UI integration
+
+<div id="components"></div>
 
 Add ELEA's React components to your app. [Browse the component gallery](/playground/#/ui).
 

@@ -240,6 +240,8 @@ function readList(lines: string[], start: number, preserveEmptyParagraphs: boole
 export interface MarkdownParseOptions {
   /** Retain intentional empty paragraph blocks while editing a document in source mode. */
   preserveEmptyParagraphs?: boolean;
+  /** Reads a line end inside a paragraph or a quote as a space, as CommonMark does; two trailing spaces or a backslash still break the line. */
+  softLineBreaks?: boolean;
   /** Resolves a standalone comment outside code fences to an existing block. */
   resolveComment?: (comment: string) => BlockLike | undefined;
 }
@@ -252,9 +254,15 @@ interface Parse {
   options: MarkdownParseOptions;
 }
 
+/** The lines of a paragraph as one source, where a soft line end is a space. */
+function joinLines(lines: string[], soft: boolean | undefined): string {
+  const text = lines.join("\n");
+  return soft ? text.replaceAll(/ ?( {2}|\\)?\n\s*/g, (end, hard) => (hard ? end : " ")) : text;
+}
+
 function flushParagraph(parse: Parse) {
   if (parse.paragraph.length === 0) return;
-  const text = markdownInlineToHtml(parse.paragraph.join("\n"));
+  const text = markdownInlineToHtml(joinLines(parse.paragraph, parse.options.softLineBreaks));
   if (text.trim()) parse.blocks.push({ type: "paragraph", data: { text } });
   parse.paragraph = [];
 }
@@ -309,14 +317,14 @@ const readImage: BlockReader = ({ options }, index, trimmed) => {
   return [{ type: "image", data: { file: { url: image.href, id: "" }, caption: image.title, alt: image.label } }, index + 1];
 };
 
-const readQuote: BlockReader = ({ lines }, index, trimmed) => {
+const readQuote: BlockReader = ({ lines, options }, index, trimmed) => {
   if (!trimmed.startsWith(">")) return null;
   const quoteLines: string[] = [];
   let next = index;
   while (next < lines.length && lines[next]!.trim().startsWith(">")) quoteLines.push(lines[next++]!.trim().replace(/^>\s?/, ""));
   const captionIndex = quoteLines.findIndex((candidate) => /^[—-]\s*\S/.test(candidate));
   const caption = captionIndex === -1 ? "" : (quoteLines.splice(captionIndex, 1)[0] ?? "").replace(/^[—-]\s*/, "");
-  return [{ type: "quote", data: { text: markdownInlineToHtml(quoteLines.join("\n")), caption } }, next];
+  return [{ type: "quote", data: { text: markdownInlineToHtml(joinLines(quoteLines, options.softLineBreaks)), caption } }, next];
 };
 
 const readListBlock: BlockReader = ({ lines, options }, index) => {
