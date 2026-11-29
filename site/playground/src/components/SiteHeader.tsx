@@ -1,8 +1,9 @@
-import { Button, Navbar } from "@alien6-studio/elea-ui";
+import { Button } from "@alien6-studio/elea-ui";
 import { siteNavigation, type SiteNavigation, type SiteSection } from "../links.js";
 import { SiteSearch } from "./SiteSearch.js";
 import { RepositoryLink } from "./RepositoryLink.js";
 import { Logo } from "./Logo.js";
+import { MainMenu } from "./MainMenu.js";
 import { SiteProfileSelect, type SiteProfileProps } from "./SiteProfileSelect.js";
 
 export function SiteHeader({ section, navigation = siteNavigation, profile, onProfileChange }: SiteProfileProps & { section?: SiteSection; navigation?: SiteNavigation }) {
@@ -36,9 +37,9 @@ export function SiteHeader({ section, navigation = siteNavigation, profile, onPr
           </Button>
           </div>
           </div>
-          <Navbar className="start-md-3 site__masthead-links" label="Main" menuLabel="Site menu" collapse="never"
-            items={navigation} current={section}
-            render={props => <a {...props} aria-current={props["aria-current"] ? "true" : undefined} />} />
+          <div id="site-navigation" className="start-md-3 site__navigation" data-section={section}>
+            <MainMenu section={section} navigation={navigation} />
+          </div>
         </div>
       </header>
     </>

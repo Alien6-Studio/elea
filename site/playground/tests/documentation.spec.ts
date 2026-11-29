@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { openMainMenu } from "./main-menu.js";
 
 const left = (element: Locator) => element.evaluate((node) => node.getBoundingClientRect().left);
 
@@ -249,8 +250,11 @@ test("the header and footer retain the Galet mark and ELEA lettering across site
 for (const width of [1571, 1440, 850, 390, 320]) {
   test(`the guides and tools share a navigation grid at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
+    // Below the width where the links fit beside the mark, the masthead folds them into a menu
+    const folded = width < 1024;
     await page.goto("/getting-started/");
     await page.evaluate(() => document.fonts.ready);
+    if (folded) await openMainMenu(page);
     const main = page.getByRole("navigation", { name: "Main", exact: true });
     const guides = page.getByRole("navigation", { name: "Documentation", exact: true });
     const docs = main.getByRole("link", { name: "Docs", exact: true });
@@ -296,10 +300,12 @@ for (const width of [1571, 1440, 850, 390, 320]) {
     await expect(page).toHaveURL(/#\/ui\/button$/);
     await expect(page.getByRole("heading", { level: 1, name: "Button", exact: true })).toBeVisible();
 
+    if (folded) await openMainMenu(page);
     const components = main.getByRole("link", { name: "Components", exact: true });
     await components.click();
     await expect(page).toHaveURL(/#\/ui$/);
     await expect(page.getByRole("heading", { level: 1, name: "Components" })).toBeVisible();
+    if (folded) await openMainMenu(page);
     await expect(components).toHaveAttribute("aria-current", "true");
     await expect(docs).not.toHaveAttribute("aria-current", "true");
     expect(await primaryDestinations()).toEqual(destinations);
@@ -331,6 +337,7 @@ for (const width of [1440, 320]) {
       ] as const;
       const labels = destinations.map(destination => destination.label);
       for (const destination of destinations) {
+        if (width < 1024) await openMainMenu(page);
         await expect(nav.getByRole("link")).toHaveText(labels);
         await expect.poll(() => nav.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
         const link = nav.getByRole("link", { name: destination.label, exact: true });
@@ -340,6 +347,7 @@ for (const width of [1440, 320]) {
         await expect(page).toHaveURL(destination.url);
         await expect(main.getByRole("heading", { name: destination.heading, exact: true, level: 1 })).toBeVisible();
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        if (width < 1024) await openMainMenu(page);
         await expect(link).toHaveAttribute("aria-current", "true");
         await expect(nav.locator("a[aria-current]")).toHaveText([destination.label]);
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -363,4 +371,39 @@ test("the theme shapes example compares the nine themes", async ({ page }) => {
   await title.fill("Proof");
   await reserve.getByRole("button", { name: "Reset settings" }).click();
   await expect(title).toHaveValue("Field notes");
+});
+
+test("a narrow masthead folds the main navigation into a menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/getting-started/");
+  const menu = page.getByRole("banner").getByRole("button", { name: "Menu", exact: true });
+  const links = page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(links).toHaveCount(0);
+  const folded = (await page.getByRole("banner").boundingBox())!.height;
+
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(links).toHaveCount(7);
+  await expect(links.first()).toHaveAttribute("aria-current", "true");
+  expect((await page.getByRole("banner").boundingBox())!.height).toBeGreaterThan(folded);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(menu).toBeFocused();
+  await expect(links).toHaveCount(0);
+});
+
+test.describe("the main navigation without scripting", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("keeps its links in view on a narrow masthead", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/getting-started/");
+    const nav = page.getByRole("navigation", { name: "Main", exact: true });
+    await expect(nav.getByRole("link")).toHaveCount(7);
+    await expect(nav.getByRole("button")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
 });

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { textContrast } from "./contrast.js";
+import { openMainMenu } from "./main-menu.js";
 import { readFile } from "node:fs/promises";
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -298,6 +299,7 @@ test("the documentation fits a mobile screen and can be navigated", async ({ pag
   await expect(page.getByRole("link", { name: "A link" })).toHaveCSS("color", await outline.evaluate((button) => getComputedStyle(button).color));
   await page.goto("/");
 
+  await openMainMenu(page);
   await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "Docs", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Getting started", exact: true })).toBeVisible();
   await page.getByRole("navigation", { name: "Documentation", exact: true }).getByRole("link", { name: "Content", exact: true }).click();
