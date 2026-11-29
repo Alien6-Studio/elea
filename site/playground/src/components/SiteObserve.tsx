@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@alien6-studio/elea-ui";
@@ -52,7 +52,7 @@ function keep(records: readonly LocalObservation[]) {
 
 function Records({ records }: Readonly<{ records: readonly LocalObservation[] }>) {
   const [selectedIndex, setSelectedIndex] = useState<number>();
-  if (!records.length) return <p>Nothing recorded yet. Use the menu, the search, the theme controls or a guide.</p>;
+  if (!records.length) return <p>Nothing recorded yet. Use or point at anything on the page.</p>;
   const selected = records.find(record => record.index === selectedIndex) ?? records.at(-1)!;
   const counts = new Map<string, number>();
   for (const { event } of records) counts.set(event.target.slot, (counts.get(event.target.slot) ?? 0) + 1);
@@ -72,7 +72,12 @@ function Records({ records }: Readonly<{ records: readonly LocalObservation[] }>
   );
 }
 
-function SiteObserve({ mount }: Readonly<{ mount: HTMLElement }>) {
+/**
+ * The button that opens the panel, and the panel. A page rendered ahead of time hands the place of
+ * the button in its footer as `mount`; the playground renders the button where it puts this component.
+ */
+export function SiteObserve({ mount }: Readonly<{ mount?: HTMLElement }>) {
+  const holder = useRef<HTMLDivElement>(null);
   const [granted, setGranted] = useState(stored);
   const [session, setSession] = useState(0);
   const [records, setRecords] = useState(noRecords);
@@ -120,16 +125,20 @@ function SiteObserve({ mount }: Readonly<{ mount: HTMLElement }>) {
   function show(next: boolean) {
     store(openKey, next);
     setOpen(next);
-    if (!next) mount.querySelector("button")?.focus();
+    if (!next) (mount ?? holder.current)?.querySelector("button")?.focus();
   }
+
+  const button = (
+    <Button variant="ghost" size="sm" aria-expanded={open} aria-controls="site-observe" onClick={() => show(!open)}>
+      {granted ? "Observing this page" : "Observe this page"}
+    </Button>
+  );
+  const beside = (panel: ReactNode) => mount ? panel : createPortal(panel, document.body);
 
   return (
     <>
-      {createPortal(
-        <Button variant="ghost" size="sm" aria-expanded={open} aria-controls="site-observe" onClick={() => show(!open)}>
-          {granted ? "Observing this page" : "Observe this page"}
-        </Button>, mount)}
-      {open && (
+      {mount ? createPortal(button, mount) : <div className="site-observe" ref={holder}>{button}</div>}
+      {open && beside(
         <aside id="site-observe" className="site-observe__inset" aria-labelledby="site-observe-title">
           <Card padding="sm">
             <CardHeader>
@@ -140,7 +149,8 @@ function SiteObserve({ mount }: Readonly<{ mount: HTMLElement }>) {
               <output>{granted ? `Collection on · ${records.length} ${records.length === 1 ? "record" : "records"}` : "Collection off"}</output>
               {granted && <Records records={records} />}
               <CardDescription>
-                Elea Observe can record which registered controls of this site you use or rest the pointer over, never where the pointer is.
+                Elea Observe can record which parts of this site you use or rest the pointer over, by their function:
+                never what you type, nor where the pointer is.
                 The records stay in this tab, are cleared when you stop or close it, and are sent nowhere.
                 {" "}<a href={`${sitePath}observe/`}>How Observe works</a>
               </CardDescription>

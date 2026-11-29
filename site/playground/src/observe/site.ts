@@ -23,23 +23,56 @@ const hoverRule = { minimumHoverMs: 400 };
 export const kinds = [...signals, { kind: "hover.qualified", label: "Hover" }] as const satisfies readonly { kind: ObserveEventKindV1; label: string }[];
 
 const used = ["interaction.activated", "focus.changed", "hover.qualified"] as const;
+const field = ["focus.changed", "hover.qualified"] as const;
+const rest = ["hover.qualified"] as const;
 
-/** The controls of the site chrome and of an article that the site registers, named by function. */
+/** A menu link keeps its zone when the playground adds the displayed theme to its address. */
+const menuLink = (href: string) => `#site-navigation a[href="${href}"], #site-navigation a[href^="${href}?"]`;
+
+/**
+ * Everything a visitor can use or read on the site, named by function. An element reports as the
+ * first zone that matches it: the named controls of the chrome first, then any control by its kind.
+ */
 export const zones: readonly Zone[] = [
+  { slot: "skip-link", label: "Skip to content", role: "link", selector: ".site__skip", kinds: used },
+  { slot: "wordmark", label: "Elea wordmark", role: "link", selector: ".site__wordmark", kinds: used },
+  { slot: "menu-button", label: "Menu button", role: "button", selector: ".site__masthead-links .elea-navbar__toggle", kinds: used },
   ...siteNavigation.map(item => ({
-    slot: `menu-${item.id}`, label: `Menu · ${item.label}`, role: "link" as const,
-    selector: `#site-navigation a[href="${item.href}"]`, kinds: used,
+    slot: `menu-${item.id}`, label: `Menu · ${item.label}`, role: "link" as const, selector: menuLink(item.href), kinds: used,
   })),
-  { slot: "search", label: "Search", role: "combobox", selector: "#elea-site-query", kinds: ["focus.changed", "hover.qualified"] },
+  { slot: "menu-link", label: "Menu · other link", role: "link", selector: "#site-navigation a", kinds: used },
+  { slot: "search", label: "Search", role: "combobox", selector: "#elea-site-query", kinds: field },
+  { slot: "search-result", label: "Search result", role: "option", selector: "#site-search [role=option]", kinds: used },
   { slot: "repository", label: "Repository", role: "link", selector: ".site-repo", kinds: used },
   { slot: "site-theme", label: "Site theme", role: "combobox", selector: "#site-profile", kinds: used },
   { slot: "appearance", label: "Light or dark", role: "button", selector: "[data-site-theme-toggle]", kinds: used },
+  { slot: "section-menu", label: "Section menu", role: "link", selector: ".docs-guidebar__links a", kinds: used },
+  { slot: "breadcrumb", label: "Breadcrumb", role: "link", selector: ".docs-trail a", kinds: used },
   { slot: "contents", label: "On this page", role: "button", selector: "#docs-contents button", kinds: used },
+  { slot: "contents-link", label: "On this page · link", role: "link", selector: ".docs-toc a", kinds: used },
   { slot: "code-copy", label: "Copy code", role: "button", selector: ".docs-code-copy button", kinds: used },
   { slot: "previous-guide", label: "Previous guide", role: "link", selector: ".docs-pager li:first-child a", kinds: used },
   { slot: "next-guide", label: "Next guide", role: "link", selector: ".docs-pager li:last-child a", kinds: used },
+  { slot: "guide-number", label: "Guide number", role: "link", selector: ".docs-pager a", kinds: used },
+  { slot: "footer-link", label: "Footer link", role: "link", selector: ".site-footer a", kinds: used },
   { slot: "footer", label: "Footer reached", role: "region", selector: ".site-footer", kinds: ["exposure.qualified"] },
+  { slot: "page-tab", label: "Page · tab", role: "tab", selector: "[role=tab]", kinds: used },
+  { slot: "page-switch", label: "Page · switch", role: "switch", selector: "[role=switch]", kinds: used },
+  { slot: "page-option", label: "Page · option of a list", role: "option", selector: "[role=option]", kinds: used },
+  { slot: "page-select", label: "Page · list of choices", role: "combobox", selector: "[role=combobox], select", kinds: used },
+  { slot: "page-checkbox", label: "Page · checkbox", role: "checkbox", selector: "input[type=checkbox]", kinds: used },
+  { slot: "page-radio", label: "Page · radio", role: "radio", selector: "input[type=radio]", kinds: used },
+  // What a visitor types is never read: a field reports that it was reached, nothing more
+  { slot: "page-field", label: "Page · field", role: "textbox", selector: "input, textarea, [role=textbox]", kinds: field },
+  { slot: "page-link", label: "Page · link", role: "link", selector: "a[href]", kinds: used },
+  { slot: "page-button", label: "Page · button", role: "button", selector: "button, summary, td[role=gridcell][tabindex]", kinds: used },
+  { slot: "page-table", label: "Page · table", role: "region", selector: "table", kinds: rest },
+  { slot: "page-figure", label: "Page · figure", role: "region", selector: "figure, svg[role=img]", kinds: rest },
+  { slot: "page-code", label: "Page · code sample", role: "region", selector: "pre", kinds: rest },
 ];
+
+/** The panel that shows the records is not part of what it observes. */
+const unobserved = "#site-observe, .site-observe";
 
 const target = ({ slot, role }: Zone): ObserveTargetV1 => ({
   surface: "site", component: role, slot, role, state: null, variant: null,
@@ -56,7 +89,7 @@ export function context(): ObserveContextV1 {
 }
 
 export const catalog: ObserveCatalogV1 = {
-  revision: "site-2",
+  revision: "site-3",
   exposureRules: { [exposureKey]: exposureRule },
   hoverRules: { [hoverKey]: hoverRule },
   entries: featuredColourThemes.flatMap(profile => (["light", "dark"] as const).flatMap(appearance => zones.map(zone => ({
@@ -66,39 +99,48 @@ export const catalog: ObserveCatalogV1 = {
   })))),
 };
 
-/** The registered zones this page displays now. */
-function bindings(): BrowserBinding[] {
-  return zones.flatMap(zone => [...document.querySelectorAll(zone.selector)].map(element => ({
-    element, target: () => target(zone),
-    activation: zone.kinds.includes("interaction.activated"),
-    focus: zone.kinds.includes("focus.changed"),
-    ...(zone.kinds.includes("exposure.qualified") ? { exposure: { key: exposureKey, rule: exposureRule } } : {}),
-    ...(zone.kinds.includes("hover.qualified") ? { hover: { key: hoverKey, rule: hoverRule } } : {}),
-  })));
+/** The registered zones this page displays now, with or without a rule of exposure. */
+function bindings(exposed: boolean): BrowserBinding[] {
+  const taken = new Set<Element>();
+  return zones.flatMap(zone => [...document.querySelectorAll(zone.selector)].flatMap(element => {
+    if (taken.has(element) || element.closest(unobserved)) return [];
+    taken.add(element);
+    if (zone.kinds.includes("exposure.qualified") !== exposed) return [];
+    return [{
+      element, target: () => target(zone),
+      activation: zone.kinds.includes("interaction.activated"),
+      focus: zone.kinds.includes("focus.changed"),
+      ...(exposed ? { exposure: { key: exposureKey, rule: exposureRule } } : {}),
+      ...(zone.kinds.includes("hover.qualified") ? { hover: { key: hoverKey, rule: hoverRule } } : {}),
+    }];
+  }));
 }
 
 /**
  * Collects from the registered zones of the page and follows them as the page changes: the menu,
- * the search and the tools of an article are rendered after the page loads, and may be rendered again.
+ * the search and the tools of an article are rendered after the page loads, and a page of the
+ * playground replaces its controls as it is used. The zones that qualify an exposure are followed
+ * apart, so a control that appears elsewhere does not report them a second time.
  */
 export function collector(): ObserveCollectorV1 {
   return {
     attach(kinds, record) {
-      let bound: readonly Element[] = [];
-      let stop: (() => void) | undefined;
+      const groups = [true, false].map(exposed => ({ exposed, bound: [] as readonly Element[], stop: undefined as (() => void) | undefined }));
       const bind = () => {
-        const next = bindings();
-        if (next.length === bound.length && next.every((binding, index) => binding.element === bound[index])) return;
-        stop?.();
-        bound = next.map(binding => binding.element);
-        stop = createBrowserCollector(next, context).attach(kinds, record);
+        for (const group of groups) {
+          const next = bindings(group.exposed);
+          if (next.length === group.bound.length && next.every((binding, index) => binding.element === group.bound[index])) continue;
+          group.stop?.();
+          group.bound = next.map(binding => binding.element);
+          group.stop = createBrowserCollector(next, context).attach(kinds, record);
+        }
       };
       bind();
       const watcher = new MutationObserver(bind);
       watcher.observe(document.body, { childList: true, subtree: true });
       return () => {
         watcher.disconnect();
-        stop?.();
+        for (const group of groups) group.stop?.();
       };
     },
   };

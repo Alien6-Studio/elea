@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState, useSyncE
 import { NotFound } from "./components/NotFound.js";
 import { SiteFooter } from "./components/SiteFooter.js";
 import { SiteHeader } from "./components/SiteHeader.js";
+import { SiteObserve } from "./components/SiteObserve.js";
 import { siteNavigation, sitePath } from "./links.js";
 import { brandRoute, defaultSiteProfile, exactProfile, readBrandTheme, studioTheme, type BrandTheme, type StudioThemeId } from "./pages/brandTheme.js";
 import { applySiteScope, siteProfile, siteScope } from "./siteProfile.js";
@@ -124,7 +125,7 @@ export function App() {
           <Page view={view} archive={archive} path={path} brand={brand} preferred={preferred} session={editorSession} onChange={editBrand} />
         </Suspense>
       </main>
-      <SiteFooter navigation={navigation} />
+      <SiteFooter navigation={navigation} tools={<SiteObserve />} />
     </div>
   );
 }

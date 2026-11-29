@@ -422,16 +422,3 @@ main .elea-content { max-width: none; overflow-wrap: normal; }
   .type-uses dl > div { grid-template-columns: minmax(0, 1fr); }
   .type-ledger { min-width: 31rem; }
 }
-
-/* The page stays usable beside the inset, which sits under dialogs and menus */
-.site-observe__inset {
-  position: fixed; inset-block-end: var(--elea-space-4); inset-inline-end: var(--elea-space-4); z-index: 30;
-  inline-size: min(22rem, calc(100vw - 2 * var(--elea-space-4)));
-  max-block-size: min(32rem, 60vh); overflow: auto; overscroll-behavior: contain;
-  border: 1px solid var(--elea-color-border-strong); border-radius: var(--elea-radius-lg); box-shadow: var(--elea-shadow-md);
-}
-.site-observe__inset > .elea-card { border: 0; border-radius: 0; }
-@media (max-width: 42rem) { .site-observe__inset { max-block-size: 45vh; } }
-.site-observe__inset .elea-card__header { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--elea-space-3); }
-.site-observe__panel { display: grid; gap: var(--elea-space-3); }
-.site-observe__panel > * { margin: 0; }

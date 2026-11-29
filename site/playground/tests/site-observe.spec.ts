@@ -79,3 +79,55 @@ test("the panel, the choice and the records follow the visitor to the next page"
   await expect(panel(page)).toHaveCount(0);
   await expect(page.getByRole("contentinfo").getByRole("button", { name: "Observe this page" })).toBeFocused();
 });
+
+test("the menus, the links and the blocks of an article report by their function", async ({ page }) => {
+  await page.goto("/getting-started/");
+  await openPanel(page);
+  await panel(page).getByRole("button", { name: "Start observing" }).click();
+  const sequence = panel(page).getByRole("list", { name: "Recorded sequence" });
+
+  await page.locator(".docs-toc a").first().click();
+  await expect(sequence.getByRole("button", { name: /Activation · On this page · link/ })).toHaveCount(1);
+  await page.locator(".docs-article pre").first().hover();
+  await expect(sequence.getByRole("button", { name: /Hover · Page · code sample/ })).toHaveCount(1);
+  await page.locator(".docs-article .elea-paragraph a").first().hover();
+  await expect(sequence.getByRole("button", { name: /Hover · Page · link/ })).toHaveCount(1);
+  await page.locator(".docs-guidebar__links a").first().hover();
+  await expect(sequence.getByRole("button", { name: /Hover · Section menu/ })).toHaveCount(1);
+  await page.getByRole("contentinfo").getByRole("link", { name: "Versions and changes" }).hover();
+  await expect(sequence.getByRole("button", { name: /Hover · Footer link/ })).toHaveCount(1);
+
+  // The panel itself is not observed
+  await sequence.getByRole("button", { name: /Hover · Footer link/ }).click();
+  await expect(sequence.getByRole("button", { name: /Page · button/ })).toHaveCount(0);
+  const record = JSON.parse(await panel(page).locator("#site-observe-record").innerText());
+  expect(record.target).toMatchObject({ slot: "footer-link", role: "link" });
+});
+
+test("the playground is observed as the rest of the site, without reading what is typed", async ({ page }) => {
+  await page.goto("/getting-started/");
+  await openPanel(page);
+  await panel(page).getByRole("button", { name: "Start observing" }).click();
+  await page.locator("#site-navigation").getByRole("link", { name: "Components" }).click();
+  await expect(page).toHaveURL(/\/playground\/#\/ui/);
+
+  // The choice and the records made on a guide follow into the playground
+  await expect(panel(page).getByRole("status")).toHaveText(/^Collection on · \d+ records$/);
+  const sequence = panel(page).getByRole("list", { name: "Recorded sequence" });
+  await expect(sequence.getByRole("button", { name: /Activation · Menu · Components/ })).toHaveCount(1);
+
+  await page.getByRole("searchbox", { name: /component/i }).fill("observed-secret");
+  await page.getByRole("searchbox", { name: /component/i }).fill("");
+  await page.locator(".catalog-filters button").nth(1).click();
+  await expect(sequence.getByRole("button", { name: /Activation · Page · button/ })).toHaveCount(1);
+  await expect(sequence.getByRole("button", { name: /Focus · Page · field/ }).first()).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem("elea-site-observe-records") ?? "")).not.toContain("observed-secret");
+  expect(await panel(page).innerText()).not.toContain("observed-secret");
+
+  // A page of the playground that replaces the previous one is observed in turn
+  await page.locator("#site-navigation").getByRole("link", { name: "Colours" }).click();
+  await expect(page).toHaveURL(/#\/colours/);
+  await page.getByRole("tab", { name: "Reference" }).click();
+  await expect(sequence.getByRole("button", { name: /Activation · Page · tab/ })).toHaveCount(1);
+  await expect(sequence.getByRole("button", { name: /Footer reached/ })).toHaveCount(0);
+});
