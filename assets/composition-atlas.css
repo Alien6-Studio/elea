@@ -1,7 +1,7 @@
 /* The specimens use the width of the article after the contents rail is laid out. */
 .docs-article:has(.composition-plate) { width: 100%; }
-.docs-article:has(.composition-plate) > p { max-inline-size: 66ch; }
-.docs-article:has(.composition-plate) > h2 { margin-block-start: clamp(3rem, 6vw, 5rem); }
+.docs-article:has(.composition-plate) .elea-block--paragraph { max-inline-size: 66ch; }
+.docs-article:has(.composition-plate) .elea-heading--2 { margin-block-start: clamp(3rem, 6vw, 5rem); }
 
 .composition-plate {
   container: composition / inline-size;
