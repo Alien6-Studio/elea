@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const panel = (page: Page) => page.getByRole("dialog", { name: "Observe on this page" });
+const panel = (page: Page) => page.getByRole("complementary", { name: "Observe on this page" });
 
 async function openPanel(page: Page) {
   await page.getByRole("contentinfo").getByRole("button", { name: /^Observ/ }).click();
@@ -22,13 +22,12 @@ test("the visitor observes their own use of the page, then clears it", async ({ 
   await openPanel(page);
   await panel(page).getByRole("button", { name: "Start observing" }).click();
   await expect(panel(page).getByRole("status")).toHaveText("Collection on · 0 records");
-  await page.keyboard.press("Escape");
   await expect(page.getByRole("contentinfo").getByRole("button", { name: "Observing this page" })).toBeVisible();
 
   page.on("request", request => { if (request.method() !== "GET") requests.push(request.url()); });
   await page.getByTestId("theme-toggle").click();
+  // The page stays usable beside the open panel, which lists the records as they occur
   await page.getByRole("button", { name: "Copy code" }).first().click();
-  await openPanel(page);
   const sequence = panel(page).getByRole("list", { name: "Recorded sequence" });
   await expect(sequence.getByRole("button", { name: /Activation · Light or dark/ })).toHaveCount(1);
   await expect(sequence.getByRole("button", { name: /Activation · Copy code/ })).toHaveCount(1);
@@ -41,15 +40,13 @@ test("the visitor observes their own use of the page, then clears it", async ({ 
     context: { theme: "site", appearance: "light" },
   });
   expect(requests).toEqual([]);
-  await page.keyboard.press("Escape");
 
   // Resting the pointer over a zone names the zone; passing over it or pointing elsewhere records nothing
   await page.locator(".site-repo").hover();
   await page.getByRole("heading", { level: 1 }).hover();
   await page.waitForTimeout(600);
   await page.locator("#elea-site-query").hover();
-  await page.waitForTimeout(600);
-  await openPanel(page);
+  await expect(sequence.getByRole("button", { name: /Hover · Search/ })).toHaveCount(1);
   await expect(sequence.getByRole("button", { name: /Hover · Repository/ })).toHaveCount(0);
   await sequence.getByRole("button", { name: /Hover · Search/ }).click();
   const hover = JSON.parse(await panel(page).locator("#site-observe-record").innerText());
@@ -60,15 +57,21 @@ test("the visitor observes their own use of the page, then clears it", async ({ 
   await expect(sequence).toHaveCount(0);
 });
 
-test("the choice follows the visitor to the next page with an empty record", async ({ page }) => {
+test("the panel, the choice and the records follow the visitor to the next page", async ({ page }) => {
   await page.goto("/getting-started/");
   await openPanel(page);
   await panel(page).getByRole("button", { name: "Start observing" }).click();
-  await page.keyboard.press("Escape");
   await page.getByTestId("theme-toggle").click();
-  await page.getByRole("navigation", { name: "Guides in order" }).getByRole("link", { name: "Guide 4" }).click();
-  await expect(page).toHaveURL(/\/observe\/$/);
-  await openPanel(page);
-  await expect(panel(page).getByRole("status")).toHaveText(/^Collection on · \d+ records?$/);
-  await expect(panel(page).getByRole("button", { name: /Activation · Light or dark/ })).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Guides in order" }).getByRole("link", { name: "Content" }).click();
+  await expect(page).toHaveURL(/\/content\/$/);
+  await expect(panel(page).getByRole("status")).toHaveText(/^Collection on · \d+ records$/);
+  await expect(panel(page).getByRole("button", { name: /Activation · Light or dark/ })).toHaveCount(1);
+  // The link that left the page was recorded on the way out
+  await expect(panel(page).getByRole("button", { name: /Activation · Next guide/ })).toHaveCount(1);
+
+  await panel(page).getByRole("button", { name: "Stop and clear" }).click();
+  expect(await page.evaluate(() => sessionStorage.getItem("elea-site-observe-records"))).toBeNull();
+  await panel(page).getByRole("button", { name: "Close" }).click();
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page.getByRole("contentinfo").getByRole("button", { name: "Observe this page" })).toBeFocused();
 });

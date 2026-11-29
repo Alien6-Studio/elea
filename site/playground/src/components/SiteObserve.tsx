@@ -1,40 +1,65 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { Button, Sheet } from "@alien6-studio/elea-ui";
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@alien6-studio/elea-ui";
 import { MeasurementLog, MeasurementMap, MeasurementRecord } from "@alien6-studio/elea-ui/measurement";
-import { createLocalObserve, type LocalObservation } from "@alien6-studio/observe";
+import { createEventValidator, createLocalObserve, type LocalObservation } from "@alien6-studio/observe";
 import { createBrowserCollector } from "@alien6-studio/observe/browser";
 import { sitePath } from "../links.js";
 import { bindings, catalog, context, kinds, purpose, zones } from "../observe/site.js";
 
 const storageKey = "elea-site-observe";
+const openKey = "elea-site-observe-open";
+const recordsKey = "elea-site-observe-records";
+const capacity = 120;
 const noRecords: readonly LocalObservation[] = [];
+const validate = createEventValidator(catalog);
 const seconds = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
 const zoneLabel = (slot: string) => zones.find(zone => zone.slot === slot)?.label ?? slot;
 const signalLabel = (kind: string) => kinds.find(signal => signal.kind === kind)?.label ?? kind;
 
-/** The visitor's choice lasts for the tab, so it follows them from page to page. */
-function stored() {
-  try { return sessionStorage.getItem(storageKey) === "granted"; } catch { return false; }
+/** The visitor's choices last for the tab, so they follow them from page to page. */
+function flag(key: string) {
+  try { return sessionStorage.getItem(key) === "granted"; } catch { return false; }
 }
 
-function store(granted: boolean) {
+const stored = () => flag(storageKey);
+
+function store(key: string, on: boolean) {
   try {
-    if (granted) sessionStorage.setItem(storageKey, "granted");
-    else sessionStorage.removeItem(storageKey);
+    if (on) sessionStorage.setItem(key, "granted");
+    else sessionStorage.removeItem(key);
   } catch { /* The choice then lasts for this page. */ }
+}
+
+/** The records of the pages visited earlier in this tab, checked against the catalog again. */
+function earlier(): readonly LocalObservation[] {
+  try {
+    const kept: unknown = JSON.parse(sessionStorage.getItem(recordsKey) ?? "[]");
+    if (!Array.isArray(kept)) return noRecords;
+    return kept.flatMap(({ elapsedMs, event }: { elapsedMs?: unknown; event?: unknown }, index) => {
+      const valid = validate(event);
+      return valid && typeof elapsedMs === "number" ? [{ index, elapsedMs, event: valid }] : [];
+    });
+  } catch { return noRecords; }
+}
+
+function keep(records: readonly LocalObservation[]) {
+  try {
+    if (records.length) sessionStorage.setItem(recordsKey, JSON.stringify(records.slice(-capacity)));
+    else sessionStorage.removeItem(recordsKey);
+  } catch { /* The records then last for this page. */ }
 }
 
 function Records({ records }: Readonly<{ records: readonly LocalObservation[] }>) {
   const [selectedIndex, setSelectedIndex] = useState<number>();
-  if (!records.length) return <p>Nothing recorded yet. Close this panel and use the menu, the search, the theme controls or a guide.</p>;
+  if (!records.length) return <p>Nothing recorded yet. Use the menu, the search, the theme controls or a guide.</p>;
   const selected = records.find(record => record.index === selectedIndex) ?? records.at(-1)!;
   const counts = new Map<string, number>();
   for (const { event } of records) counts.set(event.target.slot, (counts.get(event.target.slot) ?? 0) + 1);
   return (
     <>
-      <MeasurementMap caption="Records per registered zone of this page."
+      <MeasurementMap caption="Records per registered zone of the site."
         cells={[...counts].map(([slot, value]) => ({ id: slot, label: zoneLabel(slot), value }))} />
       <MeasurementLog aria-label="Recorded sequence" controls="site-observe-record"
         selected={String(selected.index)} onSelect={id => setSelectedIndex(Number(id))}
@@ -52,21 +77,28 @@ function SiteObserve({ mount }: Readonly<{ mount: HTMLElement }>) {
   const [granted, setGranted] = useState(stored);
   const [session, setSession] = useState(0);
   const [records, setRecords] = useState(noRecords);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => flag(openKey));
 
   useEffect(() => {
     if (!granted) return;
-    const observe = createLocalObserve({ catalog, purpose, capacity: 120, collectors: [createBrowserCollector(bindings(), context)] });
+    const before = earlier();
+    const observe = createLocalObserve({ catalog, purpose, capacity, collectors: [createBrowserCollector(bindings(), context)] });
+    // The list numbers the records of the tab in order, across the pages visited
+    const all = () => [...before, ...observe.snapshot()].slice(-capacity).map((record, index) => ({ ...record, index: index + 1 }));
     let frame: number | undefined;
     const unsubscribe = observe.subscribe(() => {
       frame ??= requestAnimationFrame(() => {
         frame = undefined;
-        setRecords(observe.snapshot());
+        setRecords(all());
       });
     });
+    setRecords(all());
     observe.setGrant({ purpose, destination: "memory", kinds: kinds.map(signal => signal.kind) });
-    // Leaving the page discards its records; a page restored from the history starts again
-    const leave = () => observe.dispose();
+    // A link that leaves the page is recorded on the way out, so the records are kept for the next page first
+    const leave = () => {
+      keep(all());
+      observe.dispose();
+    };
     const restore = (event: PageTransitionEvent) => { if (event.persisted) setSession(count => count + 1); };
     globalThis.addEventListener("pagehide", leave);
     globalThis.addEventListener("pageshow", restore);
@@ -81,29 +113,47 @@ function SiteObserve({ mount }: Readonly<{ mount: HTMLElement }>) {
   }, [granted, session]);
 
   function grant(next: boolean) {
-    store(next);
+    store(storageKey, next);
+    if (!next) keep(noRecords);
     setGranted(next);
+  }
+
+  function show(next: boolean) {
+    store(openKey, next);
+    setOpen(next);
+    if (!next) mount.querySelector("button")?.focus();
   }
 
   return (
     <>
       {createPortal(
-        <Button variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Button variant="ghost" size="sm" aria-expanded={open} aria-controls="site-observe" onClick={() => show(!open)}>
           {granted ? "Observing this page" : "Observe this page"}
         </Button>, mount)}
-      <Sheet open={open} onClose={() => setOpen(false)} size="sm" title="Observe on this page" closeLabel="Close"
-        description="Elea Observe can record which registered controls of this site you use or rest the pointer over, never where the pointer is: the menu, the search, the theme controls and the tools of a guide. The records stay in the memory of this tab, are discarded when you leave the page, and are sent nowhere."
-        actions={
-          <Button variant={granted ? "outline" : "solid"} onClick={() => grant(!granted)}>
-            {granted ? "Stop and clear" : "Start observing"}
-          </Button>
-        }>
-        <div className="site-observe__panel">
-          <output>{granted ? `Collection on · ${records.length} ${records.length === 1 ? "record" : "records"}` : "Collection off"}</output>
-          {granted && <Records records={records} />}
-          <p><a href={`${sitePath}observe/`}>How Observe works</a></p>
-        </div>
-      </Sheet>
+      {open && (
+        <aside id="site-observe" className="site-observe__inset" aria-labelledby="site-observe-title">
+          <Card padding="sm">
+            <CardHeader>
+              <CardTitle as="h2" id="site-observe-title">Observe on this page</CardTitle>
+              <Button variant="ghost" size="sm" onClick={() => show(false)}>Close</Button>
+            </CardHeader>
+            <CardContent className="site-observe__panel">
+              <output>{granted ? `Collection on · ${records.length} ${records.length === 1 ? "record" : "records"}` : "Collection off"}</output>
+              {granted && <Records records={records} />}
+              <CardDescription>
+                Elea Observe can record which registered controls of this site you use or rest the pointer over, never where the pointer is.
+                The records stay in this tab, are cleared when you stop or close it, and are sent nowhere.
+                {" "}<a href={`${sitePath}observe/`}>How Observe works</a>
+              </CardDescription>
+            </CardContent>
+            <CardFooter>
+              <Button size="sm" variant={granted ? "outline" : "solid"} onClick={() => grant(!granted)}>
+                {granted ? "Stop and clear" : "Start observing"}
+              </Button>
+            </CardFooter>
+          </Card>
+        </aside>
+      )}
     </>
   );
 }
