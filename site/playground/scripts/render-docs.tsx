@@ -68,7 +68,7 @@ function slug(text: string, taken: Set<string>): string {
   return id;
 }
 
-const plainText = (html: string) => html.replaceAll(/<[^>]+>/g, "")
+const plainText = (html: string) => html.replaceAll(/<[^<>]+>/g, "")
   .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
 
 /** Where a page or a file of the documentation is served, from the root of the site. */
