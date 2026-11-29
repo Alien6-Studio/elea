@@ -19,6 +19,11 @@ hydrateRoot(picker, createElement(StoredProfileSelect));
 const search = document.getElementById("site-search");
 if (search) hydrateRoot(search, createElement(SiteSearch));
 
+if (document.querySelector(".docs-article")) {
+  const { enhanceArticle } = await import("./src/components/ArticleTools.tsx");
+  enhanceArticle();
+}
+
 const comparison = document.getElementById("theme-comparison");
 if (comparison) {
   const { ThemeComparison } = await import("./src/components/ThemeComparison.tsx");

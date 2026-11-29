@@ -81,6 +81,7 @@
   {% endif %}
   {% if page.meta.lab %}
     <main id="main" class="frame research-lab" tabindex="-1">
+      {{ page.meta.trail | default('') }}
       <div id="research-lab" data-view="{{ page.meta.view | e }}">{{ page.content }}</div>
     </main>
     <script type="module" src="{{ ('playground/' ~ page.meta.lab ~ '.js') | url }}"></script>
@@ -97,7 +98,10 @@
         {% endif %}
       </div>
       <article class="elea-grid__prose start-md-3 docs-article">
+        {{ page.meta.trail | default('') }}
+        {% if page.toc.items and page.toc.items[0].children %}<div id="docs-contents" class="docs-contents"></div>{% endif %}
         {{ page.content }}
+        {% if page.previous_page or page.next_page %}{% include "docs-pager.html" %}{% endif %}
       </article>
     </main>
   {% endif %}

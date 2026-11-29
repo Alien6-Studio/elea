@@ -6,7 +6,8 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { htmlToText, markdownToBlocks, type BlockLike } from "@alien6-studio/elea-content";
 import { ContentView, type BlockRendererProps } from "@alien6-studio/elea-content-viewer";
-import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@alien6-studio/elea-ui";
+import { Breadcrumb, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@alien6-studio/elea-ui";
+import { sitePath } from "../src/links.js";
 import { ContrastFigure, DwellFigure, ExposureFigure, OutcomeFigure, SlotFigure, TimestampFigure } from "./observatory-figures.js";
 
 const docs = new URL("../../docs/", import.meta.url);
@@ -94,6 +95,17 @@ function mapText(value: unknown, rewrite: (html: string) => string): unknown {
   return value;
 }
 
+/** The trail of a study or of one of its parts, from the research index. */
+function trail(page: string): string | undefined {
+  const [, study, part] = /^research\/([^/]+?)(?:\/([^/]+))?\.md$/.exec(page) ?? [];
+  if (!study || study === "index") return undefined;
+  const title = /^title: (.+)$/m.exec(readFileSync(new URL(`research/${study}.md`, docs), "utf8"))?.[1] ?? study;
+  const root = `${sitePath}research/`;
+  const items = [{ id: "research", label: "Research", href: root }, { id: study, label: title, href: `${root}${study}/` }];
+  if (part) items.push({ id: part, label: `${part.charAt(0).toUpperCase()}${part.slice(1)}`, href: `${root}${study}/${part}/` });
+  return renderToStaticMarkup(<Breadcrumb className="docs-trail" label="Breadcrumb" overflowLabel="Earlier pages" items={items} />);
+}
+
 function render(page: string): string {
   const source = readFileSync(new URL(page, docs), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
   const lifted = liftHtml(source);
@@ -137,4 +149,6 @@ for (const page of pages()) {
   const target = new URL(`${page}.html`, fragments);
   mkdirSync(new URL(".", target), { recursive: true });
   writeFileSync(target, render(page));
+  const crumbs = trail(page);
+  if (crumbs) writeFileSync(new URL(`${page}.trail.html`, fragments), crumbs);
 }
