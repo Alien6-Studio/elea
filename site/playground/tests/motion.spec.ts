@@ -55,6 +55,7 @@ test("a second reorder starts at the visible row position", async ({ page }) => 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(study + "laboratory/");
   await page.getByRole("radio", { name: "Transition", exact: true }).check();
+  await page.getByRole("button", { name: "Record example motion" }).click();
   const list = page.getByRole("list", { name: "Publication order" });
   const reverse = page.getByRole("button", { name: "Reverse order" });
   const button = await reverse.elementHandle();
@@ -90,6 +91,41 @@ test("a second reorder starts at the visible row position", async ({ page }) => 
   expect(Math.abs(positions.interrupted - positions.initial)).toBeGreaterThan(1);
   expect(Math.abs(positions.restarted - positions.interrupted)).toBeLessThan(0.5);
   await expect(list.getByRole("listitem")).toHaveText(initialOrder);
+  const interrupted = page.locator('[data-motion-source="web-animation"][data-motion-phase="interrupted"]');
+  await expect(interrupted.getByRole("cell").nth(4)).toHaveText("80");
+});
+
+test("Observe Motion keeps model, WAAPI and CSS records separate and clears on revocation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(study + "laboratory/");
+  const toggle = page.getByRole("button", { name: "Record example motion" });
+  const table = page.getByRole("table", { name: "Motion observations" });
+  const reverse = page.getByRole("button", { name: "Reverse order" });
+  await reverse.press("Enter");
+  await expect(table).toHaveCount(0);
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(table.getByRole("row")).toHaveCount(1);
+
+  await page.getByRole("radio", { name: "Transition", exact: true }).check();
+  await reverse.press("Enter");
+  await expect(table.locator('[data-motion-source="web-animation"][data-motion-phase="completed"]'))
+    .toContainText("transform");
+  const intent = table.locator('[data-motion-source="model"][data-motion-phase="intent"]');
+  await expect(intent.getByRole("cell").nth(3)).toHaveText("200");
+  await expect(intent.getByRole("cell").nth(4)).toHaveText("—");
+
+  await page.getByRole("button", { name: "Start save" }).press("Enter");
+  await page.getByRole("button", { name: "Report success" }).press("Enter");
+  const finished = table.locator('[data-motion-source="css-animation"][data-motion-phase="completed"]');
+  await expect(finished).toContainText("elea-save-status-settle");
+  const times = await table.locator("tbody tr").evaluateAll(rows => rows.map(row => Number(row.lastElementChild?.textContent)));
+  expect(times).toEqual([...times].sort((a, b) => a - b));
+
+  await toggle.press("Enter");
+  await expect(table).toHaveCount(0);
+  await toggle.press("Enter");
+  await expect(table.getByRole("row")).toHaveCount(1);
 });
 
 test("the atlas names its five plates and describes every drawing", async ({ page }) => {

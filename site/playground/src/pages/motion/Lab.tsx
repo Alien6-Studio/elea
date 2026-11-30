@@ -104,8 +104,10 @@ export function Lab({ reduced }: Readonly<{ reduced: boolean }>) {
   const reset = () => { setMoves([]); setClock(0); setPlaying(false); };
 
   const curveProfile = useMemo(() => profileOf(cubicBezier(...bezier), 400), [bezier]);
-  const spring = springProfile(springOf(models[1] as Extract<Model, { kind: "spring" }>));
-  const settled = settlingTime(springOf(models[1] as Extract<Model, { kind: "spring" }>), 0.02);
+  const { spring, settled } = useMemo(() => {
+    const parameters = springOf(models[1] as Extract<Model, { kind: "spring" }>);
+    return { spring: springProfile(parameters), settled: settlingTime(parameters, 0.02) };
+  }, [models]);
   const jumps = models.map((model, index) => velocityJump(model, segments[index] ?? []));
   const setPoint = (index: number, value: number) => { setPreset("custom"); setBezier(current => current.map((entry, at) => at === index ? value : entry) as unknown as Bezier); };
   const pickPreset = (value: string | undefined) => { const next = value ?? "standard"; setPreset(next); const known = BEZIERS[next]; if (known) setBezier(known); };

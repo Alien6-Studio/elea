@@ -8,6 +8,8 @@
 .mot-changes__order li { padding: .375rem .5rem; border-radius: var(--elea-radius-sm); background: var(--elea-color-surface-default); }
 .mot-changes__examples[data-animated="false"] .elea-save-status__spinner,
 .mot-changes__examples[data-animated="false"] .elea-save-status__icon { animation: none; }
+.mot-capture { margin-block-start: var(--elea-space-6); }
+.mot-capture > .elea-table { margin-block-start: var(--elea-space-4); }
 
 .mot-key { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: var(--elea-font-size-sm); }
 .mot-frame { fill: currentColor; stroke: none; }

@@ -7,6 +7,7 @@
 - Every component guide includes a loading example. The gallery can preview all of them at once.
 - The UI package adds `/experiments` for typed design variants, stable server-to-client assignments and optional Observe context. `/experiments/code-signal` connects a server to Code Signal. Other providers can use the same resolver contract.
 - The Visual Hierarchy study, atlas and laboratory compare type scale, alignment, occupied space and local contrast on synthetic compositions. The laboratory uses the UI package's experiment API.
+- The Motion and time laboratory can record the reorder and save examples with Observe Motion in a bounded in-memory log.
 
 ## 0.1.6 - 2026-11-30
 

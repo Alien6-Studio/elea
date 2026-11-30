@@ -1,5 +1,7 @@
 import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, Dialog, RadioGroup, SaveStatus } from "@alien6-studio/elea-ui";
-import { useLayoutEffect, useRef, useState } from "react";
+import type { MotionLog } from "@alien6-studio/observe/motion";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { MotionCapture, reorderDuration, useMotionCapture, watchReorder, writeReorder } from "./MotionCapture.js";
 
 const presentations = [
   { value: "instant", label: "Instant" },
@@ -9,7 +11,7 @@ const publications = ["Field Notes", "Coastal Atlas", "The Night Shift"];
 const reverseOrder = [...publications].reverse();
 const saveMessages = { idle: "Draft", saving: "Saving…", saved: "Publication saved" } as const;
 
-function PublicationOrder({ animated }: Readonly<{ animated: boolean }>) {
+function PublicationOrder({ animated, log }: Readonly<{ animated: boolean; log: RefObject<MotionLog | null> }>) {
   const [reversed, setReversed] = useState(false);
   const list = useRef<HTMLOListElement>(null);
   const previousPositions = useRef<Map<Element, number> | null>(null);
@@ -25,13 +27,20 @@ function PublicationOrder({ animated }: Readonly<{ animated: boolean }>) {
       const top = row.getBoundingClientRect().top;
       return { row, distance: (previous.get(row) ?? top) - top };
     });
-    const animations = moves.filter(({ distance }) => distance !== 0).map(({ row, distance }) =>
-      row.animate([{ transform: `translateY(${distance}px)` }, { transform: "none" }], { duration: 200, easing }),
-    );
-    return () => animations.forEach(animation => animation.cancel());
-  }, [animated, reversed]);
+    const animations = moves.filter(({ distance }) => distance !== 0).map(({ row, distance }) => {
+      const animation = row.animate([{ transform: `translateY(${distance}px)` }, { transform: "none" }], { duration: reorderDuration, easing });
+      const current = log.current;
+      const stop = current && row.hasAttribute("data-motion-probe") ? watchReorder(current, animation) : undefined;
+      return { animation, stop };
+    });
+    return () => animations.forEach(({ animation, stop }) => {
+      stop?.(previousPositions.current !== null);
+      animation.cancel();
+    });
+  }, [animated, log, reversed]);
 
   function reverse() {
+    writeReorder(log.current, "intent", "model", animated ? reorderDuration : 0, null);
     if (animated && list.current) {
       // Include the current transforms so that a second command can reverse in flight.
       previousPositions.current = new Map(Array.from(list.current.children, row => [row, row.getBoundingClientRect().top]));
@@ -42,7 +51,9 @@ function PublicationOrder({ animated }: Readonly<{ animated: boolean }>) {
   return (
     <>
       <ol className="mot-changes__order" aria-label="Publication order" ref={list}>
-        {(reversed ? reverseOrder : publications).map(publication => <li key={publication}>{publication}</li>)}
+        {(reversed ? reverseOrder : publications).map(publication =>
+          <li key={publication} data-motion-probe={publication === publications[0] ? "" : undefined}>{publication}</li>,
+        )}
       </ol>
       <CardFooter><Button variant="outline" onClick={reverse}>Reverse order</Button></CardFooter>
     </>
@@ -54,6 +65,7 @@ export function StateChanges({ reduced }: Readonly<{ reduced: boolean }>) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [save, setSave] = useState<keyof typeof saveMessages>("idle");
   const animated = mode === "transition" && !reduced;
+  const capture = useMotionCapture();
 
   return (
     <section className="mot-changes" aria-labelledby="motion-state-changes">
@@ -75,14 +87,14 @@ export function StateChanges({ reduced }: Readonly<{ reduced: boolean }>) {
             <CardTitle>Reorder a list</CardTitle>
             <CardDescription>Follow a title as the order changes. Reverse again while the rows are moving.</CardDescription>
           </CardHeader>
-          <PublicationOrder animated={animated} />
+          <PublicationOrder animated={animated} log={capture.log} />
         </Card>
         <Card variant="subtle" className="elea-col-4 elea-col-md-8 elea-col-lg-4">
           <CardHeader>
             <CardTitle>Confirm a save</CardTitle>
             <CardDescription>Start a simulated save, then report success to confirm it.</CardDescription>
           </CardHeader>
-          <SaveStatus state={save}>{saveMessages[save]}</SaveStatus>
+          <SaveStatus ref={capture.status} state={save}>{saveMessages[save]}</SaveStatus>
           <CardFooter>
             <Button variant="outline" onClick={() => setSave(state => state === "saving" ? "saved" : "saving")}>
               {save === "saving" ? "Report success" : "Start save"}
@@ -90,6 +102,7 @@ export function StateChanges({ reduced }: Readonly<{ reduced: boolean }>) {
           </CardFooter>
         </Card>
       </div>
+      <MotionCapture active={capture.active} observations={capture.observations} toggle={capture.toggle} />
     </section>
   );
 }

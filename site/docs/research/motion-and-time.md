@@ -123,6 +123,22 @@ These checks establish what the interface does. Whether the moving row is
 easier to find or the save confirmation easier to notice remains an open
 question for these examples.
 
+### Reading the motion log
+
+Enable the laboratory's Observe Motion control to collect the reorder
+and save examples. Its grant keeps at most 24 catalogued records in
+memory and clears them when disabled. It holds no participant identifier.
+
+A model intent states the duration assigned by the example. For a reorder,
+the log treats the WAAPI ready promise as the start of playback and uses
+the finish event for completion. At interruption it reads the animation's
+current time. These markers describe the animation's playback timeline.
+The save indicator uses the browser's CSS animation events. Event delivery
+can differ across engines, especially when an animation's element is removed.
+The table gives clock time since the grant separately from animation time.
+A paused or scrubbed animation can advance through its timeline by a
+different amount than the clock advances.
+
 ## Model notes
 
 The following comparisons use normalised time and distance. The easing
