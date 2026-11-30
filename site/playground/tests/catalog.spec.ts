@@ -6,9 +6,9 @@ test("the catalogue combines category and search and recovers from an empty resu
   await page.goto(catalog);
   const main = page.getByRole("main");
   const results = main.getByRole("status").filter({ hasText: /component guide/ });
-  await expect(results).toHaveText("39 component guides");
+  await expect(results).toHaveText("40 component guides");
   await main.getByRole("button", { name: "Forms" }).click();
-  await expect(results).toHaveText("10 component guides");
+  await expect(results).toHaveText("11 component guides");
   const search = main.getByRole("searchbox", { name: "Search components" });
   await search.fill("radio");
   await expect(results).toHaveText("1 component guide");
@@ -18,7 +18,7 @@ test("the catalogue combines category and search and recovers from an empty resu
   await main.getByRole("button", { name: "Clear filters" }).press("Enter");
   await expect(search).toBeFocused();
   await expect(search).toHaveValue("");
-  await expect(results).toHaveText("39 component guides");
+  await expect(results).toHaveText("40 component guides");
 });
 
 test("the mobile catalogue opens the Carousel guide and its three layouts fit the screen", async ({ page }) => {
@@ -754,4 +754,13 @@ test("select filters read their label and value, and clear from the list", async
   await status.click();
   await page.getByRole("option", { name: "Draft" }).click();
   await expect(dark.getByRole("combobox", { name: "Status 3" })).toBeVisible();
+});
+
+test("a time field steps its minutes and keeps the date beside it as one value", async ({ page }) => {
+  await page.goto("/playground/#/ui/time-field");
+  const main = page.getByRole("main");
+  await main.getByRole("textbox", { name: "Minute" }).press("ArrowUp");
+  await expect(main.locator("output[aria-label=Appointment]")).toHaveText("2028-02-28T09:45");
+  await main.getByRole("combobox", { name: "AM or PM" }).selectOption("pm"); // 21:45 is past the 18:00 limit
+  await expect(main.locator("output[aria-label=Appointment]")).toHaveText("No appointment");
 });

@@ -1,6 +1,6 @@
 import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { brandPalettes } from "@alien6-studio/elea-tokens/brand";
-import { Accordion, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, ColorPicker, Combobox, DateField, MultiSelect, Card, CardHeader, CardImage, CardTitle, Checkbox, Field, Hero, Input, Pagination, Progress, RadioGroup, SaveStatus, SearchField, Select, Separator, Sidebar, Skeleton, Slider, Stepper, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, Toggle } from "@alien6-studio/elea-ui";
+import { Accordion, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, ColorPicker, Combobox, DateField, TimeField, MultiSelect, Card, CardHeader, CardImage, CardTitle, Checkbox, Field, Hero, Input, Pagination, Progress, RadioGroup, SaveStatus, SearchField, Select, Separator, Sidebar, Skeleton, Slider, Stepper, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, Toggle } from "@alien6-studio/elea-ui";
 import { NotFound } from "../components/NotFound.js";
 import { GuideRoute, sectionHref, sectionId, visitSection } from "../components/Demo.js";
 import { sitePath } from "../links.js";
@@ -19,6 +19,7 @@ import { ContentComparisonPage, SaveStatusPage } from "./RevisionGuides.js";
 import { BreadcrumbPage } from "./BreadcrumbGuide.js";
 import { DataTablePage } from "./DataTableGuide.js";
 import { DateFieldPage } from "./DateFieldGuide.js";
+import { TimeFieldPage } from "./TimeFieldGuide.js";
 import { ReaderFigures } from "../examples/data-table/ReaderFigures.js";
 import { MultiSelectPage } from "./MultiSelectGuide.js";
 import { HeroPage, NavbarPage, SidebarPage } from "./LayoutGuides.js";
@@ -71,6 +72,12 @@ const examples: Record<(typeof componentGuides)[number]["slug"], Presentation> =
     interaction: <>Tab between the date segments and the calendar button. The calendar supports arrow keys and returns focus when you choose a day.</>,
     preview: <DateField label="Publication date" value="2028-03-01" onChange={() => {}} locale="en-GB"
       labels={{ ...monthLabels, day: "Day", month: "Month", year: "Year", openCalendar: "Open calendar" }} />,
+  },
+  "time-field": {
+    page: TimeFieldPage,
+    interaction: <>Tab between hour, minute and period. <kbd>Arrow Up</kbd> and <kbd>Arrow Down</kbd> step the focused segment; typing two digits moves on to the next.</>,
+    preview: <TimeField label="Opens" value="09:30" onChange={() => {}} locale="en-US"
+      labels={{ hour: "Hour", minute: "Minute", period: "AM or PM", am: "AM", pm: "PM" }} />,
   },
   "multi-select": {
     page: MultiSelectPage,

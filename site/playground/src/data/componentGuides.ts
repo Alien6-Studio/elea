@@ -27,6 +27,8 @@ export const componentGuides = [
     summary: "Choose a date in a monthly calendar with optional booking limits." },
   { slug: "date-field", name: "DateField", category: "Forms",
     summary: "Type a date in local order or choose one from the calendar." },
+  { slug: "time-field", name: "TimeField", category: "Forms",
+    summary: "Type an hour and a minute in the clock of the locale." },
   { slug: "multi-select", name: "MultiSelect", category: "Forms",
     summary: "Search a collection and select several values as removable tags." },
   { slug: "combobox", name: "Combobox", category: "Forms",
