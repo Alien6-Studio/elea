@@ -791,8 +791,20 @@ Sorting and selection are held by the table from `defaultSort` and
 `defaultSelection`, or by the host through `sort` and `selection`. The
 host supplies every text through `labels`.
 
+Each group of `labels` beyond the basics switches a tool on: `search` adds a
+quick search (case and accent insensitive, over the shown columns), `filters`
+a panel of conditions per column (`contains`, `equals`, comparisons for
+`numeric` columns, `empty`), `columns` a list that hides columns, `density` a
+compact switch, and `pagination` page controls once `pageSize` is set
+(`pageSizes` lets the reader choose). Each has a held and a default form
+(`search`/`defaultSearch`, `filters`, `hidden`, `page`, `pageSize`). Any change
+of search, filters or sort returns to page 1. With `serverSide` the table
+shows the `rows` it is given, counts `rowCount` and leaves sorting, filtering
+and slicing to the host, which listens to the change callbacks.
+
 Each entry of `formats` adds an export button. A file holds the selected
-rows, or every row when none is selected, in the order shown.
+rows, or every filtered row when none is selected, in the order shown and
+without the hidden columns.
 `csvFormat({ delimiter, bom, escapeFormulas })` writes RFC 4180 CSV with a
 byte order mark. Text that starts with `=`, `+`, `-`, `@`, a tab or a
 carriage return gets a leading apostrophe, so a spreadsheet shows it

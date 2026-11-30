@@ -1,6 +1,14 @@
-/* DataTable: a toolbar over a Table; the leading cells of a row hold its controls */
+/* DataTable: tools and a toolbar over a Table, and a footer under it; the leading cells of a row hold its controls */
 .elea-data-table { display: grid; gap: var(--elea-space-2); min-inline-size: 0; font-family: var(--elea-font-family-sans); }
 .elea-data-table__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--elea-space-2) var(--elea-space-3); min-block-size: var(--elea-space-8); }
+.elea-data-table__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--elea-space-2); }
+.elea-data-table__search { flex: 1 1 12rem; max-inline-size: 20rem; }
+.elea-data-table__filters, .elea-data-table__columns { display: grid; gap: var(--elea-space-2); min-inline-size: min(17rem, calc(100vw - 6rem)); }
+.elea-data-table__filter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: var(--elea-space-2); }
+.elea-data-table__filter > .elea-ui-input { grid-column: 1 / -1; min-inline-size: 0; }
+.elea-data-table__filter > .elea-button { grid-column: 3; grid-row: 1; }
+.elea-data-table__filter-actions { display: flex; flex-wrap: wrap; gap: var(--elea-space-2); }
+.elea-data-table__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--elea-space-2) var(--elea-space-3); }
 .elea-data-table__status { margin: 0; color: var(--elea-color-text-muted); font-size: var(--elea-font-size-sm); font-variant-numeric: tabular-nums; }
 .elea-data-table__actions { display: flex; flex-wrap: wrap; gap: var(--elea-space-2); }
 .elea-data-table .elea-data-table__control { inline-size: 1%; padding-inline-end: 0; white-space: nowrap; }

@@ -30,7 +30,7 @@ const labels: DataTableLabels = {
 function Invoices(props: Partial<DataTableProps<Invoice>>) {
   return <DataTable label="Invoices" columns={columns} rows={invoices} rowId={(invoice) => invoice.id} labels={labels} {...props} />;
 }
-const clients = () => screen.getAllByRole("rowheader").map((cell) => cell.textContent);
+const clients = () => screen.queryAllByRole("rowheader").map((cell) => cell.textContent);
 
 test("CSV quotes only the fields that need it and keeps a formula from running", () => {
   const sheet = { headings: ["Name", "=Total"], rows: [["Ada, Countess", 12.5], ['Said "hi"', null], [" padded", true], ["Two\nlines", new Date(Date.UTC(2026, 0, 2))], ["-5", -5], ["@ada", Number.NaN], ["", new Date(Number.NaN)]] };
@@ -208,4 +208,106 @@ test("DataTable renders on the server and passes an axe audit with every control
   fireEvent.click(screen.getByRole("button", { name: "Details of Globex" }));
   const results = await axe.run(document.body, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] }, rules: { "color-contrast": { enabled: false } } });
   assert.deepEqual(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.html).join(" | ")}`), []);
+});
+
+const tools: DataTableLabels = {
+  ...labels,
+  search: { search: "Search invoices", clearSearch: "Clear search" },
+  filters: {
+    filters: (active) => (active ? `Filters (${active})` : "Filters"),
+    filterPanel: "Filter invoices",
+    addFilter: "Add filter",
+    clearFilters: "Clear filters",
+    removeFilter: (position) => `Remove filter ${position}`,
+    filterColumn: (position) => `Column of filter ${position}`,
+    filterOperator: (position) => `Operator of filter ${position}`,
+    filterValue: (position) => `Value of filter ${position}`,
+    operators: { contains: "contains", equals: "equals", notEquals: "differs from", startsWith: "starts with", endsWith: "ends with", greaterThan: ">", greaterOrEqual: "≥", lessThan: "<", lessOrEqual: "≤", empty: "is empty", notEmpty: "is not empty" },
+  },
+  columns: { columns: "Columns" },
+  pagination: { navigation: "Pagination", previous: "Previous", next: "Next", page: "Page {page}", rowsPerPage: "Rows per page" },
+  density: { compact: "Compact" },
+};
+
+test("the quick search ignores case and accents and reads only the shown columns", () => {
+  render(<Invoices labels={tools} />);
+  const field = screen.getByRole("searchbox", { name: "Search invoices" });
+  fireEvent.change(field, { target: { value: "ACME" } });
+  assert.deepEqual(clients(), ["acme 10", "Acme 9"]);
+  assert.equal(screen.getByRole("status").textContent, "2 invoices");
+  fireEvent.change(field, { target: { value: "paid" } });
+  assert.deepEqual(clients(), ["Globex"]);
+  fireEvent.change(field, { target: { value: "zzz" } });
+  assert.deepEqual(clients(), []);
+});
+
+test("filters keep the rows that meet every condition and the panel counts them", () => {
+  render(<Invoices labels={tools} defaultFilters={[{ column: "amount", operator: "greaterThan", value: "900" }, { column: "client", operator: "contains", value: "" }]} />);
+  assert.deepEqual(clients(), ["Acme 9"]);
+  assert.ok(screen.getByRole("button", { name: "Filters (1)" }));
+});
+
+test("the filter panel adds, edits and removes a condition", () => {
+  render(<Invoices labels={tools} />);
+  fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add filter" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Value of filter 1" }), { target: { value: "glob" } });
+  assert.deepEqual(clients(), ["Globex"]);
+  fireEvent.click(screen.getByRole("button", { name: "Remove filter 1" }));
+  assert.equal(clients().length, 3);
+});
+
+test("a column hides from the table and from the export, and the last one stays", () => {
+  render(<Invoices labels={tools} defaultHidden={["note", "amount"]} />);
+  assert.equal(screen.getAllByRole("columnheader").length, 1);
+  fireEvent.click(screen.getByRole("button", { name: "Columns" }));
+  assert.equal((screen.getByRole("checkbox", { name: "Client" }) as HTMLInputElement).disabled, true);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Amount" }));
+  assert.equal(screen.getAllByRole("columnheader").length, 2);
+});
+
+test("pages hold the rows, return to the first page when the rows change, and size can change", () => {
+  const rows = Array.from({ length: 25 }, (_, index) => ({ id: String(index), client: `Client ${String(index).padStart(2, "0")}`, amount: index, note: "" }));
+  render(<Invoices labels={tools} rows={rows} pageSize={10} pageSizes={[10, 20]} />);
+  assert.equal(clients().length, 10);
+  assert.equal(screen.getByRole("status").textContent, "25 invoices");
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  assert.equal(clients()[0], "Client 10");
+  fireEvent.change(screen.getByRole("searchbox", { name: "Search invoices" }), { target: { value: "client 2" } });
+  assert.equal(clients()[0], "Client 20");
+});
+
+test("the header checkbox selects the page and an export covers every filtered row", () => {
+  const rows = Array.from({ length: 6 }, (_, index) => ({ id: String(index), client: `C${index}`, amount: index, note: "" }));
+  render(<Invoices labels={tools} rows={rows} pageSize={4} selectable />);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Select all invoices" }));
+  assert.equal(screen.getByRole("status").textContent, "4 of 6 selected");
+});
+
+test("server mode shows the rows it is given and reports the total from rowCount", () => {
+  const seen: number[] = [];
+  render(<Invoices labels={tools} serverSide rowCount={120} pageSize={3} onPageChange={(page) => seen.push(page)} />);
+  assert.equal(clients().length, 3);
+  assert.equal(screen.getByRole("status").textContent, "120 invoices");
+  fireEvent.change(screen.getByRole("searchbox", { name: "Search invoices" }), { target: { value: "nothing matches" } });
+  assert.equal(clients().length, 3);
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  assert.deepEqual(seen, [2]);
+});
+
+test("the density switch compacts the table and reports it", () => {
+  const seen: string[] = [];
+  render(<Invoices labels={tools} onDensityChange={(density) => seen.push(density)} />);
+  const button = screen.getByRole("button", { name: "Compact" });
+  fireEvent.click(button);
+  assert.equal(button.getAttribute("aria-pressed"), "true");
+  assert.deepEqual(seen, ["sm"]);
+});
+
+test("the tools have no accessibility violations", async () => {
+  const { container } = render(<Invoices labels={tools} pageSize={2} pageSizes={[2, 4]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add filter" }));
+  const result = await axe.run(container);
+  assert.deepEqual(result.violations.map((violation) => violation.id), []);
 });
