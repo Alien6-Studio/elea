@@ -417,7 +417,7 @@ and the underlined label follows keyboard focus.
 Two props change the drawing and nothing else. `indicator="solid"` fills every marker:
 completed and current steps in the active colour, upcoming steps in
 `--elea-stepper-upcoming-surface`. `connector="dotted"` dots the line that leads to steps
-not yet completed. A step's `badgeTone` (`primary`, `success`, `info`, `warning`, `danger`)
+not yet completed and `connector="dashed"` dashes it, both sized by the connector thickness. A step's `badgeTone` (`primary`, `success`, `info`, `warning`, `danger`)
 colours its badge; keep the meaning in `badgeLabel`, since the colour is not announced.
 
 Render `<StepperSkeleton steps={3} orientation="vertical" />` while the steps load.
@@ -520,7 +520,7 @@ for text on the active fill and `--elea-stepper-track` for the upcoming line.
   alone, the accessible names staying. Give `href` the address of a page, as `page => string`, and
   the pages are links that work without a script; `onPageChange` is then optional and `render`
   hands the links to the host router, as with `Button`.
-- `Select` for a single choice or a checklist.
+- `Select` for a single choice or a checklist; give options a `group` to list them under headings.
 - `ColorPicker` pairs a native colour swatch with a hex input. Supply `value`, `onChange`,
   `label`, `hexLabel` and `invalidMessage`. The swatch applies immediately. Enter or blur applies
   a six-digit hex value (with or without `#`), and Escape cancels an edit. Both inputs support `disabled`.

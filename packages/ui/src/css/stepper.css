@@ -95,6 +95,9 @@
 .elea-stepper[data-connector="dotted"] .elea-stepper__step:not([data-state="done"])::after {
   background: radial-gradient(circle closest-side, var(--elea-stepper-track, var(--elea-color-border-strong)) 96%, transparent) 0 0 / calc(3 * var(--_elea-step-stroke)) var(--_elea-step-stroke) repeat-x;
 }
+.elea-stepper[data-connector="dashed"] .elea-stepper__step:not([data-state="done"])::after {
+  background: repeating-linear-gradient(to right, var(--elea-stepper-track, var(--elea-color-border-strong)) 0 calc(3 * var(--_elea-step-stroke)), transparent 0 calc(5 * var(--_elea-step-stroke)));
+}
 .elea-stepper__item:has(.elea-stepper__button:focus-visible) .elea-stepper__indicator::after {
   content: "";
   position: absolute;
@@ -149,6 +152,9 @@
   background-size: var(--_elea-step-stroke) calc(3 * var(--_elea-step-stroke));
   background-repeat: repeat-y;
 }
+.elea-stepper[data-orientation="vertical"][data-connector="dashed"] .elea-stepper__step:not([data-state="done"])::after {
+  background-image: repeating-linear-gradient(to bottom, var(--elea-stepper-track, var(--elea-color-border-strong)) 0 calc(3 * var(--_elea-step-stroke)), transparent 0 calc(5 * var(--_elea-step-stroke)));
+}
 .elea-stepper[data-orientation="vertical"] .elea-stepper__item { flex-direction: row; gap: var(--elea-space-3); }
 .elea-stepper[data-orientation="vertical"] .elea-stepper__body { align-content: center; min-block-size: var(--_elea-step-size); }
 .elea-stepper__panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--elea-density-action-gap, var(--elea-space-3)); }
@@ -156,7 +162,7 @@
 @media (forced-colors: active) {
   .elea-stepper__item:has(.elea-stepper__button:focus-visible) .elea-stepper__indicator::after { outline-color: Highlight; forced-color-adjust: none; }
   .elea-stepper__step:not(:last-child)::after { background-color: GrayText; forced-color-adjust: none; }
-  .elea-stepper[data-connector="dotted"] .elea-stepper__step:not([data-state="done"])::after { background-color: transparent; }
+  .elea-stepper:is([data-connector="dotted"], [data-connector="dashed"]) .elea-stepper__step:not([data-state="done"])::after { background-color: transparent; }
   .elea-stepper[data-indicator="solid"] .elea-stepper__step[data-state="done"] .elea-stepper__indicator { background: Highlight; border-color: Highlight; color: HighlightText; forced-color-adjust: none; }
   .elea-stepper__step[data-state="done"]::after { background-color: Highlight; }
   .elea-stepper__step[data-state="current"] .elea-stepper__indicator { background: Highlight; border-color: Highlight; outline-color: Highlight; color: HighlightText; forced-color-adjust: none; }

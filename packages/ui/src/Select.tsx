@@ -7,6 +7,8 @@ export interface SelectOption {
   value: string;
   label: ReactNode;
   disabled?: boolean | undefined;
+  /** Options with the same group are listed together under a heading. */
+  group?: string | undefined;
 }
 
 interface SelectBaseProps {
@@ -50,6 +52,14 @@ const valuesOf = (props: SelectProps): readonly string[] => {
   if (props.multiple) return props.value;
   return props.value === null ? [] : [props.value];
 };
+
+/** Lists the options of a group together, in the order the groups first appear; ungrouped ones form a run of their own. */
+function sections(options: readonly SelectOption[]) {
+  const groups = new Map<string | undefined, SelectOption[]>();
+  for (const option of options) groups.set(option.group, [...(groups.get(option.group) ?? []), option]);
+  let index = 0;
+  return Array.from(groups, ([group, members]) => ({ group, members: members.map((option) => ({ option, index: index++ })) }));
+}
 
 const firstEnabled = (options: readonly SelectOption[]) => options.findIndex((option) => !option.disabled);
 
@@ -131,6 +141,10 @@ function useListFit(open: boolean, disabled: boolean, setOpen: (open: boolean) =
 export function reveal(list: HTMLElement | null, index: number, items = list) {
   const option = items?.children[index] as HTMLElement | undefined;
   if (!list || !option) return;
+  scrollTo(list, option);
+}
+
+function scrollTo(list: HTMLElement, option: HTMLElement) {
   const top = option.offsetTop;
   if (top < list.scrollTop) list.scrollTop = top;
   else if (top + option.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + option.offsetHeight - list.clientHeight;
@@ -242,7 +256,9 @@ export function ChoiceRow({ id, label, disabled, active, selected, multiple, pre
  * and a checklist when `multiple`. Arrows move, Enter and Space pick, Escape closes, typing
  * jumps to the matching option; the trigger keeps the focus.
  */
-export function Select(props: Readonly<SelectProps>) {
+export function Select(given: Readonly<SelectProps>) {
+  const parts = sections(given.options);
+  const props = { ...given, options: parts.flatMap((part) => part.members.map((member) => member.option)) } as SelectProps;
   const { options, label, labelledBy, placeholder, size = "md", disabled = false, invalid = false, name, id: givenId, className, triggerProps } = props;
   const generated = useId();
   const id = givenId ?? generated;
@@ -255,7 +271,13 @@ export function Select(props: Readonly<SelectProps>) {
   const typed = useRef({ text: "", at: 0 });
 
   useListFit(open, disabled, setOpen, triggerRef, listRef);
-  useEffect(() => reveal(listRef.current, active), [open, active]);
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>(`[id="${id}-option-${active}"]`);
+    if (!list || !row) return;
+    const first = row.previousElementSibling?.classList.contains("elea-ui-select__heading");
+    scrollTo(list, first ? row.previousElementSibling as HTMLElement : row);
+  }, [open, active]);
 
   const openList = () => {
     if (disabled) return;
@@ -298,11 +320,19 @@ export function Select(props: Readonly<SelectProps>) {
       </button>
       {open && <ChoiceList id={listId} listRef={listRef} aria-label={label} aria-labelledby={labelledBy}
         multiple={props.multiple} className="elea-ui-select__list">
-        {options.map((option, index) => <ChoiceRow key={option.value} id={`${id}-option-${index}`}
-          active={index === active} selected={selectedValues.includes(option.value)} disabled={option.disabled}
-          multiple={props.multiple} onActivate={() => setActive(index)} onPick={() => pick(option)}>
-          {option.label}
-        </ChoiceRow>)}
+        {parts.map(({ group, members }) => {
+          const rows = members.map(({ option, index }) => <ChoiceRow key={option.value} id={`${id}-option-${index}`}
+            active={index === active} selected={selectedValues.includes(option.value)} disabled={option.disabled}
+            multiple={props.multiple} onActivate={() => setActive(index)} onPick={() => pick(option)}>
+            {option.label}
+          </ChoiceRow>);
+          if (group === undefined) return rows;
+          const headingId = `${id}-group-${members[0]?.index}`;
+          return <div key={headingId} role="group" aria-labelledby={headingId}>
+            <div id={headingId} className="elea-ui-select__heading">{group}</div>
+            {rows}
+          </div>;
+        })}
       </ChoiceList>}
       {name && selectedValues.map((value) => <input key={value} type="hidden" name={name} value={value} disabled={disabled} />)}
     </div>

@@ -39,8 +39,8 @@ export interface StepperProps extends StepperNavigationProps, Omit<StepperRootAt
   linear?: boolean | undefined;
   /** `solid` fills the marker of every step, where `outline` fills the current one only. */
   indicator?: "outline" | "solid" | undefined;
-  /** `dotted` draws the segments that lead to upcoming steps as dots. */
-  connector?: "solid" | "dotted" | undefined;
+  /** `dotted` and `dashed` draw the segments that lead to upcoming steps as dots or dashes, sized by the connector thickness. */
+  connector?: "solid" | "dotted" | "dashed" | undefined;
 }
 
 function currentIndex(steps: readonly StepperStep[], current: string | number) {

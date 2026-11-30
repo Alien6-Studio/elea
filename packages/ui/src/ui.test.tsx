@@ -873,6 +873,29 @@ test("Select picks with the mouse and the keyboard, jumps by typing, and lists a
   assert.deepEqual((await axe.run(multi)).violations, []);
 });
 
+test("Select lists grouped options under headings the arrow keys skip and a screen reader announces as groups", async () => {
+  const picked: string[] = [];
+  const options = [
+    { value: "text", label: "Text", group: "Basic" }, { value: "plan", label: "Plan" },
+    { value: "date", label: "Date", group: "Time" }, { value: "num", label: "Number", group: "Basic" },
+  ];
+  const { container } = render(<Select label="Type" value={null} onChange={(value) => picked.push(value)} options={options} placeholder="Pick" />);
+  const trigger = screen.getByRole("combobox", { name: "Type" });
+  fireEvent.click(trigger);
+  const groups = screen.getAllByRole("group");
+  assert.deepEqual(groups.map((group) => group.getAttribute("aria-labelledby") && group.querySelector(".elea-ui-select__heading")?.textContent), ["Basic", "Time"]);
+  assert.deepEqual(within(groups[0]!).getAllByRole("option").map((option) => option.textContent), ["Text", "Number"]);
+  assert.equal(within(screen.getByRole("listbox")).getAllByRole("option").length, 4);
+  // The arrows move over options only, in the order shown
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  assert.equal(trigger.getAttribute("aria-activedescendant"), screen.getByRole("option", { name: "Number" }).id);
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  assert.equal(trigger.getAttribute("aria-activedescendant"), screen.getByRole("option", { name: "Plan" }).id);
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  assert.deepEqual(picked, ["plan"]);
+  assert.equal(((await axe.run(container)).violations).length, 0);
+});
+
 test("Select keeps focus on its trigger: Tab closes, ArrowUp wraps to the last choice, typing moves while open, and a closed multiple ignores letters", () => {
   const picked: string[] = [];
   const options = [{ value: "fr", label: "Français" }, { value: "en", label: "English" }, { value: "es", label: "Español" }];

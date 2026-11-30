@@ -67,3 +67,10 @@
 .elea-ui-select__check { display: inline-flex; align-items: center; justify-content: center; width: 1rem; height: 1rem; border: 1px solid var(--elea-color-border-strong); border-radius: var(--elea-radius-sm); background: var(--elea-color-surface-default); color: var(--elea-color-action-primary-text); font-size: 0.75rem; }
 .elea-ui-select__check--on { border-radius: var(--elea-shape-indicator, var(--elea-radius-sm)); background: var(--elea-color-action-primary); border-color: var(--elea-color-action-primary); }
 .elea-ui-select__check > *, .elea-ui-select__mark { animation: elea-pop var(--elea-motion-duration-base) var(--elea-motion-bounce, var(--elea-motion-easing-standard)); }
+.elea-ui-select__heading {
+  padding: var(--elea-density-action-gap, var(--elea-space-2)) var(--elea-space-3) var(--elea-space-1);
+  font-size: var(--elea-font-size-xs);
+  font-weight: var(--elea-font-weight-semibold);
+  color: var(--elea-color-text-muted);
+}
+.elea-ui-select__list [role="group"] + [role="group"], .elea-ui-select__list [role="option"] + [role="group"] { margin-block-start: var(--elea-space-1); }

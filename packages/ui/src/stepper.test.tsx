@@ -139,6 +139,8 @@ test("drawing options mark the navigation and a badge takes a tone without chang
   assert.deepEqual([nav.dataset.indicator, nav.dataset.connector], ["solid", "dotted"]);
   assert.deepEqual(Array.from(nav.querySelectorAll<HTMLElement>(".elea-stepper__badge"), badge => badge.dataset.tone), ["danger", undefined]);
   assert.ok(within(nav).getByRole("button", { name: "Details", description: "3 points to fix" }));
+  rerender(<Stepper label="Form" steps={toned} current="a" onSelect={() => {}} connector="dashed" />);
+  assert.equal(nav.dataset.connector, "dashed");
   rerender(<Stepper label="Form" steps={toned} current="a" onSelect={() => {}} />);
   assert.deepEqual([nav.dataset.indicator, nav.dataset.connector], [undefined, undefined]);
   const shared = { label: "Form", steps: toned, current: "a", onSelect: () => {}, indicator: "solid", connector: "dotted" } as const;
