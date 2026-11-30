@@ -120,8 +120,12 @@ is the time run since the effective start, in whole milliseconds, up to 60 s.
 The DOM collector reads the transition and animation events of the browser. It
 adds listeners only while attached and reads no style. Chromium and WebKit
 report a cancelled transition and the one that replaces it at the same instant,
-the cancellation first, which is how it tells an interruption from a
-cancellation, at the next frame. Firefox is not checked yet. The browser names
+the cancellation first. Gecko reports the replacement first, as a [CSS working
+group issue](https://github.com/w3c/csswg-drafts/issues/11064) records, so the
+collector accepts both orders and decides at the next frame: a cancellation with
+a replacement in the same frame is an interruption, and one without is a
+cancellation. Gecko is covered by a unit test of that order, not yet by a run
+in Firefox. The browser names
 the physical property (`width` for `inline-size`), so the catalog does too.
 The `intent` phase is the host's to report with `log.record`: the browser knows
 nothing of why a movement ran, and the collector gives each binding one intent.

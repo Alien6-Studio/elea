@@ -43,6 +43,8 @@ export function createMotionCollector(bindings: readonly MotionBinding[], contex
       const stops = bindings.map(({ element, target, intent }) => {
         const running = new WeakMap<Element, Map<string, Run>>();
         const stopped = new WeakMap<Element, Map<string, Run>>();
+        // The run a new transition replaced, kept for the frame in which the browser reports the cancellation after it.
+        const replaced = new WeakMap<Element, Map<string, Run | undefined>>();
         const table = (map: WeakMap<Element, Map<string, Run>>, from: Element) => {
           const found = map.get(from) ?? new Map<string, Run>();
           map.set(from, found);
@@ -60,11 +62,16 @@ export function createMotionCollector(bindings: readonly MotionBinding[], contex
           const key = `${source}:${name}`;
           const current = table(running, from);
           const held = table(stopped, from);
+          const fresh = replaced.get(from) ?? new Map<string, Run | undefined>();
+          replaced.set(from, fresh);
           if (step === "run") {
             const previous = held.get(key);
             if (previous) {
               held.delete(key);
               emit("interrupted", source, name, previous.plannedMs, previous.elapsedMs ?? 0);
+            } else {
+              fresh.set(key, current.get(key));
+              later(() => { fresh.delete(key); });
             }
           } else if (step === "start") {
             const plannedMs = plannedOf(from, name);
@@ -74,6 +81,11 @@ export function createMotionCollector(bindings: readonly MotionBinding[], contex
             const plannedMs = current.get(key)?.plannedMs ?? null;
             current.delete(key);
             emit("completed", source, name, plannedMs, ms(elapsed));
+          } else if (fresh.has(key)) {
+            // Gecko reports the new transition before the cancellation of the one it replaced.
+            const before = fresh.get(key);
+            fresh.delete(key);
+            emit("interrupted", source, name, before?.plannedMs ?? null, ms(elapsed));
           } else {
             const run: Run = { plannedMs: current.get(key)?.plannedMs ?? null, elapsedMs: ms(elapsed) };
             current.delete(key);

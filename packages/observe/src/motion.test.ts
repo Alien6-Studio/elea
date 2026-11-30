@@ -91,6 +91,14 @@ test("the DOM collector tells a completed, an interrupted and a cancelled transi
     ]);
     assert.ok(log.snapshot().every(({ event }) => event.motion.source === "css-transition" && event.motion.intent === "open"));
 
+    // The order of Gecko: the new transition is reported before the cancellation of the one it replaces.
+    const before = log.snapshot().length;
+    fire("transitionrun", inner, "block-size");
+    fire("transitionstart", inner, "block-size");
+    fire("transitioncancel", inner, "block-size", 0.12);
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.deepEqual(log.snapshot().slice(before).map(({ event: { phase, motion } }) => [phase, motion.elapsedMs]), [["started", 0], ["interrupted", 120]]);
+
     log.setGrant(null);
     fire("transitionstart", inner, "block-size");
     assert.equal(log.snapshot().length, 0, "detached after the grant is withdrawn");
