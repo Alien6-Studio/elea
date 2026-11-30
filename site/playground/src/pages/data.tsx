@@ -182,7 +182,8 @@ export function AccordionPage() {
       <Demo title="Several sections, contained" description="With multiple, sections open independently. A controlled accordion reports the open sections." code={publicationSettings}>
         <div className="catalog-stack catalog-fill">
           <Accordion variant="contained" multiple value={open} onChange={setOpen} headingLevel="h3" items={[
-            { value: "members", label: "Members", panel: "Five people write for this publication. Invite more from the team page." },
+            { value: "members", label: "Members", panel: "Five people write for this publication. Invite more from the team page.",
+              actions: <Button size="sm" variant="ghost">Invite</Button> },
             { value: "billing", label: "Billing", panel: "The plan renews on the first of each month." },
             { value: "archive", label: "Archive", panel: "Nothing is archived.", disabled: true },
           ]} />
@@ -191,7 +192,7 @@ export function AccordionPage() {
       </Demo>
       <h2>Props</h2>
       <PropsTable rows={[
-        { name: "items", type: "AccordionItem[]", description: "Sections with a unique value, a label, a panel and an optional disabled flag." },
+        { name: "items", type: "AccordionItem[]", description: "Sections with a unique value, a label, a panel and an optional disabled flag, and optional actions drawn beside the heading, outside its button." },
         { name: "value, defaultValue", type: "string[]", description: "The open sections, controlled or as a starting point." },
         { name: "onChange", type: "(value: string[]) => void", description: "Called with the open sections after each change." },
         { name: "multiple", type: "boolean", defaultValue: "false", description: "Lets several sections stay open at once." },

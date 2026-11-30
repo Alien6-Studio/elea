@@ -466,7 +466,7 @@ export function PaginationPage() {
       <PropsTable rows={[
         { name: "page, pageCount", type: "number", description: "Current page, starting at one, and the total number of pages." },
         { name: "onPageChange", type: "(page: number) => void", description: "Update the page and its results." },
-        { name: "labels", type: "PaginationLabels", description: "Names for navigation and buttons, plus an optional summary template." },
+        { name: "labels", type: "PaginationLabels", description: "Names for navigation and buttons, plus an optional summary template. With showLabels, previous and next are the visible words; previousName and nextName give the buttons a fuller accessible name and default to them." },
         { name: "totalItems, pageSize", type: "number", description: "Use these to calculate the visible range in the summary." },
         { name: "window", type: "number", defaultValue: "5", description: "Size of the page window around the current page." },
         { name: "showLabels", type: "boolean", defaultValue: "false", description: "Show labels.previous and labels.next as text beside the arrows. The navigation then measures its own width, so give it a container to fill." },

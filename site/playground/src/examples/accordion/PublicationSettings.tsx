@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Accordion } from "@alien6-studio/elea-ui";
+import { Accordion, Button } from "@alien6-studio/elea-ui";
 
 const sections = [
   {
     value: "members",
     label: "Members",
     panel: "Five people write for this publication.",
+    actions: <Button size="sm" variant="ghost">Invite</Button>,
   },
   {
     value: "billing",
