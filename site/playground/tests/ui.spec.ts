@@ -18,7 +18,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     await page.goto("/playground/#/ui/badge");
     await expect(page.getByRole("heading", { name: "Badge", exact: true })).toBeVisible();
-    const badges = page.locator(".elea-badge");
+    const badges = page.locator(".demo__stage .elea-badge");
     await expect(badges).toHaveCount(7);
     for (const badge of await badges.all()) {
       expect(await textContrast(badge), await badge.innerText()).toBeGreaterThanOrEqual(4.5);
