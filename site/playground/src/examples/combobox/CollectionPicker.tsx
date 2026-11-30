@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Combobox, Field } from "@alien6-studio/elea-ui";
 

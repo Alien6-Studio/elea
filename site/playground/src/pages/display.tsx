@@ -93,8 +93,17 @@ export function CardPage({ brand }: Readonly<{ brand?: BrandTheme }>) {
     <>
       <h1>Card</h1>
       <p className="lead">Group related content on one surface. Use an image, a heading and a footer action when they help someone decide what to open.</p>
-      <Demo title="Editorial card" description={<>A vertical card fits a grid of stories. A horizontal card places the image beside the text and stacks on narrow screens. Both put the status and title in <code>CardHeader</code>, the image in <code>CardContent</code> and the action in <code>CardFooter</code>.</>} code={editorialCard}>
-        <EditorialCard imageSrc={glacierImage.data.file.url} notebookHref={brandRoute("playground", brand)} />
+      <Demo title="Editorial card" description={<>Compose <code>CardHeader</code>, <code>CardImage</code> and <code>CardFooter</code>. Use the ELEA grid to place the image beside the title on wide screens and below it on narrow screens.</>} code={editorialCard}>
+        <div className="catalog-editorial-cards">
+          <div className="catalog-editorial-cards__layouts">
+            {(["Vertical", "Horizontal"] as const).map(layout => (
+              <figure key={layout}>
+                <figcaption>{layout}</figcaption>
+                <EditorialCard imageSrc={glacierImage.data.file.url} notebookHref={brandRoute("playground", brand)} horizontal={layout === "Horizontal"} />
+              </figure>
+            ))}
+          </div>
+        </div>
       </Demo>
       <Demo title="Variants" description="An outline for lists, an elevation for content that floats, a subtle fill for secondary information." code={cardVariants}>
         <div className="catalog-cards">
@@ -279,7 +288,7 @@ export function SkeletonPage() {
         </div>
       </Demo>
       <h2>The rule</h2>
-      <p>Components ship their skeleton, pages compose them. A companion is built from the markup of its component, so the two cannot drift apart; a page lays the companions out the way it lays out the loaded components. The library holds no page-level skeleton: the shape of a page belongs to the application.</p>
+      <p>Use a dedicated companion when its dimensions match the loaded component. Compose the other loading states with <code>Skeleton</code>, and mark the region that loads with <code>SkeletonRegion</code>. Every component guide includes a loading example.</p>
       <h2>Props</h2>
       <PropsTable rows={[
         { name: "variant", type: '"text" | "rect" | "circle"', defaultValue: '"text"', description: "Text follows the surrounding type size, rect holds a block, circle an avatar." },
@@ -299,6 +308,7 @@ export function SkeletonPage() {
         { name: "FieldSkeleton", type: "size, help", description: "A label, an input and, with help, a line of help." },
         { name: "CardSkeleton", type: "variant, padding, media, title, description, lines, footer", description: "A card with the parts asked for; media and footer take other skeletons." },
         { name: "TableSkeleton", type: "rows, columns, header, density, striped", description: "A table of rows by columns, with a header by default." },
+        { name: "StepperSkeleton", type: "steps, orientation", description: "The layout of the steps before a workflow is available." },
       ]} />
       <h3>SkeletonRegion</h3>
       <PropsTable rows={[

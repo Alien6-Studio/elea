@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Checkbox, ConfirmPopover, Field, Input, Popover, Sheet, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Textarea, type ConfirmTone, type PopoverAnchor, type SheetProps } from "@alien6-studio/elea-ui";
+import { Button, Checkbox, ConfirmPopover, Field, Input, Popover, Sheet, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Textarea, type ConfirmTone, type SheetProps } from "@alien6-studio/elea-ui";
 import { Demo, PropsTable } from "../components/Demo.js";
 import inviteReader from "../examples/popover/InviteReader.tsx?raw";
 import readingDetails from "../examples/popover/ReadingDetails.tsx?raw";
@@ -10,6 +10,7 @@ import approveArticle from "../examples/popover/ApproveArticle.tsx?raw";
 import rejectArticle from "../examples/popover/RejectArticle.tsx?raw";
 import refuseRequest from "../examples/popover/RefuseRequest.tsx?raw";
 import clickPosition from "../examples/popover/ClickPosition.tsx?raw";
+import { ClickPosition } from "../examples/popover/ClickPosition.js";
 import articleDetails from "../examples/sheet/ArticleDetails.tsx?raw";
 import revisions from "../examples/sheet/Revisions.tsx?raw";
 
@@ -34,7 +35,6 @@ export function PopoverPage() {
     setDeleting(false);
     setRow(null);
   }
-  const [point, setPoint] = useState<PopoverAnchor | null>(null);
   const [asked, setAsked] = useState<{ tone: ConfirmTone; title: string; action: string; anchor: HTMLElement } | null>(null);
   const [answer, setAnswer] = useState("nothing yet");
   const [rejecting, setRejecting] = useState<HTMLElement | null>(null);
@@ -139,8 +139,7 @@ export function PopoverPage() {
           onCancel={() => setRefusing(null)} />
       </Demo>
       <Demo title="Virtual anchor" description="A host that only kept the coordinates of a click passes an object with getBoundingClientRect. Focus is not returned to it: there is no element to return to." code={clickPosition}>
-        <button type="button" className="catalog-popover-zone" onClick={(event) => { const { clientX: x, clientY: y } = event; setPoint({ getBoundingClientRect: () => new DOMRect(x, y, 0, 0) }); }}>Click anywhere in this area</button>
-        <Popover label="Position" anchor={point} open={point !== null} onOpenChange={() => setPoint(null)}>Opened where you clicked.</Popover>
+        <ClickPosition />
       </Demo>
       <h2>Props</h2>
       <p>A popover is anchored either to the <code>trigger</code> it renders, or to an <code>anchor</code> the host hands it together with <code>open</code>.</p>

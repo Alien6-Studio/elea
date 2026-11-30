@@ -83,39 +83,6 @@ export function HarbourHero() {
   );
 }`;
 
-export const atlasHero = `"use client";
-
-import { useId, useState } from "react";
-import { Button, Hero } from "@alien6-studio/elea-ui";
-import { PaletteList } from "./PaletteList";
-
-export function AtlasHero() {
-  const [open, setOpen] = useState(false);
-  const palettes = useId();
-
-  return (
-    <Hero
-      heading="The colour atlas"
-      description={
-        <>
-          Three palettes drawn from painting and photography.
-          <PaletteList id={palettes} hidden={!open} />
-        </>
-      }
-      actions={
-        <Button
-          variant="outline"
-          aria-expanded={open}
-          aria-controls={palettes}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? "Close the palettes" : "Explore the palettes"}
-        </Button>
-      }
-    />
-  );
-}`;
-
 export const handbookNavbar = `import { Button, Navbar, type NavigationItem } from "@alien6-studio/elea-ui";
 
 const items: NavigationItem[] = [
@@ -232,10 +199,11 @@ export function HandbookSidebar({ current }: { current: string }) {
 export const navigationDrawer = `"use client";
 
 import { useState } from "react";
-import { Button, Sheet } from "@alien6-studio/elea-ui";
-import { HandbookSidebar } from "./HandbookSidebar";
+import { Button, Sheet, Sidebar } from "@alien6-studio/elea-ui";
+import type { SidebarProps } from "@alien6-studio/elea-ui";
 
-export function NavigationDrawer({ current }: { current: string }) {
+export function NavigationDrawer({ groups, current, render }:
+  Pick<SidebarProps, "groups" | "current" | "render">) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -256,7 +224,8 @@ export function NavigationDrawer({ current }: { current: string }) {
         title="Handbook contents"
         closeLabel="Close contents"
       >
-        <HandbookSidebar current={current} />
+        <Sidebar label="Library sections" groups={groups}
+          current={current} render={render} />
       </Sheet>
     </>
   );

@@ -1,6 +1,6 @@
 import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { brandPalettes } from "@alien6-studio/elea-tokens/brand";
-import { Accordion, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, ColorPicker, Combobox, DateField, TimeField, MultiSelect, Card, CardHeader, CardImage, CardTitle, Checkbox, Field, Hero, Input, Pagination, Progress, RadioGroup, SaveStatus, SearchField, Select, Separator, Sidebar, Skeleton, Slider, Stepper, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, Toggle } from "@alien6-studio/elea-ui";
+import { Accordion, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, CodeBlock, ColorPicker, Combobox, DateField, TimeField, MultiSelect, Card, CardHeader, CardImage, CardTitle, Checkbox, Field, Hero, Input, Pagination, Progress, RadioGroup, SaveStatus, SearchField, Select, Separator, Sidebar, Skeleton, Slider, Stepper, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, Toggle } from "@alien6-studio/elea-ui";
 import { NotFound } from "../components/NotFound.js";
 import { GuideRoute, sectionHref, sectionId, visitSection } from "../components/Demo.js";
 import { sitePath } from "../links.js";
@@ -19,16 +19,20 @@ import { ContentComparisonPage, SaveStatusPage } from "./RevisionGuides.js";
 import { BreadcrumbPage } from "./BreadcrumbGuide.js";
 import { DataTablePage } from "./DataTableGuide.js";
 import { DateFieldPage } from "./DateFieldGuide.js";
+import { BannerPage } from "./BannerGuide.js";
+import { CodeBlockPage } from "./CodeBlockGuide.js";
+import { AnnouncementBanner } from "../examples/banner/AnnouncementBanner.js";
 import { TimeFieldPage } from "./TimeFieldGuide.js";
 import { ReaderFigures } from "../examples/data-table/ReaderFigures.js";
 import { MultiSelectPage } from "./MultiSelectGuide.js";
 import { HeroPage, NavbarPage, SidebarPage } from "./LayoutGuides.js";
+import { LoadingGuide, LoadingPreview } from "./LoadingGuide.js";
 import { NotebookHero } from "./layout/NotebookHero.js";
 import { HandbookCollection } from "./layout/LibraryNavbar.js";
 import { colourPlates } from "../data/colourPlates.js";
 import { HandbookLayout } from "./layout/LibrarySidebar.js";
 import { reviewSteps } from "../examples/stepper/ReviewSteps.js";
-import { categories, componentGuides, type Category, type GuideSummary } from "../data/componentGuides.js";
+import { categories, componentGuides, type Category, type GuideSlug, type GuideSummary } from "../data/componentGuides.js";
 import "@alien6-studio/elea-content-viewer/styles.css";
 import "./catalog.css";
 
@@ -40,8 +44,8 @@ interface Presentation {
   preview: ReactNode;
 }
 
-type Entry = GuideSummary & Presentation;
-const examples: Record<(typeof componentGuides)[number]["slug"], Presentation> = {
+type Entry = GuideSummary & Presentation & { slug: GuideSlug };
+const examples: Record<GuideSlug, Presentation> = {
   "button": {
     page: ButtonsPage,
     interaction: <>Use <kbd>Enter</kbd> or <kbd>Space</kbd> on a button. A link styled as a button follows its destination with <kbd>Enter</kbd>. Give an icon-only action a descriptive label.</>,
@@ -144,6 +148,16 @@ const examples: Record<(typeof componentGuides)[number]["slug"], Presentation> =
     page: AlertPage,
     interaction: <>Warnings and errors use <code>role="alert"</code> and are announced at once; the other tones use <code>role="status"</code>. The close button is reached with <kbd>Tab</kbd> and carries the label you pass.</>,
     preview: <Alert role="note" tone="success" title="Article published">Visible to everyone.</Alert>,
+  },
+  "banner": {
+    page: BannerPage,
+    interaction: <>Reach the link or dismiss button with <kbd>Tab</kbd>. Static banners use a note so the message reads in page order.</>,
+    preview: <AnnouncementBanner href={`${sitePath}versions/`} />,
+  },
+  "code-block": {
+    page: CodeBlockPage,
+    interaction: <>Focus the code with <kbd>Tab</kbd> and scroll with the arrow keys. The copy button selects the source if clipboard access is unavailable.</>,
+    preview: <CodeBlock code={'<article>\n  <h1>Field notes</h1>\n</article>'} language="html" />,
   },
   "toast": {
     page: ToastPage,
@@ -285,6 +299,7 @@ function ExampleLinks({ brand }: Readonly<{ brand?: BrandTheme }>) {
 function Overview({ brand, motionSwitch }: Readonly<{ brand?: BrandTheme; motionSwitch: ReactNode }>) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "All">("All");
+  const [loading, setLoading] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const terms = query.trim().toLowerCase().split(/\s+/u);
   const filtered = entries.filter((entry) => {
@@ -313,12 +328,15 @@ function Overview({ brand, motionSwitch }: Readonly<{ brand?: BrandTheme; motion
             <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}
         </div>
         {motionSwitch}
+        <Toggle label="Show loading states" checked={loading} onCheckedChange={setLoading} />
       </div>
       <p className="catalog-results" role="status">{filtered.length} component {filtered.length === 1 ? "guide" : "guides"}</p>
       {filtered.length > 0 ? <div className="grid gallery">
         {filtered.map((entry) =>
           <article className="col-md-4 gallery__card" key={entry.slug}>
-            <div className="gallery__preview" data-elea-theme={brand && "brand"} inert>{entry.preview}</div>
+            <div className="gallery__preview" data-elea-theme={brand && "brand"} inert>
+              {loading ? <LoadingPreview slug={entry.slug} /> : entry.preview}
+            </div>
             <div className="catalog-card__body">
               <span className="catalog-category">{entry.category}</span>
               <h2><a className="gallery__name" href={brandRoute(`ui/${entry.slug}`, brand)}>{entry.name}</a></h2>
@@ -343,11 +361,11 @@ function ComponentGuide({ entry, brand, motionSwitch, section }: Readonly<{ entr
   const [sections, setSections] = useState<{ id: string; label: string }[]>([]);
 
   useLayoutEffect(() => {
-    const headings = article.current?.querySelectorAll<HTMLElement>(".catalog-demos h2:not(.demo__stage h2), .catalog-interaction > h2");
+    const headings = article.current?.querySelectorAll<HTMLElement>(".catalog-demos h2:not(.demo__stage h2), .catalog-loading-guide > summary, .catalog-interaction > h2");
     setSections(Array.from(headings ?? [], heading => {
       const label = heading.textContent.trim();
       heading.id ||= sectionId(label);
-      heading.tabIndex = -1;
+      if (heading.tagName !== "SUMMARY") heading.tabIndex = -1;
       return { id: heading.id, label };
     }));
   }, [entry]);
@@ -397,6 +415,7 @@ function ComponentGuide({ entry, brand, motionSwitch, section }: Readonly<{ entr
           </nav>
         </details>
         <GuideRoute.Provider value={guide}><div className="catalog-demos" data-elea-theme={brand && "brand"}><Page brand={brand} /></div></GuideRoute.Provider>
+        <LoadingGuide slug={entry.slug} name={entry.name} themed={Boolean(brand)} />
         <section className="catalog-interaction"><h2>Keyboard and accessibility</h2><p>{entry.interaction}</p></section>
         {entry.workspace && (
           <a className="catalog-guide__example" href={brandRoute("playground", brand)}>

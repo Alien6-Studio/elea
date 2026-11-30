@@ -677,7 +677,7 @@ test("pasting rich HTML splits it into blocks", async ({ page }) => {
 
 test("HTML and Markdown outputs, and a Markdown import that replaces the document", async ({ page }) => {
   await page.getByRole("tab", { name: "HTML", exact: true }).click();
-  await expect(page.getByTestId("document-html")).toHaveClass("elea-code");
+  await expect(page.getByTestId("document-html")).toHaveClass(/\belea-code-block\b/);
   await expect(page.getByTestId("document-html")).toContainText('<h2 class="elea-heading elea-heading--2">Every block type</h2>');
   await page.getByRole("tab", { name: "Markdown", exact: true }).click();
   await expect(page.getByTestId("document-markdown")).toContainText("## Every block type");

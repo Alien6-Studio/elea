@@ -108,8 +108,9 @@
 .workspace-output .elea-tabs__panel { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(.65rem, 1.7vw, 1.25rem); }
 .workspace-output .elea-tabs__panel[hidden] { display: none; }
 .workspace-source { display: grid; gap: .65rem; justify-items: start; }
-.workspace-source .elea-code { width: 100%; font-size: var(--elea-font-size-xs); }
-.workspace-source .elea-code > code { white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.workspace-source .elea-code-block__panel { width: 100%; }
+.workspace-source .elea-code-block { font-size: var(--elea-font-size-xs); }
+.workspace-source .elea-code-block > code { white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
 .workspace :is(summary, pre, .workspace-theme):focus-visible { outline: 2px solid var(--elea-color-focus); outline-offset: 2px; }
 .picker { display: flex; flex-direction: column; }
 .picker button { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: var(--elea-space-3) var(--elea-space-4); border: 0; border-bottom: 1px solid var(--elea-color-border-default); background: transparent; color: inherit; font: inherit; cursor: pointer; }

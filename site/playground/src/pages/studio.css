@@ -46,7 +46,8 @@
 .studio-export p { max-width: 34ch; margin: .8rem 0 0; font-size: .875rem; color: var(--elea-color-text-muted); }
 .studio-source { margin-top: 2rem; border-block: 1px solid var(--elea-color-border-default); }
 .studio-source summary { cursor: pointer; padding-block: 1rem; font-weight: 550; }
-.studio-source pre { margin-bottom: 1rem; max-height: 24rem; }
+.studio-source .elea-code-block__panel { margin-bottom: 1rem; }
+.studio-source pre { max-height: 24rem; }
 @media (max-width: 46rem) {
   .studio-view-switch { display: inline-flex; gap: .2rem; margin-block: .1rem .75rem; padding: .15rem; border: 1px solid var(--elea-color-border-default); border-radius: var(--elea-shape-control, var(--elea-radius-md)); }
   .studio-view-switch [aria-pressed="true"] { border-radius: var(--elea-control-radius, var(--elea-shape-indicator, var(--elea-radius-md))); color: var(--elea-color-text-link); background: var(--elea-color-surface-muted); }

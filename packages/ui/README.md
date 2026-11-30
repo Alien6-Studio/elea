@@ -785,6 +785,42 @@ renders host-selected records, and the record surface wraps preformatted
 text. Each forwards its ref and native attributes to its figure, list or
 preformatted element. Applications own the dataset, selection and consent.
 
+## Banners
+
+`Banner` presents a page announcement with an optional title, image and action.
+Pass `dismissLabel` for a close action. Set `restoreLabel` when readers should be
+able to bring the message back. `onDismiss` is called when it is hidden. Native
+attributes, `className`, styles and the forwarded ref target the outer `div`.
+
+```tsx
+import { Banner } from "@alien6-studio/elea-ui";
+
+<Banner tone="warning" title="Publishing pauses on Sunday"
+  dismissLabel="Hide maintenance notice">
+  Publishing resumes at 06:30 UTC.
+</Banner>;
+```
+
+The full UI stylesheet includes the component. For a partial integration,
+import `@alien6-studio/elea-ui/css/banner.css` with the tokens stylesheet.
+
+## Code blocks
+
+`CodeBlock` renders a string as literal, selectable source inside `pre` and
+`code`. Native attributes, `className`, styles and the forwarded ref target the
+focusable `pre`. Pass `language` for a language class, and `copyLabels` for a
+copy icon in the header with localised feedback. If the clipboard cannot be
+written, the icon selects the source for manual copying.
+
+```tsx
+import { CodeBlock } from "@alien6-studio/elea-ui";
+
+<CodeBlock code={source} language="tsx" aria-label="Example source" />;
+```
+
+The full UI stylesheet includes the component. You can also import
+`@alien6-studio/elea-ui/css/code-block.css` with the tokens stylesheet.
+
 ## Data tables
 
 Import `DataTable` from `@alien6-studio/elea-ui/data-table`. The normal UI

@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Button, Sheet, type SheetProps } from "@alien6-studio/elea-ui";
 

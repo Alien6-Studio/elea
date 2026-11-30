@@ -21,6 +21,10 @@ Use the UI and tokens packages at the same version. The UI bundle loads both sty
 
 For a checkout, [build the npm archives](https://github.com/Alien6-Studio/elea/blob/main/docs/release.md) with `npm run check -- --pack-destination artifacts`. Run `npm install` in your app with the paths to both the UI and tokens `.tgz` files.
 
+## Banners and source code
+
+The [Banner guide](/playground/#/ui/banner) shows how to use `Banner` for announcements, service notices and editorial invitations. Use [`CodeBlock`](/playground/#/ui/code-block) for literal source code with a focusable scroll area and optional copy controls.
+
 ## Theme
 
 Browse the [colour atlas](/colours/) to explore each theme’s photography and colour scales. The themes set the palette, typography, spacing and control shapes. Reading surfaces are white and light grey, with neutral greys in dark mode. Adjust the theme and download its CSS in [Theme Studio](/playground/#/theme).
@@ -53,6 +57,10 @@ See the [stylesheet reference](https://github.com/Alien6-Studio/elea/tree/main/p
 ## Motion
 
 Set `data-elea-motion="on"` on a container to enable expressive motion. It respects the visitor's reduced-motion setting. If you import individual sheets, add `@alien6-studio/elea-ui/css/motion.css`. Try the Expressive motion switch in the [gallery](/playground/#/ui).
+
+## Loading states
+
+Use **Show loading states** in the [component gallery](/playground/#/ui) to compare placeholders. Each guide includes the source for its loading example. Wrap the part that fetches data in [`SkeletonRegion`](/playground/#/ui/skeleton/a-region-that-loads) so assistive technology announces a single loading message.
 
 ## Footer
 

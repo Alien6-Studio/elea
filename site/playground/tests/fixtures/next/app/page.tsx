@@ -1,6 +1,9 @@
 import { createDocument, type EleaBlock } from "@alien6-studio/elea-content";
 import { ContentView } from "@alien6-studio/elea-content-viewer";
 import { Button, Hero, Input, Navbar, Sidebar, Tabs } from "@alien6-studio/elea-ui";
+import { MaintenanceBanner } from "../../../../src/examples/banner/MaintenanceBanner";
+import { EditorialCard } from "../../../../src/examples/card/EditorialCard";
+import { PublicationFilter } from "../../../../src/examples/multi-select/PublicationFilter";
 import { Editor } from "./Editor";
 
 const blocks: EleaBlock[] = [
@@ -62,6 +65,13 @@ export default function Page() {
             <Tabs label="View" presentation={index ? "segmented" : undefined} items={panels} />
           </section>)}
         </div>
+      </section>
+      <section aria-label="Component guide integrations">
+        <MaintenanceBanner />
+        <EditorialCard imageSrc="/images/glacier.webp" notebookHref="/notebook" />
+        <PublicationFilter publications={[
+          { id: "sentiers", title: "Les sentiers du large", region: "Bretagne" },
+        ]} />
       </section>
     </main>
   );

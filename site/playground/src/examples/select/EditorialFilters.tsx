@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { LabelsProvider, Select, en } from "@alien6-studio/elea-ui";
 

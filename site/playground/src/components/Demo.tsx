@@ -1,5 +1,6 @@
-import { createContext, useContext, useRef, useState, type ReactNode } from "react";
-import { Button } from "@alien6-studio/elea-ui";
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { CodeBlock } from "@alien6-studio/elea-ui";
+import exampleIcons from "../examples/icons.tsx?raw";
 
 /** The guide route includes the theme query when someone shares a custom profile. */
 export const GuideRoute = createContext("");
@@ -14,6 +15,7 @@ export function sectionHref(guide: string, id: string) {
 }
 
 export function visitSection(heading: HTMLElement) {
+  if (heading.tagName === "SUMMARY" && heading.parentElement instanceof HTMLDetailsElement) heading.parentElement.open = true;
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: "start" });
 }
@@ -26,32 +28,25 @@ export interface DemoProps {
   children: ReactNode;
   /** The code shown under the demo. */
   code: string;
+  /** Application files needed by the displayed snippet. */
+  files?: readonly { name: string; code: string; language?: string }[];
 }
 
+export const exampleCopyLabels = {
+  copy: "Copy code", copied: "Copied",
+  selected: "Code selected. Use your copy shortcut.",
+  failed: "Select the code and copy it manually.",
+};
+
 /** A live example with its source. */
-export function Demo({ title, id: givenId, description, children, code }: Readonly<DemoProps>) {
+export function Demo({ title, id: givenId, description, children, code, files = [] }: Readonly<DemoProps>) {
   const guide = useContext(GuideRoute);
   const id = givenId ?? (title && sectionId(title));
-  const source = code.trim();
-  const block = useRef<HTMLElement>(null);
-  const [message, setMessage] = useState("");
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(source);
-      setMessage("Copied");
-    } catch {
-      const selection = globalThis.getSelection();
-      if (selection && block.current) {
-        const range = document.createRange();
-        range.selectNodeContents(block.current);
-        selection.removeAllRanges();
-        selection.addRange(range);
-        setMessage("Code selected. Use your copy shortcut.");
-      } else {
-        setMessage("Select the code and copy it manually.");
-      }
-    }
-  }
+  const [sourceVersion, setSourceVersion] = useState(0);
+  const iconImport = 'from "../icons"';
+  const withIcons = code.includes(iconImport);
+  const source = withIcons ? code.replace(iconImport, 'from "./icons"') : code;
+  const sources = withIcons ? [...files, { name: "icons.tsx", code: exampleIcons, language: "tsx" }] : files;
   return (
     <section className="demo">
       {title && <h2 className="demo__title" id={id} tabIndex={-1}>
@@ -61,13 +56,19 @@ export function Demo({ title, id: givenId, description, children, code }: Readon
       </h2>}
       {description && <p className="demo__description">{description}</p>}
       <div className="demo__stage">{children}</div>
-      <details className="catalog-source" onToggle={() => setMessage("")}>
+      <details className="catalog-source" onToggle={event => {
+        if (!event.currentTarget.open) setSourceVersion(version => version + 1);
+      }}>
         <summary>View code</summary>
-        <div className="catalog-source__bar">
-          <span role="status">{message}</span>
-          <Button type="button" size="sm" variant="outline" onClick={copy}>Copy code</Button>
-        </div>
-        <pre className="demo__code" tabIndex={0} aria-label={`${title ?? "Example"} source`}><code ref={block}>{source}</code></pre>
+        <CodeBlock key={sourceVersion} code={source.trim()}
+          aria-label={`${title ?? "Example"} source`} copyLabels={exampleCopyLabels} />
+        {sources.map(file => (
+          <div className="catalog-source__file" key={`${sourceVersion}-${file.name}`}>
+            <h3>{file.name}</h3>
+            <CodeBlock code={file.code.trim()} language={file.language} aria-label={file.name}
+              copyLabels={{ ...exampleCopyLabels, copy: `Copy ${file.name}` }} />
+          </div>
+        ))}
       </details>
     </section>
   );

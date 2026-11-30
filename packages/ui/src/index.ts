@@ -41,6 +41,8 @@ export { Skeleton, type SkeletonProps } from "./Skeleton.js";
 export { SkeletonRegion, type SkeletonRegionProps } from "./SkeletonRegion.js";
 export { Avatar, AvatarGroup, AvatarSkeleton, type AvatarSkeletonProps, type AvatarGroupProps, type AvatarProps, type AvatarSize } from "./Avatar.js";
 export { Alert, type AlertProps, type AlertTone } from "./Alert.js";
+export { Banner, type BannerProps } from "./Banner.js";
+export { CodeBlock, type CodeBlockCopyLabels, type CodeBlockProps } from "./CodeBlock.js";
 export { Progress, type ProgressProps } from "./Progress.js";
 export { SaveStatus, type SaveState, type SaveStatusProps } from "./SaveStatus.js";
 export { Table, TableBody, TableCaption, TableCell, TableFoot, TableHead, TableHeaderCell, TableRow, TableSkeleton, type TableCellProps, type TableHeaderCellProps, type TablePartProps, type TableProps, type TableRowProps, type TableSkeletonProps, type TableSort } from "./Table.js";

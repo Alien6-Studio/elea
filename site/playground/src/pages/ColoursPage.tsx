@@ -1,4 +1,4 @@
-import { Button, Carousel } from "@alien6-studio/elea-ui";
+import { Button, Carousel, CodeBlock } from "@alien6-studio/elea-ui";
 import { type CSSProperties, useState } from "react";
 import { makeBrandTheme, type BrandColorRole } from "@alien6-studio/elea-tokens/brand";
 import { colorThemes, surfaceFamilies } from "@alien6-studio/elea-tokens/palette";
@@ -80,7 +80,7 @@ export function ColoursPage({ brand, onChange }: Readonly<{ brand: BrandTheme; o
         <Button href={`data:text/css;charset=utf-8,${encodeURIComponent(css)}`} download="elea-brand.css" variant="outline" trailingIcon="↓">Download CSS</Button>
         <Button variant="ghost" disabled={usesStudioColours(brand)} onClick={() => onChange(resetStudioColours(brand))}>Reset colours</Button>
       </div>
-      <details className="studio-source"><summary>View CSS</summary><pre tabIndex={0}><code>{css}</code></pre></details>
+      <details className="studio-source"><summary>View CSS</summary><CodeBlock code={css} language="css" aria-label="Theme CSS" /></details>
     </div>
   );
 }

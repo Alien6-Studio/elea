@@ -1,4 +1,4 @@
-import { Button, Field, Input, RadioGroup, Select } from "@alien6-studio/elea-ui";
+import { Button, CodeBlock, Field, Input, RadioGroup, Select } from "@alien6-studio/elea-ui";
 import { useEffect, useMemo, useState } from "react";
 import { createDocument, en } from "@alien6-studio/elea-content";
 import { SiteTypefaceField } from "../components/SiteTypefaceField.js";
@@ -119,7 +119,7 @@ export function ThemeStudioPage({ brand, onChange }: Readonly<{ brand: BrandThem
           <p>Load it with Elea’s styles and set <code>data-elea-theme="brand"</code> on a container: dialogs and toasts opened from it follow.</p>
         </div>
       </div>
-      <details className="studio-source"><summary>View CSS</summary><pre tabIndex={0}><code>{css}</code></pre></details>
+      <details className="studio-source"><summary>View CSS</summary><CodeBlock code={css} language="css" aria-label="Theme CSS" /></details>
     </div>
   );
 }

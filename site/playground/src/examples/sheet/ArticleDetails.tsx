@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Button, Field, Input, Sheet, Textarea } from "@alien6-studio/elea-ui";
 

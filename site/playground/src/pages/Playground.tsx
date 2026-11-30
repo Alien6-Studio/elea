@@ -1,7 +1,7 @@
 import { createDocument, defaultRegistry, documentToText, documentToHtml, documentToMarkdown, en, fr, markdownToBlocks, parseDocument, type EleaBlock, type EleaDocument, type EleaMessages } from "@alien6-studio/elea-content";
 import { ContentEditor, ContentProvider, type ContentEditorServices, type ImageCropSource, type EditorMode, type PickedAttachment } from "@alien6-studio/elea-content-editor";
 import { createDefaultSanitizer } from "@alien6-studio/elea-content-viewer";
-import { Button, Select, Tabs } from "@alien6-studio/elea-ui";
+import { Button, CodeBlock, Select, Tabs } from "@alien6-studio/elea-ui";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { notebookBlocks, notebookSummary, notebookTitle, playgroundBlocks } from "../samples.js";
 import { brandRoute, makeBrandTheme, type BrandTheme } from "./brandTheme.js";
@@ -98,7 +98,7 @@ function DocumentExport({ document, format, title }: Readonly<{ document: EleaDo
   return (
     <div className="workspace-source">
       <Button size="sm" variant="outline" onClick={download}>Download .{extension}</Button>
-      <pre className="elea-code" tabIndex={0} data-testid={`document-${format}`}><code>{source}</code></pre>
+      <CodeBlock language={format} code={source} data-testid={`document-${format}`} />
     </div>
   );
 }

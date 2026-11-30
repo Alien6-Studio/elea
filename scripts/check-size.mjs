@@ -48,6 +48,8 @@ const cropAdjustmentFiles = new Set(["AdjustableCrop.js", "CropFormatControls.js
 const UI_BUDGETS = {
   breadcrumb: 1_375, labels: 675, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 5_900, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
   "card-network": 325, "identifier-input": 5_000, layout: 1_275, "layout-bare": 1_275, phone: 175, "phone-input": 3_600,
+  "code-block": 3_500,
+  banner: 4_750,
   calendar: 3_900, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 10_350, "data-table-controls": 2_000, "data-table-model": 1_000,
   accordion: 2_500, alert: 1_900, avatar: 1_500, badge: 1_125, button: 3_975, "button-effects": 1_500, card: 1_700, checkbox: 1_775, "confirm-field": 1_000, cx: 250,
   dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 850, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_750, observe: 600, "navigation-list": 1_975,

@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 import {
   Field, SaveStatus, Textarea, Toggle, type SaveState,

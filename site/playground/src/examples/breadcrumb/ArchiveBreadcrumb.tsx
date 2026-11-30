@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, type MouseEvent } from "react";
 import { Breadcrumb, Button } from "@alien6-studio/elea-ui";
 

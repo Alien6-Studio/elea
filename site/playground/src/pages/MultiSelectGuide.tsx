@@ -6,6 +6,17 @@ import subjectSource from "../examples/multi-select/SubjectTags.tsx?raw";
 import { PublicationFilter } from "../examples/multi-select/PublicationFilter.js";
 import publicationSource from "../examples/multi-select/PublicationFilter.tsx?raw";
 
+const publications = [
+  { id: "sentiers", title: "Les sentiers du large", region: "Bretagne" },
+  { id: "paris", title: "Paris à pied", region: "Île-de-France" },
+  { id: "maree", title: "Carnets de marée", region: "Bretagne" },
+  { id: "canal", title: "Au fil du canal", region: "Occitanie" },
+  { id: "phares", title: "Les phares d’Iroise", region: "Bretagne" },
+  { id: "seine", title: "Les jardins de la Seine", region: "Île-de-France" },
+  { id: "iles", title: "Les îles à vélo", region: "Bretagne" },
+  { id: "midi", title: "Les marchés du Midi", region: "Occitanie" },
+];
+
 export function MultiSelectPage() {
   return <>
     <h1>MultiSelect</h1>
@@ -16,8 +27,8 @@ export function MultiSelectPage() {
     <Demo title="Subject tags" description="Choose an existing subject or add your own with Enter. Press Backspace in the empty search field to remove the last editable tag." code={subjectSource}>
       <div className="catalog-card-demo"><SubjectTags /></div>
     </Demo>
-    <Demo title="Filter publications by region" description="Choose distribution regions to filter the table. The pager moves through the matching publications, two per page." code={publicationSource}>
-      <div className="catalog-stack catalog-publications" lang="fr"><PublicationFilter /></div>
+    <Demo title="Filter publications by region" description="Use MultiSelect’s value to filter the rows passed to Table. Changing the selection returns Pagination to the first page." code={publicationSource}>
+      <div className="catalog-publications"><PublicationFilter publications={publications} /></div>
     </Demo>
     <h2>Props</h2>
     <PropsTable rows={[

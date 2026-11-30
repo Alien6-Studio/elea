@@ -55,6 +55,13 @@ export const componentGuides = [
     summary: "Pick a value along a range by dragging or with the arrow keys." },
   { slug: "alert", name: "Alert", category: "Feedback",
     summary: "Tell people what happened and what they can do about it." },
+  { slug: "banner", name: "Banner", category: "Feedback",
+    summary: "Place an announcement, service notice or editorial invitation above the page content.",
+    sections: [
+      { id: "release-announcement", title: "Release announcement" },
+      { id: "maintenance-window", title: "Maintenance window" },
+      { id: "editorial-invitation", title: "Editorial invitation" },
+    ] },
   { slug: "toast", name: "Toast", category: "Feedback",
     summary: "Confirm an action with a brief message above the page." },
   { slug: "progress", name: "Progress", category: "Feedback",
@@ -67,6 +74,9 @@ export const componentGuides = [
     summary: "Show two versions of a document as one, with what changed." },
   { slug: "card", name: "Card", category: "Display",
     summary: "Group related content and actions on one surface." },
+  { slug: "code-block", name: "CodeBlock", category: "Display",
+    summary: "Display literal source code in a scrollable block with optional copy controls.",
+    sections: [{ id: "copyable-html", title: "Copyable HTML" }] },
   { slug: "avatar", name: "Avatar", category: "Display",
     summary: "Show who wrote, edited or owns something." },
   { slug: "table", name: "Table", category: "Display",
@@ -96,3 +106,5 @@ export const componentGuides = [
   { slug: "footer", name: "Footer", category: "Layout",
     summary: "Close a page with product identity, useful links and a signature." },
 ] as const satisfies readonly GuideSummary[];
+
+export type GuideSlug = (typeof componentGuides)[number]["slug"];

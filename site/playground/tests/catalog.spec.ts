@@ -6,7 +6,7 @@ test("the catalogue combines category and search and recovers from an empty resu
   await page.goto(catalog);
   const main = page.getByRole("main");
   const results = main.getByRole("status").filter({ hasText: /component guide/ });
-  await expect(results).toHaveText("40 component guides");
+  await expect(results).toHaveText("42 component guides");
   await main.getByRole("button", { name: "Forms" }).click();
   await expect(results).toHaveText("11 component guides");
   const search = main.getByRole("searchbox", { name: "Search components" });
@@ -18,7 +18,7 @@ test("the catalogue combines category and search and recovers from an empty resu
   await main.getByRole("button", { name: "Clear filters" }).press("Enter");
   await expect(search).toBeFocused();
   await expect(search).toHaveValue("");
-  await expect(results).toHaveText("40 component guides");
+  await expect(results).toHaveText("42 component guides");
 });
 
 test("the mobile catalogue opens the Carousel guide and its three layouts fit the screen", async ({ page }) => {
@@ -216,7 +216,7 @@ test("the display guides show cards, avatars and separators with their fallbacks
   await page.goto(catalog);
   const main = page.getByRole("main");
   await main.getByRole("button", { name: "Display" }).click();
-  await expect(main.getByRole("status").filter({ hasText: /component guide/ })).toHaveText("5 component guides");
+  await expect(main.getByRole("status").filter({ hasText: /component guide/ })).toHaveText("6 component guides");
   await main.getByRole("link", { name: "Card", exact: true }).click();
   const notebook = page.getByRole("figure", { name: "Vertical", exact: true });
   const cover = notebook.getByRole("img", { name: /crevasses/ });
@@ -249,17 +249,25 @@ test("editorial cards show their header and footer in both layouts", async ({ pa
   await page.goto(`${catalog}/card/editorial-card`);
   const vertical = page.getByRole("figure", { name: "Vertical", exact: true });
   const horizontal = page.getByRole("figure", { name: "Horizontal", exact: true });
+  const demo = page.locator(".demo", { has: horizontal });
+  await demo.getByText("View code", { exact: true }).click();
+  const source = demo.locator('pre[aria-label="Editorial card source"]');
+  await expect(source).toContainText('<CardContent className="elea-grid">');
+  await expect(source).toContainText("<CardFooter>");
+  await expect(source).not.toContainText("<figure");
+  await demo.getByText("View code", { exact: true }).click();
   for (const example of [vertical, horizontal]) {
     await expect(example.locator(".elea-card__header").getByRole("heading", { name: "The glacier notebook" })).toBeVisible();
     await expect(example.locator(".elea-card__footer").getByRole("link", { name: "Open notebook" })).toBeVisible();
+    const card = (await example.locator(".elea-card").boundingBox())!;
+    const image = (await example.getByRole("img").boundingBox())!;
+    expect(image.x + image.width).toBeLessThan(card.x + card.width);
   }
   const heading = horizontal.getByRole("heading", { name: "The glacier notebook" });
   const image = horizontal.getByRole("img", { name: /crevasses/ });
-  await expect(horizontal.locator(".elea-card")).toHaveCSS("display", "grid");
-  expect((await image.boundingBox())!.x).toBeLessThan((await heading.boundingBox())!.x);
+  expect((await image.boundingBox())!.x).toBeGreaterThan((await heading.boundingBox())!.x);
 
   await page.setViewportSize({ width: 320, height: 760 });
-  await expect(horizontal.locator(".elea-card")).toHaveCSS("display", "flex");
   expect((await image.boundingBox())!.y).toBeGreaterThan((await heading.boundingBox())!.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

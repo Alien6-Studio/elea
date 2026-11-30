@@ -63,4 +63,10 @@ test("selecting a region filters publications and returns to the first page", as
   await demo.getByRole("button", { name: "Retirer Bretagne" }).click();
   await demo.getByRole("button", { name: "Retirer Île-de-France" }).click();
   await expect(pagination.getByText("1–2 sur 8")).toBeVisible();
+  await demo.getByText("View code", { exact: true }).click();
+  const source = demo.locator('pre[aria-label="Filter publications by region source"]');
+  await expect(source).toContainText('"use client"');
+  await expect(source).toContainText("<TableHeaderCell");
+  await expect(source).toContainText("publications: readonly Publication[]");
+  await expect(source).not.toContainText("Les sentiers du large");
 });

@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Avatar, Button, Skeleton, Toggle } from "@alien6-studio/elea-ui";
 

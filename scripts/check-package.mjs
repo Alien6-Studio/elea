@@ -230,11 +230,16 @@ import { DropZone, cropRect } from "@alien6-studio/elea-media";
 import { createLocalObserve } from "@alien6-studio/observe";
 import { createBrowserCollector } from "@alien6-studio/observe/browser";
 import { ibanFormat, paymentCardFormat, sirenFormat, siretFormat } from "@alien6-studio/elea-ui/formats";
-import { Breadcrumb, Button, Calendar, CardNumberInput, Carousel, ColorPicker, Combobox, DateField, Dialog, Footer, Hero, IbanInput, Input, MultiSelect, Navbar, ResponsiveImage, SearchAutocomplete, SearchField, Sidebar, SirenInput, SiretInput, Stepper, Textarea, StepperPanel, StepperSkeleton } from "@alien6-studio/elea-ui";
+import { Banner, Breadcrumb, Button, Calendar, CardNumberInput, Carousel, CodeBlock, ColorPicker, Combobox, DateField, Dialog, Footer, Hero, IbanInput, Input, MultiSelect, Navbar, ResponsiveImage, SearchAutocomplete, SearchField, Sidebar, SirenInput, SiretInput, Stepper, Textarea, StepperPanel, StepperSkeleton } from "@alien6-studio/elea-ui";
 import { JSDOM } from "jsdom";
 
 const require = createRequire(import.meta.url);
 console.log("react", require("react/package.json").version);
+
+const codeHtml = renderToString(React.createElement(CodeBlock, { code: "  <main>\n", language: "html" }));
+assert.match(codeHtml, /<pre [^>]*><code class="language-html">  &lt;main&gt;\n<\/code><\/pre>/);
+const bannerHtml = renderToString(React.createElement(Banner, { title: "Publication ready" }, "The issue is online."));
+assert.match(bannerHtml, /role="note".*Publication ready.*The issue is online/);
 
 // Core and tokens
 const doc = parseDocument({ blocks: [{ type: "paragraph", data: { text: "<p>Hi <b>there</b> <img src=\"data:image/png;base64,AA\"></p>" } }, { type: "header", data: { text: "T", level: 2 } }] }, { registry: defaultRegistry });

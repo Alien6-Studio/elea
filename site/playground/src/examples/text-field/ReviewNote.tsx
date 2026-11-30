@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import type { EleaBlock } from "@alien6-studio/elea-content";
 import { ContentEditor } from "@alien6-studio/elea-content-editor";

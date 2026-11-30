@@ -1,13 +1,17 @@
+"use client";
+
 import { useState } from "react";
-import { Popover, type PopoverAnchor } from "@alien6-studio/elea-ui";
+import { Button, Popover, type PopoverAnchor } from "@alien6-studio/elea-ui";
 
 export function ClickPosition() {
   const [point, setPoint] = useState<PopoverAnchor | null>(null);
 
   return (
     <>
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="sm"
+        fullWidth
         onClick={({ clientX, clientY }) =>
           setPoint({
             getBoundingClientRect: () => new DOMRect(clientX, clientY, 0, 0),
@@ -15,7 +19,7 @@ export function ClickPosition() {
         }
       >
         Click anywhere in this area
-      </button>
+      </Button>
       <Popover
         label="Position"
         anchor={point}

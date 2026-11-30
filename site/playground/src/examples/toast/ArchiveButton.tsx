@@ -1,3 +1,5 @@
+"use client";
+
 import { Button, useToast } from "@alien6-studio/elea-ui";
 import { ArchiveIcon } from "../icons";
 

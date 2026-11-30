@@ -26,6 +26,17 @@ data attributes. Name domain callbacks for their intent and document their value
 and when it fires. Use existing slots or exported parts for structured content.
 Test the public targets and callbacks alongside keyboard and accessible names.
 
+## Gallery examples
+
+Render the public ELEA API in the preview and show the same calls, slots and
+callbacks under **View code**. Put fixtures and gallery layout outside the
+snippet. Use the existing components and layout utilities before adding local
+code for a behaviour. Record reusable behaviour that the API cannot express.
+
+After building the site with `site/scripts/build.sh`, run
+`npm --prefix site/playground run audit:gallery` to check the displayed code,
+required files, copy action and narrow layout across the component guides.
+
 ## Contributions
 
 Use synthetic content, identities and endpoints in examples and tests: reserved

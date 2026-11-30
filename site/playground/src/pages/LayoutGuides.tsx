@@ -1,5 +1,7 @@
 import { Demo, PropsTable } from "../components/Demo.js";
-import { AtlasHero } from "./layout/AtlasHero.js";
+import { AtlasPalettes } from "./layout/AtlasPalettes.js";
+import { AtlasHero } from "../examples/hero/AtlasHero.js";
+import atlasSource from "../examples/hero/AtlasHero.tsx?raw";
 import { NotebookHero } from "./layout/NotebookHero.js";
 import { HarbourHero } from "./layout/HarbourHero.js";
 import { HandbookCollection } from "./layout/LibraryNavbar.js";
@@ -20,8 +22,8 @@ export function HeroPage() {
     <Demo title="Image-led feature" description="Show the full horizon alongside the story. On a phone, a square crop keeps the lighthouse in view beneath the introduction." code={snippets.harbourHero}>
       <HarbourHero />
     </Demo>
-    <Demo title="Text opening" description="Open the atlas to see the primary, secondary and tertiary colours of three palettes." code={snippets.atlasHero}>
-      <AtlasHero />
+    <Demo title="Text opening" description="Open the atlas to see the primary, secondary and tertiary colours of three palettes." code={atlasSource}>
+      <AtlasHero><AtlasPalettes /></AtlasHero>
     </Demo>
     </div>
     <h2>Props</h2>

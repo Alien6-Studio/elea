@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Stepper } from "@alien6-studio/elea-ui";
 

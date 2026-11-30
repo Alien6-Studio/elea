@@ -10,7 +10,9 @@ const read = (name) => readFileSync(`src/css/${name}`, "utf8");
 const sheets = readdirSync("src/css").filter((name) => name.endsWith(".css") && name !== BASE).sort();
 const ordered = [...FIRST, ...sheets.filter((name) => !FIRST.includes(name))];
 const dependencies = {
+  "banner.css": ["alert.css", "button.css"],
   "carousel.css": ["button.css"],
+  "code-block.css": ["button.css"],
   "color-picker.css": ["field.css"],
   "combobox.css": ["field.css", "select.css"],
   "data-table.css": ["table.css", "button.css", "checkbox.css", "field.css", "popover.css", "select.css", "pagination.css", "search-field.css"],

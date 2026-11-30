@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Button, Menu } from "@alien6-studio/elea-ui";
 

@@ -7,6 +7,7 @@
   },
   "scripts": {
     "audit:geometry": "tsx scripts/audit-geometry.ts",
+    "audit:gallery": "tsx scripts/check-examples.ts && playwright test tests/gallery-audit.spec.ts --project=chromium",
     "audit:layout": "tsx scripts/audit-layout.ts",
     "build": "vite build",
     "lint": "tsc -p tsconfig.json --noEmit && tsx scripts/check-examples.ts && npm run test:geometry && npm run test:layout && npm run test:grids && npm run test:observation && npm run test:motion",
