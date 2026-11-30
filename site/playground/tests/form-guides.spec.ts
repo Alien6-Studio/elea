@@ -19,7 +19,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(grid.getByRole("gridcell", { selected: true }).getByRole("button")).toHaveAccessibleName(/29 February 2028/);
     await leapDay.press("ArrowRight");
     await expect(grid.getByRole("button", { name: /, 1 March 2028$/ })).toBeFocused();
-    await expect(page.getByRole("button", { name: "Next month" })).toBeDisabled();
+    await expect(page.getByRole("group", { name: "Publication date" }).getByRole("button", { name: "Next month" })).toBeDisabled();
     await page.getByRole("button", { name: "Clear date" }).click();
     await expect(grid.getByRole("gridcell", { selected: true })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

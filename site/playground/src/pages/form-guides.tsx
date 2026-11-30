@@ -2,6 +2,8 @@ import { useState } from "react";
 import { brandPalettes, type BrandTheme } from "@alien6-studio/elea-tokens/brand";
 import { Button, Calendar, ColorPicker, Combobox, Field } from "@alien6-studio/elea-ui";
 import { Demo, PropsTable } from "../components/Demo.js";
+import { EditorialCalendar } from "../examples/calendar/EditorialCalendar.js";
+import editorialCalendar from "../examples/calendar/EditorialCalendar.tsx?raw";
 import publicationCalendar from "../examples/calendar/PublicationCalendar.tsx?raw";
 import collectionPicker from "../examples/combobox/CollectionPicker.tsx?raw";
 import coverInk from "../examples/color-picker/CoverInk.tsx?raw";
@@ -32,6 +34,9 @@ export function CalendarPage() {
           </div>
         </div>
       </Demo>
+      <Demo title="Editorial calendar" description="A dot marks a day that holds something, and its sentence is read with the date. The day stays one cell: the arrow keys reach it as any other." code={editorialCalendar}>
+        <div className="catalog-stack catalog-card-demo"><EditorialCalendar /></div>
+      </Demo>
       <h2>Props</h2>
       <PropsTable rows={[
         { name: "value, onChange", type: "string | null, (date: string) => void", description: "Selected Gregorian date in YYYY-MM-DD format and its change handler." },
@@ -40,6 +45,7 @@ export function CalendarPage() {
         { name: "defaultMonth", type: "string", description: "Initial YYYY-MM when there is no selection." },
         { name: "min, max", type: "string", description: "First and last selectable dates, inclusive." },
         { name: "weekStartsOn", type: "0 through 6", defaultValue: "1", description: "First weekday. Sunday is 0." },
+        { name: "markers", type: "(date: string) => { tone, label } | undefined", description: "Draws a dot of the given tone on a day and reads its label after the date. The tone is neutral, info, success, warning or danger; the label carries the meaning, the colour only supports it." },
       ]} />
     </>
   );

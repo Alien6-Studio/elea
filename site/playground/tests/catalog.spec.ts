@@ -380,6 +380,18 @@ test("the table guide sorts its rows and keeps a wide table inside its region", 
   expect(Math.abs((await revisions.getByRole("columnheader", { name: "Editor" }).boundingBox())!.y - top)).toBeLessThan(2);
 });
 
+test("the calendar guide marks days with a dot and reads what they hold", async ({ page }) => {
+  await page.goto(`${catalog}/calendar`);
+  const grid = page.getByRole("grid", { name: "Editorial calendar" });
+  const marked = grid.getByRole("button", { name: "Thursday, 10 February 2028, 2 articles due" });
+  await expect(marked.locator(".elea-calendar__marker")).toHaveAttribute("data-tone", "warning");
+  await grid.getByRole("button", { name: /^Wednesday, 9 February 2028/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(marked).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("2 articles due", { exact: true })).toBeVisible();
+});
+
 test("a table row opens its detail under it and returns the focus to its toggle", async ({ page }) => {
   await page.goto(`${catalog}/table`);
   const region = page.getByRole("region", { name: "Article details" });
