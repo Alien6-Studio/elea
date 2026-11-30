@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.1.6 - 2026-11-30
+
+The additions are opt-in. Two defaults change: the spring easing and the accordion durations. Upgrade the packages your application uses together.
+
+- `DataTable` is a new optional entry of the UI package: search, filters, column visibility, pagination, server-side data and CSV export over the standalone `Table` sheets.
+- `LinkProvider` sets the router link of `Button`, the menus, the navigation and `Pagination` once. `LabelsProvider` supplies the `en` and `fr` label sets to the components that carry text.
+- `Select` accepts option groups and `presentation="filter"`, a quiet trigger that reads its label and what is chosen. `TimeField` edits the hour and minute on the clock of the locale, with `joinDateTime` and `splitDateTime` to hold a date and a time as one value.
+- `Calendar` accepts `markers`, a dot per day whose label extends the accessible name of the day. `TableRow` accepts `expanded` and `detail`, with a `TableRowToggle` that states and controls the detail.
+- `Stepper` accepts `connector="dashed"`. `Pagination` accepts `previousName` and `nextName`. Accordion items accept `actions`.
+- The UI package adds the `/motion` entry: the kinematics of a movement without React, from a cubic-bezier or a spring to its velocity, acceleration, overshoot and settling time, and `toLinear` to draw it as a CSS `linear()` curve. The research study [Motion and time](https://elea.alien6.com/research/motion-and-time/) states the method and its limits.
+- Observe adds a motion contract apart from the interaction events, through `@alien6-studio/observe/motion` and `@alien6-studio/observe/motion/browser`: the start, completion, interruption and cancellation of CSS transitions and animations, off unless registered. The UI package adds `eleaObserveContext`, and the browser collector takes an element argument. The Observe time stays on one axis across the pages of a tab.
 - The `motion.easing.spring` token is `cubic-bezier(0.34, 1.2, 0.64, 1)`, where it was `cubic-bezier(0.34, 1.56, 0.64, 1)`: the overshoot falls from 9.8% to 1.2% and the start from 4.6 to 3.5 times the mean speed. It applies where `data-elea-motion="on"` is set. Override `--elea-motion-easing-spring` to keep the previous curve.
 - The accordion panel opens over the `open` motion intent and closes over the `close` intent, 250 ms and 150 ms by default, where both directions took 250 ms.
 - The editor sanitizes rich text before removing restricted marks or clipping a paste to the character limit. The link preview opens a browser-validated HTTP or HTTPS address.
