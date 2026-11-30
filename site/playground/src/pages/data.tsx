@@ -4,6 +4,8 @@ import {
   ToastProvider, useToast, type TableSort, type ToastPosition,
 } from "@alien6-studio/elea-ui";
 import { Demo, PropsTable } from "../components/Demo.js";
+import { ArticleDetails } from "../examples/table/ArticleDetails.js";
+import articleDetails from "../examples/table/ArticleDetails.tsx?raw";
 import sortableArticles from "../examples/table/SortableArticles.tsx?raw";
 import articleWorkspace from "../examples/table/ArticleWorkspace.tsx?raw";
 import weeklyWords from "../examples/table/WeeklyWords.tsx?raw";
@@ -142,6 +144,9 @@ export function TablePage() {
           </TableBody>
         </Table>
       </Demo>
+      <Demo title="Row detail" description="A row opens a region under it, the width of the table: here the form that edits the row. Opening moves nothing; closing hands the focus back to the toggle." code={articleDetails}>
+        <div className="catalog-fill"><ArticleDetails /></div>
+      </Demo>
       <h2>Props</h2>
       <PropsTable rows={[
         { name: "label", type: "string", description: "Names the scrolling region and lets the keyboard reach it; pass it for any table that may overflow." },
@@ -149,6 +154,8 @@ export function TablePage() {
         { name: "striped, hoverable", type: "boolean", defaultValue: "false", description: "Tints every other row; rows answer the pointer." },
         { name: "stickyHeader", type: "boolean", defaultValue: "false", description: "Keeps the header in view; give the table a height through className." },
         { name: "TableRow selected", type: "boolean", defaultValue: "false", description: "Tints the row. State the selection through the row's own control, such as a checkbox." },
+        { name: "TableRow expanded, detail", type: "boolean, ReactNode", description: "Draws the detail in one cell spanning every column, under the row, while expanded. Without a state of its own: the host keeps which rows are open." },
+        { name: "TableRowToggle label, onToggle", type: "string, () => void", description: "The button that opens the detail, put in a cell of the row. It states aria-expanded and aria-controls; closing the detail returns the focus to it when the detail held it." },
         { name: "TableHeaderCell sort, onSort", type: '"ascending" | "descending" | "none", () => void', description: "With onSort the heading becomes a button and the column states its direction." },
         { name: "TableHeaderCell scope", type: '"col" | "row"', defaultValue: '"col"', description: "Use row for the cell that names a row." },
         { name: "align, TableCell numeric", type: '"start" | "center" | "end", boolean', description: "Alignment of a cell; numeric aligns figures to the end." },

@@ -380,6 +380,22 @@ test("the table guide sorts its rows and keeps a wide table inside its region", 
   expect(Math.abs((await revisions.getByRole("columnheader", { name: "Editor" }).boundingBox())!.y - top)).toBeLessThan(2);
 });
 
+test("a table row opens its detail under it and returns the focus to its toggle", async ({ page }) => {
+  await page.goto(`${catalog}/table`);
+  const region = page.getByRole("region", { name: "Article details" });
+  const toggle = region.getByRole("button", { name: "Details of Cranes over the valley" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const field = region.getByLabel("Title of Cranes over the valley");
+  const row = page.locator(`#${await toggle.getAttribute("aria-controls")}`);
+  expect((await row.locator("td").boundingBox())!.width).toBeGreaterThan((await region.locator("thead").boundingBox())!.width - 2);
+  await field.focus();
+  await region.getByRole("button", { name: "Done" }).click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+});
+
 test("the data table guide sorts, selects, opens a row and exports the selection", async ({ page }) => {
   await page.goto(`${catalog}/data-table`);
   const ledger = page.locator(".elea-data-table").filter({ has: page.getByRole("region", { name: "Print runs" }) });
