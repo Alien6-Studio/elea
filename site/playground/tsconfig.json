@@ -22,6 +22,7 @@
     "tests",
     "scripts",
     "interaction-lab.tsx",
+    "visual-hierarchy-lab.tsx",
     "vite.config.ts",
     "playwright.config.ts"
   ],

@@ -34,6 +34,7 @@ export default defineConfig({
         "glyph-carousel": "glyph-carousel.js",
         "geometry-lab": "geometry-lab.js",
         "motion-lab": "motion-lab.js",
+        "visual-hierarchy-lab": "visual-hierarchy-lab.tsx",
         "composition-lab": "composition-lab.js",
         "interaction-lab": "interaction-lab.tsx",
         "site-profile": "site-profile.js",

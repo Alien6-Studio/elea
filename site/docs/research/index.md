@@ -49,3 +49,13 @@ update or a transition.
 - [Read the motion study](motion-and-time.md) for the published evidence, design rules and browser checks.
 - [Open the motion atlas](motion-and-time/atlas.md) to read five computed plates on trajectories.
 - [Open the motion laboratory](motion-and-time/laboratory.md) to compare the three interactions and reverse a movement in flight.
+
+## Visual Hierarchy
+
+A session has changed rooms. Move the note without changing the amount
+of space, then test how the contrast around its title changes as the
+sampling window grows.
+
+- [Read Visual Hierarchy](visual-hierarchy.md) for the evidence and design rules.
+- [Open the Visual Hierarchy atlas](visual-hierarchy/atlas.md) for four controlled comparisons.
+- [Open the Visual Hierarchy laboratory](visual-hierarchy/laboratory.md) to edit and measure two compositions.

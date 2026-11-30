@@ -8,6 +8,7 @@ import { htmlToText, markdownToBlocks, type BlockLike } from "@alien6-studio/ele
 import { ContentView, type BlockRendererProps } from "@alien6-studio/elea-content-viewer";
 import { Breadcrumb, Pagination, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@alien6-studio/elea-ui";
 import { sitePath } from "../src/links.js";
+import { GapStudyFigure } from "../src/pages/hierarchy/HierarchyAtlas.js";
 import { ContrastFigure, DwellFigure, ExposureFigure, OutcomeFigure, SlotFigure, TimestampFigure } from "./observatory-figures.js";
 
 const docs = new URL("../../docs/", import.meta.url);
@@ -128,6 +129,9 @@ function render(page: string): string {
   const resolveComment = (comment: string): BlockLike => {
     const [kind, name = ""] = comment.split(":");
     if (kind === "site-html") return { type: "site-html", data: { html: lifted.html[Number(name)]! } };
+    if (kind === "elea-hierarchy" && name === "gaps") {
+      return { type: "site-html", data: { html: renderToStaticMarkup(<GapStudyFigure />) } };
+    }
     const Figure = kind === "elea-observatory" ? figures[name] : undefined;
     if (kind === "elea-observatory" && !Figure) throw new Error(`Unknown Observatory figure ${name} in ${page}`);
     // Other comments are markers for the scripts that maintain the page
