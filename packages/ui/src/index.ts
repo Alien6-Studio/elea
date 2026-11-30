@@ -27,7 +27,7 @@ export { Menu, MenuContent, MenuGroup, MenuItem, MenuRoot, MenuSeparator, MenuTr
 export { Tooltip, type TooltipProps } from "./Tooltip.js";
 export { Pagination, paginationRange, type PaginationLabels, type PaginationProps } from "./Pagination.js";
 export { Stepper, StepperPanel, StepperSkeleton, type StepperBadgeTone, type StepperOrientation, type StepperPanelProps, type StepperProps, type StepperSkeletonProps, type StepperStep } from "./Stepper.js";
-export { Select, type MultipleSelectProps, type SelectOption, type SelectProps, type SingleSelectProps } from "./Select.js";
+export { Select, type MultipleSelectProps, type SelectLabels, type SelectOption, type SelectProps, type SingleSelectProps } from "./Select.js";
 export { Footer, type FooterGroup, type FooterLink, type FooterProps } from "./Footer.js";
 export { ResponsiveImage, type ResponsiveImageProps, type ResponsiveImageSource } from "./ResponsiveImage.js";
 export { Hero, type HeroProps } from "./Hero.js";

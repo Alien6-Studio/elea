@@ -2,6 +2,12 @@
 
 import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { cx } from "./cx.js";
+import { useLabels } from "./LabelsProvider.js";
+
+export interface SelectLabels {
+  /** The action that empties a filter. */
+  clear: string;
+}
 
 export interface SelectOption {
   value: string;
@@ -18,6 +24,13 @@ interface SelectBaseProps {
   labelledBy?: string | undefined;
   placeholder?: ReactNode | undefined;
   size?: "sm" | "md" | undefined;
+  /**
+   * `filter` draws a quiet trigger that reads the label, then what is chosen: the value, or the count of several.
+   * It takes its colours from the surface around it, and the list offers a clear action once something is chosen.
+   */
+  presentation?: "field" | "filter" | undefined;
+  /** Defaults to the `LabelsProvider` set; read only by the clear action of a filter. */
+  labels?: SelectLabels | undefined;
   disabled?: boolean | undefined;
   invalid?: boolean | undefined;
   /** Hidden inputs carry the value in a form. */
@@ -32,6 +45,8 @@ export interface SingleSelectProps extends SelectBaseProps {
   multiple?: false | undefined;
   value: string | null;
   onChange: (value: string) => void;
+  /** Offers the clear action to a filter; the host then empties the value. */
+  onClear?: (() => void) | undefined;
 }
 
 export interface MultipleSelectProps extends SelectBaseProps {
@@ -39,7 +54,7 @@ export interface MultipleSelectProps extends SelectBaseProps {
   multiple: true;
   value: readonly string[];
   onChange: (values: string[]) => void;
-  /** What the trigger shows for a set of values; defaults to the labels joined. */
+  /** What the trigger shows for a set of values; defaults to the labels joined, or to the count in a filter. */
   summary?: ((values: readonly string[]) => ReactNode) | undefined;
 }
 
@@ -155,13 +170,15 @@ interface ListControl {
   open: boolean;
   active: number;
   typed: RefObject<{ text: string; at: number }>;
+  /** Tab moves on to the clear action instead of closing the list. */
+  keepOnTab: boolean;
   setOpen: (open: boolean) => void;
   setActive: (index: number) => void;
   openList: () => void;
   pick: (option: SelectOption) => void;
 }
 
-function keyActions({ props, open, active, setOpen, setActive, openList, pick }: ListControl): Record<string, () => boolean> {
+function keyActions({ props, open, active, keepOnTab, setOpen, setActive, openList, pick }: ListControl): Record<string, () => boolean> {
   const step = (by: number) => () => {
     if (open) setActive(nextEnabled(props.options, active, by));
     else openList();
@@ -186,7 +203,7 @@ function keyActions({ props, open, active, setOpen, setActive, openList, pick }:
     " ": choose,
     Escape: whenOpen(() => setOpen(false)),
     Tab: () => {
-      setOpen(false);
+      if (!keepOnTab) setOpen(false);
       return false;
     },
   };
@@ -207,6 +224,13 @@ function handleKey(event: KeyboardEvent, control: ListControl) {
   if (control.props.disabled) return;
   if (keyActions(control)[event.key]?.()) event.preventDefault();
   else typeAhead(event, control);
+}
+
+/** What a filter reads after its label: the one value, or the count of several; nothing when empty. */
+function filterOf(props: SelectProps, selected: readonly SelectOption[]): ReactNode {
+  if (selected.length === 0) return null;
+  if (!props.multiple || selected.length === 1) return selected[0]?.label;
+  return props.summary ? props.summary(props.value) : selected.length;
 }
 
 function shownOf(props: SelectProps, selected: readonly SelectOption[], placeholder: ReactNode): ReactNode {
@@ -251,6 +275,12 @@ export function ChoiceRow({ id, label, disabled, active, selected, multiple, pre
   </div>;
 }
 
+function ClearAction({ labels, onClear, onEscape, onLeave }: Readonly<{ labels: SelectLabels | undefined; onClear: () => void; onEscape: () => void; onLeave: () => void }>) {
+  const { clear } = useLabels("select", labels);
+  return <button type="button" className="elea-ui-select__clear" onMouseDown={event => event.preventDefault()} onClick={onClear}
+    onKeyDown={event => { if (event.key === "Escape") onEscape(); }} onBlur={event => { if (!event.currentTarget.closest(".elea-ui-select")?.contains(event.relatedTarget)) onLeave(); }}>{clear}</button>;
+}
+
 /**
  * A select built from a button and a listbox, so it is styled by the tokens on every platform,
  * and a checklist when `multiple`. Arrows move, Enter and Space pick, Escape closes, typing
@@ -259,7 +289,8 @@ export function ChoiceRow({ id, label, disabled, active, selected, multiple, pre
 export function Select(given: Readonly<SelectProps>) {
   const parts = sections(given.options);
   const props = { ...given, options: parts.flatMap((part) => part.members.map((member) => member.option)) } as SelectProps;
-  const { options, label, labelledBy, placeholder, size = "md", disabled = false, invalid = false, name, id: givenId, className, triggerProps } = props;
+  const { options, label, labelledBy, placeholder, size = "md", disabled = false, invalid = false, name, id: givenId, className, triggerProps, presentation = "field" } = props;
+  const filter = presentation === "filter";
   const generated = useId();
   const id = givenId ?? generated;
   const listId = `${id}-listbox`;
@@ -291,35 +322,22 @@ export function Select(given: Readonly<SelectProps>) {
     triggerRef.current?.focus();
   });
 
-  const control = { props, open, active, typed, setOpen, setActive, openList, pick };
+  const clear = () => {
+    if (props.multiple) props.onChange([]);
+    else props.onClear?.();
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+  const clearable = filter && selectedValues.length > 0 && (props.multiple || !!props.onClear);
+  const control = { props, open, active, typed, keepOnTab: clearable, setOpen, setActive, openList, pick };
 
   const selectedOptions = options.filter((option) => selectedValues.includes(option.value));
+  const chosen = filter ? filterOf(props, selectedOptions) : null;
+  const labelId = `${id}-label`;
+  const valueId = `${id}-value`;
 
-  return (
-    <div className={cx("elea-ui-select", `elea-ui-select--${size}`, open && "elea-ui-select--open", className)}>
-      <button
-        ref={triggerRef}
-        type="button"
-        id={id}
-        className={cx("elea-ui-select__trigger", invalid && "elea-ui-select__trigger--invalid")}
-        role="combobox"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-label={label}
-        aria-labelledby={labelledBy}
-        aria-invalid={invalid || undefined}
-        aria-activedescendant={open && options[active] ? `${id}-option-${active}` : undefined}
-        disabled={disabled}
-        onClick={() => (open ? setOpen(false) : openList())}
-        onKeyDown={(event) => handleKey(event, control)}
-        {...triggerProps}
-      >
-        <span className={cx("elea-ui-select__value", selectedOptions.length === 0 && "elea-ui-select__value--placeholder")}>{shownOf(props, selectedOptions, placeholder)}</span>
-        <span className="elea-ui-select__chevron"><ChevronIcon /></span>
-      </button>
-      {open && <ChoiceList id={listId} listRef={listRef} aria-label={label} aria-labelledby={labelledBy}
-        multiple={props.multiple} className="elea-ui-select__list">
+  const choicesProps = { id: listId, "aria-label": label, "aria-labelledby": labelledBy, multiple: props.multiple };
+  const items = <>
         {parts.map(({ group, members }) => {
           const rows = members.map(({ option, index }) => <ChoiceRow key={option.value} id={`${id}-option-${index}`}
             active={index === active} selected={selectedValues.includes(option.value)} disabled={option.disabled}
@@ -333,7 +351,41 @@ export function Select(given: Readonly<SelectProps>) {
             {rows}
           </div>;
         })}
-      </ChoiceList>}
+  </>;
+  const choices = <ChoiceList {...choicesProps}>{items}</ChoiceList>;
+  const list = <ChoiceList {...choicesProps} listRef={listRef} className="elea-ui-select__list">{items}</ChoiceList>;
+  const clearAction = clearable && <ClearAction labels={props.labels} onClear={clear}
+    onEscape={() => { setOpen(false); triggerRef.current?.focus(); }} onLeave={() => setOpen(false)} />;
+
+  return (
+    <div className={cx("elea-ui-select", `elea-ui-select--${size}`, filter && "elea-ui-select--filter", open && "elea-ui-select--open", className)}>
+      <button
+        ref={triggerRef}
+        type="button"
+        id={id}
+        className={cx("elea-ui-select__trigger", invalid && "elea-ui-select__trigger--invalid")}
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-label={filter && !labelledBy ? undefined : label}
+        aria-labelledby={filter && !labelledBy ? (chosen == null ? labelId : `${labelId} ${valueId}`) : labelledBy}
+        aria-invalid={invalid || undefined}
+        aria-activedescendant={open && options[active] ? `${id}-option-${active}` : undefined}
+        disabled={disabled}
+        onClick={() => (open ? setOpen(false) : openList())}
+        onKeyDown={(event) => handleKey(event, control)}
+        {...triggerProps}
+      >
+        {filter
+          ? <span className="elea-ui-select__value">
+            <span id={labelId} className="elea-ui-select__filter-label">{label ?? placeholder}</span>
+            {chosen != null && <span id={valueId} className="elea-ui-select__filter-value">{chosen}</span>}
+          </span>
+          : <span className={cx("elea-ui-select__value", selectedOptions.length === 0 && "elea-ui-select__value--placeholder")}>{shownOf(props, selectedOptions, placeholder)}</span>}
+        <span className="elea-ui-select__chevron"><ChevronIcon /></span>
+      </button>
+      {open && (filter ? <div ref={listRef} className="elea-ui-select__list">{choices}{clearAction}</div> : list)}
       {name && selectedValues.map((value) => <input key={value} type="hidden" name={name} value={value} disabled={disabled} />)}
     </div>
   );

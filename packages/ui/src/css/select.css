@@ -74,3 +74,37 @@
   color: var(--elea-color-text-muted);
 }
 .elea-ui-select__list [role="group"] + [role="group"], .elea-ui-select__list [role="option"] + [role="group"] { margin-block-start: var(--elea-space-1); }
+/* Filter: a quiet trigger that reads the label and what is chosen; it takes its colours from the surface around it */
+.elea-ui-select--filter { min-width: 0; width: auto; }
+.elea-ui-select--filter .elea-ui-select__trigger {
+  width: auto;
+  background: transparent;
+  border-color: color-mix(in srgb, var(--elea-color-text-default) 35%, transparent);
+  border-radius: var(--elea-control-radius, var(--elea-shape-control, var(--elea-radius-full)));
+}
+.elea-ui-select--filter .elea-ui-select__trigger:hover:enabled { background: color-mix(in srgb, var(--elea-color-text-default) 8%, transparent); }
+.elea-ui-select--filter .elea-ui-select__trigger:disabled { background: transparent; opacity: 0.6; }
+.elea-ui-select--filter .elea-ui-select__value { display: inline-flex; align-items: center; gap: var(--elea-space-2); }
+.elea-ui-select__filter-value {
+  padding-inline-start: var(--elea-space-2);
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  font-weight: var(--elea-font-weight-semibold);
+}
+.elea-ui-select__clear {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin-block-start: var(--elea-space-1);
+  padding: var(--elea-space-2) var(--elea-space-3);
+  border: 0;
+  border-block-start: 1px solid var(--elea-color-border-default);
+  border-radius: var(--elea-shape-control, var(--elea-radius-md));
+  background: transparent;
+  color: var(--elea-color-text-link);
+  font: inherit;
+  font-size: var(--elea-font-size-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.elea-ui-select__clear:hover { background: var(--elea-color-surface-subtle); }
+.elea-ui-select__clear:focus-visible { outline: var(--elea-control-focus-outline, 2px solid var(--elea-color-focus)); outline-offset: -2px; }
