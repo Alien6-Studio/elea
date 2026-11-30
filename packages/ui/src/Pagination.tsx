@@ -12,6 +12,10 @@ export interface PaginationLabels {
   navigation: string;
   previous: string;
   next: string;
+  /** Accessible name of the previous button when it needs more than its text, e.g. "Go to the previous page". */
+  previousName?: string | undefined;
+  /** Accessible name of the next button when it needs more than its text. */
+  nextName?: string | undefined;
   /** Name of a page button, with `{page}`, e.g. "Page {page}". */
   page: string;
   /** Visible summary, with `{from}`, `{to}` and `{total}`; omitted when `totalItems` is unknown. */
@@ -92,7 +96,7 @@ export function Pagination({ page, pageCount, onPageChange, href, render: given,
       {pageCount > 1 && (
         <ul className="elea-pagination__list">
           <li>
-            {control(page - 1, labels.previous, step, showLabels ? <>{arrow("‹")}{label(labels.previous)}</> : "‹")}
+            {control(page - 1, labels.previousName ?? labels.previous, step, showLabels ? <>{arrow("‹")}{label(labels.previous)}</> : "‹")}
           </li>
           {pages.map((candidate, index) =>
             candidate === null ? (
@@ -104,7 +108,7 @@ export function Pagination({ page, pageCount, onPageChange, href, render: given,
             ),
           )}
           <li>
-            {control(page + 1, labels.next, step, showLabels ? <>{label(labels.next)}{arrow("›")}</> : "›")}
+            {control(page + 1, labels.nextName ?? labels.next, step, showLabels ? <>{label(labels.next)}{arrow("›")}</> : "›")}
           </li>
         </ul>
       )}

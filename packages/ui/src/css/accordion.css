@@ -5,6 +5,10 @@
 .elea-accordion--contained .elea-accordion__item:last-child { border-block-end: 0; }
 .elea-accordion--contained :is(.elea-accordion__trigger, .elea-accordion__content) { padding-inline: var(--elea-space-4); }
 .elea-accordion__heading { margin: 0; font: inherit; }
+.elea-accordion__bar { display: flex; align-items: center; gap: var(--elea-space-2); }
+.elea-accordion__bar > .elea-accordion__heading { flex: 1; min-inline-size: 0; }
+.elea-accordion__actions { display: flex; flex: none; align-items: center; gap: var(--elea-space-1); }
+.elea-accordion--contained .elea-accordion__actions { padding-inline-end: var(--elea-space-4); }
 .elea-accordion__trigger {
   display: flex;
   align-items: center;
