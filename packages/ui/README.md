@@ -551,6 +551,9 @@ for text on the active fill and `--elea-stepper-track` for the upcoming line.
   `locale`, `label` and translated `labels.previousMonth` and `labels.nextMonth`.
   Use `min` and `max` for inclusive bounds. Pass a value or a `YYYY-MM` `defaultMonth` to
   render the grid on the server. With neither supplied it opens to the user's local month on mount.
+  `markers` takes a `YYYY-MM-DD` date and returns a `{ tone, label }` or nothing: the day gets a
+  dot of that tone, and `label` follows the date in the day's accessible name. The day stays one
+  focusable cell; the label, not the colour, carries the meaning.
 - `Tabs` for keyboard-navigable panels. Supply labelled items and use `keepMounted` to retain
   form state when switching panels. When the list and the panels sit apart, or a tab holds more than
   a label, compose `TabsRoot`, `TabList`, `Tab` and `TabPanel`.

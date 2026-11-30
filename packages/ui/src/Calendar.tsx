@@ -4,6 +4,12 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { cx } from "./cx.js";
 import { useLabels } from "./LabelsProvider.js";
 
+/** What a day holds: a dot of that tone, and the sentence read after the date. */
+export interface CalendarMarker {
+  tone: "neutral" | "info" | "success" | "warning" | "danger";
+  label: string;
+}
+
 export interface CalendarProps {
   /** Controlled Gregorian date in YYYY-MM-DD form, or null for no selection. */
   value: string | null;
@@ -19,6 +25,8 @@ export interface CalendarProps {
   max?: string | undefined;
   /** First weekday, from Sunday (0) to Saturday (6). Defaults to Monday. */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined;
+  /** Marks a day, given in YYYY-MM-DD form, with a dot; its `label` extends the accessible name of the day, which stays one focusable cell. */
+  markers?: ((date: string) => CalendarMarker | undefined) | undefined;
   className?: string | undefined;
 }
 
@@ -61,7 +69,7 @@ interface CalendarGridProps extends Omit<CalendarProps, "onChange"> {
 }
 
 /** Internal grid shared by the standalone calendar and the DateField popover. */
-export function CalendarGrid({ value, onSelect, label, labels: own, locale, defaultMonth, min, max, weekStartsOn = 1, className, focusOnOpen = false }: Readonly<CalendarGridProps>) {
+export function CalendarGrid({ value, onSelect, label, labels: own, locale, defaultMonth, min, max, weekStartsOn = 1, markers, className, focusOnOpen = false }: Readonly<CalendarGridProps>) {
   const labels = useLabels("calendar", own);
   const selected = value === null ? null : readDate(value);
   const openingMonth = defaultMonth === undefined ? null : readDate(defaultMonth + "-01");
@@ -144,10 +152,11 @@ export function CalendarGrid({ value, onSelect, label, labels: own, locale, defa
   function dateCell(day: number) {
     if (day < month || day >= nextMonth) return <td role="gridcell" key={day} />;
     const disabled = day < lower || day > upper;
+    const marker = markers?.(new Date(day).toISOString().slice(0, 10));
     return (
       <td role="gridcell" key={day} aria-selected={day === selected}>
         <button type="button" className="elea-calendar__day" disabled={disabled} tabIndex={day === active ? 0 : -1}
-          aria-label={format.date.format(day)} aria-current={day === today ? "date" : undefined}
+          aria-label={marker ? `${format.date.format(day)}, ${marker.label}` : format.date.format(day)} aria-current={day === today ? "date" : undefined}
           data-elea-focus={focusOnOpen && day === active ? true : undefined}
           ref={node => {
             if (node && day === active && moveFocus.current) {
@@ -161,6 +170,7 @@ export function CalendarGrid({ value, onSelect, label, labels: own, locale, defa
             onSelect(new Date(day).toISOString().slice(0, 10));
           }}>
           {format.number.format(new Date(day).getUTCDate())}
+          {marker && <span className="elea-calendar__marker" data-tone={marker.tone} aria-hidden="true" />}
         </button>
       </td>
     );

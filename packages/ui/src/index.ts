@@ -11,7 +11,7 @@ export { Badge, BadgeSkeleton, type BadgeProps, type BadgeSkeletonProps, type Ba
 export { Field, FieldSkeleton, Input, Label, Textarea, type CharacterCounter, type FieldProps, type FieldSkeletonProps, type InputProps, type LabelProps, type TextareaProps } from "./Field.js";
 export { SearchAutocomplete, type SearchAutocompleteProps, type SearchResult } from "./SearchAutocomplete.js";
 export { SearchField, type SearchFieldProps } from "./SearchField.js";
-export { Calendar, type CalendarProps } from "./Calendar.js";
+export { Calendar, type CalendarMarker, type CalendarProps } from "./Calendar.js";
 export { Carousel, type CarouselGap, type CarouselNavigation, type CarouselProps } from "./Carousel.js";
 export { ColorPicker, type ColorPickerProps } from "./ColorPicker.js";
 export { Combobox, type ComboboxOption, type ComboboxProps } from "./Combobox.js";

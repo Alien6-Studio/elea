@@ -137,3 +137,17 @@ test("invalid or reversed dates are rejected and the supported range is navigabl
   assert.equal(screen.getByRole<HTMLButtonElement>("button", { name: "Next month" }).disabled, true);
   assert.equal(grid().querySelector('[aria-selected="true"] button')?.textContent, "31");
 });
+
+test("a marker extends the name of its day, which stays one focusable cell the keys still reach", () => {
+  const markers = (date: string) => (date === "2028-02-10" ? { tone: "warning" as const, label: "2 deadlines" } : undefined);
+  render(<Calendar {...base} value="2028-02-09" markers={markers} />);
+  const marked = within(grid()).getByRole("button", { name: "Thursday, 10 February 2028, 2 deadlines" });
+  assert.equal(marked.querySelector(".elea-calendar__marker")?.getAttribute("data-tone"), "warning");
+  assert.equal(marked.querySelector(".elea-calendar__marker")?.getAttribute("aria-hidden"), "true");
+  assert.equal(marked.closest("td")?.querySelectorAll("button").length, 1);
+  assert.equal(within(grid()).getAllByRole("button").filter((button) => button.querySelector(".elea-calendar__marker")).length, 1);
+
+  fireEvent.keyDown(day("2028-02-09"), { key: "ArrowRight" });
+  assert.equal(document.activeElement, marked);
+  assert.equal(marked.tabIndex, 0);
+});

@@ -32,10 +32,21 @@
 .elea-calendar button:disabled { color: var(--elea-color-text-subtle); opacity: .55; cursor: not-allowed; }
 .elea-calendar [aria-selected="true"] .elea-calendar__day { border-radius: var(--elea-control-radius, var(--elea-shape-indicator, var(--elea-radius-md))); background: var(--elea-color-action-primary); color: var(--elea-color-action-primary-text); font-weight: var(--elea-font-weight-semibold); }
 .elea-calendar__day[aria-current="date"]::after { content: ""; position: absolute; inset-block-end: var(--elea-space-1); inset-inline-start: calc(50% - 2px); inline-size: 4px; block-size: 4px; border-radius: 50%; background: currentColor; }
+/* A marker is a dot beside the day's own; the sentence it carries is in the day's accessible name. */
+.elea-calendar__marker { --_marker: var(--elea-color-text-muted); position: absolute; inset-block-end: var(--elea-space-1); inset-inline-start: calc(50% - 3px); inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--_marker); }
+.elea-calendar__marker[data-tone="info"] { --_marker: var(--elea-color-action-info-ink, var(--elea-color-info)); }
+.elea-calendar__marker[data-tone="success"] { --_marker: var(--elea-color-action-success-ink, var(--elea-color-success)); }
+.elea-calendar__marker[data-tone="warning"] { --_marker: var(--elea-color-action-warning-ink, var(--elea-color-warning)); }
+.elea-calendar__marker[data-tone="danger"] { --_marker: var(--elea-color-action-danger-ink, var(--elea-color-danger)); }
+.elea-calendar [aria-selected="true"] .elea-calendar__marker { background: currentColor; }
+.elea-calendar__day[aria-current="date"]:has(.elea-calendar__marker)::after { inset-inline-start: calc(50% - 9px); }
+.elea-calendar__day[aria-current="date"] .elea-calendar__marker { inset-inline-start: calc(50% - 1px); }
 .elea-calendar button:focus-visible { outline: var(--elea-control-focus-outline, 2px solid var(--elea-color-focus)); outline-offset: -2px; }
 .elea-calendar [aria-selected="true"] button:focus-visible { outline-color: var(--elea-color-action-primary-text); }
 @media (forced-colors: active) {
   .elea-calendar [aria-selected="true"] .elea-calendar__day { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   .elea-calendar [aria-selected="true"] button:focus-visible { outline-color: HighlightText; }
   .elea-calendar button:disabled { color: GrayText; opacity: 1; }
+  .elea-calendar__marker { background: CanvasText; forced-color-adjust: none; }
+  .elea-calendar [aria-selected="true"] .elea-calendar__marker { background: HighlightText; }
 }
