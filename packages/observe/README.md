@@ -72,8 +72,9 @@ catalog still declares every context an event may carry.
 
 ## Extension points
 
-- **Motion.** A host callback can report a committed state transition. Timing
-  or animation observations need a separately versioned schema first.
+- **Motion.** The movement of an interface has its own stream, described in
+  [Measure a movement](#measure-a-movement). A host callback can still report a
+  committed state transition as an interaction.
 - **Experiment.** The context callback supplies an approved key, revision and
   arm. Keep the assignment fixed during a grant and replace the grant when it
   changes. Assignment, analysis and permission stay with the host.
@@ -81,6 +82,52 @@ catalog still declares every context an event may carry.
   and its privacy policy are reviewed.
 
 See the [integration decisions](../../docs/architecture/interaction-observatory/README.md).
+
+## Measure a movement
+
+`@alien6-studio/observe/motion` is a second contract, apart from the interaction
+events, so a behaviour and a movement are never read as one measure. It records
+the life of a movement and nothing about the visitor. Like the interaction log
+it collects nothing until a grant is given, keeps a bounded buffer in memory and
+sends nothing.
+
+```ts
+import { createMotionLog } from "@alien6-studio/observe/motion";
+import { createMotionCollector } from "@alien6-studio/observe/motion/browser";
+
+const log = createMotionLog({
+  purpose: "motion-review",
+  catalog: { revision: "1", entries: [{ target, context, intents: ["open", "close"], properties: ["height", "opacity"] }] },
+  collectors: [createMotionCollector([{ element: panel, target: () => target, intent: "open" }], () => context)],
+});
+log.setGrant({ purpose: "motion-review", destination: "memory", phases: ["started", "completed", "interrupted", "cancelled"] });
+```
+
+Each event is a `motion.phase` of one of five phases:
+
+- `intent`: the application committed the state change that calls for a movement.
+- `started`: the browser began to run it, after any delay.
+- `completed`: it ran to its end.
+- `interrupted`: a new movement of the same property on the same element took over.
+- `cancelled`: it stopped and nothing took over.
+
+`source` tells a measure the browser reported (`css-transition`,
+`css-animation`, `web-animation`) from one the application computed from its own
+model (`model`). `plannedMs` is the duration without its delay, and `elapsedMs`
+is the time run since the effective start, in whole milliseconds, up to 60 s.
+`atMs` on a record is the time since the grant.
+
+The DOM collector reads the transition and animation events of the browser. It
+adds listeners only while attached and reads no style. Chromium and WebKit
+report a cancelled transition and the one that replaces it at the same instant,
+the cancellation first, which is how it tells an interruption from a
+cancellation, at the next frame. Firefox is not checked yet. The browser names
+the physical property (`width` for `inline-size`), so the catalog does too.
+The `intent` phase is the host's to report with `log.record`: the browser knows
+nothing of why a movement ran, and the collector gives each binding one intent.
+
+`node packages/observe/scripts/benchmark-motion.mjs` measures the recording path
+as the interaction benchmark does.
 
 ## Check local overhead
 

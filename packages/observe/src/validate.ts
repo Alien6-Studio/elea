@@ -18,7 +18,7 @@ export function isEventKind(value: unknown): value is ObserveEventKindV1 {
   return typeof value === "string" && Object.hasOwn(detailKeys, value);
 }
 
-function code(value: unknown): value is string {
+export function code(value: unknown): value is string {
   return typeof value === "string" && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(value);
 }
 
@@ -26,7 +26,7 @@ function optionalCode(value: unknown): value is string | null {
   return value === null || code(value);
 }
 
-function fields(value: unknown, keys: readonly string[]): Record<string, unknown> | null {
+export function fields(value: unknown, keys: readonly string[]): Record<string, unknown> | null {
   if (typeof value !== "object" || value === null) return null;
   const prototype: unknown = Object.getPrototypeOf(value);
   if ((prototype !== null && prototype !== Object.prototype) || Reflect.ownKeys(value).length !== keys.length) return null;
@@ -39,7 +39,7 @@ function fields(value: unknown, keys: readonly string[]): Record<string, unknown
   return snapshot;
 }
 
-function parseTarget(value: unknown): ObserveTargetV1 | null {
+export function parseTarget(value: unknown): ObserveTargetV1 | null {
   const target = fields(value, ["surface", "component", "slot", "role", "state", "variant"]);
   if (!target || !code(target.surface) || !code(target.component) || !code(target.slot)
     || typeof target.role !== "string" || !roles.has(target.role)
@@ -47,7 +47,7 @@ function parseTarget(value: unknown): ObserveTargetV1 | null {
   return target as unknown as ObserveTargetV1;
 }
 
-function parseContext(value: unknown): ObserveContextV1 | null {
+export function parseContext(value: unknown): ObserveContextV1 | null {
   const context = fields(value, ["theme", "appearance", "density", "experiment"]);
   if (!context || !optionalCode(context.theme) || !optionalCode(context.density)) return null;
   if (context.appearance !== null && context.appearance !== "light" && context.appearance !== "dark") return null;
@@ -59,7 +59,7 @@ function parseContext(value: unknown): ObserveContextV1 | null {
   return context as unknown as ObserveContextV1;
 }
 
-function registrationKey(target: ObserveTargetV1, context: ObserveContextV1) {
+export function registrationKey(target: ObserveTargetV1, context: ObserveContextV1) {
   const { surface, component, slot, role, state, variant } = target;
   const { theme, appearance, density, experiment } = context;
   return JSON.stringify([surface, component, slot, role, state, variant, theme, appearance, density,

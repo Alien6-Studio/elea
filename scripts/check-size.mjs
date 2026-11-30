@@ -23,7 +23,8 @@ import { gzipSync } from "node:zlib";
 // control tokens, independent feedback fills and foregrounds with local host fallbacks,
 // the font on standalone controls and surfaces, and the optional Tabs presentations.
 // observe holds the event contract, its validator, the local buffer and the browser collector, without a dependency.
-const BUDGETS = { tokens: 25_000, content: 37_150, "content-viewer": 14_400, media: 8_200, "content-editor": 83_200, observe: 5_200 };
+// Its motion contract, log and collector are separate sub-paths, about 3.4 kB of the total, loaded only by a host that measures movement.
+const BUDGETS = { tokens: 25_000, content: 37_150, "content-viewer": 14_400, media: 8_200, "content-editor": 83_200, observe: 8_600 };
 const referencePaletteFiles = new Set(["palette.js", "palette.css", "color-themes.js"]);
 // The optional atlas includes nine sets of component shapes, thirteen colour schemes and five surface scales.
 const referencePaletteBudget = 6_225;
