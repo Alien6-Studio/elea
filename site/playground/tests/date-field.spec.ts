@@ -45,3 +45,11 @@ test("typed and calendar dates share bounds and the calendar restores focus", as
   await expect(trigger).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("a labels provider names the date field and its pagination in French", async ({ page }) => {
+  await page.goto("/playground/#/ui/date-field");
+  const demo = page.locator("section", { has: page.getByRole("heading", { name: "Labels from one provider" }) });
+  await expect(demo.getByRole("button", { name: "Ouvrir le calendrier" })).toBeVisible();
+  await expect(demo.getByRole("button", { name: "Retirer Bretagne" })).toBeVisible();
+  await expect(demo.getByRole("button", { name: "Suivant" })).toBeVisible();
+});
