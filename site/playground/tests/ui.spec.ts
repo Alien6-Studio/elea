@@ -456,3 +456,10 @@ test("an alert takes the host colours of its tone and leaves the other tones to 
   const themed = page.locator(".elea-alert--info").first();
   await expect(host.locator(".elea-alert--info")).toHaveCSS("background-color", await themed.evaluate(element => getComputedStyle(element).backgroundColor));
 });
+
+test("a link provider routes the links of the components below it", async ({ page }) => {
+  await page.goto("/playground/#/ui/button");
+  await expect(page.locator("a[href='/guides/card']", { hasText: "Open Card guide" })).toBeVisible();
+  await expect(page.locator("a[href='/guides']", { hasText: "Guides" })).toBeVisible();
+  await expect(page.locator("a[href='/guides?page=3'][aria-label='Page 3']")).toBeVisible();
+});

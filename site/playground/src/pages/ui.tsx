@@ -19,7 +19,9 @@ import buttonSizesSource from "../examples/button/ButtonSizes.tsx?raw";
 import publicationActionsSource from "../examples/button/PublicationActions.tsx?raw";
 import buttonShadowsSource from "../examples/button/ButtonShadows.tsx?raw";
 import loadingButtonSource from "../examples/button/LoadingButton.tsx?raw";
+import { ProvidedLinks } from "../examples/button/ProvidedLinks.js";
 import guideLinksSource from "../examples/button/GuideLinks.tsx?raw";
+import providedLinksSource from "../examples/button/ProvidedLinks.tsx?raw";
 import buttonMotionSource from "../examples/button/ButtonMotion.tsx?raw";
 import badgeTonesSource from "../examples/badge/BadgeTones.tsx?raw";
 import validatedFieldSource from "../examples/field/ValidatedField.tsx?raw";
@@ -146,6 +148,9 @@ export function ButtonsPage({ brand = defaultSiteTheme }: Readonly<{ brand?: Bra
       <Demo title="Router links" description={<>The first link opens the Card guide. Pass the button’s children and event handlers to your router link, mapping <code>href</code> to <code>to</code>. When disabled or loading, ELEA renders an unfocusable anchor with <code>aria-disabled</code> and no destination.</>} code={guideLinksSource}>
         <Button href={brandRoute("ui/card", brand)} render={renderGuideLink}>Open Card guide</Button>
         <Button href={brandRoute("ui/card", brand)} render={renderGuideLink} disabled>Guide unavailable</Button>
+      </Demo>
+      <Demo title="One router link for the page" description={<>Wrap the application in <code>LinkProvider</code> to set the link renderer once. Button, Breadcrumb, Pagination, menu items and the navigation lists use it; a <code>render</code> given to a component still wins. Without a provider they render a native anchor.</>} code={providedLinksSource}>
+        <ProvidedLinks />
       </Demo>
       <Demo title="Motion" description="Hover or press these two buttons. The first follows the gallery’s Expressive motion switch. The second stays still. Both respect the visitor’s reduced-motion preference." code={buttonMotionSource}>
         <Button>Follows the page</Button>
