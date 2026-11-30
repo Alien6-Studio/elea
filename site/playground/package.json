@@ -14,7 +14,7 @@
     "test:geometry": "node --import tsx --test src/geometry/geometry.test.ts",
     "test:layout": "node --import tsx --test src/composition/audit.test.ts",
     "test:grids": "node --test src/composition/grid.test.mjs && node ../scripts/research/layout-grids.mjs --check",
-    "test:observation": "node --import tsx --test src/observe/study.test.ts",
+    "test:observation": "node --import tsx --test src/observe/study.test.ts src/observe/timeline.test.ts",
     "test:next": "next build tests/fixtures/next"
   },
   "dependencies": {

@@ -6,6 +6,7 @@ import { MeasurementLog, MeasurementMap, MeasurementRecord } from "@alien6-studi
 import { createEventValidator, createLocalObserve, type LocalObservation } from "@alien6-studio/observe";
 import { sitePath } from "../links.js";
 import { catalog, collector, kinds, purpose, zones } from "../observe/site.js";
+import { continueTimeline } from "../observe/timeline.js";
 
 const storageKey = "elea-site-observe";
 const openKey = "elea-site-observe-open";
@@ -88,7 +89,7 @@ export function SiteObserve({ mount }: Readonly<{ mount?: HTMLElement }>) {
     const before = earlier();
     const observe = createLocalObserve({ catalog, purpose, capacity, collectors: [collector()] });
     // The list numbers the records of the tab in order, across the pages visited
-    const all = () => [...before, ...observe.snapshot()].slice(-capacity).map((record, index) => ({ ...record, index: index + 1 }));
+    const all = () => continueTimeline(before, observe.snapshot()).slice(-capacity).map((record, index) => ({ ...record, index: index + 1 }));
     let frame: number | undefined;
     const unsubscribe = observe.subscribe(() => {
       frame ??= requestAnimationFrame(() => {
