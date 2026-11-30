@@ -2,13 +2,15 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { cx } from "./cx.js";
+import { useLabels } from "./LabelsProvider.js";
 
 export interface CalendarProps {
   /** Controlled Gregorian date in YYYY-MM-DD form, or null for no selection. */
   value: string | null;
   onChange: (date: string) => void;
   label: string;
-  labels: { previousMonth: string; nextMonth: string };
+  /** Defaults to the `LabelsProvider` set. */
+  labels?: { previousMonth: string; nextMonth: string } | undefined;
   locale: string;
   /** Initial month in YYYY-MM form when there is no selection. Defaults to the user's local month. */
   defaultMonth?: string | undefined;
@@ -59,7 +61,8 @@ interface CalendarGridProps extends Omit<CalendarProps, "onChange"> {
 }
 
 /** Internal grid shared by the standalone calendar and the DateField popover. */
-export function CalendarGrid({ value, onSelect, label, labels, locale, defaultMonth, min, max, weekStartsOn = 1, className, focusOnOpen = false }: Readonly<CalendarGridProps>) {
+export function CalendarGrid({ value, onSelect, label, labels: own, locale, defaultMonth, min, max, weekStartsOn = 1, className, focusOnOpen = false }: Readonly<CalendarGridProps>) {
+  const labels = useLabels("calendar", own);
   const selected = value === null ? null : readDate(value);
   const openingMonth = defaultMonth === undefined ? null : readDate(defaultMonth + "-01");
   const lower = min === undefined ? earliest : readDate(min);

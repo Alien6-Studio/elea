@@ -15,9 +15,10 @@ const options = [
   { value: "fi", label: "Finland", group: "Nordic", disabled: true },
   { value: "jp", label: "Japan" },
 ];
+const labels = { empty: "No territories", remove: (label: string) => `Remove ${label}`, selectGroup: (group: string) => `Add all ${group}` };
 const defaults: MultiSelectProps = {
   value: [], onChange: () => assert.fail("Unexpected selection"), options, label: "Territories",
-  labels: { empty: "No territories", remove: label => `Remove ${label}`, selectGroup: group => `Add all ${group}` },
+  labels,
 };
 function Example(props: Partial<MultiSelectProps>) {
   const [value, onChange] = useState<string[]>([...(props.value ?? [])]);
@@ -106,7 +107,7 @@ test("groups add all enabled options atomically, capacity preserves existing val
 });
 
 test("free tags survive option refreshes, cannot duplicate a label or ID, and support translated action labels", () => {
-  render(<Example creatable labels={{ ...defaults.labels, create: text => `Créer «${text}»` }} />);
+  render(<Example creatable labels={{ ...labels, create: text => `Créer «${text}»` }} />);
   type("  Wadden Sea  ");
   assert.equal(active(), option("Créer «Wadden Sea»"));
   key("Enter");

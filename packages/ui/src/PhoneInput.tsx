@@ -4,6 +4,7 @@ import { forwardRef, useMemo } from "react";
 import { Combobox } from "./Combobox.js";
 import { Input, type InputProps } from "./TextControls.js";
 import { cx } from "./cx.js";
+import { useLabels } from "./LabelsProvider.js";
 import { getCountries, getCountryCallingCode, phoneFormat, phoneToE164, type CountryCode } from "./phoneFormat.js";
 
 export interface PhoneInputLabels {
@@ -18,7 +19,8 @@ export interface PhoneInputProps extends Pick<InputProps,
   | "autoComplete" | "onFocus" | "onBlur" | "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid"
 > {
   locale: string;
-  labels: PhoneInputLabels;
+  /** Defaults to the `LabelsProvider` set. */
+  labels?: PhoneInputLabels | undefined;
   country: CountryCode;
   onCountryChange: (country: CountryCode) => void;
   /** Editable national digits or international digits starting with +. */
@@ -28,8 +30,9 @@ export interface PhoneInputProps extends Pick<InputProps,
 
 /** A searchable country and a telephone input. A named field submits a complete number in E.164. */
 export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function PhoneInput({
-  locale, labels, country, onCountryChange, value, onValueChange, name, form, disabled, readOnly, className, ...input
+  locale, labels: own, country, onCountryChange, value, onValueChange, name, form, disabled, readOnly, className, ...input
 }, ref) {
+  const labels = useLabels("phoneInput", own);
   const options = useMemo(() => {
     const names = new Intl.DisplayNames(locale, { type: "region" });
     const collator = new Intl.Collator(locale);

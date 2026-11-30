@@ -4,6 +4,7 @@
 import type { ReactElement, ReactNode } from "react";
 import type { ButtonLinkRenderProps } from "./Button.js";
 import { cx } from "./cx.js";
+import { useLabels } from "./LabelsProvider.js";
 import { useLinkRender } from "./LinkProvider.js";
 
 export interface PaginationLabels {
@@ -20,7 +21,8 @@ export interface PaginationLabels {
 interface PaginationBaseProps {
   page: number;
   pageCount: number;
-  labels: PaginationLabels;
+  /** Defaults to the `LabelsProvider` set. */
+  labels?: PaginationLabels | undefined;
   /** Number of page buttons shown around the current one; defaults to 5. */
   window?: number | undefined;
   totalItems?: number | undefined;
@@ -64,8 +66,9 @@ export function paginationRange(page: number, pageCount: number, window = 5): Ar
 const fill = (template: string, values: Record<string, number>) => template.replaceAll(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 
 /** Page navigation with previous and next, as arrows or with their labels, numbered pages and an optional summary. */
-export function Pagination({ page, pageCount, onPageChange, href, render: given, labels, window = 5, totalItems, pageSize, showLabels = false, className }: Readonly<PaginationProps>) {
+export function Pagination({ page, pageCount, onPageChange, href, render: given, labels: own, window = 5, totalItems, pageSize, showLabels = false, className }: Readonly<PaginationProps>) {
   const render = useLinkRender(given);
+  const labels = useLabels("pagination", own);
   if (pageCount <= 1 && totalItems === undefined) return null;
   const pages = paginationRange(page, pageCount, window);
   const from = totalItems !== undefined && pageSize ? Math.min(totalItems, (page - 1) * pageSize + 1) : 0;

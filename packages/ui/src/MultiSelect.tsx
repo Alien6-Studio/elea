@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type AriaAttributes, type FocusEven
 import { Badge } from "./Badge.js";
 import { ignoresKey, type ComboboxOption } from "./Combobox.js";
 import { cx } from "./cx.js";
+import { useLabels } from "./LabelsProvider.js";
 import { ChoiceList, ChoiceRow, reveal, watchList } from "./Select.js";
 
 export interface MultiSelectOption extends ComboboxOption {
@@ -25,7 +26,8 @@ export interface MultiSelectProps extends Pick<AriaAttributes, "aria-describedby
   value: readonly string[];
   onChange: (value: string[]) => void;
   label: string;
-  labels: MultiSelectLabels;
+  /** Defaults to the `LabelsProvider` set. */
+  labels?: MultiSelectLabels | undefined;
   placeholder?: string | undefined;
   creatable?: boolean | undefined;
   max?: number | undefined;
@@ -54,8 +56,9 @@ function SearchIcon() {
 }
 
 /** A searchable, controlled list of choices. Each committed value becomes a removable tag. */
-export function MultiSelect({ options, value, onChange, label, labels, placeholder, creatable, max = Infinity,
+export function MultiSelect({ options, value, onChange, label, labels: own, placeholder, creatable, max = Infinity,
   renderOption, id, name, className, disabled, required, ...aria }: Readonly<MultiSelectProps>) {
+  const labels = useLabels("multiSelect", own);
   const generated = useId();
   const inputId = id ?? generated;
   const listId = `${inputId}-listbox`;

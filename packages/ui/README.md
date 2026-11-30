@@ -219,6 +219,16 @@ Use `MultiSelect` for several values from a searchable list. Store its `value` a
     previousMonth: "Previous month", nextMonth: "Next month" }} />
 ```
 
+### Label sets
+
+`Pagination`, `MultiSelect`, `DateField`, `Calendar` and `PhoneInput` name their own controls. Wrap the application in `LabelsProvider` with the `en` or `fr` set, or a set of your own typed as `UiLabels`, and leave their `labels` prop out. A `labels` prop still overrides the provider. Functions such as `labels.remove(label)` belong to the set. A component with neither throws an error naming what is missing.
+
+```tsx
+import { LabelsProvider, fr } from "@alien6-studio/elea-ui";
+
+<LabelsProvider labels={fr}>{app}</LabelsProvider>
+```
+
 ## Text length and grouped identifiers
 
 Use `<Textarea counter={{ max: 350 }} />` or the same prop on `Input` to display and announce a soft limit. Users can paste longer text and edit it down. Add native `maxLength` to enforce a hard limit. The count uses the same UTF-16 units as `maxLength`. Override the text with `counter.format(count, max)`.

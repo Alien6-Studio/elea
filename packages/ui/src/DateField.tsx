@@ -5,6 +5,7 @@ import { IconButton } from "./Button.js";
 import { CalendarGrid, type CalendarProps } from "./Calendar.js";
 import { Popover, type PopoverTriggerProps } from "./Popover.js";
 import { cx } from "./cx.js";
+import { useLabels } from "./LabelsProvider.js";
 
 type Segment = "day" | "month" | "year";
 type Segments = Record<Segment, string>;
@@ -18,7 +19,8 @@ export interface DateFieldLabels extends Segments {
 export interface DateFieldProps extends Pick<CalendarProps, "value" | "locale" | "label" | "min" | "max" | "weekStartsOn" | "className">, Pick<AriaAttributes, "aria-describedby" | "aria-invalid"> {
   /** A complete in-range Gregorian date, or null as soon as editing clears the selection. */
   onChange: (date: string | null) => void;
-  labels: DateFieldLabels;
+  /** Defaults to the `LabelsProvider` set. */
+  labels?: DateFieldLabels | undefined;
   /** Field label target and ref both reach the first segment in the locale's date order. */
   id?: string | undefined;
   /** Submit the ISO value, irrespective of the date order used onscreen. */
@@ -77,9 +79,10 @@ function calendarTrigger(label: string, disabled: boolean | undefined): PopoverT
 
 /** Localized, independently editable date segments backed by one controlled ISO value. */
 export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField({
-  value, onChange, locale, labels, label, id, name, min, max, weekStartsOn, required, disabled, className,
+  value, onChange, locale, labels: own, label, id, name, min, max, weekStartsOn, required, disabled, className,
   "aria-describedby": description, "aria-invalid": invalid,
 }, ref) {
+  const labels = useLabels("dateField", own);
   const generated = useId();
   const controlId = id ?? generated;
   const { parts, order, digits, ascii } = useMemo(() => dateFormat(locale), [locale]);
