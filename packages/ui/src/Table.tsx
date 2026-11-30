@@ -1,6 +1,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes } from "react";
 import { cx } from "./cx.js";
 import { Skeleton } from "./Skeleton.js";
+import { ExpandableRow } from "./TableRowDetail.js";
 
 export interface TableProps extends Omit<HTMLAttributes<HTMLTableElement>, "className"> {
   /** Names the table; a wide table then scrolls inside a region the keyboard can reach. */
@@ -47,10 +48,15 @@ export function TableFoot(props: Readonly<TablePartProps>) {
 export interface TableRowProps extends TablePartProps<HTMLTableRowElement> {
   /** Tints the row; say it to assistive technology through the row's own control, such as its checkbox. */
   selected?: boolean | undefined;
+  /** Opens `detail` under the row. Put a `TableRowToggle` in one of its cells to state and change it. */
+  expanded?: boolean | undefined;
+  /** What the row holds when it is expanded, drawn in one cell that spans every column. */
+  detail?: ReactNode;
 }
 
-export function TableRow({ selected, ...rest }: Readonly<TableRowProps>) {
-  return <tr data-selected={selected || undefined} {...rest} />;
+export function TableRow({ selected, expanded, detail, ...rest }: Readonly<TableRowProps>) {
+  if (expanded === undefined && detail === undefined) return <tr data-selected={selected || undefined} {...rest} />;
+  return <ExpandableRow selected={selected} expanded={expanded} detail={detail} {...rest} />;
 }
 
 export type TableSort = "ascending" | "descending" | "none";

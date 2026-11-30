@@ -581,6 +581,10 @@ for text on the active fill and `--elea-stepper-track` for the upcoming line.
 - `Table` composed from `TableHead`, `TableBody`, `TableRow`, `TableHeaderCell` and `TableCell`, which
   scrolls sideways inside its own region instead of widening the page: densities, striped and
   hoverable rows, a sticky header, selected rows and sortable headings that state `aria-sort`.
+  A `TableRow` given `expanded` and `detail` draws the detail under it, in one cell spanning
+  every column; `TableRowToggle`, in a cell of that row, is the button that opens it and states
+  `aria-expanded` and `aria-controls`. The host keeps which rows are open; closing a detail that
+  held the focus returns it to the toggle.
 - `DataTable`, imported from `@alien6-studio/elea-ui/data-table`, draws a `Table` from columns and
   rows: it sorts, selects, opens a detail under a row and exports. See [Data tables](#data-tables).
 - `Accordion` for sections that fold under their heading, one at a time or `multiple`, with a

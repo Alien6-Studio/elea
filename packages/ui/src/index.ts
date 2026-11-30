@@ -43,6 +43,7 @@ export { Alert, type AlertProps, type AlertTone } from "./Alert.js";
 export { Progress, type ProgressProps } from "./Progress.js";
 export { SaveStatus, type SaveState, type SaveStatusProps } from "./SaveStatus.js";
 export { Table, TableBody, TableCaption, TableCell, TableFoot, TableHead, TableHeaderCell, TableRow, TableSkeleton, type TableCellProps, type TableHeaderCellProps, type TablePartProps, type TableProps, type TableRowProps, type TableSkeletonProps, type TableSort } from "./Table.js";
+export { TableRowToggle, type TableRowToggleProps } from "./TableRowDetail.js";
 export { Accordion, type AccordionItem, type AccordionProps } from "./Accordion.js";
 export { Slider, type SliderProps } from "./Slider.js";
 export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastPosition, type ToastProviderProps, type ToastTone } from "./Toast.js";
