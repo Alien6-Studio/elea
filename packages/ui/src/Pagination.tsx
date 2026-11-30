@@ -1,6 +1,10 @@
+"use client";
+
+
 import type { ReactElement, ReactNode } from "react";
 import type { ButtonLinkRenderProps } from "./Button.js";
 import { cx } from "./cx.js";
+import { useLinkRender } from "./LinkProvider.js";
 
 export interface PaginationLabels {
   /** Accessible name of the navigation, e.g. "Pagination". */
@@ -60,7 +64,8 @@ export function paginationRange(page: number, pageCount: number, window = 5): Ar
 const fill = (template: string, values: Record<string, number>) => template.replaceAll(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 
 /** Page navigation with previous and next, as arrows or with their labels, numbered pages and an optional summary. */
-export function Pagination({ page, pageCount, onPageChange, href, render, labels, window = 5, totalItems, pageSize, showLabels = false, className }: Readonly<PaginationProps>) {
+export function Pagination({ page, pageCount, onPageChange, href, render: given, labels, window = 5, totalItems, pageSize, showLabels = false, className }: Readonly<PaginationProps>) {
+  const render = useLinkRender(given);
   if (pageCount <= 1 && totalItems === undefined) return null;
   const pages = paginationRange(page, pageCount, window);
   const from = totalItems !== undefined && pageSize ? Math.min(totalItems, (page - 1) * pageSize + 1) : 0;

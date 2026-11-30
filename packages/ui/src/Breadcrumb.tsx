@@ -3,6 +3,7 @@
 import { useId, useState, type ReactElement, type ReactNode } from "react";
 import type { ButtonLinkRenderProps } from "./Button.js";
 import { cx } from "./cx.js";
+import { useLinkRender } from "./LinkProvider.js";
 
 export interface BreadcrumbItem {
   id: string;
@@ -22,7 +23,8 @@ export interface BreadcrumbProps {
   className?: string | undefined;
 }
 
-function Trail({ items, overflowLabel, maxItems = 5, separator = "/", render }: Readonly<BreadcrumbProps>) {
+function Trail({ items, overflowLabel, maxItems = 5, separator = "/", render: given }: Readonly<BreadcrumbProps>) {
+  const render = useLinkRender(given);
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
   const limit = Math.max(3, Math.floor(maxItems));

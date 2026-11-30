@@ -162,6 +162,16 @@ export function ArticleLinks() {
 }
 ```
 
+To give the adapter once, wrap the application in `LinkProvider`. Button, `MenuItem`,
+Breadcrumb, Pagination, NavigationList (so Navbar and Sidebar) and SearchAutocomplete then
+render their links through it. A `render` passed to a component still wins, and without a
+provider they render a native anchor. Button and Pagination are client components, as the
+provider is a context.
+
+```tsx
+<LinkProvider render={routeLink}>{app}</LinkProvider>
+```
+
 ### Asymmetric corners
 
 Set `--elea-shape-action` for the theme's action silhouette. On a closer container,

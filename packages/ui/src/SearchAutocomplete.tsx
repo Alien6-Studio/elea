@@ -3,6 +3,7 @@
 import { Fragment, forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, type ReactElement } from "react";
 import type { ButtonLinkRenderProps } from "./Button.js";
 import { ignoresKey } from "./Combobox.js";
+import { useLinkRender } from "./LinkProvider.js";
 import { SearchField, type SearchFieldProps } from "./SearchField.js";
 import { reveal } from "./Select.js";
 import { cx } from "./cx.js";
@@ -33,9 +34,10 @@ export interface SearchAutocompleteProps extends Omit<SearchFieldProps, "default
 
 /** A local or remote destination search. The editable combobox owns focus while its suggestions are open. */
 export const SearchAutocomplete = forwardRef<HTMLInputElement, SearchAutocompleteProps>(function SearchAutocomplete({
-  id, value, onValueChange, results, status, onOpenChange, onResultSelect, autoSelectFirst = false, render, className, style,
+  id, value, onValueChange, results, status, onOpenChange, onResultSelect, autoSelectFirst = false, render: given, className, style,
   onKeyDown, onFocus, onClick, disabled, readOnly, ...fieldProps
 }, ref) {
+  const render = useLinkRender(given);
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const listId = fieldId + "-results";

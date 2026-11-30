@@ -1,5 +1,9 @@
+"use client";
+
+
 import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type PointerEvent, type ReactElement, type ReactNode } from "react";
 import { cx } from "./cx.js";
+import { useLinkRender } from "./LinkProvider.js";
 import { Skeleton } from "./Skeleton.js";
 
 export type ButtonTone = "primary" | "secondary" | "tertiary" | "neutral" | "danger" | "success" | "info" | "warning";
@@ -103,6 +107,7 @@ function pointerProps<T extends HTMLElement>(effect: ButtonEffect | undefined, d
 /** A button, or a link styled as one when `href` is given. Labels come from `children`. */
 export function Button(props: ButtonProps | LinkButtonProps) {
   const { variant, tone, size, radius, shadow, effect, icon, trailingIcon, loading = false, loadingLabel, fullWidth, motion, className, children, ...rest } = props;
+  const inherited = useLinkRender();
   const content = (
     <>
       {loading && <span className="elea-button__spinner" aria-hidden="true" />}
@@ -129,7 +134,8 @@ export function Button(props: ButtonProps | LinkButtonProps) {
     if (inactive) {
       return <a {...link} role={anchor.role ?? "link"} aria-disabled tabIndex={-1}>{content}</a>;
     }
-    if (render) return render({ ...link, href, onClick, onAuxClick, children: content });
+    const draw = render ?? inherited;
+    if (draw) return draw({ ...link, href, onClick, onAuxClick, children: content });
     return <a {...link} href={href} onClick={onClick} onAuxClick={onAuxClick}>{content}</a>;
   }
   const { disabled, type = "button", ...button } = rest as ButtonProps;

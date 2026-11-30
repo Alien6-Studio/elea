@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type MouseEventHandler, type ReactElement, type ReactNode } from "react";
 import type { ButtonLinkRenderProps } from "./Button.js";
+import { useLinkRender } from "./LinkProvider.js";
 
 interface NavigationLabel {
   /** Stable id, unique throughout this navigation. */
@@ -93,7 +94,8 @@ function Branch({ item, list }: Readonly<{ item: NavigationItem; list: Navigatio
   </li>;
 }
 
-export function NavigationList(props: Readonly<NavigationListProps>) {
+export function NavigationList(given: Readonly<NavigationListProps>) {
+  const props = { ...given, render: useLinkRender(given.render) };
   return (
     <ul className="elea-navigation-list" aria-labelledby={props.labelledBy}>
       {props.items.map(item => {

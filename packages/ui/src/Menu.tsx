@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode } from "react";
 import type { ButtonLinkRenderProps } from "./Button.js";
 import { cx } from "./cx.js";
+import { useLinkRender } from "./LinkProvider.js";
 
 /** Where focus lands when the menu opens. */
 type Edge = "first" | "last";
@@ -162,6 +163,7 @@ export type MenuItemProps = MenuActionItemProps | MenuLinkItemProps;
 /** One action, or a link when `href` is given; choosing it closes the menu and returns focus to the trigger. */
 export function MenuItem({ onSelect, icon, disabled, danger, className, children, ...rest }: Readonly<MenuItemProps>) {
   const { close } = useMenu();
+  const inherited = useLinkRender(rest.href === undefined ? undefined : rest.render);
   const content = (
     <>
       {icon && <span className="elea-menu__icon" aria-hidden="true">{icon}</span>}
@@ -191,7 +193,7 @@ export function MenuItem({ onSelect, icon, disabled, danger, className, children
         event.currentTarget.click();
       },
     };
-    return rest.render ? rest.render({ ...link, children: content }) : <a {...link}>{content}</a>;
+    return inherited ? inherited({ ...link, children: content }) : <a {...link}>{content}</a>;
   }
   return <button {...shared} type="button" disabled={disabled} onMouseEnter={(event) => event.currentTarget.focus()}>{content}</button>;
 }
