@@ -1,0 +1,24 @@
+.elea-time-field { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
+.elea-time-field__control { display: flex; align-items: center; padding-block: 0; }
+.elea-time-field__segments { display: inline-flex; align-items: baseline; gap: var(--elea-space-1); font-variant-numeric: tabular-nums; }
+.elea-time-field__part { display: inline-flex; align-items: baseline; }
+.elea-time-field__separator { color: var(--elea-color-text-subtle); }
+.elea-time-field__segments input,
+.elea-time-field__segments select {
+  appearance: none;
+  border: 0;
+  padding: var(--elea-space-1) 0;
+  border-radius: var(--elea-radius-sm);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: center;
+}
+.elea-time-field__segments input { inline-size: 2.3ch; }
+.elea-time-field__segments select { padding-inline: var(--elea-space-1); cursor: pointer; }
+.elea-time-field__segments input::placeholder { color: var(--elea-color-text-subtle); }
+.elea-time-field__segments :is(input, select):focus {
+  outline: var(--elea-control-focus-outline, 2px solid var(--_elea-field-focus, var(--elea-color-focus)));
+  outline-offset: 0;
+}
+.elea-time-field__control:has(:disabled) { background: var(--elea-color-surface-subtle); color: var(--elea-color-text-muted); }

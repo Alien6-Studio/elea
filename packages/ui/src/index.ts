@@ -17,6 +17,7 @@ export { ColorPicker, type ColorPickerProps } from "./ColorPicker.js";
 export { Combobox, type ComboboxOption, type ComboboxProps } from "./Combobox.js";
 export { MultiSelect, type MultiSelectOption, type MultiSelectProps, type MultiSelectLabels } from "./MultiSelect.js";
 export { DateField, type DateFieldProps, type DateFieldLabels } from "./DateField.js";
+export { TimeField, joinDateTime, splitDateTime, type TimeFieldProps, type TimeFieldLabels } from "./TimeField.js";
 export { Checkbox, Toggle, type CheckboxProps, type ToggleProps } from "./Checkbox.js";
 export { RadioGroup, type RadioGroupProps, type RadioOption } from "./RadioGroup.js";
 export { type ConfirmField } from "./ConfirmField.js";

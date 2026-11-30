@@ -15,6 +15,7 @@ const dependencies = {
   "combobox.css": ["field.css", "select.css"],
   "data-table.css": ["table.css", "button.css", "checkbox.css", "field.css", "popover.css", "select.css", "pagination.css", "search-field.css"],
   "date-field.css": ["field.css", "button.css", "popover.css", "calendar.css"],
+  "time-field.css": ["field.css"],
   "identifier-input.css": ["field.css"],
   "phone-input.css": ["field.css", "select.css", "combobox.css"],
   "multi-select.css": ["badge.css", "select.css"],

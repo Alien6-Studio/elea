@@ -55,6 +55,7 @@
     "./css/data-table.css": "./dist/css/data-table.css",
     "./css/date-field.css": "./dist/css/date-field.css",
     "./css/dialog.css": "./dist/css/dialog.css",
+    "./css/time-field.css": "./dist/css/time-field.css",
     "./css/field.css": "./dist/css/field.css",
     "./css/identifier-input.css": "./dist/css/identifier-input.css",
     "./css/layout.css": "./dist/css/layout.css",
