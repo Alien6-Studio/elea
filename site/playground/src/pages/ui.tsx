@@ -41,6 +41,8 @@ import articlePagesSource from "../examples/pagination/ArticlePages.tsx?raw";
 import pageLabelsSource from "../examples/pagination/PageLabels.tsx?raw";
 import languageSelectSource from "../examples/select/LanguageSelect.tsx?raw";
 import daysSelectSource from "../examples/select/DaysSelect.tsx?raw";
+import fieldTypeSelectSource from "../examples/select/FieldTypeSelect.tsx?raw";
+import { FieldTypeSelect } from "../examples/select/FieldTypeSelect.js";
 import publicationLanguageSource from "../examples/select/PublicationLanguage.tsx?raw";
 import emailDeliverySource from "../examples/radio-group/EmailDelivery.tsx?raw";
 import documentInspectorSource from "../examples/tabs/DocumentInspector.tsx?raw";
@@ -485,6 +487,9 @@ export function SelectPage() {
         <Select multiple label="Days" value={days} onChange={setDays} placeholder="Pick days" summary={(values) => `${values.length} day(s)`} options={week} />
         <Select multiple label="Days, labels joined" value={days} onChange={setDays} placeholder="Pick days" options={week} />
       </Demo>
+      <Demo title="Groups" description="Options that share a group are listed together under a heading. The arrow keys skip the headings and a screen reader announces each group." code={fieldTypeSelectSource}>
+        <FieldTypeSelect />
+      </Demo>
       <Demo title="In a field" code={publicationLanguageSource}>
         <div style={{ width: "16rem" }}>
           <Field label="Publication language" required help="Used for publication labels."
@@ -498,7 +503,7 @@ export function SelectPage() {
       </Demo>
       <h2>Props</h2>
       <PropsTable rows={[
-        { name: "options", type: "{ value, label, disabled? }[]", description: "The choices; labels can be any content." },
+        { name: "options", type: "{ value, label, disabled?, group? }[]", description: "The choices; labels can be any content. Options with the same group are listed together under a heading." },
         { name: "value, onChange", type: "string | null, (value) => void", description: "Controlled value; with multiple, a string array both ways." },
         { name: "multiple", type: "boolean", defaultValue: "false", description: "A checklist: the list stays open, each option toggles." },
         { name: "summary", type: "(values) => ReactNode", description: "What the trigger shows for several values; labels joined by default." },

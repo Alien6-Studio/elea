@@ -18,13 +18,23 @@ export function CorrectionRound() {
   const [current, setCurrent] = useState("images");
 
   return (
-    <Stepper
-      label="Correction round"
-      steps={steps}
-      current={current}
-      onSelect={(step) => setCurrent(step.id)}
-      indicator="solid"
-      connector="dotted"
-    />
+    <>
+      <Stepper
+        label="Correction round"
+        steps={steps}
+        current={current}
+        onSelect={(step) => setCurrent(step.id)}
+        indicator="solid"
+        connector="dotted"
+      />
+      <Stepper
+        label="Correction round, dashed"
+        steps={steps}
+        current={current}
+        onSelect={(step) => setCurrent(step.id)}
+        orientation="vertical"
+        connector="dashed"
+      />
+    </>
   );
 }

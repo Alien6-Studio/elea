@@ -27,7 +27,7 @@ export function StepperPage() {
       </Demo>
       <h2>Parts</h2>
       <PropsTable parts rows={[
-        { name: "Stepper", type: "label, steps, current, onSelect, orientation, linear, indicator, connector", description: "Supply ordered steps with stable IDs. Store the selected step in the host and pass it back through current. indicator=\"solid\" fills the markers and connector=\"dotted\" dots the line towards steps not yet completed." },
+        { name: "Stepper", type: "label, steps, current, onSelect, orientation, linear, indicator, connector", description: "Supply ordered steps with stable IDs. Store the selected step in the host and pass it back through current. indicator=\"solid\" fills the markers and connector=\"dotted\" or \"dashed\" draws the line towards steps not yet completed as dots or dashes." },
         { name: "StepperStep", type: "id, label, description, badge, badgeLabel, badgeTone, disabled", description: "Describe each step and give a badge a spoken label when its value needs context. badgeTone colours the badge; the label still carries the meaning." },
         { name: "StepperPanel", type: "steps, current, onSelect, previousLabel, nextLabel, finish", description: "Move to the previous or next enabled step. Supply the final action and manage its result in your application." },
         { name: "StepperSkeleton", type: "steps, orientation", description: "Match the step count and direction of the navigation being loaded." },

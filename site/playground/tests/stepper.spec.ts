@@ -72,9 +72,10 @@ test("the step examples fit a phone and the loading preview stays outside the ta
 
 test("the correction round fills its markers, dots the line ahead and tones its badge", async ({ page }) => {
   await page.goto(catalog + "/stepper");
-  const nav = page.getByRole("navigation", { name: "Correction round" });
+  const nav = page.getByRole("navigation", { name: "Correction round", exact: true });
   await expect(nav).toHaveAttribute("data-indicator", "solid");
   await expect(nav).toHaveAttribute("data-connector", "dotted");
+  await expect(page.getByRole("navigation", { name: "Correction round, dashed" })).toHaveAttribute("data-connector", "dashed");
   await expect(nav.getByRole("button", { name: "Images", exact: true })).toHaveAccessibleDescription("2 points to fix");
   const badge = nav.locator('.elea-stepper__badge[data-tone="danger"]');
   await expect(badge).toHaveText("2");
