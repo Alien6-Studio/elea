@@ -13,7 +13,8 @@ export interface BrowserBinding {
 
 export function createBrowserCollector(
   bindings: readonly BrowserBinding[],
-  context: () => ObserveContextV1,
+  /** Describes the design context of the element an event comes from; one that ignores its argument describes the page. */
+  context: (element: Element) => ObserveContextV1,
 ): ObserveCollectorV1 {
   const registered = [...bindings];
   if (new Set(registered.map(binding => binding.element)).size !== registered.length) {
@@ -34,7 +35,7 @@ export function createBrowserCollector(
         if (!attached || !binding.element.isConnected) return;
         try {
           record({
-            ...event, schemaVersion: 1, target: binding.target(), context: context(),
+            ...event, schemaVersion: 1, target: binding.target(), context: context(binding.element),
           } as ObserveEventV1);
         } catch { /* A telemetry callback must leave native behavior alone. */ }
       }

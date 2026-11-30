@@ -46,6 +46,11 @@ export function bind(button: HTMLButtonElement, enable: HTMLButtonElement, disab
 }
 ```
 
+The context function receives the element an event comes from, so it can describe that element
+instead of the page. With ELEA UI, `eleaObserveContext(element)` from `@alien6-studio/elea-ui/observe`
+returns the theme, appearance and density of its nearest scopes. It reads attributes only, and the
+catalog still declares every context an event may carry.
+
 ## Rules
 
 - The host owns consent, scope and teardown. A grant attaches only the

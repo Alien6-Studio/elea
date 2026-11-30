@@ -115,3 +115,23 @@ test("a scripted pointer never qualifies a hover and an invalid rest rule is ref
     window.close();
   }
 });
+
+test("the context is read for the element an event comes from", () => {
+  const { window } = new JSDOM('<main data-density="compact"><button>Save</button></main><button>Cancel</button>');
+  try {
+    const [save, cancel] = Array.from(window.document.querySelectorAll("button"));
+    const records: ObserveEventV1[] = [];
+    const density = (element: Element): ObserveContextV1 => ({ ...context, density: element.closest("main") ? "compact" : "standard" });
+    const collector = createBrowserCollector([
+      { element: save!, target: () => target, focus: true },
+      { element: cancel!, target: () => target, focus: true },
+    ], density);
+    const stop = collector.attach(["focus.changed"], event => records.push(event));
+    save!.focus();
+    cancel!.focus();
+    stop();
+    assert.deepEqual([...new Set(records.map(record => record.context.density))], ["compact", "standard"]);
+  } finally {
+    window.close();
+  }
+});

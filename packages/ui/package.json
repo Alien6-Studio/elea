@@ -35,6 +35,7 @@
       "import": "./dist/phone.js",
       "default": "./dist/phone.js"
     },
+    "./observe": { "types": "./dist/observe.d.ts", "import": "./dist/observe.js", "default": "./dist/observe.js" },
     "./measurement": { "types": "./dist/Measurement.d.ts", "import": "./dist/Measurement.js", "default": "./dist/Measurement.js" },
     "./data-table": { "types": "./dist/DataTable.d.ts", "import": "./dist/DataTable.js", "default": "./dist/DataTable.js" },
     "./styles.css": "./dist/styles.css",

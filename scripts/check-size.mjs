@@ -49,7 +49,7 @@ const UI_BUDGETS = {
   "card-network": 325, "identifier-input": 5_000, layout: 1_275, "layout-bare": 1_275, phone: 175, "phone-input": 3_600,
   calendar: 3_900, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 10_350, "data-table-controls": 2_000, "data-table-model": 1_000,
   accordion: 2_500, alert: 1_900, avatar: 1_500, badge: 1_125, button: 3_975, "button-effects": 1_500, card: 1_700, checkbox: 1_775, "confirm-field": 1_000, cx: 250,
-  dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 850, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_750, "navigation-list": 1_975,
+  dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 850, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_750, observe: 600, "navigation-list": 1_975,
   "panel-position": 1_025, "responsive-image": 800, "search-autocomplete": 3_925,
   pagination: 2_375, popover: 4_300, progress: 1_500, "save-status": 1_550, "search-field": 2_750, sidebar: 2_000,
   "radio-group": 1_750, select: 6_700, separator: 750, sheet: 1_775, skeleton: 2_100, scope: 900, "skeleton-region": 750, slider: 2_000, stepper: 6_700, table: 2_550, "table-row-detail": 1_050, tabs: 3_200, toast: 3_425, tooltip: 2_300,

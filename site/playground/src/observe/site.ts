@@ -1,5 +1,6 @@
 import type { ObserveCatalogV1, ObserveCollectorV1, ObserveContextV1, ObserveEventKindV1, ObserveTargetV1 } from "@alien6-studio/observe";
 import { createBrowserCollector, type BrowserBinding } from "@alien6-studio/observe/browser";
+import { eleaObserveContext } from "@alien6-studio/elea-ui/observe";
 import { siteNavigation } from "../links.js";
 import { featuredColourThemes } from "../pages/brandTheme.js";
 import { siteScope } from "../siteProfile.js";
@@ -82,10 +83,14 @@ const presentation = (theme: string, appearance: "light" | "dark"): ObserveConte
   theme, appearance, density: "standard", experiment: null,
 });
 
-/** The theme and the appearance the page shows when an event occurs. */
-export function context(): ObserveContextV1 {
+/** The theme and the appearance the page shows when an event occurs, from the page where the element sets none. */
+export function context(element: Element): ObserveContextV1 {
   const { eleaTheme = "site", theme } = document.documentElement.dataset;
-  return presentation(eleaTheme, theme === "dark" ? "dark" : "light");
+  const local = eleaObserveContext(element);
+  return {
+    ...presentation(local.theme ?? eleaTheme, local.appearance ?? (theme === "dark" ? "dark" : "light")),
+    density: local.density ?? "standard",
+  };
 }
 
 export const catalog: ObserveCatalogV1 = {
