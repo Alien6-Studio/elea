@@ -162,8 +162,8 @@ function parseText(trimmed: string, options: NormalizeOptions): EleaDocument {
       // Not JSON: read as text below
     }
   }
-  // Whitespace in an HTML fragment can separate list items or be part of a code block.
-  const blocks = /^<(?:!--|[a-z][\w:-]*(?=[\s/>]))/i.test(trimmed)
+  // A fragment may start with a text node before a list or a preformatted block.
+  const blocks = /<(?:!--|[a-z][\w:-]*(?:\/?>|\s[^<>]*>))/i.test(trimmed)
     ? [{ type: "paragraph", data: { text: trimmed } }]
     : textToBlocks(trimmed);
   return normalizeDocument({ blocks }, options);

@@ -18,9 +18,10 @@ the tokens already come from elsewhere. Every rule sits in a cascade layer, so a
 outside any layer overrides it without raising its specificity.
 
 `data` is whatever the store returns: a document object, its JSON string, plain text or HTML.
-HTML fragments starting with markup keep their whitespace inside lists and code blocks.
-Unclassed tables at the top level of a rich HTML string or raw block receive the viewer's
-table styles. A table with a host class keeps its own presentation.
+HTML fragments keep their whitespace inside lists and code blocks, including when a
+fragment begins with text. Unclassed tables at the top level of a rich HTML string or raw
+block use the viewer's table styles and scroll within the fragment when space is limited.
+A table with a host class keeps its own presentation.
 
 ## Jest in Next.js
 

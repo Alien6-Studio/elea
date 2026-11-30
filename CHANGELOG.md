@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `ContentView` preserves whitespace in imported HTML lists and code blocks. Unclassed top-level tables in HTML and raw blocks use the viewer's table styles and scroll on narrow screens.
+
 ## 0.1.6 - 2026-11-30
 
 The additions are opt-in. Two defaults change: the spring easing and the accordion durations. Upgrade the packages your application uses together.
