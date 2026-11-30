@@ -127,6 +127,16 @@ test("parseDocument never throws and yields an empty document for unreadable inp
   assert.equal(parseDocument("{not json").blocks[0]?.data.text, "{not json");
 });
 
+test("parseDocument preserves whitespace inside a formatted HTML fragment", () => {
+  const html = "<ul>\n  <li>One</li>\n  <li>Two</li>\n</ul>\n\n<pre>first\n\nlast</pre>";
+  for (const fragment of [html, `Release notes\n${html}`]) {
+    const { blocks } = parseDocument(fragment, { generateId: ids() });
+    assert.deepEqual(blocks, [{ id: "id-1", type: "paragraph", data: { text: fragment } }]);
+  }
+  const plain = parseDocument("3 < 5\nFirst line\n\nSecond paragraph", { generateId: ids() });
+  assert.deepEqual(plain.blocks.map(block => block.data.text), ["3 < 5<br>First line", "Second paragraph"]);
+});
+
 test("isEmptyDocument looks at text and media of known blocks", () => {
   const empty = createDocument([{ id: "a", type: "paragraph", data: { text: "<p><br></p>" } }, { id: "b", type: "image", data: { file: { url: "", id: "" }, caption: "" } }]);
   assert.equal(isEmptyDocument(empty, defaultRegistry), true);
