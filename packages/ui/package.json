@@ -37,6 +37,8 @@
     },
     "./observe": { "types": "./dist/observe.d.ts", "import": "./dist/observe.js", "default": "./dist/observe.js" },
     "./motion": { "types": "./dist/motion/kinematics.d.ts", "import": "./dist/motion/kinematics.js", "default": "./dist/motion/kinematics.js" },
+    "./experiments": { "types": "./dist/experiments/index.d.ts", "import": "./dist/experiments/index.js", "default": "./dist/experiments/index.js" },
+    "./experiments/code-signal": { "types": "./dist/experiments/code-signal.d.ts", "browser": null, "import": "./dist/experiments/code-signal.js", "default": "./dist/experiments/code-signal.js" },
     "./measurement": { "types": "./dist/Measurement.d.ts", "import": "./dist/Measurement.js", "default": "./dist/Measurement.js" },
     "./data-table": { "types": "./dist/DataTable.d.ts", "import": "./dist/DataTable.js", "default": "./dist/DataTable.js" },
     "./styles.css": "./dist/styles.css",

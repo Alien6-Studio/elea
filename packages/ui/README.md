@@ -821,6 +821,47 @@ import { CodeBlock } from "@alien6-studio/elea-ui";
 The full UI stylesheet includes the component. You can also import
 `@alien6-studio/elea-ui/css/code-block.css` with the tokens stylesheet.
 
+## Design experiments
+
+Declare the design values and the fallback in application code. A resolver
+chooses the arm by key. Each variant can contain component props, layout
+choices or values for a local theme.
+
+```tsx
+import { defineExperiment, resolveExperiment } from "@alien6-studio/elea-ui/experiments";
+import { createCodeSignalResolver } from "@alien6-studio/elea-ui/experiments/code-signal";
+
+const notice = defineExperiment({
+  key: "notice-density",
+  revision: "1",
+  fallback: "standard",
+  variants: { standard: { density: "standard" }, compact: { density: "compact" } },
+});
+
+// In the server entry point, using host configuration and a stable subject ID.
+const resolve = createCodeSignalResolver({ origin: config.origin, apiKey: config.apiKey });
+const snapshot = await resolveExperiment(notice, subject, resolve);
+```
+
+Pass the plain JSON snapshot to `<ExperimentProvider initial={snapshot}>` for
+both the server render and hydration. A child calls `useExperiment(notice)`
+and uses `value.density`, for example on `data-elea-density`. Use
+`readExperiment(notice, snapshot)` when reading outside React. Nested providers
+can scope multiple experiments. Set a new React `key` on the provider when the
+application intentionally starts a new assignment, such as a new session.
+
+Other providers implement `ExperimentResolver`, a function that receives
+`{ key, revision, subject }` and returns a declared arm key or `null`.
+Without a subject or usable assignment, ELEA uses the fallback. Change the
+revision when the local design changes. The host keeps the provider's arm keys,
+allocation and experiment lifecycle aligned with that revision.
+
+`useExperiment` and `readExperiment` return an `experiment` field compatible
+with Observe's event context. A host that has granted collection can add the
+field to the design context for registered interactions. Fallbacks carry
+`experiment: null`. The public snapshot contains the key, revision, arm and
+origin. The subject ID and provider credentials stay on the server.
+
 ## Data tables
 
 Import `DataTable` from `@alien6-studio/elea-ui/data-table`. The normal UI

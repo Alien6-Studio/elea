@@ -5,6 +5,7 @@
 - `ContentView` preserves whitespace in imported HTML lists and code blocks. Unclassed top-level tables in HTML and raw blocks use the viewer's table styles and scroll on narrow screens.
 - The UI package adds `Banner` for announcements with optional media, actions and dismissal. `CodeBlock` renders literal, scrollable source and can copy it with host-provided labels.
 - Every component guide includes a loading example. The gallery can preview all of them at once.
+- The UI package adds `/experiments` for typed design variants, stable server-to-client assignments and optional Observe context. `/experiments/code-signal` connects a server to Code Signal. Other providers can use the same resolver contract.
 
 ## 0.1.6 - 2026-11-30
 

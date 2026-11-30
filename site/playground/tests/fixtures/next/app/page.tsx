@@ -1,10 +1,13 @@
 import { createDocument, type EleaBlock } from "@alien6-studio/elea-content";
 import { ContentView } from "@alien6-studio/elea-content-viewer";
 import { Button, Hero, Input, Navbar, Sidebar, Tabs } from "@alien6-studio/elea-ui";
+import { defineExperiment, ExperimentProvider, resolveExperiment } from "@alien6-studio/elea-ui/experiments";
+import { createCodeSignalResolver } from "@alien6-studio/elea-ui/experiments/code-signal";
 import { MaintenanceBanner } from "../../../../src/examples/banner/MaintenanceBanner";
 import { EditorialCard } from "../../../../src/examples/card/EditorialCard";
 import { PublicationFilter } from "../../../../src/examples/multi-select/PublicationFilter";
 import { Editor } from "./Editor";
+import { ExperimentAction, type ActionVariant } from "./ExperimentAction";
 
 const blocks: EleaBlock[] = [
   { id: "intro", type: "paragraph", data: { text: "Server-rendered content" } },
@@ -45,7 +48,20 @@ const panels = [
   { value: "history", label: "History", panel: "No changes yet." },
 ];
 
-export default function Page() {
+const action = defineExperiment({
+  key: "next-fixture-action", revision: "1", fallback: "control",
+  variants: {
+    control: { label: "Continue", tone: "primary" },
+    alternate: { label: "Review draft", tone: "secondary" },
+  } satisfies Record<string, ActionVariant>,
+});
+
+export default async function Page() {
+  const signal = createCodeSignalResolver({
+    origin: "https://signal.example.test", apiKey: "fixture-server-key",
+    request: async () => Response.json({ variantKey: "alternate" }),
+  });
+  const snapshot = await resolveExperiment(action, "fixture-subject", signal);
   return (
     <main>
       <ContentView data={createDocument(blocks)} resolveAssetUrl={(file) => file.url} />
@@ -53,6 +69,7 @@ export default function Page() {
       <section className="client-app" aria-label="Consumer integration">
         <style>{consumerStyles}</style>
         <Hero headingLevel="h2" heading="Consumer integration" />
+        <ExperimentProvider initial={snapshot}><ExperimentAction definition={action} /></ExperimentProvider>
         <Navbar label="Primary" menuLabel="Menu" items={[{ id: "preview", label: "Preview", href: "/" }]} current="preview" />
         <Sidebar label="Sections" groups={[{ id: "guides", label: "Guides", collapsible: true,
           items: [{ id: "fields", label: "Fields", href: "/fields" }] }]} />

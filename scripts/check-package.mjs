@@ -229,6 +229,8 @@ import { ContentView, ContentExcerpt, createDefaultSanitizer } from "@alien6-stu
 import { DropZone, cropRect } from "@alien6-studio/elea-media";
 import { createLocalObserve } from "@alien6-studio/observe";
 import { createBrowserCollector } from "@alien6-studio/observe/browser";
+import { defineExperiment, ExperimentProvider, resolveExperiment, useExperiment } from "@alien6-studio/elea-ui/experiments";
+import { createCodeSignalResolver } from "@alien6-studio/elea-ui/experiments/code-signal";
 import { ibanFormat, paymentCardFormat, sirenFormat, siretFormat } from "@alien6-studio/elea-ui/formats";
 import { Banner, Breadcrumb, Button, Calendar, CardNumberInput, Carousel, CodeBlock, ColorPicker, Combobox, DateField, Dialog, Footer, Hero, IbanInput, Input, MultiSelect, Navbar, ResponsiveImage, SearchAutocomplete, SearchField, Sidebar, SirenInput, SiretInput, Stepper, Textarea, StepperPanel, StepperSkeleton } from "@alien6-studio/elea-ui";
 import { JSDOM } from "jsdom";
@@ -236,6 +238,12 @@ import { JSDOM } from "jsdom";
 const require = createRequire(import.meta.url);
 console.log("react", require("react/package.json").version);
 
+const notice = defineExperiment({ key: "notice", revision: "1", fallback: "control", variants: { control: "Continue", revised: "Review" } });
+const signal = createCodeSignalResolver({ origin: "https://signal.example.test", apiKey: "fixture-key", request: async () => Response.json({ variantKey: "revised" }) });
+const assignment = await resolveExperiment(notice, "fixture-subject", signal);
+function AssignedAction() { return React.createElement(Button, null, useExperiment(notice).value); }
+const assignedHtml = renderToString(React.createElement(ExperimentProvider, { initial: assignment }, React.createElement(AssignedAction)));
+assert.match(assignedHtml, /class="elea-button__label">Review<\/span>/);
 const codeHtml = renderToString(React.createElement(CodeBlock, { code: "  <main>\n", language: "html" }));
 assert.match(codeHtml, /<pre [^>]*><code class="language-html">  &lt;main&gt;\n<\/code><\/pre>/);
 const bannerHtml = renderToString(React.createElement(Banner, { title: "Publication ready" }, "The issue is online."));
@@ -516,6 +524,10 @@ try {
     console.log(`styles verified: ${checkStyles(consumer)} stylesheets hold alone, in the Elea layers`);
     writeFileSync(join(consumer, "consume.mjs"), CONSUMER_SCRIPT);
     run("node", ["consume.mjs"], consumer);
+    run("node", ["--conditions=browser", "--input-type=module", "-e", `
+      import assert from "node:assert/strict";
+      await assert.rejects(import("@alien6-studio/elea-ui/experiments/code-signal"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
+    `], consumer);
     writeFileSync(join(consumer, "core.mjs"), CONSUMER_CORE);
     run("node", ["core.mjs"], consumer);
     if (withPhone) {
