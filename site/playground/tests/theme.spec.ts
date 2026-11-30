@@ -6,6 +6,13 @@ const studioPath = "/playground/#/theme";
 
 const coloursPath = "/playground/#/colours";
 
+async function openGuide(index: Locator, name: string) {
+  const link = index.getByRole("link", { name, exact: true, includeHidden: true });
+  const group = link.locator("xpath=ancestor::details[1]");
+  if (await group.getAttribute("open") === null) await group.locator("summary").click();
+  await link.click();
+}
+
 function cssRgb(hex: string) {
   const channels = hex.slice(1).match(/../g)!.map(pair => Number.parseInt(pair, 16));
   return `rgb(${channels.join(", ")})`;
@@ -52,7 +59,7 @@ test("primary and secondary colours travel independently with the edition", asyn
   await page.getByRole("link", { name: "Open themed gallery" }).click();
   await page.getByRole("link", { name: "Button", exact: true }).click();
   await expectButtonFills(page.locator(".catalog-demos"), "#873b76", "#625078");
-  await page.getByRole("link", { name: "ColorPicker", exact: true }).click();
+  await openGuide(page.getByRole("navigation", { name: "Component index" }), "ColorPicker");
   await expect(page.getByLabel("Ink colour", { exact: true })).toHaveValue("#873b76");
   await page.getByRole("link", { name: "Edit theme", exact: true }).click();
   await page.getByRole("link", { name: "Edit colours", exact: true }).click();
@@ -224,13 +231,14 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "Components", exact: true }).click();
       await page.getByRole("link", { name: "Button", exact: true }).click();
       const gallery = page.locator(".catalog");
+      const index = page.getByRole("navigation", { name: "Component index" });
       const primary = gallery.getByRole("button", { name: "Primary", exact: true });
       const secondary = gallery.getByRole("button", { name: "Secondary", exact: true });
       await expectButtonFills(gallery, seed, accent);
       await primary.press("Tab");
       await expect(secondary).toBeFocused();
       await expect(secondary).toHaveCSS("outline-width", "2px");
-      await page.getByRole("navigation", { name: "Component index" }).getByRole("link", { name: "Dialog", exact: true }).click();
+      await openGuide(index, "Dialog");
       await gallery.getByRole("button", { name: "Share article", exact: true }).click();
       const dialog = page.getByRole("dialog", { name: "Share this article" });
       await expect(dialog.locator("..")).toHaveAttribute("data-elea-theme", "brand");
@@ -241,7 +249,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(await textContrast(action.locator(".elea-button__label"))).toBeGreaterThanOrEqual(4.5);
       await page.keyboard.press("Escape");
 
-      await page.getByRole("navigation", { name: "Component index" }).getByRole("link", { name: "Toast", exact: true }).click();
+      await openGuide(index, "Toast");
       const notifications = page.getByRole("region", { name: "Notifications" });
       await expect(notifications).toHaveAttribute("data-elea-theme", "brand");
       const neutralButton = gallery.getByRole("button", { name: "Neutral", exact: true });
@@ -277,7 +285,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(buttonFills.size).toBe(5);
       expect(surfacesByTone.size).toBe(5);
 
-      await page.getByRole("navigation", { name: "Component index" }).getByRole("link", { name: "Field, Input, Textarea" }).click();
+      await openGuide(index, "Field, Input, Textarea");
       const textarea = gallery.getByRole("textbox", { name: "A longer text" });
       await gallery.getByRole("textbox", { name: "Large", exact: true }).press("Tab");
       await expect(textarea).toBeFocused();
@@ -305,9 +313,10 @@ test("one theme token supplies the warning colour to actions, badges, alerts and
   const tint = (await appearance(toast)).background;
 
   const index = page.getByRole("navigation", { name: "Component index" });
-  await index.getByRole("link", { name: "Card", exact: true }).click();
-  await expect(page.locator(".elea-badge--warning", { hasText: "In review" })).toHaveCSS("color", warningColour);
-  await index.getByRole("link", { name: "Alert", exact: true }).click();
+  await openGuide(index, "Card");
+  const verticalCard = page.getByRole("figure", { name: "Vertical", exact: true });
+  await expect(verticalCard.locator(".elea-badge--warning", { hasText: "In review" })).toHaveCSS("color", warningColour);
+  await openGuide(index, "Alert");
   await expect(page.locator(".elea-alert--warning")).toHaveCSS("background-color", tint);
 });
 
@@ -432,14 +441,14 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("link", { name: "Button", exact: true }).click();
     const index = page.getByRole("navigation", { name: "Component index" });
     const demos = page.locator(".catalog-demos");
-    const links = index.getByRole("link", { name: /.+/ });
+    const links = index.getByRole("link", { name: /.+/, includeHidden: true });
     await expect(links).toHaveCount(guideCount + 1);
     const guides = (await links.allTextContents()).filter((name) => name !== "All components");
     for (const name of guides) {
-      const guide = index.getByRole("link", { name, exact: true });
+      const guide = index.getByRole("link", { name, exact: true, includeHidden: true });
       const target = await guide.getAttribute("href");
       expect(target?.split("?")[1]).toBe(query);
-      await guide.click();
+      await openGuide(index, name);
       await expect(guide).toHaveAttribute("aria-current", "page");
       await expect(demos).toHaveCSS("--elea-color-primary-500", "#6750a4");
       await expect(demos).toHaveCSS("font-family", "Georgia, serif");
@@ -448,13 +457,13 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(demos).toHaveCSS("--elea-color-primary-500", "#6750a4");
     expect(await appearance(themeSwitch)).toEqual(siteStyle);
 
-    await index.getByRole("link", { name: "Card", exact: true }).click();
+    await openGuide(index, "Card");
     await demos.getByRole("link", { name: "Button", exact: true }).click();
     await expect(demos.getByRole("heading", { name: "Button", exact: true })).toBeVisible();
     const action = demos.getByRole("button", { name: "Primary", exact: true });
     await expect(action).toHaveCSS("border-radius", "7.5px");
     await expect(action).toHaveCSS("font-family", "Georgia, serif");
-    await index.getByRole("link", { name: "Field, Input, Textarea", exact: true }).click();
+    await openGuide(index, "Field, Input, Textarea");
     const input = demos.getByRole("textbox", { name: "Email", exact: true });
     await input.focus();
     await expect(input).toHaveCSS("outline-width", "2px");
@@ -465,7 +474,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await input.press("Tab");
     await expect(demos.getByRole("alert")).toHaveText("Enter a valid address");
 
-    await index.getByRole("link", { name: "Dialog", exact: true }).click();
+    await openGuide(index, "Dialog");
     await page.getByRole("switch", { name: "Expressive motion" }).press("Space");
     const opener = demos.getByRole("button", { name: "Open themed dialog" });
     await opener.click();
@@ -483,7 +492,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(popover.getByRole("textbox", { name: "Email" })).toBeFocused();
     await page.keyboard.press("Escape");
 
-    await index.getByRole("link", { name: "Toast", exact: true }).click();
+    await openGuide(index, "Toast");
     await demos.getByRole("button", { name: "Success", exact: true }).click();
     const notifications = page.getByRole("region", { name: "Notifications" });
     await expect(notifications).toHaveAttribute("data-elea-theme", "brand");
@@ -795,13 +804,13 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(sizes.getByRole("button", { name: "Add", exact: true })).toHaveCSS("width", "44px");
       await expect(sizes.getByRole("button", { name: "Add item", exact: true })).toHaveCSS("width", `${heights[2]}px`);
 
-      await index.getByRole("link", { name: "Field, Input, Textarea", exact: true }).click();
+      await openGuide(index, "Field, Input, Textarea");
       const fields = gallery.locator(".demo").filter({ has: page.getByRole("heading", { name: "Textarea and sizes" }) });
       expect(await measure(fields.locator("input"))).toEqual(buttons.slice(1, 4));
-      await index.getByRole("link", { name: "Select", exact: true }).click();
+      await openGuide(index, "Select");
       expect(await measure(gallery.getByRole("combobox", { name: "Language", exact: true }).first())).toEqual([buttons[2]]);
       expect(await measure(gallery.getByRole("combobox", { name: "Language, small", exact: true }))).toEqual([buttons[1]]);
-      await index.getByRole("link", { name: "Tabs", exact: true }).click();
+      await openGuide(index, "Tabs");
       const automatic = await tabTreatment(gallery.getByRole("tablist", { name: "Article information" }));
       expect(automatic.indicator).toBe(edition === "Editorial" ? "block" : "none");
       expect(automatic.borderBlockStartWidth).toBe({ Precision: "1px", Editorial: "0px", Obsidian: "2px" }[edition]);

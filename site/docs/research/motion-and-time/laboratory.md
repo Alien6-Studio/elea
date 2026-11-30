@@ -1,12 +1,15 @@
 ---
 title: Motion and time, laboratory
-description: An instrument that shapes a curve and a spring, interrupts both mid-flight and reports the velocity each one keeps.
+description: Compare instant updates and transitions for opening, reordering and confirmation. Inspect interrupted trajectories with a curve and spring instrument.
 lab: motion-lab
 view: laboratory
 ---
 
 # Motion and time: laboratory
 
-The laboratory runs in the browser and needs JavaScript.
-The [written study](../motion-and-time.md) carries the same
-constructions as static figures.
+Compare opening a detail view, reordering a list and confirming a save
+with an instant update or a transition. The curve and spring instrument
+lets you inspect movement frame by frame. Both require JavaScript.
+
+The [written study](../motion-and-time.md) describes the comparisons, the
+design rules and the browser checks, and includes static figures.

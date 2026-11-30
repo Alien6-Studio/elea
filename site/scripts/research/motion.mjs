@@ -65,18 +65,13 @@ function legend(items, left, top) {
 
 const sampled = (fn, count = SAMPLES) => steps(count).map((t) => [t, fn(t)]);
 
-function describe(curve) {
-  // The end velocity over the last 1/100 of the movement, relative to the mean speed.
-  return { ...profileOf(curve), endVelocity: (curve(1) - curve(0.99)) / 0.01 };
-}
-
 // A spring of unit mass; ω0 = √stiffness per unit of time.
 const spring = (ratio, stiffness = 144) => ({ stiffness, mass: 1, damping: 2 * ratio * Math.sqrt(stiffness) });
 
 const SLOW = 36; // ω0 = 6: a spring that takes about one unit of time to settle.
 
 function numbers() {
-  const report = { curves: Object.fromEntries(Object.entries(curves).map(([id, { curve }]) => [id, describe(curve)])) };
+  const report = { curves: Object.fromEntries(Object.entries(curves).map(([id, { curve }]) => [id, profileOf(curve)])) };
   report.springs = Object.fromEntries([0.3, 0.5, 0.7, 1, 2].map((ratio) => [ratio, {
     ...springProfile(spring(ratio)),
     settling: settlingTime(spring(ratio), 0.01, 1 / 4000, 10),
@@ -143,7 +138,7 @@ function springsFigure() {
     label: `ζ = ${ratio}, overshoot ${(report[ratio].overshoot * 100).toFixed(1)} %, settles at ${report[ratio].settling.toFixed(2)}`,
   })), 480, 76));
   return figure("springs", 760, 340, "A damped spring at four damping ratios", body,
-    "The same spring, at four damping ratios. Overshoot depends on the ratio alone: exp(−πζ/√(1−ζ²)). The settling time is the last instant at which the spring is more than 1 % from its destination.");
+    "The same spring at four damping ratios. The settling estimate is computed on a grid spaced by 0.00025 time units, within a 1 % band about the destination.");
 }
 
 function retargetFigure() {
@@ -177,7 +172,7 @@ function retargetFigure() {
   }
   body.push(...legend([{ id: "standard", label: "Restart from rest, standard curve" }, { id: "spring-b", label: "Spring, same position and velocity" }], 480, 76));
   body.push(`<text class="geo-note" x="480" y="150">The destination changes at 0.35.</text>`);
-  return figure("retarget", 760, 440, "A movement redirected at 35 % of its course", body,
+  return figure("retarget", 760, 440, "Two trajectories redirected at time 0.35", body,
     "A movement towards 1 is redirected towards 0 at 0.35 of its duration. A new curve starts at rest, so the velocity drops to zero in one instant. A spring that keeps its position and velocity changes direction by deceleration alone, with no jump.");
 }
 
@@ -195,8 +190,8 @@ function chronophotographFigure() {
       body.push(`<circle class="geo-fill mot-frame--${CLASS[id]}" cx="${round(left + position * width)}" cy="${y}" r="5"/>`);
     }
   });
-  return figure("chronophotograph", 760, rows.length * 44 + 56, "Thirteen equal instants of five movements, drawn as a chronophotograph", body,
-    "Thirteen equal steps of time. The spacing is the velocity: dots that crowd together mark a slow part of the movement, and dots that spread out mark a fast one. The spring token passes the destination by 1.2 % before it returns.");
+  return figure("chronophotograph", 760, rows.length * 44 + 56, "Thirteen equally spaced instants of five movements, drawn as a chronophotograph", body,
+    "Thirteen instants separated by twelve equal time intervals. Greater displacement between successive frames means a higher average speed over that interval.");
 }
 
 function table() {
@@ -205,7 +200,7 @@ function table() {
     const value = report[id];
     return `| ${curves[id].label} | ${(value.peak - 1 > 1e-6 ? "+" : "") + (value.overshoot * 100).toFixed(1)} % | ${value.startVelocity.toFixed(2)} | ${value.endVelocity.toFixed(2)} | ${value.maxVelocity.toFixed(2)} | ${value.maxAcceleration.toFixed(1)} |`;
   };
-  return ["| Movement | Overshoot | Start velocity | End velocity | Peak velocity | Peak acceleration |", "| --- | --: | --: | --: | --: | --: |", ...Object.keys(curves).map(row)].join("\n");
+  return ["| Movement | Overshoot | Initial velocity estimate | Final velocity estimate | Peak speed | Peak acceleration magnitude |", "| --- | --: | --: | --: | --: | --: |", ...Object.keys(curves).map(row)].join("\n");
 }
 
 if (process.argv.includes("--numbers")) {

@@ -20,6 +20,33 @@ test("guide permalinks survive reload, history and shared themes", async ({ page
   await expect(heading).toBeFocused();
 });
 
+test("the component index opens the current category and folds each section independently", async ({ page }) => {
+  await page.goto("/playground/#/ui/date-field");
+  const index = page.getByRole("navigation", { name: "Component index" });
+  const actions = index.locator("summary").filter({ hasText: "Actions" });
+  const forms = index.locator("summary").filter({ hasText: "Forms" });
+  const dateField = index.getByRole("link", { name: "DateField", exact: true });
+  const button = index.getByRole("link", { name: "Button", exact: true });
+  await expect(dateField).toHaveAttribute("aria-current", "page");
+  await expect(dateField).toHaveCSS("border-inline-start-color", "rgba(0, 0, 0, 0)");
+  await expect(button).toBeHidden();
+
+  await actions.press("Enter");
+  await expect(button).toBeVisible();
+  await expect(dateField).toBeVisible();
+  await forms.press("Space");
+  await expect(forms).toBeFocused();
+  await expect(dateField).toBeHidden();
+  await expect(button).toBeVisible();
+
+  await button.click();
+  await expect(button).toHaveAttribute("aria-current", "page");
+  await expect(dateField).toBeHidden();
+  await page.goBack();
+  await expect(dateField).toHaveAttribute("aria-current", "page");
+  await expect(button).toBeHidden();
+});
+
 test("the mobile component index opens by keyboard and follows the current theme", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto("/playground/#/ui/table?scheme=braise");
@@ -29,6 +56,8 @@ test("the mobile component index opens by keyboard and follows the current theme
   await toggle.focus();
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(index.getByRole("link", { name: "Table", exact: true })).toHaveAttribute("aria-current", "page");
+  await index.locator("summary").filter({ hasText: "Actions" }).press("Enter");
   await index.getByRole("link", { name: "Button", exact: true }).click();
   await expect(page).toHaveURL(/#\/ui\/button\?scheme=braise$/);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");

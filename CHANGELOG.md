@@ -17,6 +17,7 @@ The additions are opt-in. Two defaults change: the spring easing and the accordi
 - The accordion panel opens over the `open` motion intent and closes over the `close` intent, 250 ms and 150 ms by default, where both directions took 250 ms.
 - The editor sanitizes rich text before removing restricted marks or clipping a paste to the character limit. The link preview opens a browser-validated HTTP or HTTPS address.
 - `markdownToBlocks` accepts `softLineBreaks`: a line end inside a paragraph or a quote reads as a space, as in CommonMark, and two trailing spaces or a backslash still break the line. Without the option a line end stays a line break.
+- The component guides add a collapsible index, horizontal and vertical card examples, and separate French date and paginated region-filter examples. The Motion and time laboratory compares instant updates and transitions for opening details, reordering a list and confirming a save.
 
 ## 0.1.5 - 2026-11-28
 

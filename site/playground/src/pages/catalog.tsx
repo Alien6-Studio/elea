@@ -366,6 +366,7 @@ function ComponentGuide({ entry, brand, motionSwitch, section }: Readonly<{ entr
           header={<a className="catalog-index__all" href={brandRoute("ui", brand)}>All components</a>}
           groups={categories.map(category => ({
             id: category, label: category,
+            collapsible: true, defaultExpanded: false,
             items: entries.filter(item => item.category === category).map(item => ({
               id: item.slug, label: item.name, href: brandRoute(`ui/${item.slug}`, brand),
             })),

@@ -1,6 +1,8 @@
 import { Badge, Button } from "@alien6-studio/elea-ui";
+import { useSyncExternalStore } from "react";
 import { repositoryUrl, sitePath } from "../../links.js";
 import { Lab } from "./Lab.js";
+import { StateChanges } from "./StateChanges.js";
 import { ChronophotographPlate, CurvesPlate, InterruptionPlate, SpeedPlate, SpringPlate, statuses } from "./plates.js";
 
 const study = `${sitePath}research/motion-and-time/`;
@@ -19,14 +21,36 @@ const views: Record<MotionView, { eyebrow: string; title: string; lead: string; 
     open: "Open the laboratory",
   },
   laboratory: {
-    eyebrow: "Research · To operate · one instrument",
+    eyebrow: "Research · To operate",
     title: "Laboratory",
-    lead: "Shape a cubic Bézier curve and a damped spring, send both to the other end and send them back before they arrive. "
-      + "Slow the clock down, scrub the time and read the velocity each model keeps or loses at the interruption.",
+    lead: "Open a detail view, reorder a list and confirm a save in two ways. Then use the curve and spring instrument "
+      + "to see what happens when a movement changes direction.",
     other: "atlas",
     open: "Open the atlas",
   },
 };
+
+const motionPreference = "(prefers-reduced-motion: reduce)";
+
+function subscribeToMotionPreference(change: () => void) {
+  const media = matchMedia(motionPreference);
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
+}
+
+function MotionLaboratory() {
+  const reduced = useSyncExternalStore(subscribeToMotionPreference, () => matchMedia(motionPreference).matches, () => false);
+  return (
+    <>
+      <StateChanges reduced={reduced} />
+      <section className="geo-instrument" aria-labelledby="motion-trajectories">
+        <h2 id="motion-trajectories">Curve and spring</h2>
+        <p className="geo-note">Send both trajectories to the other end, then reverse them in flight. Scrub the clock to inspect where the two models start again and how their velocity changes.</p>
+        <Lab reduced={reduced} />
+      </section>
+    </>
+  );
+}
 
 export function MotionPage({ view }: Readonly<{ view: MotionView }>) {
   const { eyebrow, title, lead, other, open } = views[view];
@@ -60,7 +84,7 @@ export function MotionPage({ view }: Readonly<{ view: MotionView }>) {
             <ChronophotographPlate />
           </div>
         </>
-      ) : <div className="geo-instrument"><Lab /></div>}
+      ) : <MotionLaboratory />}
     </article>
   );
 }

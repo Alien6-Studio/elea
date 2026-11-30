@@ -20,6 +20,8 @@ export function visitSection(heading: HTMLElement) {
 
 export interface DemoProps {
   title?: string;
+  /** Keeps a guide permalink when its heading changes. */
+  id?: string;
   description?: ReactNode;
   children: ReactNode;
   /** The code shown under the demo. */
@@ -27,9 +29,9 @@ export interface DemoProps {
 }
 
 /** A live example with its source. */
-export function Demo({ title, description, children, code }: Readonly<DemoProps>) {
+export function Demo({ title, id: givenId, description, children, code }: Readonly<DemoProps>) {
   const guide = useContext(GuideRoute);
-  const id = title && sectionId(title);
+  const id = givenId ?? (title && sectionId(title));
   const source = code.trim();
   const block = useRef<HTMLElement>(null);
   const [message, setMessage] = useState("");

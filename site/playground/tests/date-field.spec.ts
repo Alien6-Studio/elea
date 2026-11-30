@@ -46,10 +46,15 @@ test("typed and calendar dates share bounds and the calendar restores focus", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("a labels provider names the date field and its pagination in French", async ({ page }) => {
-  await page.goto("/playground/#/ui/date-field");
-  const demo = page.locator("section", { has: page.getByRole("heading", { name: "Labels from one provider" }) });
-  await expect(demo.getByRole("button", { name: "Ouvrir le calendrier" })).toBeVisible();
-  await expect(demo.getByRole("button", { name: "Retirer Bretagne" })).toBeVisible();
-  await expect(demo.getByRole("button", { name: "Suivant" })).toBeVisible();
+test("the French date field keeps its permalink and localizes its segments and calendar", async ({ page }) => {
+  await page.goto("/playground/#/ui/date-field/labels-from-one-provider?scheme=ponctuation");
+  const heading = page.getByRole("heading", { name: "Date field in French" });
+  await expect(heading).toBeFocused();
+  const demo = page.locator("section.demo", { has: heading });
+  const day = demo.getByRole("textbox", { name: "Jour", exact: true });
+  await expect(day).toHaveValue("28");
+  await demo.getByRole("button", { name: "Ouvrir le calendrier" }).click();
+  await expect(demo.getByRole("button", { name: "Mois précédent" })).toBeVisible();
+  await demo.getByRole("button", { name: /29 février 2028/ }).click();
+  await expect(day).toHaveValue("29");
 });

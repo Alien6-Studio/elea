@@ -64,7 +64,7 @@ function Rail({ models, segments, clock }: Readonly<{ models: readonly Model[]; 
   );
 }
 
-export function Lab() {
+export function Lab({ reduced }: Readonly<{ reduced: boolean }>) {
   const [preset, setPreset] = useState("standard");
   const [bezier, setBezier] = useState<Bezier>(eleaEasings.standard);
   const [duration, setDuration] = useState(500);
@@ -74,7 +74,6 @@ export function Lab() {
   const [playing, setPlaying] = useState(false);
   const [clock, setClock] = useState(0);
   const [moves, setMoves] = useState<readonly number[]>([]);
-  const reduced = useMemo(() => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
   const models = useMemo<readonly [Model, Model]>(() => [
     { kind: "curve", bezier, duration: duration / 1000 },
@@ -96,6 +95,7 @@ export function Lab() {
     return () => { if (frame.current !== null) cancelAnimationFrame(frame.current); };
   }, [playing, speed]);
   useEffect(() => { if (clock >= WINDOW) setPlaying(false); }, [clock]);
+  useEffect(() => { if (reduced) setPlaying(false); }, [reduced]);
 
   const move = useCallback(() => {
     setMoves(list => [...list.filter(time => time <= clock), clock]);
@@ -145,12 +145,10 @@ export function Lab() {
           <div><dt>Curve: jump in velocity at the last move</dt><dd data-readout="curve-jump">{jumps[0] === null || jumps[0] === undefined ? "no move yet" : fixed(jumps[0])}</dd></div>
           <div><dt>Spring: jump in velocity at the last move</dt><dd data-readout="spring-jump">{jumps[1] === null || jumps[1] === undefined ? "no move yet" : fixed(jumps[1])}</dd></div>
         </dl>
-        <p className="geo-note">Send the two things to the other end, then again before they arrive: the spring keeps its velocity,
-          the curve restarts. Slow the clock to see it; the time slider replays the movement frame by frame.</p>
       </div>
       {reduced && (
         <Alert tone="info" title="Reduced motion is on">
-          Nothing runs by itself here. Press the button to set a destination, then move the time slider to play the movement.
+          Setting a destination leaves the clock paused. Move the time slider to inspect individual frames, or start the clock yourself.
         </Alert>
       )}
     </div>

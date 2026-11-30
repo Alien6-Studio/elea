@@ -1,27 +1,146 @@
 ---
 title: Motion and time
-description: A study of curves, velocity, springs and interruptions in interface motion, with every movement computed and reproducible.
+description: When does motion help someone follow a change of state? Three interactive comparisons, published findings and reproducible browser checks.
 ---
 
 # Motion and time
 
-A transition is specified by two numbers and a name: a duration, a delay and an
-easing. Yet a movement on screen is a function of time, and that function has a
-velocity, an acceleration, a way of arriving and a way of being interrupted. This
-study separates those properties, computes them, and sorts each statement into
-one of three kinds: mathematics that can be proved, perception that has to be
-tested, and artistic choice.
+A panel opens, a list changes order, a document is saved. Each action
+changes what someone can see or do. Movement can connect the previous view
+to the next. The next view can also carry that information on its own.
+When does movement help someone follow the change, and when is the result
+clear as soon as it appears?
 
-Time and distance are normalised. A movement runs from 0 to 1 in a duration of 1,
-so a velocity of 1 is the mean speed of the movement. The [atlas](motion-and-time/atlas.md)
-draws the same movements as plates, and the [laboratory](motion-and-time/laboratory.md)
-lets you change the parameters, slow the movement down and interrupt it.
+Compare the same actions with an instant update or a transition in the
+[laboratory](motion-and-time/laboratory.md). The
+[atlas](motion-and-time/atlas.md) shows the mechanics behind the trajectories.
 
-## A movement is a function of time
+## What changes on screen
 
-An easing curve maps progress in time to progress in space. Its slope is the
-velocity and the slope of the slope is the acceleration. Five movements over the
-same distance and the same time already differ in every one of those quantities:
+| Change | What someone needs to follow | Evidence in the resulting interface |
+| --- | --- | --- |
+| Open a detail view | Which action opened it, where to work, and how to return | A named surface, focus inside it, and a reliable return to the trigger |
+| Reorder a list | Where a particular item went and which order applies now | Persistent item names, the new order, and controls that remain available |
+| Confirm a save | Whether work is still in progress or has succeeded | A durable status message that changes when the operation reports its result |
+
+These cases place different demands on a transition. Opening a modal transfers
+control to a new surface. Reordering can make an item hard to find even when
+its name stays visible. Confirmation depends on when the application knows
+the outcome. A moving indicator can accompany each of these changes, but
+its timing cannot determine when an action becomes available or when a save succeeds.
+
+## Compare the same action
+
+The laboratory keeps the content, commands and resulting states fixed.
+Choose a presentation, then repeat each action with the other one.
+
+1. **Open and dismiss.** Open the publication details and press Escape, including while the surface is entering. Check where focus goes when the surface opens and where it returns.
+2. **Reorder and reverse.** Reverse the publication order twice in quick succession. Check that the list follows the latest command and that moving rows start their reversal from their visible positions.
+3. **Confirm a save.** Start the simulated save, then supply its result. Check that the status changes immediately on each action and that the confirmation remains visible.
+
+The comparison shows what changes on screen and what stays available as
+the interface moves. Use the instant presentation as the reference. For
+example, with a transition a row traces a path between its old and new
+locations. In either presentation, its name and final position remain
+available.
+
+## Evidence from prior studies
+
+Bederson and Boltman compared animated and instant viewpoint changes in a
+spatial information system. Participants with animation reconstructed the
+layout more accurately, with no observed task-time penalty. The task
+required following a view of a fixed space.
+[Bederson and Boltman, 1998](https://drum.lib.umd.edu/items/3e73909e-a99d-4834-9f65-2869c47c8893)
+
+Heer and Robertson compared transitions between statistical graphics.
+Their experiments found that animated transitions can improve graphical
+perception. Following the same marks between chart states motivates
+a hypothesis for reordering a list. The effect on finding a named row,
+closing a dialog or recognizing a save outcome is open.
+[Heer and Robertson, 2007](https://idl.uw.edu/papers/animated-transitions)
+
+The choice to reduce motion is an accessibility requirement in the study.
+WCAG 2.2 criterion 2.3.3, at Level AAA, requires that motion animation
+triggered by interaction can be disabled unless it is essential to the
+functionality or information. Web interfaces can honor the operating
+system preference through the `prefers-reduced-motion` media feature.
+[WCAG 2.2](https://www.w3.org/TR/WCAG22/#animation-from-interactions) ·
+[Media Queries Level 5](https://www.w3.org/TR/mediaqueries-5/#prefers-reduced-motion)
+
+## Rules for a design system
+
+| Rule | How to check it |
+| --- | --- |
+| Let application state govern actions and feedback. | Invoke the next valid command during a transition. Check that the latest accepted command takes effect. Report success when the operation confirms it. |
+| Preserve the position of an object when its movement reverses. | Reverse a movement partway through. Verify that any continuing movement begins from the current rendered position and reaches the latest destination. |
+| Preserve the outcome under reduced motion. | Repeat the task with optional movement disabled. Verify the same final state, status information, keyboard actions and focus destination. |
+
+Keep the state legible in the final frame. A list can use its item labels,
+a dialog its accessible name and focus, and a save operation a persistent
+status. Where motion connects two states, choose a trajectory suited to
+that change. An object may restart at its current position with a new
+velocity or continue with its old velocity. Either trajectory can preserve
+position. The retargeting figure in the model notes shows the difference.
+
+## Applied to ELEA
+
+The laboratory uses ELEA's Dialog and SaveStatus and a list whose DOM order
+updates with each command. In Transition mode the dialog uses ELEA's
+entrance and exit settings. Reordering moves each row from its visible
+position to its place in the new order over 200 ms. Confirmation uses the
+status component's existing indicator. Instant mode and the reduced-motion
+preference suppress optional movement in all three examples.
+
+ELEA's Accordion uses the open and close intent tokens, **250 ms** and
+**150 ms** by default. A CSS transition can reverse from the current height.
+Dialog and Sheet can close during entrance from the surface's current
+position with exit easing. These behaviors support interruption. They
+provide no guarantee of velocity continuity. CSS also defines its own
+shortening and easing rules for reversed transitions.
+[CSS Transitions Level 1](https://www.w3.org/TR/css-transitions-1/#reversing)
+
+Duration, easing and overshoot are design parameters. The current spring
+easing token reaches about **1.2%** beyond its destination in the sampled
+model. A token named spring still evaluates a fixed easing curve. The
+damped spring in the laboratory is a separate model.
+
+## Browser checks
+
+The automated checks run the same commands in both presentations. They
+verify that opening moves keyboard focus into the dialog and closing
+returns it to the trigger, that two reversals restore the original list
+order in the DOM, and that the status changes from saving to saved when
+the simulated operation reports success.
+
+To check interruption, pause the reorder at 80 ms, record a row's rendered
+position, then reverse again. The new animation's starting position must
+be within half a CSS pixel of the recorded position. Switching to reduced
+motion while the laboratory is open pauses the instrument's clock and
+suppresses optional movement in the examples.
+[Playwright checks](https://github.com/Alien6-Studio/elea/blob/main/site/playground/tests/motion.spec.ts)
+
+These checks establish what the interface does. Whether the moving row is
+easier to find or the save confirmation easier to notice remains an open
+question for these examples.
+
+## Model notes
+
+The following comparisons use normalised time and distance. The easing
+curves travel one unit in one unit of time, so velocity is expressed as
+a multiple of the mean. Spring plots use the indicated natural frequency.
+The construction is reproducible with the [motion figure generator](https://github.com/Alien6-Studio/elea/blob/main/site/scripts/research/motion.mjs).
+The calculations describe trajectories independently of browser
+scheduling and display refresh.
+
+### Position, velocity and acceleration
+
+A time-based easing function gives position at each instant. Its first
+and second derivatives give velocity and acceleration. The Bézier's
+horizontal coordinate represents time. With non-degenerate endpoint
+handles the endpoint slopes are `y1 / x1` and `(1 − y2) / (1 − x2)`.
+Overshoot is the excess of peak position over the destination. A control
+point above the destination can still produce a curve that stays below it.
+[CSS Easing Functions Level 1](https://www.w3.org/TR/css-easing-1/#cubic-bezier-easing-functions)
 
 <!-- figure:curves -->
 <figure class="geo-figure" id="figure-curves">
@@ -58,13 +177,6 @@ same distance and the same time already differ in every one of those quantities:
 <figcaption>Five ways to cover the same distance in the same time. Only the spring-token curve passes above 1; the others arrive from below.</figcaption>
 </figure>
 <!-- /figure:curves -->
-
-Three are the easings of the ELEA tokens. The *standard* curve,
-`cubic-bezier(0.2, 0, 0, 1)`, leaves quickly and settles slowly. The *exit* curve,
-`cubic-bezier(0.4, 0, 1, 1)`, starts slowly and does not slow down at the end. The
-*spring* curve, `cubic-bezier(0.34, 1.2, 0.64, 1)`, overshoots slightly. The two others are
-references: the linear movement, and the *minimum-jerk* movement, the smoothest
-way to go from rest to rest in the sense defined below.
 
 <!-- figure:derivatives -->
 <figure class="geo-figure" id="figure-derivatives">
@@ -121,66 +233,35 @@ way to go from rest to rest in the sense defined below.
 </figure>
 <!-- /figure:derivatives -->
 
+The table uses 1,000 intervals. Endpoint velocity estimates use the first
+and last interval. Interior velocity and acceleration use finite
+differences. Peaks are sampled estimates.
+
 <!-- figure:table -->
-| Movement | Overshoot | Start velocity | End velocity | Peak velocity | Peak acceleration |
+| Movement | Overshoot | Initial velocity estimate | Final velocity estimate | Peak speed | Peak acceleration magnitude |
 | --- | --: | --: | --: | --: | --: |
 | Linear | 0.0 % | 1.00 | 1.00 | 1.00 | 0.0 |
 | ELEA standard, cubic-bezier(0.2, 0, 0, 1) | 0.0 % | 0.01 | 0.00 | 4.05 | 54.3 |
-| ELEA exit, cubic-bezier(0.4, 0, 1, 1) | 0.0 % | 0.00 | 1.64 | 1.66 | 6.8 |
-| ELEA spring, cubic-bezier(0.34, 1.2, 0.64, 1) | +1.2 % | 3.53 | -0.01 | 3.53 | 7.3 |
+| ELEA exit, cubic-bezier(0.4, 0, 1, 1) | 0.0 % | 0.00 | 1.66 | 1.66 | 6.8 |
+| ELEA spring, cubic-bezier(0.34, 1.2, 0.64, 1) | +1.2 % | 3.53 | -0.00 | 3.53 | 7.3 |
 | Minimum jerk, 10t³ − 15t⁴ + 6t⁵ | 0.0 % | 0.00 | 0.00 | 1.87 | 5.8 |
 <!-- /figure:table -->
 
-Velocity is in mean speeds and acceleration in mean speeds per duration, measured
-on 1,000 equal steps of time. The table is the main finding of this section: peak
-velocity runs from 1 for the linear movement to 4.05 for the standard curve, and peak
-acceleration from 5.8 for minimum jerk to 54 for the standard curve, at the same
-duration. A duration alone does not describe a movement.
+With zero endpoint velocities and accelerations, the quintic
+`10t³ − 15t⁴ + 6t⁵` minimizes the integral of squared jerk for a unit
+movement between fixed endpoints. Flash and Hogan used this principle
+in a model of arm movement. Here the curve is a reference trajectory.
+[Flash and Hogan, 1985](https://pmc.ncbi.nlm.nih.gov/articles/PMC6565116/)
 
-### What a cubic Bézier can and cannot do
+### Springs
 
-A CSS `cubic-bezier(x1, y1, x2, y2)` is a cubic curve through (0, 0) and (1, 1)
-with two free control points. The specification restricts `x1` and `x2` to the
-interval 0 to 1 ([CSS Easing Level 1](https://www.w3.org/TR/css-easing-1/)). That
-restriction keeps time a function of the parameter, so each instant has exactly one
-position, while `y1` and `y2` may leave the interval and produce overshoot.
-
-Three properties follow from the algebra of the curve and need no experiment:
-
-- The velocity at the start is `y1 / x1`, and at the end `(1 − y2) / (1 − x2)`,
-  when those denominators are not zero. The standard curve has `y1 = 0` and
-  `y2 = 1`, so it rests at both ends. The exit curve has `x2 = 1`: its end velocity
-  is not given by the formula and is measured instead, at 1.6 mean speeds.
-  The spring curve starts at 3.5 mean speeds, because `y1 / x1 = 1.2 / 0.34`.
-- A curve with `y1 > 1` or `y2 > 1` overshoots, and one with `y1 < 0` or `y2 < 0`
-  begins by going the wrong way. Neither is an error; both are choices.
-- A movement that rests at both ends joins a resting neighbour without a jump of
-  position or velocity. Its acceleration still jumps, from zero before the movement
-  to a non-zero value at its first instant.
-
-## Continuity and jerk
-
-A movement joins the state before it and the state after it. The order of
-contact says how smoothly: position continuous (C0), velocity continuous (C1),
-acceleration continuous (C2). A jump of position is a cut. A jump of velocity is
-a kink, which the eye may read as a collision. A jump of acceleration is a change
-of force, which is felt rather than seen on a screen but shows in the third
-derivative, the *jerk*.
-
-Among movements that go from rest to rest in a fixed time, one minimises the
-integral of the squared jerk. It is the polynomial `10t³ − 15t⁴ + 6t⁵`, with a peak
-velocity of 1.875 mean speeds and zero velocity and acceleration at both ends.
-Flash and Hogan proposed this *minimum-jerk* model for the hand reaching a target
-and compared it with recorded reaching movements. That is a result about hands,
-not about screens. For screens it is a reference construction: a definite curve
-that is smooth in a stated sense, against which other curves can be measured.
-
-## Springs
-
-A damped spring has a closed-form solution, so its position, velocity and
-acceleration are known at every instant without simulation. Its behaviour is set
-by the damping ratio ζ, the ratio of its damping to the damping at which it would
-stop oscillating:
+A damped spring is determined by mass, stiffness, damping and its initial
+position and velocity. The figure varies damping at a fixed mass and
+stiffness, starting at rest. For a step to a new destination, the
+first-peak overshoot fraction is `exp(−πζ / √(1 − ζ²))` when the
+damping ratio `ζ` is strictly between 0 and 1. At and above critical
+damping, the spring started from rest reaches the destination without
+overshoot.
 
 <!-- figure:springs -->
 <figure class="geo-figure" id="figure-springs">
@@ -213,37 +294,22 @@ stop oscillating:
 <path class="geo-curve mot-curve--spring-d" d="M480 148h40"/>
 <text x="532" y="152.5">ζ = 2, overshoot 0.0 %, settles at 1.46</text>
 </svg>
-<figcaption>The same spring, at four damping ratios. Overshoot depends on the ratio alone: exp(−πζ/√(1−ζ²)). The settling time is the last instant at which the spring is more than 1 % from its destination.</figcaption>
+<figcaption>The same spring at four damping ratios. The settling estimate is computed on a grid spaced by 0.00025 time units, within a 1 % band about the destination.</figcaption>
 </figure>
 <!-- /figure:springs -->
 
-- Below ζ = 1 the spring overshoots and oscillates. The first overshoot is
-  `exp(−πζ / √(1 − ζ²))` of the distance, a function of ζ alone: 37 % at ζ = 0.3,
-  4.6 % at ζ = 0.7.
-- At ζ = 1 the spring is *critically damped*: it reaches its destination in the
-  least time without overshoot.
-- Above ζ = 1 it creeps in without overshoot, and more slowly as ζ grows.
+### Interruption
 
-A spring has no duration. It has a settling time, which depends on the tolerance
-chosen. Reporting that tolerance is part of reporting the result, and this study
-uses 1 % of the distance.
-
-## Interruption
-
-A user changes their mind in the middle of a movement. The destination changes,
-or the movement is reversed. Two models of what happens next are common.
-
-In the first, the movement restarts from the current position with a new curve.
-Every curve of the first section starts at rest or at its own initial velocity,
-so the velocity of the interrupted movement is replaced at that instant. In the
-second, the movement carries on from the current position and the current
-velocity, which a spring does naturally because its state is a position and a
-velocity.
+In the figure, both models reverse toward zero at time 0.35. The
+restarted curve begins at its current position with a new initial
+velocity of zero. The spring starts its second segment with the position
+and velocity from its first segment. It can continue briefly in the
+original direction while it decelerates.
 
 <!-- figure:retarget -->
 <figure class="geo-figure" id="figure-retarget">
 <svg viewBox="0 0 760 440" role="img" aria-labelledby="figure-retarget-title">
-<title id="figure-retarget-title">A movement redirected at 35 % of its course</title>
+<title id="figure-retarget-title">Two trajectories redirected at time 0.35</title>
 <path class="geo-rule" d="M60 190L440 190"/>
 <path class="geo-rule" d="M60 40L60 190"/>
 <path class="geo-guide" d="M60 168.57L440 168.57"/>
@@ -284,31 +350,16 @@ velocity.
 </figure>
 <!-- /figure:retarget -->
 
-Redirected at 0.35 of its duration, the standard curve is moving at 1.13 mean
-speeds towards 1. A new curve towards 0 starts from rest, so the velocity goes
-from 1.13 to 0 in no time. The spring is moving at 1.77 mean speeds and decelerates
-smoothly; its velocity is the same before and after the change, to the precision
-of the calculation. This is provable: position and velocity are continuous for a
-spring, and are not for a restarted curve. Whether the restart is noticed, and
-whether it matters, is a perceptual question that this study does not answer.
+### Equal-time frames
 
-CSS transitions have their own rule for reversing a transition in progress,
-defined in [CSS Transitions Level 1](https://www.w3.org/TR/css-transitions-1/) and
-extended in [Level 2](https://www.w3.org/TR/css-transitions-2/). A `cubic-bezier()`
-easing receives progress and returns progress; it has no input for a velocity to
-preserve. The Web Animations API can read and change an animation while it runs
-([Web Animations Level 1](https://www.w3.org/TR/web-animations-1/)), which is where
-a velocity-preserving model has to be built.
-
-## Chronophotography
-
-A chronophotograph records a moving subject at equal intervals of time on one
-plate. The spacing of the images is the velocity.
+Equal time intervals turn displacement into visible spacing. The dot
+pattern shows where a trajectory covers more or less ground in the
+same amount of time.
 
 <!-- figure:chronophotograph -->
 <figure class="geo-figure" id="figure-chronophotograph">
 <svg viewBox="0 0 760 276" role="img" aria-labelledby="figure-chronophotograph-title">
-<title id="figure-chronophotograph-title">Thirteen equal instants of five movements, drawn as a chronophotograph</title>
+<title id="figure-chronophotograph-title">Thirteen equally spaced instants of five movements, drawn as a chronophotograph</title>
 <path class="geo-rule" d="M130 36L130 240"/>
 <path class="geo-rule" d="M690 36L690 240"/>
 <text x="116" y="64.5" text-anchor="end">Linear</text>
@@ -387,173 +438,6 @@ plate. The spacing of the images is the velocity.
 <circle class="geo-fill mot-frame--jerk" cx="687.15" cy="236" r="5"/>
 <circle class="geo-fill mot-frame--jerk" cx="690" cy="236" r="5"/>
 </svg>
-<figcaption>Thirteen equal steps of time. The spacing is the velocity: dots that crowd together mark a slow part of the movement, and dots that spread out mark a fast one. The spring token passes the destination by 1.2 % before it returns.</figcaption>
+<figcaption>Thirteen instants separated by twelve equal time intervals. Greater displacement between successive frames means a higher average speed over that interval.</figcaption>
 </figure>
 <!-- /figure:chronophotograph -->
-
-The plate shows what the curves of the first section hide. The standard curve
-covers 73 % of its distance in the first third of its time. The exit curve covers
-16 % of it. The spring curve starts fast and passes its destination by 1.2 % before it comes
-back. None of this is a quality judgement; it is a description of where the time is
-spent.
-
-## Interpolation space
-
-Interpolating between two values is also a choice of space. A scale from 1 to 4
-passes through 2.5 if the scale is interpolated linearly, and through 2 if its
-logarithm is: the first is the arithmetic midpoint, the second makes each equal
-step of time multiply the size by the same factor. For a quantity that is
-perceived in ratios, such as size, the second keeps the rate of growth constant.
-That is a provable property of the geometric mean. That the eye prefers it is not
-proved here.
-
-## What perception research supports
-
-The literature on animation in interfaces is cautious, and this study follows it.
-
-Tversky, Morrison and Betrancourt reviewed studies of animated graphics and
-found no general advantage of animation over comparable static graphics for
-conveying how complex systems work. They noted that animation may help in other
-situations, such as real-time reorientation in time and space, and explained the
-lack of advantage by the Apprehension Principle: a graphic must be perceived and
-understood accurately for it to work. That supports using motion where it explains a change of state, and
-treating decoration as unproven.
-
-Chang and Ungar argued from the techniques of cartoon animation, applied in the
-Self user interface, that motion can make surprising interface events easy to
-follow. Lasseter described how the principles that animators developed by hand
-carry over to computer animation: timing, anticipation, follow-through, exaggeration
-and others. These are craft principles, tested by practice and not by controlled
-experiment. They belong to the third kind of claim, artistic choice.
-
-No source consulted for this study fixes a duration or an easing as optimal. Durations
-of 100 to 250 ms, as in the ELEA tokens, are a choice that is defensible and
-adjustable, not a result.
-
-## Reduced motion
-
-Movement that is not essential can be switched off. [WCAG 2.3.3, Animation from
-Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions), a Level AAA
-criterion, asks that motion animation triggered by an interaction can be disabled
-unless it is essential. The `prefers-reduced-motion` media feature of
-[Media Queries Level 5](https://www.w3.org/TR/mediaqueries-5/#prefers-reduced-motion)
-reports the preference of the user, with the values `reduce` and `no-preference`.
-
-Switching off a movement is not a single behaviour. Removing the duration leaves the final
-state and may remove the sense that a change took place. A fade may stay
-where a slide goes. Which of these is acceptable for a given component is a
-design decision to test with the users who asked for reduced motion.
-
-## Measuring a movement
-
-A movement can be measured in the model, which gives exact positions at any
-instant, or in the browser, which exposes events and a list of animations. They
-answer different questions and should not be mixed in one number.
-
-The browser reports a transition through `transitionrun`, `transitionstart`,
-`transitionend` and `transitioncancel`, and an animation through the matching
-`animation` events, and `getAnimations()` gives the running animations with their
-duration and delay. Five phases can be told apart: the intent to change, the
-effective start, completion, interruption by a new movement and cancellation
-without one. A change of destination in the middle of a transition produced, in
-Chromium and WebKit, a `transitioncancel` followed by a new `transitionrun` at
-the same timestamp. A CSS Working Group
-[issue](https://github.com/w3c/csswg-drafts/issues/11064) reports the order run,
-start, cancel in Gecko; Gecko was not run for this study.
-
-An instrument must be quiet by default. ELEA's `@alien6-studio/elea-observe`
-records these five phases only after a grant that names a purpose, keeps them in a
-bounded buffer in memory and rounds time to a millisecond. Its cost, measured on
-the development machine, was 0.0045 µs per call while off and 4.3 µs while
-recording.
-
-## Applied to ELEA
-
-Dialogs and sheets already retarget a transition when they close during their entry,
-so the velocity is carried and not restarted, and they close faster than they open.
-The accordion did not follow either rule: its panel opened and closed over the same
-250 milliseconds. It now reads the `open` intent when it opens and the `close`
-intent when it closes, which makes a close 150 milliseconds by default and lets a
-brand set the two apart with `--elea-motion-intent-open` and
-`--elea-motion-intent-close`. With motion off the duration is still zero. A panel
-toggled mid-transition reverses from its current height, because it is a CSS
-transition and not a restarted animation.
-
-The spring token itself was changed as a result. It was `cubic-bezier(0.34, 1.56, 0.64, 1)`:
-a 9.8 % overshoot and a start at 4.6 mean speeds, the fastest start of the five
-movements. It is now `cubic-bezier(0.34, 1.2, 0.64, 1)`, which overshoots by 1.2 %
-and starts at 3.5 mean speeds. The overshoot matches a damping ratio near 0.8,
-where the simulated pilot scored best, and the start no longer exceeds the peak of
-the standard curve. The change is visible on every surface that sets the spring
-easing under `data-elea-motion="on"`. Brands that want the larger overshoot can
-override `--elea-motion-easing-spring`. The longer `rebound` curve, a damped
-spring sampled as `linear()`, is unchanged.
-
-## What is established, and what is not
-
-| Kind | Claim | Status |
-| --- | --- | --- |
-| Provable | Velocities and accelerations in the table above. | Computed on 1,000 steps. |
-| Provable | A cubic with `x1, x2 ∈ [0, 1]` is a function of time; its end velocities are `y1 / x1` and `(1 − y2) / (1 − x2)`. | Algebra. |
-| Provable | Overshoot of a damped spring is `exp(−πζ / √(1 − ζ²))`. | Closed form. |
-| Provable | A spring keeps position and velocity through a change of destination; a restarted curve does not. | Computed. |
-| Perceptual | A restart from rest is noticed, and is judged less smooth than a velocity-preserving change. | Hypothesis, untested here. |
-| Perceptual | A little overshoot reads as lively and a large one as unstable. | Hypothesis, untested here. |
-| Perceptual | A movement that ends at speed reads as an exit, and one that rests as an arrival. | Hypothesis, untested here. |
-| Artistic | The shape of a curve, the amount of overshoot and the durations. | Choice; no optimum is claimed. |
-
-## Simulated pilot
-
-Simulated observers, not people: 200 model observers per condition, each judging
-from one cue with Gaussian noise. For the restart or continue pair the cue is the
-velocity jump for smoothness and the time to reverse for responsiveness. For
-overshoot it is the overshoot plus the excess settling time. It gives a first
-expectation and does not replace observers.
-
-| Interruption | Spring judged smoother | Curve judged more responsive |
-| --- | --- | --- |
-| 0.1 s | 100% ± 1 | 98% |
-| 0.2 s | 76% ± 6 | 90% |
-| 0.35 s | 62% ± 7 | 75% |
-
-The simulated preference for the spring fades as the interruption comes later,
-because the jump of the curve shrinks from 5.00 to 0.55 distances per second. The
-two models are at different positions at each interruption (0.50 against 0.14 at
-0.1 seconds), so the comparison confounds the model with the pace of the first segment.
-
-| Damping ratio | Overshoot | Settled within 2% | Simulated control score |
-| --- | --- | --- | --- |
-| 0.30 | 37.2% | 0.94 s | −5.11 |
-| 0.45 | 20.5% | 0.70 s | −2.66 |
-| 0.60 | 9.5% | 0.50 s | −0.97 |
-| 0.80 | 1.5% | 0.31 s | −0.10 |
-| 1.00 | 0% | 0.49 s | −0.12 |
-| 1.50 | 0% | 0.89 s | −1.13 |
-
-The score is highest at 0.8 and 1, where overshoot is small and the movement
-settles quickly. Stiffness is constant, so the ratio also changes the duration.
-
-## Method and limits
-
-Curves are evaluated at 400 steps of time for the plates and at 1,000 steps for the
-table. Velocity and acceleration are central differences, so values at the very
-ends are one-sided and the acceleration at the ends is not reported. A spring is
-the closed-form solution of a mass, a damper and a spring, with unit mass. The
-settling time is found on steps of one thousandth of the unit of time.
-
-The study measures functions, not rendered frames. Frame timing, compositor
-behaviour, display refresh and the time it takes to start a transition are outside
-its scope. No experiment with observers has been run, and Gecko has not been
-tested.
-
-## Sources
-
-- W3C, [CSS Easing Functions Level 1](https://www.w3.org/TR/css-easing-1/) and [Level 2](https://www.w3.org/TR/css-easing-2/), working draft.
-- W3C, [CSS Transitions Level 1](https://www.w3.org/TR/css-transitions-1/) and [Level 2](https://www.w3.org/TR/css-transitions-2/).
-- W3C, [Web Animations Level 1](https://www.w3.org/TR/web-animations-1/).
-- W3C, [Media Queries Level 5](https://www.w3.org/TR/mediaqueries-5/#prefers-reduced-motion) and [WCAG 2.2, Success Criterion 2.3.3](https://www.w3.org/TR/WCAG22/#animation-from-interactions).
-- CSS Working Group, [Order of transition events when a transition is retargeted](https://github.com/w3c/csswg-drafts/issues/11064), issue 11064.
-- Tamar Flash and Neville Hogan, [The coordination of arm movements: an experimentally confirmed mathematical model](https://pmc.ncbi.nlm.nih.gov/articles/PMC6565116/), *Journal of Neuroscience* 5(7), 1985.
-- Barbara Tversky, Julie Bauer Morrison and Mireille Betrancourt, [Animation: can it facilitate?](https://hci.stanford.edu/courses/cs448b/papers/Tversky_AnimationFacilitate_IJHCS02.pdf), *International Journal of Human-Computer Studies* 57(4), 2002.
-- Bay-Wei Chang and David Ungar, [Animation: from cartoons to the user interface](https://bibliography.selflanguage.org/_static/animation.pdf), UIST 1993.
-- John Lasseter, [Principles of traditional animation applied to 3D computer animation](https://doi.org/10.1145/37401.37407), SIGGRAPH 1987.

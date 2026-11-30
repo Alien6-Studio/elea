@@ -1,23 +1,8 @@
 import { useState } from "react";
-import {
-  DateField,
-  Field,
-  LabelsProvider,
-  MultiSelect,
-  Pagination,
-  fr,
-} from "@alien6-studio/elea-ui";
-
-const zones = [
-  { value: "bre", label: "Bretagne" },
-  { value: "occ", label: "Occitanie" },
-  { value: "idf", label: "Île-de-France" },
-];
+import { DateField, Field, LabelsProvider, fr } from "@alien6-studio/elea-ui";
 
 export function FrenchLabels() {
   const [date, setDate] = useState<string | null>("2028-02-28");
-  const [page, setPage] = useState(2);
-  const [chosen, setChosen] = useState<string[]>(["bre"]);
 
   return (
     <LabelsProvider labels={fr}>
@@ -32,24 +17,6 @@ export function FrenchLabels() {
           />
         )}
       </Field>
-      <Field label="Régions">
-        {(control) => (
-          <MultiSelect
-            {...control}
-            label="Régions"
-            options={zones}
-            value={chosen}
-            onChange={setChosen}
-          />
-        )}
-      </Field>
-      <Pagination
-        page={page}
-        pageCount={6}
-        onPageChange={setPage}
-        totalItems={58}
-        pageSize={10}
-      />
     </LabelsProvider>
   );
 }

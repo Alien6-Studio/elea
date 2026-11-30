@@ -28,8 +28,8 @@ export function DateFieldPage() {
           <output aria-label="ISO date">{date ?? "No date selected"}</output>
         </div>
       </Demo>
-      <Demo title="Labels from one provider" description={<>Wrap the application in <code>LabelsProvider</code> with the <code>fr</code> or <code>en</code> set and leave <code>labels</code> out. DateField, Calendar, MultiSelect, PhoneInput and Pagination take their sentences from it, and a <code>labels</code> prop still overrides it.</>} code={frenchSource}>
-        <div className="catalog-stack catalog-card-demo">
+      <Demo id="labels-from-one-provider" title="Date field in French" description={<><code>LabelsProvider</code> with <code>fr</code> translates the date field’s control labels. <code>locale="fr-FR"</code> sets the order of the date segments and the calendar’s month and weekday names.</>} code={frenchSource}>
+        <div className="catalog-card-demo" lang="fr">
           <FrenchLabels />
         </div>
       </Demo>

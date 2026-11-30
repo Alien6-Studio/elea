@@ -1,14 +1,15 @@
 import { useState } from "react";
 import {
-  Alert, Avatar, AvatarGroup, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardImage, CardTitle, Carousel,
+  Alert, Avatar, AvatarGroup, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Carousel,
   AvatarSkeleton, BadgeSkeleton, ButtonSkeleton, CardSkeleton, Field, FieldSkeleton, Input, Progress, Separator, Skeleton, SkeletonRegion,
   Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TableSkeleton, Toggle, type CarouselProps,
 } from "@alien6-studio/elea-ui";
-import { glacierImage, notebookSummary, notebookTitle } from "../notebook.js";
+import { glacierImage } from "../notebook.js";
 import { Demo, PropsTable } from "../components/Demo.js";
 import singlePlate from "../examples/carousel/SinglePlate.tsx?raw";
 import contactSheet from "../examples/carousel/ContactSheet.tsx?raw";
 import filmstrip from "../examples/carousel/Filmstrip.tsx?raw";
+import { EditorialCard } from "../examples/card/EditorialCard.js";
 import editorialCard from "../examples/card/EditorialCard.tsx?raw";
 import cardVariants from "../examples/card/CardVariants.tsx?raw";
 import guideCard from "../examples/card/GuideCard.tsx?raw";
@@ -92,18 +93,8 @@ export function CardPage({ brand }: Readonly<{ brand?: BrandTheme }>) {
     <>
       <h1>Card</h1>
       <p className="lead">Group related content on one surface. Use an image, a heading and a footer action when they help someone decide what to open.</p>
-      <Demo title="Editorial card" code={editorialCard}>
-        <Card className="catalog-card-demo">
-          <CardImage src={glacierImage.data.file.url} alt={glacierImage.data.alt} width={1050} height={525} />
-          <CardHeader>
-            <CardTitle>{notebookTitle}</CardTitle>
-            <CardDescription>{notebookSummary}</CardDescription>
-          </CardHeader>
-          <CardContent><Badge tone="warning">In review</Badge></CardContent>
-          <CardFooter>
-            <Button href={brandRoute("playground", brand)} size="sm">Open notebook</Button>
-          </CardFooter>
-        </Card>
+      <Demo title="Editorial card" description={<>A vertical card fits a grid of stories. A horizontal card places the image beside the text and stacks on narrow screens. Both put the status and title in <code>CardHeader</code>, the image in <code>CardContent</code> and the action in <code>CardFooter</code>.</>} code={editorialCard}>
+        <EditorialCard imageSrc={glacierImage.data.file.url} notebookHref={brandRoute("playground", brand)} />
       </Demo>
       <Demo title="Variants" description="An outline for lists, an elevation for content that floats, a subtle fill for secondary information." code={cardVariants}>
         <div className="catalog-cards">

@@ -3,6 +3,8 @@ import { TerritoryPicker } from "../examples/multi-select/TerritoryPicker.js";
 import territorySource from "../examples/multi-select/TerritoryPicker.tsx?raw";
 import { SubjectTags } from "../examples/multi-select/SubjectTags.js";
 import subjectSource from "../examples/multi-select/SubjectTags.tsx?raw";
+import { PublicationFilter } from "../examples/multi-select/PublicationFilter.js";
+import publicationSource from "../examples/multi-select/PublicationFilter.tsx?raw";
 
 export function MultiSelectPage() {
   return <>
@@ -13,6 +15,9 @@ export function MultiSelectPage() {
     </Demo>
     <Demo title="Subject tags" description="Choose an existing subject or add your own with Enter. Press Backspace in the empty search field to remove the last editable tag." code={subjectSource}>
       <div className="catalog-card-demo"><SubjectTags /></div>
+    </Demo>
+    <Demo title="Filter publications by region" description="Choose distribution regions to filter the table. The pager moves through the matching publications, two per page." code={publicationSource}>
+      <div className="catalog-stack catalog-publications" lang="fr"><PublicationFilter /></div>
     </Demo>
     <h2>Props</h2>
     <PropsTable rows={[

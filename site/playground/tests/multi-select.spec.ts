@@ -39,3 +39,28 @@ test("free tags wrap at phone sizes and can be removed through their named butto
   await expect(remove).toHaveCount(0);
   await expect(field).toBeFocused();
 });
+
+test("selecting a region filters publications and returns to the first page", async ({ page }) => {
+  await page.goto("/playground/#/ui/multi-select/filter-publications-by-region");
+  const demo = page.locator("section.demo", { has: page.getByRole("heading", { name: "Filter publications by region" }) });
+  const rows = demo.getByRole("table", { name: "Parutions" }).getByRole("rowheader");
+  const pagination = demo.getByRole("navigation", { name: "Pagination" });
+  await expect(rows).toHaveText(["Les sentiers du large", "Carnets de marée"]);
+  await expect(pagination.getByText("1–2 sur 4")).toBeVisible();
+  await pagination.getByRole("button", { name: "Suivant" }).click();
+  await expect(pagination.getByText("3–4 sur 4")).toBeVisible();
+  await expect(rows).toHaveText(["Les phares d’Iroise", "Les îles à vélo"]);
+
+  const regions = demo.getByRole("combobox", { name: "Régions de diffusion" });
+  await regions.click();
+  await expect(demo.getByRole("option", { name: "Bretagne" })).toHaveAttribute("aria-selected", "true");
+  await demo.getByRole("option", { name: "Île-de-France" }).click();
+  await regions.press("Escape");
+  await expect(pagination.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
+  await expect(pagination.getByText("1–2 sur 6")).toBeVisible();
+  await expect(rows).toHaveText(["Les sentiers du large", "Paris à pied"]);
+
+  await demo.getByRole("button", { name: "Retirer Bretagne" }).click();
+  await demo.getByRole("button", { name: "Retirer Île-de-France" }).click();
+  await expect(pagination.getByText("1–2 sur 8")).toBeVisible();
+});

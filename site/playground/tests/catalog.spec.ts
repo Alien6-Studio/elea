@@ -218,7 +218,7 @@ test("the display guides show cards, avatars and separators with their fallbacks
   await main.getByRole("button", { name: "Display" }).click();
   await expect(main.getByRole("status").filter({ hasText: /component guide/ })).toHaveText("5 component guides");
   await main.getByRole("link", { name: "Card", exact: true }).click();
-  const notebook = page.locator(".elea-card").filter({ has: page.getByRole("heading", { name: "The glacier notebook", level: 3 }) });
+  const notebook = page.getByRole("figure", { name: "Vertical", exact: true });
   const cover = notebook.getByRole("img", { name: /crevasses/ });
   await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expect(notebook.locator(".elea-card__header")).toContainText("The glacier notebook");
@@ -243,6 +243,25 @@ test("the display guides show cards, avatars and separators with their fallbacks
   await expect(page.locator(".demo__stage .elea-separator", { hasText: "or" })).toBeVisible();
   const vertical = page.locator(".demo__stage .elea-separator--vertical").first();
   expect((await vertical.boundingBox())!.height).toBeGreaterThan(10);
+});
+
+test("editorial cards show their header and footer in both layouts", async ({ page }) => {
+  await page.goto(`${catalog}/card/editorial-card`);
+  const vertical = page.getByRole("figure", { name: "Vertical", exact: true });
+  const horizontal = page.getByRole("figure", { name: "Horizontal", exact: true });
+  for (const example of [vertical, horizontal]) {
+    await expect(example.locator(".elea-card__header").getByRole("heading", { name: "The glacier notebook" })).toBeVisible();
+    await expect(example.locator(".elea-card__footer").getByRole("link", { name: "Open notebook" })).toBeVisible();
+  }
+  const heading = horizontal.getByRole("heading", { name: "The glacier notebook" });
+  const image = horizontal.getByRole("img", { name: /crevasses/ });
+  await expect(horizontal.locator(".elea-card")).toHaveCSS("display", "grid");
+  expect((await image.boundingBox())!.x).toBeLessThan((await heading.boundingBox())!.x);
+
+  await page.setViewportSize({ width: 320, height: 760 });
+  await expect(horizontal.locator(".elea-card")).toHaveCSS("display", "flex");
+  expect((await image.boundingBox())!.y).toBeGreaterThan((await heading.boundingBox())!.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
 test("the feedback guides dismiss an alert, advance a progress bar and swap a skeleton for content", async ({ page }) => {

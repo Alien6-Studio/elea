@@ -42,10 +42,10 @@ task outcome, and see what changes when some outcomes are missing.
 
 ## Motion and time
 
-A movement is a position over time, and one duration hides its speed, its
-acceleration and what happens when the destination changes. This study
-computes each of them for cubic curves and damped springs.
+When does movement help someone follow a change of state? Compare opening
+a detail view, reordering a list and confirming a save, each with an instant
+update or a transition.
 
-- [Read the motion study](motion-and-time.md) for the measurements, sources and the status of each claim.
-- [Open the motion atlas](motion-and-time/atlas.md): five plates, each with the numbers behind its drawing.
-- [Open the motion laboratory](motion-and-time/laboratory.md) to shape a curve and a spring and interrupt both in flight.
+- [Read the motion study](motion-and-time.md) for the published evidence, design rules and browser checks.
+- [Open the motion atlas](motion-and-time/atlas.md) to read five computed plates on trajectories.
+- [Open the motion laboratory](motion-and-time/laboratory.md) to compare the three interactions and reverse a movement in flight.
