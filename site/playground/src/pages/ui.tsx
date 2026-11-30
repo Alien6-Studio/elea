@@ -45,6 +45,8 @@ import languageSelectSource from "../examples/select/LanguageSelect.tsx?raw";
 import daysSelectSource from "../examples/select/DaysSelect.tsx?raw";
 import fieldTypeSelectSource from "../examples/select/FieldTypeSelect.tsx?raw";
 import { FieldTypeSelect } from "../examples/select/FieldTypeSelect.js";
+import editorialFiltersSource from "../examples/select/EditorialFilters.tsx?raw";
+import { EditorialFilters } from "../examples/select/EditorialFilters.js";
 import publicationLanguageSource from "../examples/select/PublicationLanguage.tsx?raw";
 import emailDeliverySource from "../examples/radio-group/EmailDelivery.tsx?raw";
 import documentInspectorSource from "../examples/tabs/DocumentInspector.tsx?raw";
@@ -495,6 +497,9 @@ export function SelectPage() {
       <Demo title="Groups" description="Options that share a group are listed together under a heading. The arrow keys skip the headings and a screen reader announces each group." code={fieldTypeSelectSource}>
         <FieldTypeSelect />
       </Demo>
+      <Demo title="Filter" description={<>With <code>presentation="filter"</code> the trigger reads its label, then the value or the count of several. It takes its colours from the surface around it, as the dark bar shows, and the list offers a clear action once something is chosen.</>} code={editorialFiltersSource}>
+        <EditorialFilters />
+      </Demo>
       <Demo title="In a field" code={publicationLanguageSource}>
         <div style={{ width: "16rem" }}>
           <Field label="Publication language" required help="Used for publication labels."
@@ -511,7 +516,9 @@ export function SelectPage() {
         { name: "options", type: "{ value, label, disabled?, group? }[]", description: "The choices; labels can be any content. Options with the same group are listed together under a heading." },
         { name: "value, onChange", type: "string | null, (value) => void", description: "Controlled value; with multiple, a string array both ways." },
         { name: "multiple", type: "boolean", defaultValue: "false", description: "A checklist: the list stays open, each option toggles." },
-        { name: "summary", type: "(values) => ReactNode", description: "What the trigger shows for several values; labels joined by default." },
+        { name: "summary", type: "(values) => ReactNode", description: "What the trigger shows for several values; labels joined by default, the count in a filter." },
+        { name: "presentation", type: "\"field\" | \"filter\"", defaultValue: "\"field\"", description: "A filter draws a quiet trigger: the label, then the chosen value or count. The list offers a clear action once something is chosen; a single filter needs onClear for it." },
+        { name: "onClear, labels", type: "() => void, { clear: string }", description: "The host empties a single filter; the clear action reads its text from labels or the LabelsProvider." },
         { name: "label, labelledBy", type: "string", description: "Accessible name, or the id of a visible label." },
         { name: "placeholder, size, disabled, invalid, name", type: "…", description: "As on a field; name adds hidden inputs for forms." },
       ]} />

@@ -738,3 +738,20 @@ test("pagination shows the labels of previous and next where there is room for t
   await narrow.getByRole("button", { name: "Next" }).click();
   await expect(narrow.getByRole("button", { name: "Page 4" })).toHaveAttribute("aria-current", "page");
 });
+
+test("select filters read their label and value, and clear from the list", async ({ page }) => {
+  await page.goto(`${catalog}/select`);
+  const dark = page.locator('.desk-filters[data-elea-appearance="dark"]');
+  const status = dark.getByRole("combobox", { name: "Status 2" });
+  await expect(status).toHaveText("Status2");
+  const desk = dark.getByRole("combobox", { name: "Desk Culture" });
+  await desk.click();
+  await page.getByRole("option", { name: "Science" }).click();
+  await expect(dark.getByRole("combobox", { name: "Desk Science" })).toBeVisible();
+  await dark.getByRole("combobox", { name: "Desk Science" }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(dark.getByRole("combobox", { name: "Desk" })).toHaveText("Desk");
+  await status.click();
+  await page.getByRole("option", { name: "Draft" }).click();
+  await expect(dark.getByRole("combobox", { name: "Status 3" })).toBeVisible();
+});
