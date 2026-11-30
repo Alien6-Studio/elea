@@ -3,7 +3,7 @@
 .mot-changes { margin-block: 3rem; }
 .mot-changes__presentation { margin-block: 1rem; }
 .mot-changes__presentation .elea-radio-group__choices { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
-.mot-changes__examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.mot-changes__examples { align-items: stretch; row-gap: var(--elea-space-4); }
 .mot-changes__order { display: grid; gap: .25rem; margin: 0; padding-inline-start: 1.75rem; }
 .mot-changes__order li { padding: .375rem .5rem; border-radius: var(--elea-radius-sm); background: var(--elea-color-surface-default); }
 .mot-changes__examples[data-animated="false"] .elea-save-status__spinner,

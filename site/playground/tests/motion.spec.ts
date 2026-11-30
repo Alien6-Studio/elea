@@ -56,27 +56,40 @@ test("a second reorder starts at the visible row position", async ({ page }) => 
   await page.goto(study + "laboratory/");
   await page.getByRole("radio", { name: "Transition", exact: true }).check();
   const list = page.getByRole("list", { name: "Publication order" });
-  const row = list.getByRole("listitem").filter({ hasText: "Field Notes" });
   const reverse = page.getByRole("button", { name: "Reverse order" });
-  const initialTop = await row.evaluate(item => item.getBoundingClientRect().top);
-  await reverse.press("Enter");
-  const interruptedTop = await row.evaluate(item => {
-    const [animation] = item.getAnimations();
-    if (!animation) throw new Error("Expected an active reorder animation");
-    animation.pause();
-    animation.currentTime = 80;
-    return item.getBoundingClientRect().top;
-  });
-  expect(Math.abs(interruptedTop - initialTop)).toBeGreaterThan(1);
-  await reverse.press("Enter");
+  const button = await reverse.elementHandle();
+  const positions = await list.evaluate(async (element, control) => {
+    if (!(control instanceof HTMLButtonElement)) throw new Error("Expected the reorder button");
+    const reorderButton = control;
+    const row = element.firstElementChild!;
+
+    function reverseAt(time: number) {
+      return new Promise<number>((resolve, reject) => {
+        // Sample within the browser so transport delays cannot consume the transition.
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          const [animation] = row.getAnimations();
+          if (!animation) {
+            reject(new Error("Expected an active reorder animation"));
+            return;
+          }
+          animation.pause();
+          animation.currentTime = time;
+          animation.ready.then(() => resolve(row.getBoundingClientRect().top), reject);
+        });
+        observer.observe(element, { childList: true });
+        reorderButton.click();
+      });
+    }
+
+    const initial = row.getBoundingClientRect().top;
+    const interrupted = await reverseAt(80);
+    const restarted = await reverseAt(0);
+    return { initial, interrupted, restarted };
+  }, button);
+  expect(Math.abs(positions.interrupted - positions.initial)).toBeGreaterThan(1);
+  expect(Math.abs(positions.restarted - positions.interrupted)).toBeLessThan(0.5);
   await expect(list.getByRole("listitem")).toHaveText(initialOrder);
-  const restartOffset = await row.evaluate(item => {
-    const effect = item.getAnimations()[0]?.effect as KeyframeEffect | undefined;
-    const from = effect?.getKeyframes()[0]?.transform;
-    if (typeof from !== "string") throw new Error("Expected a reorder starting transform");
-    return new DOMMatrixReadOnly(from).m42;
-  });
-  expect(Math.abs(initialTop + restartOffset - interruptedTop)).toBeLessThan(0.5);
 });
 
 test("the atlas names its five plates and describes every drawing", async ({ page }) => {

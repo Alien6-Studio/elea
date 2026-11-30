@@ -60,8 +60,8 @@ export function StateChanges({ reduced }: Readonly<{ reduced: boolean }>) {
       <h2 id="motion-state-changes">Compare the same action</h2>
       <RadioGroup className="mot-changes__presentation" label="Presentation" name="motion-presentation" options={presentations}
         value={mode} onChange={setMode} help={reduced ? "Reduced motion is active. Both presentations update instantly." : undefined} />
-      <div className="mot-changes__examples" data-animated={animated}>
-        <Card variant="subtle">
+      <div className="elea-grid mot-changes__examples" data-animated={animated}>
+        <Card variant="subtle" className="elea-col-4 elea-col-md-4 elea-col-lg-4">
           <CardHeader>
             <CardTitle>Open a detail view</CardTitle>
             <CardDescription>Open the details, then press Escape to return to the trigger.</CardDescription>
@@ -70,14 +70,14 @@ export function StateChanges({ reduced }: Readonly<{ reduced: boolean }>) {
           <Dialog open={detailsOpen} onClose={() => setDetailsOpen(false)} size="sm" motion={animated}
             title="Publication details" description="Coastal Atlas is scheduled for Thursday at 10:00." closeLabel="Close details" />
         </Card>
-        <Card variant="subtle">
+        <Card variant="subtle" className="elea-col-4 elea-col-md-4 elea-col-lg-4">
           <CardHeader>
             <CardTitle>Reorder a list</CardTitle>
             <CardDescription>Follow a title as the order changes. Reverse again while the rows are moving.</CardDescription>
           </CardHeader>
           <PublicationOrder animated={animated} />
         </Card>
-        <Card variant="subtle">
+        <Card variant="subtle" className="elea-col-4 elea-col-md-8 elea-col-lg-4">
           <CardHeader>
             <CardTitle>Confirm a save</CardTitle>
             <CardDescription>Start a simulated save, then report success to confirm it.</CardDescription>
