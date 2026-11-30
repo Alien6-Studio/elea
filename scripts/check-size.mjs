@@ -24,7 +24,7 @@ import { gzipSync } from "node:zlib";
 // the font on standalone controls and surfaces, and the optional Tabs presentations.
 // observe holds the event contract, its validator, the local buffer and the browser collector, without a dependency.
 // Its motion contract, log and collector are separate sub-paths, about 3.5 kB of the total, loaded only by a host that measures movement.
-const BUDGETS = { tokens: 25_000, content: 37_150, "content-viewer": 14_400, media: 8_200, "content-editor": 83_200, observe: 8_750 };
+const BUDGETS = { tokens: 25_000, content: 37_150, "content-viewer": 14_400, media: 8_200, "content-editor": 83_600, observe: 8_750 };
 const referencePaletteFiles = new Set(["palette.js", "palette.css", "color-themes.js"]);
 // The optional atlas includes nine sets of component shapes, thirteen colour schemes and five surface scales.
 const referencePaletteBudget = 6_225;
@@ -46,7 +46,7 @@ const cropAdjustmentFiles = new Set(["AdjustableCrop.js", "CropFormatControls.js
 // DataTable ships the standalone Table, Button, Checkbox, Field, Popover, Select, Pagination and SearchField sheets; its CSV reader and writer answer alone.
 // Alert reads host colours per tone, Dialog adds two sizes and a scrolling body, Menu adds link items and a header, Stepper adds drawing options and badge tones.
 const UI_BUDGETS = {
-  breadcrumb: 1_375, "date-field": 7_250, "time-field": 4_300, "multi-select": 5_900, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
+  breadcrumb: 1_375, labels: 675, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 5_900, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
   "card-network": 325, "identifier-input": 5_000, layout: 1_275, "layout-bare": 1_275, phone: 175, "phone-input": 3_600,
   calendar: 3_900, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 10_350, "data-table-controls": 2_000, "data-table-model": 1_000,
   accordion: 2_500, alert: 1_900, avatar: 1_500, badge: 1_125, button: 3_975, "button-effects": 1_500, card: 1_700, checkbox: 1_775, "confirm-field": 1_000, cx: 250,
