@@ -254,18 +254,21 @@
   font: inherit;
 }
 .elea-table-wrapper { overflow-x: auto; }
-table.elea-table {
+:is(table.elea-table, :where(.elea-paragraph, .elea-raw) > table:where(:not([class]))) {
   font-family: var(--elea-font-family-sans);
   border-collapse: collapse;
   min-width: 100%;
   font-size: var(--elea-font-size-base);
 }
-table.elea-table th, table.elea-table td {
+:is(table.elea-table, :where(.elea-paragraph, .elea-raw) > table:where(:not([class]))) > :where(thead, tbody, tfoot) > tr > :is(th, td) {
   border: 1px solid var(--elea-color-border-strong);
   padding: var(--elea-space-2) var(--elea-space-4);
   text-align: left;
 }
-table.elea-table th { background: var(--elea-color-surface-subtle); font-weight: var(--elea-font-weight-semibold); }
+:is(table.elea-table, :where(.elea-paragraph, .elea-raw) > table:where(:not([class]))) > :where(thead, tbody, tfoot) > tr > th {
+  background: var(--elea-color-surface-subtle);
+  font-weight: var(--elea-font-weight-semibold);
+}
 .elea-unknown { color: var(--elea-color-text-subtle); font-size: var(--elea-font-size-sm); }
 .elea-unknown p { margin: 0; }
 

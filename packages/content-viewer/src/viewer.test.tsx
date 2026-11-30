@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -44,6 +45,26 @@ test("ContentView reads JSON strings and plain text, and falls back when empty o
   assert.equal(render(<ContentView data={null} emptyFallback={<p>Nothing</p>} />), "<p>Nothing</p>");
   assert.equal(render(<ContentView data="x" loading loadingFallback={<ContentSkeleton messages={en} />} />).startsWith('<div class="elea-content-skeleton" role="status"'), true);
   assert.equal(render(<ContentView data="x" loading />), "");
+});
+
+test("top-level HTML tables share block table styles and keep host classes intact", () => {
+  const table = "<table><thead><tr><th>Version</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>";
+  const customTable = table.replace("<table>", '<table class="host-table">');
+  const html = render(<ContentView data={table + customTable} />);
+  const blocks = render(<ContentView data={createDocument([
+    block("structured", "table", { content: [["Version"], ["1"]] }),
+    block("raw", "raw", { html: table }),
+  ])} />);
+  const styles = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+  const { window } = new JSDOM(`<style>${styles}</style>${html}${blocks}`);
+
+  const tables = window.document.querySelectorAll("table");
+  assert.deepEqual(Array.from(tables, (node) => window.getComputedStyle(node).borderCollapse), [
+    "collapse", "separate", "collapse", "collapse",
+  ]);
+  assert.equal(tables[0]?.querySelector("thead th")?.textContent, "Version");
+  assert.equal(tables[1]?.className, "host-table");
+  window.close();
 });
 
 test("empty blocks render an empty wrapper, unknown types show their text only", () => {
