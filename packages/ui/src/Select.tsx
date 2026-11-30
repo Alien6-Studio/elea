@@ -275,6 +275,38 @@ export function ChoiceRow({ id, label, disabled, active, selected, multiple, pre
   </div>;
 }
 
+const canEmpty = (props: SelectProps) => valuesOf(props).length > 0 && (props.multiple || !!props.onClear);
+
+function emptyOf(props: SelectProps) {
+  if (props.multiple) props.onChange([]);
+  else props.onClear?.();
+}
+
+interface TriggerValueProps {
+  filter: boolean;
+  ids: readonly [string, string];
+  label: ReactNode;
+  chosen: ReactNode;
+  shown: ReactNode;
+  empty: boolean;
+}
+
+function TriggerValue({ filter, ids, label, chosen, shown, empty }: Readonly<TriggerValueProps>) {
+  if (!filter) return <span className={cx("elea-ui-select__value", empty && "elea-ui-select__value--placeholder")}>{shown}</span>;
+  return <span className="elea-ui-select__value">
+    <span id={ids[0]} className="elea-ui-select__filter-label">{label}</span>
+    {chosen != null && <span id={ids[1]} className="elea-ui-select__filter-value">{chosen}</span>}
+  </span>;
+}
+
+/** Scrolls the active row into view, with its group heading when it opens the group. */
+function revealActive(list: HTMLElement | null, rowId: string) {
+  const row = list?.querySelector<HTMLElement>(`[id="${rowId}"]`);
+  if (!list || !row) return;
+  const heading = row.previousElementSibling?.classList.contains("elea-ui-select__heading");
+  scrollTo(list, heading ? row.previousElementSibling as HTMLElement : row);
+}
+
 function ClearAction({ labels, onClear, onEscape, onLeave }: Readonly<{ labels: SelectLabels | undefined; onClear: () => void; onEscape: () => void; onLeave: () => void }>) {
   const { clear } = useLabels("select", labels);
   return <button type="button" className="elea-ui-select__clear" onMouseDown={event => event.preventDefault()} onClick={onClear}
@@ -302,13 +334,7 @@ export function Select(given: Readonly<SelectProps>) {
   const typed = useRef({ text: "", at: 0 });
 
   useListFit(open, disabled, setOpen, triggerRef, listRef);
-  useEffect(() => {
-    const list = listRef.current;
-    const row = list?.querySelector<HTMLElement>(`[id="${id}-option-${active}"]`);
-    if (!list || !row) return;
-    const first = row.previousElementSibling?.classList.contains("elea-ui-select__heading");
-    scrollTo(list, first ? row.previousElementSibling as HTMLElement : row);
-  }, [open, active]);
+  useEffect(() => revealActive(listRef.current, `${id}-option-${active}`), [open, active]);
 
   const openList = () => {
     if (disabled) return;
@@ -323,18 +349,20 @@ export function Select(given: Readonly<SelectProps>) {
   });
 
   const clear = () => {
-    if (props.multiple) props.onChange([]);
-    else props.onClear?.();
+    emptyOf(props);
     setOpen(false);
     triggerRef.current?.focus();
   };
-  const clearable = filter && selectedValues.length > 0 && (props.multiple || !!props.onClear);
+  const clearable = filter && canEmpty(props);
   const control = { props, open, active, typed, keepOnTab: clearable, setOpen, setActive, openList, pick };
 
   const selectedOptions = options.filter((option) => selectedValues.includes(option.value));
   const chosen = filter ? filterOf(props, selectedOptions) : null;
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
+  // A filter is named by what it shows, so a screen reader hears the label and then the value.
+  const ownName = filter && !labelledBy;
+  const names = [labelId, chosen == null ? "" : valueId].join(" ").trim();
 
   const choicesProps = { id: listId, "aria-label": label, "aria-labelledby": labelledBy, multiple: props.multiple };
   const items = <>
@@ -368,8 +396,8 @@ export function Select(given: Readonly<SelectProps>) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={filter && !labelledBy ? undefined : label}
-        aria-labelledby={filter && !labelledBy ? (chosen == null ? labelId : `${labelId} ${valueId}`) : labelledBy}
+        aria-label={ownName ? undefined : label}
+        aria-labelledby={ownName ? names : labelledBy}
         aria-invalid={invalid || undefined}
         aria-activedescendant={open && options[active] ? `${id}-option-${active}` : undefined}
         disabled={disabled}
@@ -377,12 +405,8 @@ export function Select(given: Readonly<SelectProps>) {
         onKeyDown={(event) => handleKey(event, control)}
         {...triggerProps}
       >
-        {filter
-          ? <span className="elea-ui-select__value">
-            <span id={labelId} className="elea-ui-select__filter-label">{label ?? placeholder}</span>
-            {chosen != null && <span id={valueId} className="elea-ui-select__filter-value">{chosen}</span>}
-          </span>
-          : <span className={cx("elea-ui-select__value", selectedOptions.length === 0 && "elea-ui-select__value--placeholder")}>{shownOf(props, selectedOptions, placeholder)}</span>}
+        <TriggerValue filter={filter} ids={[labelId, valueId]} label={label ?? placeholder} chosen={chosen}
+          shown={shownOf(props, selectedOptions, placeholder)} empty={selectedOptions.length === 0} />
         <span className="elea-ui-select__chevron"><ChevronIcon /></span>
       </button>
       {open && (filter ? <div ref={listRef} className="elea-ui-select__list">{choices}{clearAction}</div> : list)}
