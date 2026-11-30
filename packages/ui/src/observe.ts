@@ -8,6 +8,8 @@ export interface EleaObserveContext {
   readonly experiment: null;
 }
 
+const autoAppearance = (dark: boolean) => (dark ? "dark" : "light");
+
 /**
  * The theme, appearance and density an element shows, from its nearest ELEA scopes. An `auto`
  * appearance follows the colour scheme of the system. It reads attributes only, so it neither
@@ -19,7 +21,7 @@ export function eleaObserveContext(element: Element): EleaObserveContext {
   const dark = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
   return {
     theme: scope["data-elea-theme"] ?? null,
-    appearance: appearance === "auto" ? (dark ? "dark" : "light") : appearance ?? null,
+    appearance: appearance === "auto" ? autoAppearance(dark) : appearance ?? null,
     density: scope["data-elea-density"] ?? null,
     experiment: null,
   };

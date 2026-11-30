@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The `motion.easing.spring` token is `cubic-bezier(0.34, 1.2, 0.64, 1)`, where it was `cubic-bezier(0.34, 1.56, 0.64, 1)`: the overshoot falls from 9.8% to 1.2% and the start from 4.6 to 3.5 times the mean speed. It applies where `data-elea-motion="on"` is set. Override `--elea-motion-easing-spring` to keep the previous curve.
+- The accordion panel opens over the `open` motion intent and closes over the `close` intent, 250 ms and 150 ms by default, where both directions took 250 ms.
 - The editor sanitizes rich text before removing restricted marks or clipping a paste to the character limit. The link preview opens a browser-validated HTTP or HTTPS address.
 - `markdownToBlocks` accepts `softLineBreaks`: a line end inside a paragraph or a quote reads as a space, as in CommonMark, and two trailing spaces or a backslash still break the line. Without the option a line end stays a line break.
 

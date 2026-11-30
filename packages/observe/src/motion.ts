@@ -96,7 +96,7 @@ export function createMotionValidator(catalog: MotionCatalogV1): (value: unknown
 
   return value => {
     const event = fields(value, ["schemaVersion", "kind", "phase", "target", "context", "motion"]);
-    if (!event || event.schemaVersion !== 1 || event.kind !== "motion.phase" || !isMotionPhase(event.phase)) return null;
+    if (event?.schemaVersion !== 1 || event.kind !== "motion.phase" || !isMotionPhase(event.phase)) return null;
     const target = parseTarget(event.target);
     const context = parseContext(event.context);
     const motion = fields(event.motion, ["source", "intent", "property", "plannedMs", "elapsedMs"]);

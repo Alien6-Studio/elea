@@ -7,7 +7,7 @@ const close = (actual: number, expected: number, tolerance = 1e-3) =>
 
 const standard = cubicBezier(0.2, 0, 0, 1);
 const exit = cubicBezier(0.4, 0, 1, 1);
-const spring = cubicBezier(0.34, 1.56, 0.64, 1);
+const spring = cubicBezier(0.34, 1.2, 0.64, 1);
 
 test("a cubic Bézier curve starts at 0, ends at 1 and is the identity when its handles are on the diagonal", () => {
   assert.equal(standard(0), 0);
@@ -27,11 +27,11 @@ test("the ELEA standard curve rests at both ends and never goes back, the exit c
   close(exitProfile.endVelocity, 1.67, 0.05);
 });
 
-test("the ELEA spring curve overshoots by about 9.8 percent and starts fast", () => {
+test("the ELEA spring curve overshoots by about 1.2 percent and starts at three and a half mean speeds", () => {
   const profile = profileOf(spring);
-  close(profile.overshoot, 0.098, 0.002);
+  close(profile.overshoot, 0.0125, 0.002);
   assert.equal(profile.monotonic, false);
-  close(profile.startVelocity, 1.56 / 0.34, 0.1);
+  close(profile.startVelocity, 1.2 / 0.34, 0.1);
 });
 
 test("the derivatives of x² are 2x and 2", () => {

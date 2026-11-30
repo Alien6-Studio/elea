@@ -54,7 +54,7 @@ for (const [name, file, source, infoColor] of [
     assert.equal(tokens.space["3"].$value, "0.75rem");
     assert.equal(tokens.radius.full.$value, "9999px");
     assert.equal(tokens.motion.duration.fast.$value, "0.1s");
-    assert.equal(tokens.motion.easing.spring.$value, "cubic-bezier(0.34, 1.56, 0.64, 1)");
+    assert.equal(tokens.motion.easing.spring.$value, "cubic-bezier(0.34, 1.2, 0.64, 1)");
     assert.equal(tokens.shadow.md.$value,
       "0px 4px 6px -1px rgb(0% 0% 0% / 0.1), 0px 2px 4px -2px rgb(0% 0% 0% / 0.1)");
     assert.equal(tokens.color.action.info.$value, infoColor);
