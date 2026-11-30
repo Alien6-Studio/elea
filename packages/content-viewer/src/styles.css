@@ -254,20 +254,20 @@
   font: inherit;
 }
 .elea-table-wrapper,
-:where(.elea-paragraph, .elea-raw):has(> table:where(:not([class]))) { overflow-x: auto; }
-:where(.elea-paragraph, .elea-raw) > table:where(:not([class])) { overflow-wrap: break-word; }
-:is(table.elea-table, :where(.elea-paragraph, .elea-raw) > table:where(:not([class]))) {
+:where(.elea-paragraph, .elea-raw):has(> table:not([class])) { overflow-x: auto; }
+:where(.elea-paragraph, .elea-raw) > table:not([class]) { overflow-wrap: normal; }
+:is(table.elea-table, :where(.elea-paragraph, .elea-raw) > table:not([class])) {
   font-family: var(--elea-font-family-sans);
   border-collapse: collapse;
   min-width: 100%;
   font-size: var(--elea-font-size-base);
 }
-:is(table.elea-table, :where(.elea-paragraph, .elea-raw) > table:where(:not([class]))) > :where(thead, tbody, tfoot) > tr > :is(th, td) {
+:is(table.elea-table, :where(.elea-paragraph, .elea-raw) > table:not([class])) > * > tr > :is(th, td) {
   border: 1px solid var(--elea-color-border-strong);
   padding: var(--elea-space-2) var(--elea-space-4);
   text-align: left;
 }
-:is(table.elea-table, :where(.elea-paragraph, .elea-raw) > table:where(:not([class]))) > :where(thead, tbody, tfoot) > tr > th {
+:is(table.elea-table, :where(.elea-paragraph, .elea-raw) > table:not([class])) > * > tr > th {
   background: var(--elea-color-surface-subtle);
   font-weight: var(--elea-font-weight-semibold);
 }
