@@ -255,6 +255,7 @@
 }
 .elea-table-wrapper,
 :where(.elea-paragraph, .elea-raw):has(> table:where(:not([class]))) { overflow-x: auto; }
+:where(.elea-paragraph, .elea-raw) > table:where(:not([class])) { overflow-wrap: break-word; }
 :is(table.elea-table, :where(.elea-paragraph, .elea-raw) > table:where(:not([class]))) {
   font-family: var(--elea-font-family-sans);
   border-collapse: collapse;

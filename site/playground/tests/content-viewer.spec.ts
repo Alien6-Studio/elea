@@ -23,7 +23,15 @@ for (const [type, data] of [["HTML string", table], ["raw block", raw]] as const
     const html = renderToStaticMarkup(createElement(ContentView, { data, sanitizer }));
     await page.setContent(`<meta name="viewport" content="width=device-width, initial-scale=1"><style>${css.join("\n")}\nbody { margin: 0; }</style>${html}`);
     const rendered = page.getByRole("table");
-    await expect(rendered.getByRole("columnheader")).toHaveCount(10);
+    const headers = rendered.getByRole("columnheader");
+    await expect(headers).toHaveCount(10);
+    const firstWordLines = await headers.first().evaluate(header => {
+      const word = document.createRange();
+      word.setStart(header.firstChild!, 0);
+      word.setEnd(header.firstChild!, "Column".length);
+      return word.getClientRects().length;
+    });
+    expect(firstWordLines).toBe(1);
     const overflow = await rendered.evaluate(element => {
       const container = element.parentElement!;
       container.scrollLeft = container.scrollWidth;
