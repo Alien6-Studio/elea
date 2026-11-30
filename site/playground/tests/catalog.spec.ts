@@ -409,6 +409,26 @@ test("the data table guide sorts, selects, opens a row and exports the selection
   expect(Buffer.concat(chunks).toString("utf8")).toBe("\uFEFFEdition,Status,Copies,Sold\r\nLetters from the marsh,Shipped,600,571\r\nThe salt almanac,Shipped,1500,1102");
 });
 
+test("the data table guide searches, filters and pages the essays", async ({ page }) => {
+  await page.goto(`${catalog}/data-table`);
+  const list = page.locator(".elea-data-table").filter({ has: page.getByRole("region", { name: "Essays" }) });
+  await expect(list.getByRole("status")).toHaveText("23 essays");
+  await expect(list.getByRole("rowheader")).toHaveCount(8);
+  await list.getByRole("button", { name: "Next" }).click();
+  await expect(list.getByRole("rowheader").first()).toHaveText("Essay 09");
+  await list.getByRole("searchbox", { name: "Search essays" }).fill("motion");
+  await expect(list.getByRole("status")).toHaveText("6 essays");
+  await expect(list.getByRole("rowheader").first()).toHaveText("Essay 03");
+  await list.getByRole("searchbox", { name: "Search essays" }).fill("");
+  await list.getByRole("button", { name: "Filters" }).click();
+  await list.getByRole("button", { name: "Add a filter" }).click();
+  await list.getByRole("textbox", { name: "Value of filter 1" }).fill("essay 2");
+  await expect(list.getByRole("status")).toHaveText("4 essays");
+  await list.getByRole("button", { name: "Columns" }).click();
+  await list.getByRole("checkbox", { name: "Topic" }).uncheck();
+  await expect(list.getByRole("columnheader", { name: "Topic" })).toHaveCount(0);
+});
+
 test("the accordion guide folds sections and moves between headings with the arrow keys", async ({ page }) => {
   await page.goto(`${catalog}/accordion`);
   const publish = page.getByRole("button", { name: "Who can publish an article?" });
