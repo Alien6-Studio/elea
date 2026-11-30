@@ -17,7 +17,9 @@ import { CalendarPage, collections, ColorPickerPage, ComboboxPage, monthLabels }
 import { StepperPage } from "./stepper.js";
 import { ContentComparisonPage, SaveStatusPage } from "./RevisionGuides.js";
 import { BreadcrumbPage } from "./BreadcrumbGuide.js";
+import { DataTablePage } from "./DataTableGuide.js";
 import { DateFieldPage } from "./DateFieldGuide.js";
+import { ReaderFigures } from "../examples/data-table/ReaderFigures.js";
 import { MultiSelectPage } from "./MultiSelectGuide.js";
 import { HeroPage, NavbarPage, SidebarPage } from "./LayoutGuides.js";
 import { NotebookHero } from "./layout/NotebookHero.js";
@@ -181,6 +183,11 @@ const examples: Record<(typeof componentGuides)[number]["slug"], Presentation> =
     page: TablePage,
     interaction: <>A table with a <code>label</code> scrolls inside a named region that <kbd>Tab</kbd> reaches, then the arrow keys scroll it. A sortable heading is a button, and its column states the direction with <code>aria-sort</code>.</>,
     preview: <Table density="sm" className="catalog-fill"><TableHead><TableRow><TableHeaderCell>Article</TableHeaderCell><TableHeaderCell align="end">Words</TableHeaderCell></TableRow></TableHead><TableBody><TableRow><TableCell>Field notes</TableCell><TableCell numeric>1,240</TableCell></TableRow><TableRow><TableCell>Herbarium</TableCell><TableCell numeric>2,105</TableCell></TableRow></TableBody></Table>,
+  },
+  "data-table": {
+    page: DataTablePage,
+    interaction: <>Sortable headings are buttons that state their direction with <code>aria-sort</code>. Each row checkbox and detail button is named after its row; the detail button states whether it is open with <code>aria-expanded</code>. The line above the table announces the number of rows and of selected rows.</>,
+    preview: <div className="catalog-fill"><ReaderFigures /></div>,
   },
   "navbar": {
     page: NavbarPage,

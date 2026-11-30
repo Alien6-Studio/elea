@@ -44,7 +44,7 @@ for (const path of files(examples, ".tsx")) {
   }
   // Shared helpers stand for files an application owns; they are imported by examples, not shown.
   if (basename(path) === "icons.tsx") continue;
-  if (!source.includes('from "@alien6-studio/elea-ui"')) problems.push(`${name} does not import from the package`);
+  if (!/from "@alien6-studio\/elea-ui(\/[a-z-]+)?"/.test(source)) problems.push(`${name} does not import from the package`);
   if (!/^export function [A-Z]/m.test(source)) problems.push(`${name} does not export a named component`);
   if (!pages.includes(`${basename(path)}?raw"`)) problems.push(`${name} is not shown by any guide`);
 }

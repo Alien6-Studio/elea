@@ -6,7 +6,7 @@ test("the catalogue combines category and search and recovers from an empty resu
   await page.goto(catalog);
   const main = page.getByRole("main");
   const results = main.getByRole("status").filter({ hasText: /component guide/ });
-  await expect(results).toHaveText("38 component guides");
+  await expect(results).toHaveText("39 component guides");
   await main.getByRole("button", { name: "Forms" }).click();
   await expect(results).toHaveText("10 component guides");
   const search = main.getByRole("searchbox", { name: "Search components" });
@@ -18,7 +18,7 @@ test("the catalogue combines category and search and recovers from an empty resu
   await main.getByRole("button", { name: "Clear filters" }).press("Enter");
   await expect(search).toBeFocused();
   await expect(search).toHaveValue("");
-  await expect(results).toHaveText("38 component guides");
+  await expect(results).toHaveText("39 component guides");
 });
 
 test("the mobile catalogue opens the Carousel guide and its three layouts fit the screen", async ({ page }) => {
@@ -216,7 +216,7 @@ test("the display guides show cards, avatars and separators with their fallbacks
   await page.goto(catalog);
   const main = page.getByRole("main");
   await main.getByRole("button", { name: "Display" }).click();
-  await expect(main.getByRole("status")).toHaveText("4 component guides");
+  await expect(main.getByRole("status").filter({ hasText: /component guide/ })).toHaveText("5 component guides");
   await main.getByRole("link", { name: "Card", exact: true }).click();
   const notebook = page.locator(".elea-card").filter({ has: page.getByRole("heading", { name: "The glacier notebook", level: 3 }) });
   const cover = notebook.getByRole("img", { name: /crevasses/ });
@@ -354,7 +354,7 @@ test("a wrapping skeleton keeps the box of its children, and a region waits out 
 
 test("the new guides fit a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
-  for (const slug of ["card", "separator", "skeleton", "avatar", "alert", "progress", "save-status", "content-comparison", "table", "accordion", "slider", "toast", "popover", "sheet"]) {
+  for (const slug of ["card", "separator", "skeleton", "avatar", "alert", "progress", "save-status", "content-comparison", "table", "data-table", "accordion", "slider", "toast", "popover", "sheet"]) {
     await page.goto(`${catalog}/${slug}`);
     await expect(page.getByRole("region", { name: "Component props" }).first()).toBeVisible();
     expect(await page.locator("body").evaluate((element) => element.scrollWidth), slug).toBeLessThanOrEqual(320);
@@ -378,6 +378,35 @@ test("the table guide sorts its rows and keeps a wide table inside its region", 
   await revisions.evaluate((element) => { element.scrollTop = 200; });
   const top = (await revisions.boundingBox())!.y;
   expect(Math.abs((await revisions.getByRole("columnheader", { name: "Editor" }).boundingBox())!.y - top)).toBeLessThan(2);
+});
+
+test("the data table guide sorts, selects, opens a row and exports the selection", async ({ page }) => {
+  await page.goto(`${catalog}/data-table`);
+  const ledger = page.locator(".elea-data-table").filter({ has: page.getByRole("region", { name: "Print runs" }) });
+  const status = ledger.getByRole("status");
+  await expect(status).toHaveText("5 print runs");
+  await expect(ledger.getByRole("rowheader").first()).toHaveText("A winter herbarium");
+  await ledger.getByRole("button", { name: "Sold" }).click();
+  await expect(ledger.getByRole("rowheader").first()).toHaveText("Letters from the marsh");
+  await expect(ledger.getByRole("rowheader").last()).toHaveText("A winter herbarium");
+  const toggle = ledger.getByRole("button", { name: "Printing details of The salt almanac" });
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(ledger.locator(`[id="${await toggle.getAttribute("aria-controls")}"]`)).toHaveText("Printed by Atelier Morel, Lyon on Munken Print 115 g.");
+  await toggle.press("Enter");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await ledger.getByRole("checkbox", { name: "Select The salt almanac" }).check();
+  await ledger.getByRole("checkbox", { name: "Select Letters from the marsh" }).check();
+  await expect(status).toHaveText("2 of 5 print runs selected");
+  const pending = page.waitForEvent("download");
+  await ledger.getByRole("button", { name: "Export CSV" }).click();
+  const file = await pending;
+  expect(file.suggestedFilename()).toBe("print-runs.csv");
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  expect(Buffer.concat(chunks).toString("utf8")).toBe("\uFEFFEdition,Status,Copies,Sold\r\nLetters from the marsh,Shipped,600,571\r\nThe salt almanac,Shipped,1500,1102");
 });
 
 test("the accordion guide folds sections and moves between headings with the arrow keys", async ({ page }) => {

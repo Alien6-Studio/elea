@@ -69,6 +69,8 @@ export const componentGuides = [
     summary: "Show who wrote, edited or owns something." },
   { slug: "table", name: "Table", category: "Display",
     summary: "Lay out records in rows and columns people can scan and sort." },
+  { slug: "data-table", name: "DataTable", category: "Display",
+    summary: "Sort, select, open and export records described as columns and rows." },
   { slug: "navbar", name: "Navbar", category: "Navigation",
     summary: "Connect site sections with nested links, a compact menu and persistent actions." },
   { slug: "sidebar", name: "Sidebar", category: "Navigation",
