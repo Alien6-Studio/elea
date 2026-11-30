@@ -16,14 +16,14 @@ export type Status = keyof typeof statuses;
 const PLATES = 6;
 const fixed = (value: number, digits = 3) => value.toFixed(digits);
 
-export function Plate({ number, title, status, wide = false, basis = "Computed, unit r", drawing, children }: Readonly<{
-  number: number; title: string; status: Status; wide?: boolean; basis?: string; drawing: ReactNode; children: ReactNode;
+export function Plate({ number, total = PLATES, study = "Geometry of Interfaces", title, status, wide = false, basis = "Computed, unit r", drawing, children }: Readonly<{
+  number: number; total?: number; study?: string; title: string; status: Status; wide?: boolean; basis?: string; drawing: ReactNode; children: ReactNode;
 }>) {
   const id = useId();
   return (
     <section className="geo-plate" aria-labelledby={id}>
       <header className="geo-plate__head">
-        <p className="geo-plate__number">Plate {number} of {PLATES}</p>
+        <p className="geo-plate__number">Plate {number} of {total}</p>
         <h3 id={id}>{title}</h3>
         <Badge tone={statuses[status].tone} variant="outline" size="sm">{statuses[status].label}</Badge>
       </header>
@@ -32,13 +32,13 @@ export function Plate({ number, title, status, wide = false, basis = "Computed, 
         <div className="geo-plate__notes">{children}</div>
       </div>
       <footer className="geo-plate__block" aria-hidden="true">
-        <span>ELEA</span><span>Geometry of Interfaces</span><span>{basis}</span>
+        <span>ELEA</span><span>{study}</span><span>{basis}</span>
       </footer>
     </section>
   );
 }
 
-function Drawing({ width, height, title, description, children }: Readonly<{
+export function Drawing({ width, height, title, description, children }: Readonly<{
   width: number; height: number; title: string; description: string; children: ReactNode;
 }>) {
   const id = useId();

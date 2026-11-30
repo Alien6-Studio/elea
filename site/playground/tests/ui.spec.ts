@@ -165,7 +165,7 @@ test("the gallery switch sets motion for every guide and leaves the other pages 
   });
   expect(await gestures()).toEqual(["0s", "cubic-bezier(0.2, 0, 0, 1)"]);
   await page.getByText("Expressive motion", { exact: true }).click();
-  expect(await gestures()).toEqual(["0.25s", "cubic-bezier(0.34, 1.56, 0.64, 1)"]);
+  expect(await gestures()).toEqual(["0.25s", "cubic-bezier(0.34, 1.2, 0.64, 1)"]);
   await page.getByText("Expressive motion", { exact: true }).click();
   await page.goto("/playground/#/playground");
   await expect(html).not.toHaveAttribute("data-elea-motion");

@@ -14,7 +14,7 @@ support.
 Follow a save through the [laboratory](interaction-observatory/laboratory.md)
 or start with the two worked constructions below. The figures use synthetic
 inputs. The laboratory shows either a labelled synthetic sequence or the
-current opt-in session. The comparison at the end is a proposed study. The [atlas](interaction-observatory/atlas.md) draws four comparisons on shared scales.
+current opt-in session. The [atlas](interaction-observatory/atlas.md) draws four comparisons on shared scales.
 
 ## Draw the exposure rule
 
@@ -138,32 +138,6 @@ information-retrieval tasks. A reported save, the time to finish, and
 a participant's judgment of the experience answer different questions.
 Keep their measurements separate. [Measuring Usability (2000)](https://orbit.dtu.dk/en/publications/measuring-usability-are-effectiveness-efficiency-and-satisfaction/).
 
-## A comparison to run
-
-**Open question.** Does the position of Save in a toolbar change the chance of
-saving the intended document within 30 seconds? Compare a leading and a
-trailing placement while holding the label, size, surrounding controls,
-theme, density, task and reading direction fixed. A trial with a new
-disclosure step would test a different change.
-
-Randomise consenting participants to one layout and give each one attempt
-on the same seeded document. Define the time origin as delivery of the
-task instruction with the editor ready. Verify the expected document in
-the persistence harness. A click can explain what happened before that
-check. The check determines the primary outcome. Record elapsed time
-and self-reported ease separately.
-
-Set the smallest effect of interest, sample size and stopping rule before
-recruitment. Compare the proportion verified by the deadline across
-assigned attempts, report an interval for the difference and mark
-unresolved outcomes explicitly. Report the counts at assignment and at
-outcome ascertainment per arm. Investigate assignment imbalance and
-differential observation loss before interpreting the result. A
-comparison conditioned on preview exposure can describe that subset.
-Exposure itself can be affected by the toolbar placement.
-[Kohavi, Henne and Sommerfield (2007)](https://ai.stanford.edu/~ronnyk/GuideControlledExperiments.pdf) ·
-[Fabijan et al. (2019)](https://www.microsoft.com/en-us/research/publication/diagnosing-sample-ratio-mismatch-in-online-controlled-experiments-a-taxonomy-and-rules-of-thumb-for-practitioners/).
-
 ## Method and limits
 
 The figures are built at site generation from the declared intervals and
@@ -175,9 +149,9 @@ JavaScript.
 The demonstration starts on explicit activation and keeps approved
 records in memory until stopped, cleared or left. It neither transmits
 the records nor stores form contents, screenshots or identifiers.
-Collecting participant data for the proposed comparison would require a
-specific protocol, retention plan and assessment of terminal access and
-personal data for that deployment. [EDPB Guidelines 2/2023](https://www.edpb.europa.eu/system/files/documents/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf) ·
+Collecting participant data would require a specific protocol, retention
+plan and assessment of terminal access and personal data for that
+deployment. [EDPB Guidelines 2/2023](https://www.edpb.europa.eu/system/files/documents/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf) ·
 [CNIL audience measurement guidance](https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience).
 
 [Open the Interaction laboratory](interaction-observatory/laboratory.md).

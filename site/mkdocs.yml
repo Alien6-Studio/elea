@@ -21,6 +21,11 @@ extra:
       parts:
         - { title: Atlas, slug: atlas }
         - { title: Laboratory, slug: laboratory }
+    - title: Motion and time
+      slug: motion-and-time
+      parts:
+        - { title: Atlas, slug: atlas }
+        - { title: Laboratory, slug: laboratory }
 theme:
   name: null
   custom_dir: overrides

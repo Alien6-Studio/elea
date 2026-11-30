@@ -39,3 +39,13 @@ task outcome, and see what changes when some outcomes are missing.
 - [Read the interaction study](interaction-observatory.md) for the measurement rules and worked figures.
 - [Open the interaction atlas](interaction-observatory/atlas.md) for four constructed comparisons.
 - [Open the interaction laboratory](interaction-observatory/laboratory.md) to observe a local session.
+
+## Motion and time
+
+A movement is a position over time, and one duration hides its speed, its
+acceleration and what happens when the destination changes. This study
+computes each of them for cubic curves and damped springs.
+
+- [Read the motion study](motion-and-time.md) for the measurements, sources and the status of each claim.
+- [Open the motion atlas](motion-and-time/atlas.md): five plates, each with the numbers behind its drawing.
+- [Open the motion laboratory](motion-and-time/laboratory.md) to shape a curve and a spring and interrupt both in flight.

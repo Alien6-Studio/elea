@@ -1,0 +1,14 @@
+@import url("geometry-lab.css");
+
+.mot-key { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: var(--elea-font-size-sm); }
+.mot-frame { fill: currentColor; stroke: none; }
+.mot-frame.mot-curve--standard { fill: var(--elea-color-action-primary); }
+.mot-frame.mot-curve--linear, .mot-frame.mot-curve--jerk { fill: var(--elea-color-text-muted); }
+.mot-frame.mot-curve--exit { fill: var(--elea-color-text-link); }
+.mot-lab .gp-curve.mot-curve--standard { stroke: var(--elea-color-action-primary); }
+.mot-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.mot-lab .geo-lab__stage > svg { max-height: none; }
+.mot-lab .geo-lab__stage > .elea-slider, .mot-lab .geo-lab__stage > div:has(> input[type="range"]) { margin-block: 1rem; }
+.mot-dot--curve { fill: var(--elea-color-action-primary); }
+.mot-dot--spring { fill: var(--elea-color-text-default); }
+.mot-chart { margin-top: 1rem; }
