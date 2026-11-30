@@ -129,7 +129,7 @@ export function prepareEditorBlocks(value: unknown): EleaBlock[] {
   return normalizeDocument({ blocks }, { generateId: (index) => String(index + 1) }).blocks;
 }
 
-/** Splits plain text on blank lines; HTML is kept as one paragraph per blank-line separated chunk. */
+/** Splits plain text on blank lines and preserves its single line breaks. */
 function textToBlocks(text: string): BlockLike[] {
   return text
     .split(/\n[ \t]*\n/)
@@ -162,7 +162,11 @@ function parseText(trimmed: string, options: NormalizeOptions): EleaDocument {
       // Not JSON: read as text below
     }
   }
-  return normalizeDocument({ blocks: textToBlocks(trimmed) }, options);
+  // Whitespace in an HTML fragment can separate list items or be part of a code block.
+  const blocks = /^<(?:!--|[a-z][\w:-]*(?=[\s/>]))/i.test(trimmed)
+    ? [{ type: "paragraph", data: { text: trimmed } }]
+    : textToBlocks(trimmed);
+  return normalizeDocument({ blocks }, options);
 }
 
 /** True when the document has no block with visible content, as judged by the registry. */
