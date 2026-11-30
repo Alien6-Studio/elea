@@ -36,6 +36,7 @@
       "default": "./dist/phone.js"
     },
     "./measurement": { "types": "./dist/Measurement.d.ts", "import": "./dist/Measurement.js", "default": "./dist/Measurement.js" },
+    "./data-table": { "types": "./dist/DataTable.d.ts", "import": "./dist/DataTable.js", "default": "./dist/DataTable.js" },
     "./styles.css": "./dist/styles.css",
     "./bundle.css": "./dist/bundle.css",
     "./css/accordion.css": "./dist/css/accordion.css",
@@ -51,6 +52,7 @@
     "./css/checkbox.css": "./dist/css/checkbox.css",
     "./css/color-picker.css": "./dist/css/color-picker.css",
     "./css/combobox.css": "./dist/css/combobox.css",
+    "./css/data-table.css": "./dist/css/data-table.css",
     "./css/date-field.css": "./dist/css/date-field.css",
     "./css/dialog.css": "./dist/css/dialog.css",
     "./css/field.css": "./dist/css/field.css",

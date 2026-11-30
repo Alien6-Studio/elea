@@ -561,6 +561,8 @@ for text on the active fill and `--elea-stepper-track` for the upcoming line.
 - `Table` composed from `TableHead`, `TableBody`, `TableRow`, `TableHeaderCell` and `TableCell`, which
   scrolls sideways inside its own region instead of widening the page: densities, striped and
   hoverable rows, a sticky header, selected rows and sortable headings that state `aria-sort`.
+- `DataTable`, imported from `@alien6-studio/elea-ui/data-table`, draws a `Table` from columns and
+  rows: it sorts, selects, opens a detail under a row and exports. See [Data tables](#data-tables).
 - `Accordion` for sections that fold under their heading, one at a time or `multiple`, with a
   heading level that fits the page outline.
 - `Slider`, a native range input with a filled track, a visible label and a worded value.
@@ -755,3 +757,46 @@ and normalises shading against the supplied or displayed maximum. The log
 renders host-selected records, and the record surface wraps preformatted
 text. Each forwards its ref and native attributes to its figure, list or
 preformatted element. Applications own the dataset, selection and consent.
+
+## Data tables
+
+Import `DataTable` from `@alien6-studio/elea-ui/data-table`. The normal UI
+stylesheet includes its styles. A partial CSS integration can import
+`@alien6-studio/elea-ui/css/data-table.css`, which brings the Table, Button
+and Checkbox rules with it. `Table` stays the choice for a layout of your
+own.
+
+```tsx
+import { DataTable, csvFormat } from "@alien6-studio/elea-ui/data-table";
+
+<DataTable
+  label="Print runs"
+  columns={[
+    { id: "title", header: "Edition", value: (run) => run.title, rowHeader: true, sortable: true },
+    { id: "copies", header: "Copies", value: (run) => run.copies, numeric: true, sortable: true },
+  ]}
+  rows={runs}
+  rowId={(run) => run.id}
+  selectable
+  detail={(run) => run.notes}
+  formats={[csvFormat()]}
+  fileName="print-runs"
+  labels={labels}
+/>
+```
+
+A column gives a plain `value`, which sorts and exports, and an optional
+`cell` that draws it. Rows without a value come last in both directions.
+Sorting and selection are held by the table from `defaultSort` and
+`defaultSelection`, or by the host through `sort` and `selection`. The
+host supplies every text through `labels`.
+
+Each entry of `formats` adds an export button. A file holds the selected
+rows, or every row when none is selected, in the order shown.
+`csvFormat({ delimiter, bom, escapeFormulas })` writes RFC 4180 CSV with a
+byte order mark. Text that starts with `=`, `+`, `-`, `@`, a tab or a
+carriage return gets a leading apostrophe, so a spreadsheet shows it
+instead of running it; pass `escapeFormulas: false` when another program
+reads the file. A format is an object with `label`, `extension`,
+`mimeType` and `write(sheet)`, so an application can add its own.
+`serializeCsv` and `parseCsv` are exported for use on their own.

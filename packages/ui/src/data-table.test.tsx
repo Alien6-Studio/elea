@@ -1,0 +1,211 @@
+import "./test/dom.js";
+import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import axe from "axe-core";
+import { DataTable, csvFormat, parseCsv, serializeCsv, type DataFormat, type DataTableColumn, type DataTableLabels, type DataTableProps } from "./DataTable.js";
+
+afterEach(cleanup);
+
+interface Invoice { id: string; client: string; amount: number | null; note: string }
+const invoices: Invoice[] = [
+  { id: "a", client: "Globex", amount: 800, note: "Paid" },
+  { id: "b", client: "acme 10", amount: null, note: "Waiting" },
+  { id: "c", client: "Acme 9", amount: 1200, note: "=SUM(A1)" },
+];
+const columns: DataTableColumn<Invoice>[] = [
+  { id: "client", header: "Client", value: (invoice) => invoice.client, rowHeader: true, sortable: true },
+  { id: "amount", header: "Amount", value: (invoice) => invoice.amount, numeric: true, sortable: true, cell: (invoice) => (invoice.amount === null ? "–" : `${invoice.amount} €`) },
+  { id: "note", header: "Note", value: (invoice) => invoice.note },
+];
+const labels: DataTableLabels = {
+  status: (rows, selected) => (selected ? `${selected} of ${rows} selected` : `${rows} invoices`),
+  selectAll: "Select all invoices",
+  selectRow: (name) => `Select ${name}`,
+  toggleDetail: (name) => `Details of ${name}`,
+  exportTo: (format) => `Export ${format}`,
+  exportFailed: (format) => `The ${format} export failed`,
+};
+function Invoices(props: Partial<DataTableProps<Invoice>>) {
+  return <DataTable label="Invoices" columns={columns} rows={invoices} rowId={(invoice) => invoice.id} labels={labels} {...props} />;
+}
+const clients = () => screen.getAllByRole("rowheader").map((cell) => cell.textContent);
+
+test("CSV quotes only the fields that need it and keeps a formula from running", () => {
+  const sheet = { headings: ["Name", "=Total"], rows: [["Ada, Countess", 12.5], ['Said "hi"', null], [" padded", true], ["Two\nlines", new Date(Date.UTC(2026, 0, 2))], ["-5", -5], ["@ada", Number.NaN], ["", new Date(Number.NaN)]] };
+  assert.equal(serializeCsv(sheet), ['Name,=Total', '"Ada, Countess",12.5', '"Said ""hi""",', '" padded",true', '"Two\nlines",2026-01-02T00:00:00.000Z', "'-5,-5", "'@ada,", ","].join("\r\n"));
+  assert.equal(serializeCsv({ headings: ["A", "B"], rows: [["1;2", "=1+1"]] }, { delimiter: ";", escapeFormulas: false }), 'A;B\r\n"1;2";=1+1');
+});
+
+test("CSV reads quoted fields, either line ending and the delimiter the file uses", () => {
+  assert.deepEqual(parseCsv('﻿Name,Note\r\n"Ada, Countess","Said ""hi"""\r\n\r\nGrace,"Two\nlines"\n'), [["Name", "Note"], ["Ada, Countess", 'Said "hi"'], ["Grace", "Two\nlines"]]);
+  assert.deepEqual(parseCsv('Name;"Last; first"\nAda;1,5'), [["Name", "Last; first"], ["Ada", "1,5"]]);
+  assert.deepEqual(parseCsv("a\tb\n1\t"), [["a", "b"], ["1", ""]]);
+  assert.deepEqual(parseCsv("a;b", ","), [["a;b"]]);
+  assert.deepEqual(parseCsv('a,"open'), [["a", "open"]]);
+  assert.deepEqual(parseCsv(""), []);
+});
+
+test("the CSV format writes a file Excel reads as UTF-8 and reads its own files back", async () => {
+  const format = csvFormat();
+  const content = await format.write({ headings: ["Client"], rows: [["Zoë"]] });
+  assert.equal(content, "﻿Client\r\nZoë");
+  assert.deepEqual(await format.read?.(new Blob([content])), { headings: ["Client"], rows: [["Zoë"]] });
+  assert.equal(csvFormat({ bom: false, delimiter: ";" }).write({ headings: ["A", "B"], rows: [] }), "A;B");
+  assert.deepEqual(await csvFormat().read?.(new Blob([""])), { headings: [], rows: [] });
+});
+
+test("DataTable draws a Table from columns and rows and names its row headings", () => {
+  render(<Invoices density="sm" hoverable stickyHeader className="x" />);
+  const region = screen.getByRole("region", { name: "Invoices" });
+  assert.equal(region.className, "elea-table elea-table--sm elea-table--hoverable elea-table--sticky");
+  assert.equal(region.parentElement?.className, "elea-data-table x");
+  assert.deepEqual(screen.getAllByRole("columnheader").map((cell) => cell.textContent), ["Client", "Amount", "Note"]);
+  assert.deepEqual(clients(), ["Globex", "acme 10", "Acme 9"]);
+  assert.equal(screen.getByRole("columnheader", { name: "Amount" }).className, "elea-table__cell--end");
+  assert.equal(screen.getByRole("cell", { name: "800 €" }).className, "elea-table__cell--end");
+  assert.equal(screen.getByRole("columnheader", { name: "Note" }).getAttribute("aria-sort"), null);
+  assert.equal(screen.getByRole("status").textContent, "3 invoices");
+  assert.equal(screen.queryByRole("checkbox"), null);
+  assert.equal(screen.queryByRole("button", { name: /Export|Details/ }), null);
+});
+
+test("DataTable sorts by a column, reads figures inside text and keeps empty values last", () => {
+  const changes: unknown[] = [];
+  render(<Invoices onSortChange={(sort) => changes.push(sort)} />);
+  fireEvent.click(screen.getByRole("button", { name: "Client" }));
+  assert.deepEqual(clients(), ["Acme 9", "acme 10", "Globex"]);
+  assert.equal(screen.getByRole("columnheader", { name: "Client" }).getAttribute("aria-sort"), "ascending");
+  fireEvent.click(screen.getByRole("button", { name: "Client" }));
+  assert.deepEqual(clients(), ["Globex", "acme 10", "Acme 9"]);
+  fireEvent.click(screen.getByRole("button", { name: "Amount" }));
+  assert.deepEqual(clients(), ["Globex", "Acme 9", "acme 10"]);
+  assert.equal(screen.getByRole("columnheader", { name: "Client" }).getAttribute("aria-sort"), "none");
+  fireEvent.click(screen.getByRole("button", { name: "Amount" }));
+  assert.deepEqual(clients(), ["Acme 9", "Globex", "acme 10"]);
+  assert.deepEqual(changes, [{ column: "client", direction: "ascending" }, { column: "client", direction: "descending" }, { column: "amount", direction: "ascending" }, { column: "amount", direction: "descending" }]);
+});
+
+test("DataTable follows the sort its host holds and starts from a default one", () => {
+  const { rerender } = render(<Invoices sort={{ column: "amount", direction: "descending" }} />);
+  fireEvent.click(screen.getByRole("button", { name: "Client" }));
+  assert.deepEqual(clients(), ["Acme 9", "Globex", "acme 10"]);
+  rerender(<Invoices sort={{ column: "missing", direction: "ascending" }} />);
+  assert.deepEqual(clients(), ["Globex", "acme 10", "Acme 9"]);
+  cleanup();
+  render(<Invoices defaultSort={{ column: "client", direction: "descending" }} />);
+  assert.deepEqual(clients(), ["Globex", "acme 10", "Acme 9"]);
+  assert.equal(screen.getByRole("columnheader", { name: "Client" }).getAttribute("aria-sort"), "descending");
+});
+
+test("DataTable selects rows one by one or all at once and says how many", () => {
+  const changes: string[][] = [];
+  render(<Invoices selectable defaultSelection={["gone"]} onSelectionChange={(selection) => changes.push(selection)} />);
+  const all = screen.getByRole<HTMLInputElement>("checkbox", { name: "Select all invoices" });
+  const globex = screen.getByRole<HTMLInputElement>("checkbox", { name: "Select Globex" });
+  assert.equal(all.checked, false);
+  assert.equal(all.indeterminate, false);
+  fireEvent.click(globex);
+  assert.equal(all.indeterminate, true);
+  assert.equal(globex.closest("tr")?.dataset["selected"], "true");
+  assert.equal(screen.getByRole("status").textContent, "1 of 3 selected");
+  fireEvent.click(all);
+  assert.equal(all.checked, true);
+  assert.equal(all.indeterminate, false);
+  assert.equal(screen.getByRole("status").textContent, "3 of 3 selected");
+  fireEvent.click(globex);
+  fireEvent.click(all);
+  fireEvent.click(all);
+  assert.equal(screen.getByRole("status").textContent, "3 invoices");
+  assert.deepEqual(changes, [["gone", "a"], ["gone", "a", "b", "c"], ["gone", "b", "c"], ["gone", "b", "c", "a"], ["gone"]]);
+});
+
+test("DataTable shows the selection its host holds and an empty state", () => {
+  render(<Invoices selectable selection={["c"]} />);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Select Globex" }));
+  assert.equal(screen.getByRole("status").textContent, "1 of 3 selected");
+  assert.equal(screen.getByRole<HTMLInputElement>("checkbox", { name: "Select Acme 9" }).checked, true);
+  cleanup();
+  render(<Invoices rows={[]} selectable detail={() => null} formats={[csvFormat()]} empty="No invoice yet" />);
+  assert.equal(screen.getByRole("cell", { name: "No invoice yet" }).getAttribute("colspan"), "5");
+  assert.equal(screen.getByRole<HTMLInputElement>("checkbox", { name: "Select all invoices" }).disabled, true);
+  assert.equal(screen.getByRole<HTMLButtonElement>("button", { name: "Export CSV" }).disabled, true);
+  cleanup();
+  render(<Invoices rows={[]} />);
+  assert.equal(screen.getAllByRole("row").length, 1);
+});
+
+test("DataTable opens the detail of a row under it and keeps focus on its button", () => {
+  render(<Invoices selectable detail={(invoice) => <p>Note: {invoice.note}</p>} columns={columns.map((column) => ({ ...column, rowHeader: false }))} />);
+  const toggle = screen.getByRole("button", { name: "Details of Globex" });
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  assert.equal(toggle.getAttribute("aria-controls"), null);
+  toggle.focus();
+  fireEvent.click(toggle);
+  assert.equal(toggle.getAttribute("aria-expanded"), "true");
+  const detail = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  assert.equal(detail.className, "elea-data-table__detail");
+  assert.equal(detail.previousElementSibling, toggle.closest("tr"));
+  assert.equal(within(detail).getByText("Note: Paid").parentElement?.getAttribute("colspan"), "5");
+  fireEvent.click(screen.getByRole("button", { name: "Details of Acme 9" }));
+  assert.equal(document.querySelectorAll(".elea-data-table__detail").length, 2);
+  fireEvent.click(toggle);
+  assert.equal(document.querySelectorAll(".elea-data-table__detail").length, 1);
+  assert.equal(document.activeElement, toggle);
+});
+
+function captureDownloads() {
+  const files: { name: string; blob: Blob }[] = [];
+  const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL, click: HTMLAnchorElement.prototype.click };
+  let pending: Blob | undefined;
+  URL.createObjectURL = (blob) => { pending = blob as Blob; return "blob:test"; };
+  URL.revokeObjectURL = () => {};
+  HTMLAnchorElement.prototype.click = function click(this: HTMLAnchorElement) { files.push({ name: this.download, blob: pending! }); };
+  return { files, restore: () => { URL.createObjectURL = original.create; URL.revokeObjectURL = original.revoke; HTMLAnchorElement.prototype.click = original.click; } };
+}
+
+test("DataTable exports the rows it shows, or the selected ones, in their order", async () => {
+  const downloads = captureDownloads();
+  try {
+    render(<Invoices selectable formats={[csvFormat({ bom: false })]} fileName="invoices" defaultSort={{ column: "client", direction: "ascending" }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Export CSV" }));
+    await waitFor(() => assert.equal(downloads.files.length, 1));
+    assert.equal(downloads.files[0]?.name, "invoices.csv");
+    assert.equal(downloads.files[0]?.blob.type, "text/csv;charset=utf-8");
+    assert.equal(await downloads.files[0]?.blob.text(), "Client,Amount,Note\r\nAcme 9,1200,'=SUM(A1)\r\nacme 10,,Waiting\r\nGlobex,800,Paid");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Globex" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Acme 9" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export CSV" }));
+    await waitFor(() => assert.equal(downloads.files.length, 2));
+    assert.equal(await downloads.files[1]?.blob.text(), "Client,Amount,Note\r\nAcme 9,1200,'=SUM(A1)\r\nGlobex,800,Paid");
+  } finally {
+    downloads.restore();
+  }
+});
+
+test("DataTable says when a format fails and clears it on the next export", async () => {
+  const downloads = captureDownloads();
+  let fail = true;
+  const sheet: DataFormat = { label: "Sheet", extension: "xlsx", mimeType: "application/octet-stream", write: async () => { if (fail) throw new Error("no"); return "ok"; } };
+  try {
+    render(<Invoices formats={[sheet]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Export Sheet" }));
+    await waitFor(() => assert.equal(screen.getByRole("status").textContent, "The Sheet export failed"));
+    fail = false;
+    fireEvent.click(screen.getByRole("button", { name: "Export Sheet" }));
+    await waitFor(() => assert.equal(downloads.files[0]?.name, "export.xlsx"));
+    assert.equal(screen.getByRole("status").textContent, "3 invoices");
+  } finally {
+    downloads.restore();
+  }
+});
+
+test("DataTable renders on the server and passes an axe audit with every control", async () => {
+  const table = <Invoices selectable defaultSelection={["a"]} detail={(invoice) => invoice.note} formats={[csvFormat()]} defaultSort={{ column: "amount", direction: "ascending" }} />;
+  assert.match(renderToStaticMarkup(table), /<th scope="row">Globex<\/th>/);
+  render(<main><h1>Invoices</h1>{table}</main>);
+  fireEvent.click(screen.getByRole("button", { name: "Details of Globex" }));
+  const results = await axe.run(document.body, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] }, rules: { "color-contrast": { enabled: false } } });
+  assert.deepEqual(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.html).join(" | ")}`), []);
+});
