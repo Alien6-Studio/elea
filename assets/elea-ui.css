@@ -325,6 +325,10 @@
 .elea-accordion--contained .elea-accordion__item:last-child { border-block-end: 0; }
 .elea-accordion--contained :is(.elea-accordion__trigger, .elea-accordion__content) { padding-inline: var(--elea-space-4); }
 .elea-accordion__heading { margin: 0; font: inherit; }
+.elea-accordion__bar { display: flex; align-items: center; gap: var(--elea-space-2); }
+.elea-accordion__bar > .elea-accordion__heading { flex: 1; min-inline-size: 0; }
+.elea-accordion__actions { display: flex; flex: none; align-items: center; gap: var(--elea-space-1); }
+.elea-accordion--contained .elea-accordion__actions { padding-inline-end: var(--elea-space-4); }
 .elea-accordion__trigger {
   display: flex;
   align-items: center;
@@ -351,13 +355,17 @@
  * The duration scales with the motion factor, so a section opens at once without it.
  */
 .elea-accordion__panel {
-  --elea-accordion-duration: calc(var(--elea-motion-duration-slow) * var(--elea-motion, 0));
+  --elea-accordion-duration: calc(var(--elea-motion-intent-close, var(--elea-motion-duration-base)) * var(--elea-motion, 0));
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
   transition: grid-template-rows var(--elea-accordion-duration) var(--elea-motion-easing-standard), visibility var(--elea-accordion-duration);
 }
-.elea-accordion__item[data-open] > .elea-accordion__panel { grid-template-rows: 1fr; visibility: visible; }
+.elea-accordion__item[data-open] > .elea-accordion__panel {
+  --elea-accordion-duration: calc(var(--elea-motion-intent-open, var(--elea-motion-duration-slow)) * var(--elea-motion, 0));
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
 .elea-accordion__content { min-block-size: 0; overflow: hidden; color: var(--elea-color-text-muted); font-size: var(--elea-font-size-sm); line-height: var(--elea-font-leading-normal); opacity: 0; transition: opacity var(--elea-accordion-duration) var(--elea-motion-easing-standard); }
 .elea-accordion__item[data-open] > * > .elea-accordion__content { opacity: 1; }
 /* The space under the text belongs to the content, so it folds away with it. */
@@ -594,12 +602,23 @@
 .elea-calendar button:disabled { color: var(--elea-color-text-subtle); opacity: .55; cursor: not-allowed; }
 .elea-calendar [aria-selected="true"] .elea-calendar__day { border-radius: var(--elea-control-radius, var(--elea-shape-indicator, var(--elea-radius-md))); background: var(--elea-color-action-primary); color: var(--elea-color-action-primary-text); font-weight: var(--elea-font-weight-semibold); }
 .elea-calendar__day[aria-current="date"]::after { content: ""; position: absolute; inset-block-end: var(--elea-space-1); inset-inline-start: calc(50% - 2px); inline-size: 4px; block-size: 4px; border-radius: 50%; background: currentColor; }
+/* A marker is a dot beside the day's own; the sentence it carries is in the day's accessible name. */
+.elea-calendar__marker { --_marker: var(--elea-color-text-muted); position: absolute; inset-block-end: var(--elea-space-1); inset-inline-start: calc(50% - 3px); inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--_marker); }
+.elea-calendar__marker[data-tone="info"] { --_marker: var(--elea-color-action-info-ink, var(--elea-color-info)); }
+.elea-calendar__marker[data-tone="success"] { --_marker: var(--elea-color-action-success-ink, var(--elea-color-success)); }
+.elea-calendar__marker[data-tone="warning"] { --_marker: var(--elea-color-action-warning-ink, var(--elea-color-warning)); }
+.elea-calendar__marker[data-tone="danger"] { --_marker: var(--elea-color-action-danger-ink, var(--elea-color-danger)); }
+.elea-calendar [aria-selected="true"] .elea-calendar__marker { background: currentColor; }
+.elea-calendar__day[aria-current="date"]:has(.elea-calendar__marker)::after { inset-inline-start: calc(50% - 9px); }
+.elea-calendar__day[aria-current="date"] .elea-calendar__marker { inset-inline-start: calc(50% - 1px); }
 .elea-calendar button:focus-visible { outline: var(--elea-control-focus-outline, 2px solid var(--elea-color-focus)); outline-offset: -2px; }
 .elea-calendar [aria-selected="true"] button:focus-visible { outline-color: var(--elea-color-action-primary-text); }
 @media (forced-colors: active) {
   .elea-calendar [aria-selected="true"] .elea-calendar__day { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   .elea-calendar [aria-selected="true"] button:focus-visible { outline-color: HighlightText; }
   .elea-calendar button:disabled { color: GrayText; opacity: 1; }
+  .elea-calendar__marker { background: CanvasText; forced-color-adjust: none; }
+  .elea-calendar [aria-selected="true"] .elea-calendar__marker { background: HighlightText; }
 }
 
 .elea-card {
@@ -785,6 +804,32 @@
   .elea-combobox .elea-ui-select__option--active { outline: 1px solid Highlight; outline-offset: -1px; }
   .elea-combobox .elea-ui-select__option--disabled { color: GrayText; opacity: 1; }
 }
+
+/* DataTable: tools and a toolbar over a Table, and a footer under it; the leading cells of a row hold its controls */
+.elea-data-table { display: grid; gap: var(--elea-space-2); min-inline-size: 0; font-family: var(--elea-font-family-sans); }
+.elea-data-table__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--elea-space-2) var(--elea-space-3); min-block-size: var(--elea-space-8); }
+.elea-data-table__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--elea-space-2); }
+.elea-data-table__search { flex: 1 1 12rem; max-inline-size: 20rem; }
+.elea-data-table__filters, .elea-data-table__columns { display: grid; gap: var(--elea-space-2); min-inline-size: min(17rem, calc(100vw - 6rem)); }
+.elea-data-table__filter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: var(--elea-space-2); }
+.elea-data-table__filter > .elea-ui-input { grid-column: 1 / -1; min-inline-size: 0; }
+.elea-data-table__filter > .elea-button { grid-column: 3; grid-row: 1; }
+.elea-data-table__filter-actions { display: flex; flex-wrap: wrap; gap: var(--elea-space-2); }
+.elea-data-table__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--elea-space-2) var(--elea-space-3); }
+.elea-data-table__status { margin: 0; color: var(--elea-color-text-muted); font-size: var(--elea-font-size-sm); font-variant-numeric: tabular-nums; }
+.elea-data-table__actions { display: flex; flex-wrap: wrap; gap: var(--elea-space-2); }
+.elea-data-table .elea-data-table__control { inline-size: 1%; padding-inline-end: 0; white-space: nowrap; }
+.elea-data-table__control .elea-checkbox { display: flex; }
+.elea-data-table__toggle { display: grid; place-items: center; inline-size: var(--elea-space-6); block-size: var(--elea-space-6); padding: 0; border: 0; border-radius: var(--elea-radius-sm); background: transparent; color: var(--elea-color-text-muted); font: inherit; cursor: pointer; }
+.elea-data-table__toggle:hover { background: var(--elea-color-surface-muted); color: var(--elea-color-text-default); }
+.elea-data-table__toggle:focus-visible { outline: 2px solid var(--elea-color-focus); outline-offset: 1px; }
+.elea-data-table__toggle svg { transition: rotate var(--elea-motion-duration-fast) var(--elea-motion-easing-standard); }
+.elea-data-table__toggle[aria-expanded="true"] svg { rotate: 90deg; }
+.elea-data-table__toggle:dir(rtl) svg { scale: -1 1; }
+/* The detail belongs to the row above it: it neither stripes nor answers the pointer. */
+.elea-data-table tbody tr.elea-data-table__detail, .elea-data-table tbody tr.elea-data-table__detail:hover { background: var(--elea-color-surface-subtle); color: var(--elea-color-text-default); }
+.elea-data-table__detail > td { padding: var(--elea-space-4); }
+@media (prefers-reduced-motion: reduce) { .elea-data-table__toggle svg { transition: none; } }
 
 .elea-date-field { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
 .elea-date-field__control {
@@ -1364,7 +1409,7 @@
   font-size: var(--elea-font-size-sm);
   color: var(--elea-color-text-muted);
 }
-.elea-multi-select__group legend { font-size: var(--elea-font-size-xs); font-weight: var(--elea-font-weight-semibold); }
+.elea-multi-select__group legend { font-weight: var(--elea-font-weight-semibold); }
 .elea-multi-select__bulk {
   padding: var(--elea-density-action-gap, var(--elea-space-2)) var(--elea-space-3);
   color: var(--elea-color-text-link);
@@ -1909,6 +1954,47 @@ a.elea-pagination__button { display: inline-flex; align-items: center; justify-c
 .elea-ui-select__check { display: inline-flex; align-items: center; justify-content: center; width: 1rem; height: 1rem; border: 1px solid var(--elea-color-border-strong); border-radius: var(--elea-radius-sm); background: var(--elea-color-surface-default); color: var(--elea-color-action-primary-text); font-size: 0.75rem; }
 .elea-ui-select__check--on { border-radius: var(--elea-shape-indicator, var(--elea-radius-sm)); background: var(--elea-color-action-primary); border-color: var(--elea-color-action-primary); }
 .elea-ui-select__check > *, .elea-ui-select__mark { animation: elea-pop var(--elea-motion-duration-base) var(--elea-motion-bounce, var(--elea-motion-easing-standard)); }
+.elea-ui-select__heading {
+  padding: var(--elea-density-action-gap, var(--elea-space-2)) var(--elea-space-3) var(--elea-space-1);
+  font-size: var(--elea-font-size-sm);
+  font-weight: var(--elea-font-weight-semibold);
+  color: var(--elea-color-text-muted);
+}
+.elea-ui-select__list [role="group"] + [role="group"], .elea-ui-select__list [role="option"] + [role="group"] { margin-block-start: var(--elea-space-1); }
+/* Filter: a quiet trigger that reads the label and what is chosen; it takes its colours from the surface around it */
+.elea-ui-select--filter { min-width: 0; width: auto; }
+.elea-ui-select--filter .elea-ui-select__trigger {
+  width: auto;
+  background: transparent;
+  border-color: color-mix(in srgb, var(--elea-color-text-default) 35%, transparent);
+  border-radius: var(--elea-control-radius, var(--elea-shape-control, var(--elea-radius-full)));
+}
+.elea-ui-select--filter .elea-ui-select__trigger:hover:enabled { background: color-mix(in srgb, var(--elea-color-text-default) 8%, transparent); }
+.elea-ui-select--filter .elea-ui-select__trigger:disabled { background: transparent; opacity: 0.6; }
+.elea-ui-select--filter .elea-ui-select__value { display: inline-flex; align-items: center; gap: var(--elea-space-2); }
+.elea-ui-select__filter-value {
+  padding-inline-start: var(--elea-space-2);
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  font-weight: var(--elea-font-weight-semibold);
+}
+.elea-ui-select__clear {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin-block-start: var(--elea-space-1);
+  padding: var(--elea-space-2) var(--elea-space-3);
+  border: 0;
+  border-block-start: 1px solid var(--elea-color-border-default);
+  border-radius: var(--elea-shape-control, var(--elea-radius-md));
+  background: transparent;
+  color: var(--elea-color-text-link);
+  font: inherit;
+  font-size: var(--elea-font-size-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.elea-ui-select__clear:hover { background: var(--elea-color-surface-subtle); }
+.elea-ui-select__clear:focus-visible { outline: var(--elea-control-focus-outline, 2px solid var(--elea-color-focus)); outline-offset: -2px; }
 
 /* Separator: a line, or a label between two lines */
 .elea-separator {
@@ -1987,9 +2073,9 @@ a.elea-pagination__button { display: inline-flex; align-items: center; justify-c
   gap: var(--elea-space-2);
   margin: 0;
   padding: var(--elea-space-2) var(--elea-space-3);
-  color: var(--elea-color-text-muted);
-  font-size: var(--elea-font-size-xs);
-  font-weight: var(--elea-font-weight-semibold);
+  color: var(--elea-color-text-default);
+  font-size: inherit;
+  font-weight: var(--elea-font-weight-bold);
   overflow-wrap: anywhere;
 }
 summary.elea-sidebar__label { list-style: none; cursor: pointer; border-radius: var(--elea-shape-control, var(--elea-radius-sm)); }
@@ -2002,6 +2088,7 @@ summary.elea-sidebar__label:focus-visible {
 .elea-sidebar__label > svg { flex: none; }
 .elea-sidebar__group:not([open]) > summary svg { transform: rotate(-90deg); }
 .elea-sidebar__group:not([open]) > summary:dir(rtl) svg { transform: rotate(90deg); }
+.elea-sidebar__group .elea-navigation-list { padding-inline-start: var(--elea-space-3); }
 .elea-sidebar .elea-navigation-list { flex-direction: column; gap: var(--elea-space-1); }
 .elea-sidebar .elea-navigation-list__link { border-inline-start: 2px solid transparent; }
 .elea-sidebar .elea-navigation-list__link[aria-current="page"] {
@@ -2221,6 +2308,9 @@ summary.elea-sidebar__label:focus-visible {
 .elea-stepper[data-connector="dotted"] .elea-stepper__step:not([data-state="done"])::after {
   background: radial-gradient(circle closest-side, var(--elea-stepper-track, var(--elea-color-border-strong)) 96%, transparent) 0 0 / calc(3 * var(--_elea-step-stroke)) var(--_elea-step-stroke) repeat-x;
 }
+.elea-stepper[data-connector="dashed"] .elea-stepper__step:not([data-state="done"])::after {
+  background: repeating-linear-gradient(to right, var(--elea-stepper-track, var(--elea-color-border-strong)) 0 calc(3 * var(--_elea-step-stroke)), transparent 0 calc(5 * var(--_elea-step-stroke)));
+}
 .elea-stepper__item:has(.elea-stepper__button:focus-visible) .elea-stepper__indicator::after {
   content: "";
   position: absolute;
@@ -2275,6 +2365,9 @@ summary.elea-sidebar__label:focus-visible {
   background-size: var(--_elea-step-stroke) calc(3 * var(--_elea-step-stroke));
   background-repeat: repeat-y;
 }
+.elea-stepper[data-orientation="vertical"][data-connector="dashed"] .elea-stepper__step:not([data-state="done"])::after {
+  background-image: repeating-linear-gradient(to bottom, var(--elea-stepper-track, var(--elea-color-border-strong)) 0 calc(3 * var(--_elea-step-stroke)), transparent 0 calc(5 * var(--_elea-step-stroke)));
+}
 .elea-stepper[data-orientation="vertical"] .elea-stepper__item { flex-direction: row; gap: var(--elea-space-3); }
 .elea-stepper[data-orientation="vertical"] .elea-stepper__body { align-content: center; min-block-size: var(--_elea-step-size); }
 .elea-stepper__panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--elea-density-action-gap, var(--elea-space-3)); }
@@ -2282,7 +2375,7 @@ summary.elea-sidebar__label:focus-visible {
 @media (forced-colors: active) {
   .elea-stepper__item:has(.elea-stepper__button:focus-visible) .elea-stepper__indicator::after { outline-color: Highlight; forced-color-adjust: none; }
   .elea-stepper__step:not(:last-child)::after { background-color: GrayText; forced-color-adjust: none; }
-  .elea-stepper[data-connector="dotted"] .elea-stepper__step:not([data-state="done"])::after { background-color: transparent; }
+  .elea-stepper:is([data-connector="dotted"], [data-connector="dashed"]) .elea-stepper__step:not([data-state="done"])::after { background-color: transparent; }
   .elea-stepper[data-indicator="solid"] .elea-stepper__step[data-state="done"] .elea-stepper__indicator { background: Highlight; border-color: Highlight; color: HighlightText; forced-color-adjust: none; }
   .elea-stepper__step[data-state="done"]::after { background-color: Highlight; }
   .elea-stepper__step[data-state="current"] .elea-stepper__indicator { background: Highlight; border-color: Highlight; outline-color: Highlight; color: HighlightText; forced-color-adjust: none; }
@@ -2318,6 +2411,15 @@ summary.elea-sidebar__label:focus-visible {
 .elea-table th[aria-sort="descending"] svg { rotate: 180deg; }
 .elea-table__cell--end .elea-table__sort { flex-direction: row-reverse; }
 @media (prefers-reduced-motion: reduce) { .elea-table__sort svg, .elea-table tbody tr { transition: none; } }
+/* An expandable row: the toggle turns a quarter when its detail is open, and the detail sits under the row on a quieter surface. */
+.elea-table__toggle { display: inline-grid; place-items: center; margin: calc(var(--elea-space-1) * -1); padding: var(--elea-space-1); border: 0; border-radius: var(--elea-radius-sm); background: transparent; color: var(--elea-color-text-muted); font: inherit; cursor: pointer; }
+.elea-table__toggle:hover { color: var(--elea-color-text-default); }
+.elea-table__toggle:focus-visible { outline: 2px solid var(--elea-color-focus); outline-offset: 1px; }
+.elea-table__toggle svg { transition: rotate var(--elea-motion-duration-fast) var(--elea-motion-easing-standard); }
+.elea-table__toggle[aria-expanded="true"] svg { rotate: 90deg; }
+.elea-table__toggle:dir(rtl) svg { scale: -1 1; }
+.elea-table tbody tr.elea-table__detail, .elea-table tbody tr.elea-table__detail:hover { background: var(--elea-color-surface-subtle); color: var(--elea-color-text-default); }
+@media (prefers-reduced-motion: reduce) { .elea-table__toggle svg { transition: none; } }
 
 /* Tabs */
 .elea-tabs { font-family: var(--elea-font-family-sans); min-width: 0; }
@@ -2426,6 +2528,31 @@ summary.elea-sidebar__label:focus-visible {
   }
   .elea-tabs__list:not([data-elea-tabs]) .elea-tabs__tab::after { display: none; }
 }
+
+.elea-time-field { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
+.elea-time-field__control { display: flex; align-items: center; padding-block: 0; }
+.elea-time-field__segments { display: inline-flex; align-items: baseline; gap: var(--elea-space-1); font-variant-numeric: tabular-nums; }
+.elea-time-field__part { display: inline-flex; align-items: baseline; }
+.elea-time-field__separator { color: var(--elea-color-text-subtle); }
+.elea-time-field__segments input,
+.elea-time-field__segments select {
+  appearance: none;
+  border: 0;
+  padding: var(--elea-space-1) 0;
+  border-radius: var(--elea-radius-sm);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: center;
+}
+.elea-time-field__segments input { inline-size: 2.3ch; }
+.elea-time-field__segments select { padding-inline: var(--elea-space-1); cursor: pointer; }
+.elea-time-field__segments input::placeholder { color: var(--elea-color-text-subtle); }
+.elea-time-field__segments :is(input, select):focus {
+  outline: var(--elea-control-focus-outline, 2px solid var(--_elea-field-focus, var(--elea-color-focus)));
+  outline-offset: 0;
+}
+.elea-time-field__control:has(:disabled) { background: var(--elea-color-surface-subtle); color: var(--elea-color-text-muted); }
 
 /* Toast: a stack of brief messages above the page */
 .elea-toasts {

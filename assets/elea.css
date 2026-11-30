@@ -150,7 +150,7 @@
   --elea-motion-duration-slow: 250ms;
   --elea-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --elea-motion-easing-exit: cubic-bezier(0.4, 0, 1, 1);
-  --elea-motion-easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --elea-motion-easing-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
   --elea-size-measure: 48rem;
   --elea-_status-edge: #000000;
 }

@@ -56,6 +56,17 @@
 .geo-curve--spiral { stroke: var(--elea-color-text-link); stroke-width: 2.5; stroke-dasharray: 0.1 5; }
 .geo-curve--cubic { stroke-width: 1; }
 
+/* Movements of the motion study: told apart by dash and weight as well as by colour. */
+.mot-curve--linear { stroke: var(--elea-color-text-muted); stroke-dasharray: 6 5; }
+.mot-curve--standard { stroke: var(--elea-color-action-primary); stroke-width: 2.5; }
+.mot-curve--exit { stroke: var(--elea-color-text-link); stroke-width: 2.5; stroke-dasharray: 0.1 5; }
+.mot-curve--spring { stroke-width: 2; }
+.mot-curve--jerk { stroke: var(--elea-color-text-muted); stroke-width: 2; stroke-dasharray: 10 4 2 4; }
+.mot-curve--spring-a { stroke-width: 1.5; stroke-dasharray: 2 4; }
+.mot-curve--spring-b { stroke: var(--elea-color-action-primary); stroke-width: 2.5; }
+.mot-curve--spring-c { stroke: var(--elea-color-text-link); stroke-width: 2; stroke-dasharray: 8 4; }
+.mot-curve--spring-d { stroke: var(--elea-color-text-muted); stroke-width: 2; }
+
 .geo-demo {
   margin: var(--elea-space-8, 2rem) 0;
 }
