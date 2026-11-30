@@ -73,7 +73,7 @@
   font-size: var(--elea-font-size-sm);
   color: var(--elea-color-text-muted);
 }
-.elea-multi-select__group legend { font-size: var(--elea-font-size-xs); font-weight: var(--elea-font-weight-semibold); }
+.elea-multi-select__group legend { font-weight: var(--elea-font-weight-semibold); }
 .elea-multi-select__bulk {
   padding: var(--elea-density-action-gap, var(--elea-space-2)) var(--elea-space-3);
   color: var(--elea-color-text-link);

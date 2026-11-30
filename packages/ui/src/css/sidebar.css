@@ -19,7 +19,7 @@
   margin: 0;
   padding: var(--elea-space-2) var(--elea-space-3);
   color: var(--elea-color-text-muted);
-  font-size: var(--elea-font-size-xs);
+  font-size: inherit;
   font-weight: var(--elea-font-weight-semibold);
   overflow-wrap: anywhere;
 }
