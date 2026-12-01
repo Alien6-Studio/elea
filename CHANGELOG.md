@@ -2,12 +2,16 @@
 
 ## Unreleased
 
+## 0.1.7 - 2026-12-01
+
+Upgrade the ELEA packages your application uses together. Review screens that render imported rich HTML so you can check list and code spacing and the scrolling treatment of unclassed tables.
+
 - `ContentView` preserves whitespace in imported HTML lists and code blocks. Unclassed top-level tables in HTML and raw blocks use the viewer's table styles and scroll on narrow screens.
 - The UI package adds `Banner` for announcements with optional media, actions and dismissal. `CodeBlock` renders literal, scrollable source and can copy it with host-provided labels.
-- Every component guide includes a loading example. The gallery can preview all of them at once.
-- The UI package adds `/experiments` for typed design variants, stable server-to-client assignments and optional Observe context. `/experiments/code-signal` connects a server to Code Signal. Other providers can use the same resolver contract.
-- The Visual Hierarchy study, atlas and laboratory compare type scale, alignment, occupied space and local contrast on synthetic compositions. The laboratory uses the UI package's experiment API.
-- The Motion and time laboratory can record the reorder and save examples with Observe Motion in a bounded in-memory log.
+- Every component guide includes a loading example. The gallery previews all of them and checks that the code examples can be copied.
+- The UI package adds `/experiments` for typed design variants, stable server-to-client assignments and optional Observe context. Create the `/experiments/code-signal` resolver on the server and pass its assignment snapshot to `ExperimentProvider` for rendering and hydration. Other providers can use the same resolver contract.
+- The [Visual Hierarchy study](https://elea.alien6.com/research/visual-hierarchy/), atlas and laboratory compare type scale, alignment, occupied space and local contrast on synthetic compositions. The laboratory uses the UI package's experiment API.
+- The [Motion and time laboratory](https://elea.alien6.com/research/motion-and-time/laboratory/) can record the reorder and save examples with Observe Motion in a bounded in-memory log.
 
 ## 0.1.6 - 2026-11-30
 
