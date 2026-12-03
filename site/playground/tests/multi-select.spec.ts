@@ -70,3 +70,53 @@ test("selecting a region filters publications and returns to the first page", as
   await expect(source).toContainText("publications: readonly Publication[]");
   await expect(source).not.toContainText("Les sentiers du large");
 });
+
+test("Save submits a pending subject on the first click and Escape leaves it out", async ({ page }) => {
+  await page.goto("/playground/#/ui/multi-select");
+  const field = page.getByRole("combobox", { name: "Subjects" });
+  const save = page.getByRole("button", { name: "Save subjects" });
+  const saved = page.getByRole("status", { name: "Saved subjects" });
+  await field.fill("  Tidal flats  ");
+  await expect(page.getByRole("option", { name: "Add “Tidal flats”" })).toBeVisible();
+  await save.click();
+  await expect(saved).toHaveText("Tidal flats");
+  await expect(field).toBeEmpty();
+  await expect(field).not.toBeFocused();
+
+  await field.fill("Salt marsh");
+  const tag = page.getByRole("button", { name: "Remove Tidal flats" });
+  await tag.focus();
+  await expect(field).toHaveValue("Salt marsh");
+  await expect(page.getByRole("button", { name: "Remove Salt marsh" })).toHaveCount(0);
+  await field.focus();
+  await save.click();
+  await expect(saved).toHaveText("Tidal flats, Salt marsh");
+
+  await field.fill("Not for publication");
+  await field.press("Escape");
+  await save.click();
+  await expect(saved).toHaveText("Tidal flats, Salt marsh");
+});
+
+test("plain tag entry accepts Enter and Tab on a narrow screen without opening a popup", async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 750 });
+  await page.goto("/playground/#/ui/multi-select");
+  const field = page.getByRole("textbox", { name: "Keywords" });
+  const demo = page.locator("section.demo", { has: field });
+  await field.fill("Salt marsh");
+  await field.press("Enter");
+  await expect(demo.getByRole("button", { name: "Remove Salt marsh" })).toBeVisible();
+  await field.fill("  Atlantic coast  ");
+  await field.press("ArrowDown");
+  await expect(demo.getByRole("listbox")).toHaveCount(0);
+  await expect(demo.locator(".elea-multi-select__search svg")).toHaveCount(0);
+  await field.press("Tab");
+  await expect(field).not.toBeFocused();
+  await expect(demo.getByRole("button", { name: "Remove Atlantic coast" })).toBeVisible();
+  await field.fill("Discard this");
+  await field.press("Escape");
+  await field.press("Tab");
+  await expect(demo.getByRole("button", { name: "Remove Discard this" })).toHaveCount(0);
+  await expect(field).toBeEmpty();
+  await demo.locator(".demo__stage").screenshot({ path: info.outputPath("plain-tags.png") });
+});

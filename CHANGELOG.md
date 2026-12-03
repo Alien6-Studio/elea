@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `MultiSelect` adds `commitOnBlur` to include a pending free tag when focus leaves the field, and `presentation="tags"` for free entry without a search icon or suggestion list.
+
 - `Select` opens its list above scrolling tables and other clipping containers. The list follows the trigger on scroll and fits to the window, including inside a dialog.
 
 - `Breadcrumb` can fold to the parent and current page with `collapse="auto"` and limit the current label with `currentLines` in containers up to 32rem. Entries support decorative icons and icon-only labels. Separators follow their entries across line breaks. The English and French `LabelsProvider` sets include both breadcrumb labels.

@@ -47,7 +47,7 @@ const cropAdjustmentFiles = new Set(["AdjustableCrop.js", "CropFormatControls.js
 // Alert reads host colours per tone, Dialog adds two sizes and a scrolling body, Menu adds link items and a header, Stepper adds drawing options and badge tones.
 // Breadcrumb includes container-based folding, current-label clamping and decorative icons.
 const UI_BUDGETS = {
-  breadcrumb: 2_300, labels: 750, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 5_900, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
+  breadcrumb: 2_300, labels: 750, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 6_150, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
   "card-network": 325, "identifier-input": 5_000, layout: 1_275, "layout-bare": 1_275, phone: 175, "phone-input": 3_600,
   experiments: 2_500,
   "code-block": 3_500,

@@ -187,3 +187,91 @@ test("IME confirmation and text navigation do not select; focus leaving the comp
   assert.equal(screen.queryByRole("listbox"), null);
   assert.equal(field.value, "");
 });
+
+test("blur commits a trimmed creation once, after focus leaves the entire field", () => {
+  render(<Example creatable commitOnBlur value={["ie"]} required />);
+  const field = input();
+  field.focus();
+  type("  Tidal flats  ");
+  const tag = button("Remove Ireland");
+  fireEvent.blur(field, { relatedTarget: tag });
+  assert.equal(field.value, "  Tidal flats  ");
+  assert.deepEqual(submitted(), ["ie"]);
+  fireEvent.mouseDown(button("Save"));
+  assert.deepEqual(submitted(), ["ie"]);
+  fireEvent.blur(tag, { relatedTarget: button("Save") });
+  assert.deepEqual(submitted(), ["ie", "Tidal flats"]);
+  assert.equal(field.value, "");
+  assert.equal(screen.queryByRole("listbox"), null);
+  fireEvent.blur(field);
+  assert.deepEqual(submitted(), ["ie", "Tidal flats"]);
+});
+
+test("blur uses the creation row's duplicate and capacity rules and respects cancellation", () => {
+  render(<Example creatable commitOnBlur value={["Salt"]} max={2} />);
+  const leave = () => fireEvent.blur(input(), { relatedTarget: button("Save") });
+  for (const draft of ["  ", " DK ", "dEnMaRk", " salt ", "Finland"]) {
+    type(draft);
+    leave();
+    assert.deepEqual(submitted(), ["Salt"]);
+  }
+  type("Slate");
+  key("Escape");
+  leave();
+  assert.deepEqual(submitted(), ["Salt"]);
+  type("Coast");
+  fireEvent.compositionStart(input());
+  leave();
+  assert.deepEqual(submitted(), ["Salt"]);
+  type("  Peat  ");
+  leave();
+  type("Clay");
+  leave();
+  assert.deepEqual(submitted(), ["Salt", "Peat"]);
+});
+
+test("adding a draft on blur is opt-in and applies only to free tags", () => {
+  for (const props of [{ creatable: true }, { commitOnBlur: true }]) {
+    const { unmount } = render(<Example {...props} />);
+    type("Clay");
+    fireEvent.blur(input());
+    assert.deepEqual(submitted(), []);
+    assert.equal(input().value, "");
+    unmount();
+  }
+});
+
+test("plain tag entry keeps native text keys and exposes only committed values to the form", () => {
+  render(<Example presentation="tags" options={[]} required max={1} />);
+  const field = screen.getByRole<HTMLInputElement>("textbox", { name: "Territories" });
+  assert.equal(field.checkValidity(), false);
+  assert.equal(field.closest("label")!.querySelector("svg"), null);
+  for (const name of ["aria-expanded", "aria-autocomplete", "aria-controls", "aria-activedescendant"]) {
+    assert.equal(field.hasAttribute(name), false);
+  }
+  const enterText = (text: string) => fireEvent.change(field, { target: { value: text } });
+  fireEvent.click(field);
+  enterText("  Marsh  ");
+  assert.equal(fireEvent.keyDown(field, { key: "ArrowDown" }), true);
+  assert.equal(screen.queryByRole("listbox"), null);
+  fireEvent.compositionStart(field);
+  assert.equal(fireEvent.keyDown(field, { key: "Enter" }), true);
+  fireEvent.compositionEnd(field);
+  assert.deepEqual(submitted(), []);
+  fireEvent.keyDown(field, { key: "Enter" });
+  assert.deepEqual(submitted(), ["Marsh"]);
+  assert.equal(field.checkValidity(), true);
+  enterText("marsh");
+  fireEvent.keyDown(field, { key: "Enter" });
+  assert.deepEqual(submitted(), ["Marsh"]);
+  enterText("Another");
+  fireEvent.keyDown(field, { key: "Enter" });
+  assert.deepEqual(submitted(), ["Marsh"]);
+  fireEvent.keyDown(field, { key: "Escape" });
+  assert.equal(field.value, "");
+  fireEvent.keyDown(field, { key: "Backspace" });
+  assert.deepEqual(submitted(), []);
+  enterText("Left unconfirmed");
+  fireEvent.blur(field);
+  assert.deepEqual(submitted(), []);
+});

@@ -121,6 +121,9 @@
   .catalog-editorial-cards__layouts { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
 .catalog-card-demo { inline-size: min(24rem, 100%); }
+.subject-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--elea-space-3); }
+.subject-form output { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.subject-form output:empty { display: none; }
 .catalog-publications { inline-size: min(36rem, 100%); }
 .catalog-publications > div { display: grid; gap: var(--elea-space-3); }
 .catalog-plate-carousel { inline-size: min(100%, 30rem); }

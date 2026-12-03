@@ -204,6 +204,10 @@ Supply four CSS lengths in clockwise order, starting at the top left. The
 
 Use `MultiSelect` for several values from a searchable list. Store its `value` as a string array and update it from `onChange`. Supply `labels.empty` and `labels.remove(label)`. Set `creatable` to accept free tags and `max` to cap the selection. Give options a `group` and supply `labels.selectGroup(group)` to enable bulk selection. Customize a row through `renderOption(option, { selected, disabled })`.
 
+With `commitOnBlur`, leaving the field adds the trimmed draft to the selection before a Save button submits the form. It must qualify as a new tag and fit within `max`. Moving focus between controls inside the field keeps the draft. Escape discards it.
+
+For free tags without suggested choices, pass `presentation="tags"` and `options={[]}`. This renders a text input and removable tags. Enter adds a new tag, and `commitOnBlur` also works in this presentation.
+
 ```tsx
 <Field label="Regions">
   {control => <MultiSelect {...control} label="Regions" options={regions} value={selected}

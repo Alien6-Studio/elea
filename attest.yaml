@@ -24,6 +24,7 @@ steps:
       - packages/
       - scripts/
       - site/playground/src/examples/select/ProofQueue.tsx
+      - site/playground/src/examples/multi-select/KeywordTags.tsx
       - site/playground/tests/select-position.spec.ts
       - .github/release/
       - package.json

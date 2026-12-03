@@ -30,6 +30,10 @@ export interface MultiSelectProps extends Pick<AriaAttributes, "aria-describedby
   labels?: MultiSelectLabels | undefined;
   placeholder?: string | undefined;
   creatable?: boolean | undefined;
+  /** Commit an eligible new tag when focus leaves the entire field. Escape discards the draft. */
+  commitOnBlur?: boolean | undefined;
+  /** Use `tags` with an empty options array for free entry with Enter, without a suggestion list. */
+  presentation?: "search" | "tags" | undefined;
   max?: number | undefined;
   renderOption?: ((option: MultiSelectOption, state: { selected: boolean; disabled: boolean }) => ReactNode) | undefined;
   id?: string | undefined;
@@ -56,7 +60,7 @@ function SearchIcon() {
 }
 
 /** A searchable, controlled list of choices. Each committed value becomes a removable tag. */
-export function MultiSelect({ options, value, onChange, label, labels: own, placeholder, creatable, max = Infinity,
+export function MultiSelect({ options, value, onChange, label, labels: own, placeholder, creatable, commitOnBlur, presentation = "search", max = Infinity,
   renderOption, id, name, className, disabled, required, ...aria }: Readonly<MultiSelectProps>) {
   const labels = useLabels("multiSelect", own);
   const generated = useId();
@@ -69,7 +73,10 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState<string | null>(null);
-  const expanded = open && !disabled;
+  const tagsOnly = presentation === "tags";
+  const acceptsTags = creatable || tagsOnly;
+  const commitOnExit = commitOnBlur && acceptsTags;
+  const expanded = open && !disabled && !tagsOnly;
   const selected = new Set(value);
   const choices = new Map(options.map(option => [option.value, option]));
   // Keep free tags and previously committed values accessible when a host refreshes its options.
@@ -80,7 +87,7 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
   const text = query.trim();
   const needle = text.toLowerCase();
   const matches = entries.filter(option => option.label.toLowerCase().includes(needle) || option.value.toLowerCase() === needle);
-  const canCreate = creatable && text && !entries.some(option => [option.label, option.value].some(part => part.toLowerCase() === needle));
+  const canCreate = acceptsTags && text && !entries.some(option => [option.label, option.value].some(part => part.toLowerCase() === needle));
   const creation: MultiSelectOption | undefined = canCreate ? { value: text, label: labels.create?.(text) ?? text } : undefined;
   const groups = groupedOptions(matches);
   const visible = Array.from(groups.values()).flat();
@@ -99,9 +106,13 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
   }
   useEffect(() => {
     if (disabled) close();
-    if (expanded) return watchList(trigger.current, popup.current, close);
+    if (expanded) return watchList(trigger.current, popup.current, () => {
+      // Outside mousedown precedes blur. Keep the draft until focus actually leaves the field.
+      const field = trigger.current?.parentElement;
+      if (!commitOnExit || !field?.contains(field.ownerDocument.activeElement)) close();
+    });
     return undefined;
-  }, [disabled, expanded]);
+  }, [disabled, expanded, commitOnExit]);
   useEffect(() => {
     const row = activeId ? popup.current?.ownerDocument.getElementById(activeId) : null;
     if (row?.parentElement) reveal(popup.current, Array.from(row.parentElement.children).indexOf(row), row.parentElement);
@@ -112,13 +123,12 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
     input.current?.focus();
     onChange(value.filter(item => item !== entry));
   }
-  function toggle(option: MultiSelectOption) {
+  function toggle(option: MultiSelectOption, refocus = true) {
     if (disabled || unavailable(option)) return;
-    if (selected.has(option.value)) remove(option.value);
-    else onChange([...value, option.value]);
+    onChange(selected.has(option.value) ? value.filter(entry => entry !== option.value) : [...value, option.value]);
     setQuery("");
     setCursor(option.value);
-    input.current?.focus();
+    if (refocus) input.current?.focus();
   }
   function moveCursor(step: 1 | -1) {
     const edge = step === 1 ? enabled[0] : enabled.at(-1);
@@ -127,13 +137,14 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
     setCursor(next?.value ?? null);
     setOpen(true);
   }
-  function closeOnBlur(event: FocusEvent<HTMLInputElement | HTMLButtonElement>) {
-    if (trigger.current?.parentElement?.contains(event.relatedTarget)) return;
+  function closeOnBlur(event: FocusEvent<HTMLDivElement>) {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    if (commitOnExit && !composing.current && creation) toggle(creation, false);
     composing.current = false;
     close();
   }
   function onEscape(event: KeyboardEvent) {
-    if (event.key !== "Escape" || !expanded || composing.current || ignoresKey(event)) return;
+    if (event.key !== "Escape" || !(expanded || (tagsOnly && query)) || composing.current || ignoresKey(event)) return;
     event.preventDefault();
     event.stopPropagation();
     close();
@@ -142,20 +153,19 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (disabled || composing.current || ignoresKey(event)) return;
     const { key } = event;
-    if (key === "ArrowDown" || key === "ArrowUp") {
+    if (!tagsOnly && (key === "ArrowDown" || key === "ArrowUp")) {
       event.preventDefault();
       moveCursor(key === "ArrowDown" ? 1 : -1);
-    } else if (expanded && key === "Enter") {
+    } else if (key === "Enter" && (expanded || (tagsOnly && query))) {
       event.preventDefault();
-      if (active) toggle(active);
+      const choice = tagsOnly ? creation : active;
+      if (choice) toggle(choice);
     } else if (key === "Backspace" && !query) {
       const entry = [...value].reverse().find(item => !choices.get(item)?.disabled);
       if (entry !== undefined) {
         event.preventDefault();
         remove(entry);
       }
-    } else {
-      onEscape(event);
     }
   }
   const row = (option: MultiSelectOption) => {
@@ -171,26 +181,26 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
 
   // A required multiselect validates the committed tags. Typing a search alone cannot satisfy it.
   const selectionConstraint = required && !selected.size ? { required: true, pattern: "(?!)" } : {};
-  return <div className={cx("elea-ui-select", "elea-multi-select", className)}>
+  return <div className={cx("elea-ui-select", "elea-multi-select", className)} onBlur={closeOnBlur} onKeyDown={onEscape}>
     <div ref={trigger} className={cx("elea-ui-select__trigger", "elea-multi-select__trigger",
       aria["aria-invalid"] && aria["aria-invalid"] !== "false" && "elea-ui-select__trigger--invalid")} data-disabled={disabled || undefined}>
       {Array.from(selected, entry => {
         const option = choices.get(entry)!;
         return <button key={entry} type="button" disabled={disabled || option.disabled} className="elea-multi-select__tag"
-          aria-label={labels.remove(option.label)} onBlur={closeOnBlur} onKeyDown={onEscape} onClick={() => remove(entry)}>
+          aria-label={labels.remove(option.label)} onClick={() => remove(entry)}>
           <Badge tone="primary" size="sm"><span className="elea-multi-select__tag-label">{option.label}</span><span aria-hidden="true">×</span></Badge>
         </button>;
       })}
       <label className="elea-multi-select__search" htmlFor={inputId}>
-        <SearchIcon />
-        <input {...aria} ref={input} id={inputId} role="combobox" aria-label={label} aria-required={required || undefined}
-          aria-autocomplete="list" aria-expanded={expanded} aria-controls={expanded ? listId : undefined}
+        {!tagsOnly && <SearchIcon />}
+        <input {...aria} ref={input} id={inputId} role={tagsOnly ? undefined : "combobox"} aria-label={label} aria-required={required || undefined}
+          aria-autocomplete={tagsOnly ? undefined : "list"} aria-expanded={tagsOnly ? undefined : expanded} aria-controls={expanded ? listId : undefined}
           aria-activedescendant={expanded ? activeId : undefined} disabled={disabled}
           {...selectionConstraint}
           placeholder={placeholder ?? label} value={query} autoComplete="off"
-          onClick={() => setOpen(true)} onChange={event => { setQuery(event.currentTarget.value); setCursor(null); setOpen(true); }}
+          onClick={() => setOpen(!tagsOnly)} onChange={event => { setQuery(event.currentTarget.value); setCursor(null); setOpen(!tagsOnly); }}
           onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }}
-          onBlur={closeOnBlur} onKeyDown={onKeyDown} />
+          onKeyDown={onKeyDown} />
       </label>
     </div>
     {expanded && <div ref={popup} className="elea-ui-select__list" tabIndex={-1}>
@@ -207,7 +217,7 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
         if (group === undefined) return null;
         const missing = members.filter(option => !option.disabled && !selected.has(option.value));
         return <button key={group} type="button" className="elea-multi-select__bulk"
-          onBlur={closeOnBlur} onKeyDown={onEscape} disabled={!missing.length || selected.size + missing.length > limit}
+          disabled={!missing.length || selected.size + missing.length > limit}
           onClick={() => { input.current?.focus(); onChange([...value, ...missing.map(option => option.value)]); }}>
           {labels.selectGroup!(group)}
         </button>;
