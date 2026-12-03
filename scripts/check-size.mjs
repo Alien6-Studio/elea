@@ -45,8 +45,9 @@ const cropAdjustmentFiles = new Set(["AdjustableCrop.js", "CropFormatControls.js
 // Layout-bare is the same sheet without the class prefix.
 // DataTable ships the standalone Table, Button, Checkbox, Field, Popover, Select, Pagination and SearchField sheets; its CSV reader and writer answer alone.
 // Alert reads host colours per tone, Dialog adds two sizes and a scrolling body, Menu adds link items and a header, Stepper adds drawing options and badge tones.
+// Breadcrumb includes container-based folding, current-label clamping and decorative icons.
 const UI_BUDGETS = {
-  breadcrumb: 1_375, labels: 675, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 5_900, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
+  breadcrumb: 2_300, labels: 750, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 5_900, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
   "card-network": 325, "identifier-input": 5_000, layout: 1_275, "layout-bare": 1_275, phone: 175, "phone-input": 3_600,
   experiments: 2_500,
   "code-block": 3_500,
@@ -56,7 +57,7 @@ const UI_BUDGETS = {
   dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 850, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_750, observe: 600, "navigation-list": 1_975,
   "panel-position": 1_025, "responsive-image": 800, "search-autocomplete": 3_925,
   pagination: 2_375, popover: 4_300, progress: 1_500, "save-status": 1_550, "search-field": 2_750, sidebar: 2_000,
-  "radio-group": 1_750, select: 6_700, separator: 750, sheet: 1_775, skeleton: 2_100, scope: 900, "skeleton-region": 750, slider: 2_000, stepper: 6_700, table: 2_550, "table-row-detail": 1_050, tabs: 3_200, toast: 3_425, tooltip: 2_300,
+  "radio-group": 1_750, select: 7_150, separator: 750, sheet: 1_775, skeleton: 2_100, scope: 900, "skeleton-region": 750, slider: 2_000, stepper: 6_700, table: 2_550, "table-row-detail": 1_050, tabs: 3_200, toast: 3_425, tooltip: 2_300,
 };
 
 function files(dir) {

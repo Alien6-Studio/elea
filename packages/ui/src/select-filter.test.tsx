@@ -53,6 +53,20 @@ test("Tab leaves the list open so the keyboard reaches the clear action", () => 
   assert.ok(screen.getByRole("button", { name: "Effacer" }));
 });
 
+test("Escape on the clear action returns focus to the filter and is consumed inside a modal", () => {
+  let dismissed = false;
+  render(<div role="dialog" onKeyDown={e => { if (e.key === "Escape" && !e.defaultPrevented) dismissed = true; }}>
+    <Filter start={["draft"]} />
+  </div>);
+  fireEvent.click(trigger());
+  const clear = screen.getByRole("button", { name: "Effacer" });
+  clear.focus();
+  fireEvent.keyDown(clear, { key: "Escape" });
+  assert.equal(screen.queryByRole("listbox"), null);
+  assert.equal(document.activeElement, trigger());
+  assert.equal(dismissed, false);
+});
+
 test("a single filter offers the clear action when the host handles it, and passes an audit", async () => {
   let cleared = false;
   const { container } = render(<LabelsProvider labels={fr}><Select presentation="filter" label="Status" options={options} value="live" onChange={() => undefined} onClear={() => { cleared = true; }} /></LabelsProvider>);

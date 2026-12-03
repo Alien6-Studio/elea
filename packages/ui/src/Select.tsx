@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { cx } from "./cx.js";
 import { useLabels } from "./LabelsProvider.js";
+import { alignPanel, showInTopLayer } from "./panelPosition.js";
 
 export interface SelectLabels {
   /** The action that empties a filter. */
@@ -92,42 +93,63 @@ function clippingAncestors(button: HTMLElement, doc: Document, view: Window): El
   return found;
 }
 
-export function watchList(button: HTMLElement | null, list: HTMLElement | null, setOpen: (open: boolean) => void): (() => void) | undefined {
+/** Combobox and MultiSelect fit their lists to the nearest clipping edges. */
+export function watchList(button: HTMLElement | null, list: HTMLElement | null, setOpen: (open: boolean) => void) {
+  return watchAnchoredList(button, list, setOpen, clippingAncestors);
+}
+
+function watchAnchoredList(button: HTMLElement | null, list: HTMLElement | null, setOpen: (open: boolean) => void,
+  findBoundaries?: typeof clippingAncestors): (() => void) | undefined {
   const doc = button?.ownerDocument;
   const view = doc?.defaultView;
   if (!button || !list || !doc || !view) return undefined;
+  const boundaries = findBoundaries?.(button, doc, view);
+  if (!boundaries) showInTopLayer(list, button);
+  list.style.removeProperty("--elea-list-room");
   const style = view.getComputedStyle(list);
   const maxHeight = Number.parseFloat(style.maxHeight) || Infinity;
   const gap = Number.parseFloat(style.paddingTop) || 0;
-  const boundaries = clippingAncestors(button, doc, view);
+  const align = style.getPropertyValue("--elea-_select-align").trim() === "end" ? "end" : "start";
   const position = () => {
     let top = 0;
     let bottom = view.innerHeight;
-    for (const boundary of boundaries) {
+    for (const boundary of boundaries ?? []) {
       const edge = boundary.getBoundingClientRect().top + boundary.clientTop;
       top = Math.max(top, edge);
       bottom = Math.min(bottom, edge + boundary.clientHeight);
     }
     const rect = button.getBoundingClientRect();
+    if (!boundaries) list.style.minWidth = `${Math.min(rect.width, Math.max(0, view.innerWidth - 2 * gap))}px`;
     const above = rect.top - top - 2 * gap;
     const below = bottom - rect.bottom - 2 * gap;
     const upward = below < Math.min(maxHeight, list.scrollHeight + list.offsetHeight - list.clientHeight) && above > below;
     list.toggleAttribute("data-above", upward);
     list.style.setProperty("--elea-list-room", `${Math.max(0, upward ? above : below)}px`);
+    if (!boundaries) {
+      list.style.top = `${upward ? rect.top - list.offsetHeight - gap : rect.bottom + gap}px`;
+      alignPanel(list, rect, align, gap);
+    }
   };
   position();
   const close = (event: MouseEvent) => {
     if (!button.parentElement?.contains(event.target as Node)) setOpen(false);
   };
-  const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(position);
+  // The list can outlive its scrollport visually. Dismiss it when its trigger leaves view.
+  const visibility = !boundaries && view.IntersectionObserver
+    ? new view.IntersectionObserver(([entry]) => { if (entry && !entry.isIntersecting) setOpen(false); })
+    : undefined;
+  visibility?.observe(button);
+  const observer = view.ResizeObserver && new view.ResizeObserver(position);
   observer?.observe(list);
+  if (!boundaries) observer?.observe(button);
   doc.addEventListener("mousedown", close);
-  doc.addEventListener("scroll", position, true);
+  view.addEventListener("scroll", position, true);
   view.addEventListener("resize", position);
   return () => {
+    visibility?.disconnect();
     observer?.disconnect();
     doc.removeEventListener("mousedown", close);
-    doc.removeEventListener("scroll", position, true);
+    view.removeEventListener("scroll", position, true);
     view.removeEventListener("resize", position);
   };
 }
@@ -142,14 +164,16 @@ function pickOption(props: SelectProps, option: SelectOption, done: () => void) 
   done();
 }
 
+const useListLayout = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
 function useListFit(open: boolean, disabled: boolean, setOpen: (open: boolean) => void, trigger: RefObject<HTMLElement | null>, list: RefObject<HTMLElement | null>) {
-  useEffect(() => {
+  useListLayout(() => {
     if (!open) return undefined;
     if (disabled) {
       setOpen(false);
       return undefined;
     }
-    return watchList(trigger.current, list.current, setOpen);
+    return watchAnchoredList(trigger.current, list.current, setOpen);
   }, [open, disabled]);
 }
 
@@ -310,7 +334,7 @@ function revealActive(list: HTMLElement | null, rowId: string) {
 function ClearAction({ labels, onClear, onEscape, onLeave }: Readonly<{ labels: SelectLabels | undefined; onClear: () => void; onEscape: () => void; onLeave: () => void }>) {
   const { clear } = useLabels("select", labels);
   return <button type="button" className="elea-ui-select__clear" onMouseDown={event => event.preventDefault()} onClick={onClear}
-    onKeyDown={event => { if (event.key === "Escape") onEscape(); }} onBlur={event => { if (!event.currentTarget.closest(".elea-ui-select")?.contains(event.relatedTarget)) onLeave(); }}>{clear}</button>;
+    onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); onEscape(); } }} onBlur={event => { if (!event.currentTarget.closest(".elea-ui-select")?.contains(event.relatedTarget)) onLeave(); }}>{clear}</button>;
 }
 
 /**
@@ -381,7 +405,8 @@ export function Select(given: Readonly<SelectProps>) {
         })}
   </>;
   const choices = <ChoiceList {...choicesProps}>{items}</ChoiceList>;
-  const list = <ChoiceList {...choicesProps} listRef={listRef} className="elea-ui-select__list">{items}</ChoiceList>;
+  const listClass = "elea-ui-select__list elea-ui-select__list--floating";
+  const list = <ChoiceList {...choicesProps} listRef={listRef} className={listClass}>{items}</ChoiceList>;
   const clearAction = clearable && <ClearAction labels={props.labels} onClear={clear}
     onEscape={() => { setOpen(false); triggerRef.current?.focus(); }} onLeave={() => setOpen(false)} />;
 
@@ -409,7 +434,7 @@ export function Select(given: Readonly<SelectProps>) {
           shown={shownOf(props, selectedOptions, placeholder)} empty={selectedOptions.length === 0} />
         <span className="elea-ui-select__chevron"><ChevronIcon /></span>
       </button>
-      {open && (filter ? <div ref={listRef} className="elea-ui-select__list">{choices}{clearAction}</div> : list)}
+      {open && (filter ? <div ref={listRef} className={listClass}>{choices}{clearAction}</div> : list)}
       {name && selectedValues.map((value) => <input key={value} type="hidden" name={name} value={value} disabled={disabled} />)}
     </div>
   );

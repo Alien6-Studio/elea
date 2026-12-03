@@ -270,7 +270,8 @@
   width: 100%;
 }
 .stepper-guide .issue-workflow__step { display: grid; gap: var(--elea-space-4); align-content: start; }
-.demo__stage .archive-location { display: grid; gap: .65rem; }
+.demo__stage .archive-location { display: grid; gap: .65rem; inline-size: 100%; }
+.archive-location > .elea-button { justify-self: start; }
 .demo__stage .identifier-form { display: grid; gap: var(--elea-space-6); width: min(100%, 40rem); }
 .demo__stage .identifier-form__business {
   display: grid;

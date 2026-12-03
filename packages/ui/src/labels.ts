@@ -7,6 +7,7 @@ import type { SelectLabels } from "./Select.js";
 
 /** The sentences of the components that name their own controls, grouped by component. */
 export interface UiLabels {
+  breadcrumb?: { label: string; overflowLabel: string };
   pagination: PaginationLabels;
   multiSelect: MultiSelectLabels;
   select: SelectLabels;
@@ -16,7 +17,8 @@ export interface UiLabels {
   phoneInput: PhoneInputLabels;
 }
 
-export const en: UiLabels = {
+export const en: Required<UiLabels> = {
+  breadcrumb: { label: "Breadcrumb", overflowLabel: "Earlier pages" },
   pagination: { navigation: "Pagination", previous: "Previous", next: "Next", page: "Page {page}", summary: "{from}–{to} of {total}" },
   multiSelect: {
     empty: "No matching option",
@@ -31,7 +33,8 @@ export const en: UiLabels = {
   phoneInput: { country: "Country", empty: "No matching country", countryPlaceholder: "Search a country" },
 };
 
-export const fr: UiLabels = {
+export const fr: Required<UiLabels> = {
+  breadcrumb: { label: "Fil d’Ariane", overflowLabel: "Pages précédentes" },
   pagination: { navigation: "Pagination", previous: "Précédent", next: "Suivant", page: "Page {page}", summary: "{from}–{to} sur {total}" },
   multiSelect: {
     empty: "Aucune option correspondante",

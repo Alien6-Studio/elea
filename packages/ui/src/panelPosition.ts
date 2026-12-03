@@ -9,27 +9,38 @@ const EDGE = 8;
 
 export const asElement = (anchor: PopoverAnchor | null | undefined) => (anchor && "nodeType" in anchor ? anchor : null);
 
+/** Paint above clipping ancestors in the same DOM scope. */
+export function showInTopLayer(panel: HTMLElement, source?: HTMLElement) {
+  if ("showPopover" in panel && !panel.hasAttribute("popover")) {
+    panel.setAttribute("popover", "manual");
+    panel.showPopover(source ? { source } : undefined);
+  }
+}
+
+/** Keep the aligned panel inside the viewport. */
+export function alignPanel(panel: HTMLElement, rect: DOMRect, align: Align, edge: number) {
+  const view = panel.ownerDocument.defaultView!;
+  const width = panel.offsetWidth;
+  const fromLeft = (align === "start") === (view.getComputedStyle(panel).direction !== "rtl");
+  let left = fromLeft ? rect.left : rect.right - width;
+  if (align === "center") left = (rect.left + rect.right) / 2 - width / 2;
+  panel.style.left = `${Math.max(edge, Math.min(left, view.innerWidth - width - edge))}px`;
+}
+
 /** Puts the panel against its anchor, flipped and shifted to stay inside the viewport. */
 export function placePanel(panel: HTMLElement, anchor: PopoverAnchor, side: Side, align: Align) {
   const view = panel.ownerDocument.defaultView!;
-  // The top layer escapes every clipping ancestor; without it the fixed position escapes most.
-  if ("showPopover" in panel && !panel.hasAttribute("popover")) {
-    panel.setAttribute("popover", "manual");
-    panel.showPopover();
-  }
+  showInTopLayer(panel);
   const rect = anchor.getBoundingClientRect();
-  const { offsetWidth: width, offsetHeight: height } = panel;
+  const height = panel.offsetHeight;
   const above = rect.top - height - GAP;
   const below = rect.bottom + GAP;
   const roomAbove = above >= EDGE;
   const roomBelow = below + height <= view.innerHeight - EDGE;
   const top = side === "top" ? roomAbove || !roomBelow : roomAbove && !roomBelow;
-  const fromLeft = (align === "start") === (view.getComputedStyle(panel).direction !== "rtl");
-  let left = fromLeft ? rect.left : rect.right - width;
-  if (align === "center") left = (rect.left + rect.right) / 2 - width / 2;
   panel.dataset.side = top ? "top" : "bottom";
   panel.style.top = `${Math.max(EDGE, Math.min(top ? above : below, view.innerHeight - height - EDGE))}px`;
-  panel.style.left = `${Math.max(EDGE, Math.min(left, view.innerWidth - width - EDGE))}px`;
+  alignPanel(panel, rect, align, EDGE);
 }
 
 /** Whether the anchor left the page, the viewport, or the visible part of the container that just scrolled. */

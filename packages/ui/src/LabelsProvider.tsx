@@ -11,14 +11,14 @@ export interface LabelsProviderProps {
   children: ReactNode;
 }
 
-/** Supplies the labels of Pagination, MultiSelect, DateField, Calendar and PhoneInput once; a `labels` prop still wins. */
+/** Supplies component labels. Individual component props can override them. */
 export function LabelsProvider({ labels, children }: Readonly<LabelsProviderProps>) {
   return <LabelsContext.Provider value={labels}>{children}</LabelsContext.Provider>;
 }
 
 /** The labels of one component: the provider's, overridden by those given to the component. */
-export function useLabels<K extends keyof UiLabels>(component: K, given?: Partial<UiLabels[K]> | undefined): UiLabels[K] {
+export function useLabels<K extends keyof UiLabels>(component: K, given?: Partial<UiLabels[K]> | undefined): NonNullable<UiLabels[K]> {
   const provided = useContext(LabelsContext)?.[component];
   if (!provided && !given) throw new Error(`The labels of ${component} are missing: pass \`labels\` or wrap the application in <LabelsProvider>.`);
-  return { ...provided, ...given } as UiLabels[K];
+  return { ...provided, ...given } as NonNullable<UiLabels[K]>;
 }

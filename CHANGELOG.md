@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `Select` opens its list above scrolling tables and other clipping containers. The list follows the trigger on scroll and fits to the window, including inside a dialog.
+
+- `Breadcrumb` can fold to the parent and current page with `collapse="auto"` and limit the current label with `currentLines` in containers up to 32rem. Entries support decorative icons and icon-only labels. Separators follow their entries across line breaks. The English and French `LabelsProvider` sets include both breadcrumb labels.
+
 ## 0.1.7 - 2026-12-01
 
 Upgrade the ELEA packages your application uses together. Review screens that render imported rich HTML so you can check list and code spacing and the scrolling treatment of unclassed tables.

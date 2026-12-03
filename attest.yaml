@@ -23,6 +23,8 @@ steps:
     inputs:
       - packages/
       - scripts/
+      - site/playground/src/examples/select/ProofQueue.tsx
+      - site/playground/tests/select-position.spec.ts
       - .github/release/
       - package.json
       - package-lock.json

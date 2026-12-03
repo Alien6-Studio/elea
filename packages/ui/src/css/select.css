@@ -58,6 +58,14 @@
   animation: elea-enter var(--elea-motion-duration-base) var(--elea-motion-bounce, var(--elea-motion-easing-standard));
 }
 .elea-ui-select__list[data-above] { top: auto; bottom: calc(100% + var(--elea-space-1)); --elea-enter-y: 0.25rem; transform-origin: bottom; }
+.elea-ui-select__list--floating, .elea-ui-select__list--floating[data-above] {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--elea-space-1));
+  min-width: 0;
+  color: inherit;
+}
 .elea-ui-select__option { display: flex; align-items: center; gap: var(--elea-space-2); padding: calc(var(--elea-space-2) + var(--elea-density-control-offset, var(--elea-_density, 0px))) var(--elea-space-3); border-radius: var(--elea-shape-control, var(--elea-radius-md)); font-size: var(--elea-font-size-sm); color: var(--elea-color-text-default); cursor: pointer; white-space: nowrap; }
 .elea-ui-select__option--active { background: var(--elea-color-surface-muted); }
 .elea-ui-select__option--selected { font-weight: var(--elea-font-weight-semibold); color: var(--elea-color-text-link); }

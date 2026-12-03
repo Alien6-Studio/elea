@@ -45,6 +45,8 @@ import languageSelectSource from "../examples/select/LanguageSelect.tsx?raw";
 import daysSelectSource from "../examples/select/DaysSelect.tsx?raw";
 import fieldTypeSelectSource from "../examples/select/FieldTypeSelect.tsx?raw";
 import { FieldTypeSelect } from "../examples/select/FieldTypeSelect.js";
+import proofQueueSource from "../examples/select/ProofQueue.tsx?raw";
+import { ProofQueue } from "../examples/select/ProofQueue.js";
 import editorialFiltersSource from "../examples/select/EditorialFilters.tsx?raw";
 import { EditorialFilters } from "../examples/select/EditorialFilters.js";
 import publicationLanguageSource from "../examples/select/PublicationLanguage.tsx?raw";
@@ -496,6 +498,9 @@ export function SelectPage() {
       </Demo>
       <Demo title="Groups" description="Options that share a group are listed together under a heading. The arrow keys skip the headings and a screen reader announces each group." code={fieldTypeSelectSource}>
         <FieldTypeSelect />
+      </Demo>
+      <Demo title="In a scrolling table" description="Change the status in the row, or open the proof sheet to edit it in a dialog." code={proofQueueSource}>
+        <ProofQueue />
       </Demo>
       <Demo title="Filter" description={<>With <code>presentation="filter"</code> the trigger reads its label, then the value or the count of several. It takes its colours from the surface around it, as the dark bar shows, and the list offers a clear action once something is chosen.</>} code={editorialFiltersSource}>
         <EditorialFilters />

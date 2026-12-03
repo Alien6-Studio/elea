@@ -178,7 +178,7 @@
 .elea-header-editor__level { min-width: 0; opacity: 0; transition: opacity var(--elea-motion-duration-base) var(--elea-motion-easing-standard); }
 .elea-header-editor:hover .elea-header-editor__level, .elea-header-editor:focus-within .elea-header-editor__level { opacity: 1; }
 .elea-header-editor__level.elea-ui-select--open { opacity: 1; transition: none; }
-.elea-header-editor__level .elea-ui-select__list { left: auto; right: 0; }
+.elea-header-editor__level { --elea-_select-align: end; }
 @media (any-pointer: coarse) { .elea-header-editor__level { opacity: 1; } }
 .elea-list-editor .elea-richtext__editable ul, .elea-list-editor .elea-richtext__editable ol { padding-left: var(--elea-space-6); margin: 0; }
 .elea-list-editor .elea-richtext__editable ul { list-style: disc; }

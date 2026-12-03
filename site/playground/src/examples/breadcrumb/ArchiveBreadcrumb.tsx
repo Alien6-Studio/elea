@@ -1,49 +1,33 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
-import { Breadcrumb, Button } from "@alien6-studio/elea-ui";
+import {
+  Breadcrumb, LabelsProvider, en, type BreadcrumbItem,
+} from "@alien6-studio/elea-ui";
+import type { MouseEvent } from "react";
+import { ArchiveIcon } from "../icons";
 
-const sections = [
-  "Library",
-  "Periodicals",
-  "Art",
-  "Volume one",
-  "Spring",
-  "Proof",
-];
-const trail = sections.map((label, index) => ({
-  label,
-  id: String(index),
-  href: "#" + index,
-}));
+interface Props {
+  sections: readonly BreadcrumbItem[];
+  onFollow: (event: MouseEvent<HTMLAnchorElement>, href: string) => void;
+}
 
-export function ArchiveBreadcrumb() {
-  const [depth, setDepth] = useState(trail.length);
-  function navigate(event: MouseEvent<HTMLAnchorElement>, href: string) {
-    event.preventDefault();
-    setDepth(Number(href.slice(1)) + 1);
-  }
-
+export function ArchiveBreadcrumb({ sections, onFollow }: Props) {
   return (
-    <div className="archive-location">
+    <LabelsProvider labels={en}>
       <Breadcrumb
-        items={trail.slice(0, depth)}
         label="Archive location"
-        overflowLabel="Earlier sections"
-        maxItems={4}
+        collapse="auto"
+        currentLines={2}
+        separator="›"
+        items={[
+          { id: "library", label: "Library", href: "/library",
+            icon: <ArchiveIcon />, iconOnly: true },
+          ...sections,
+        ]}
         render={({ href, ...link }) => (
-          <a {...link} href={href} onClick={(event) => navigate(event, href)} />
+          <a {...link} href={href} onClick={(event) => onFollow(event, href)} />
         )}
       />
-      {depth < trail.length && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setDepth(trail.length)}
-        >
-          Return to proof
-        </Button>
-      )}
-    </div>
+    </LabelsProvider>
   );
 }

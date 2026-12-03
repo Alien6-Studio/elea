@@ -116,7 +116,7 @@ for (const host of ["light", "dark"] as const) {
         { route: "toast", trigger: "Danger", surface: () => page.getByRole("region", { name: "Notifications" }) },
         { route: "dialog", trigger: "Delete project", surface: () => page.getByRole("dialog", { name: "Delete this project?" }) },
         { route: "menu", trigger: "Actions", surface: () => page.getByRole("menu", { name: "Article actions" }) },
-        { route: "select", trigger: "", surface: () => page.getByRole("listbox").first() },
+        { route: "select", trigger: "", surface: () => page.getByRole("listbox").first(), native: true },
       ];
 
       for (const { route, trigger, surface, native } of cases) {

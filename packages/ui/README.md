@@ -221,7 +221,7 @@ Use `MultiSelect` for several values from a searchable list. Store its `value` a
 
 ### Label sets
 
-`Pagination`, `MultiSelect`, `DateField`, `Calendar` and `PhoneInput` name their own controls. Wrap the application in `LabelsProvider` with the `en` or `fr` set, or a set of your own typed as `UiLabels`, and leave their `labels` prop out. A `labels` prop still overrides the provider. Functions such as `labels.remove(label)` belong to the set. A component with neither throws an error naming what is missing.
+`Pagination`, `MultiSelect`, `DateField`, `Calendar` and `PhoneInput` name their own controls. Wrap the application in `LabelsProvider` with the `en` or `fr` set, or a set of your own typed as `UiLabels`, and leave their `labels` prop out. A `labels` prop still overrides the provider. `Breadcrumb` uses the set’s `breadcrumb.label` and `breadcrumb.overflowLabel`, with individual prop overrides. Functions such as `labels.remove(label)` belong to the set. A component with neither throws an error naming what is missing.
 
 ```tsx
 import { LabelsProvider, fr } from "@alien6-studio/elea-ui";
@@ -391,11 +391,16 @@ export function PublicationSearch({ editions }: { editions: SearchResult[] }) {
 
 ## Breadcrumbs
 
-Provide an ordered trail with stable IDs. The last item identifies the current page. Longer trails keep the first and nearest ancestors visible. The disclosure opens the intervening links in order. Use the same `render` adapter as a Button link for client-side navigation.
+Provide an ordered trail with stable IDs. The last item identifies the current page. By default, trails over `maxItems` (five) keep the first entry and the end of the trail. The disclosure opens the intervening links in order. Use the same `render` adapter as a Button link for client-side navigation.
+
+Set `collapse="auto"` to show a leading disclosure followed by the parent and current page when the breadcrumb is 32rem wide or narrower. Trails of one or two entries stay fully visible. Give the navigation the width of its column. Independently, `currentLines` takes a positive integer and limits the current label at the same width. Its full text remains available to assistive technology.
+
+An item can carry a decorative `icon`. With `iconOnly: true`, the icon represents the entry and the label supplies its accessible name. The `label` and `overflowLabel` props each override their translation from `LabelsProvider`.
 
 ```tsx
-<Breadcrumb label="Location" overflowLabel="Earlier pages" maxItems={4}
-  items={[{ id: "library", label: "Library", href: "/library" }, { id: "proof", label: "Proof" }]}
+<Breadcrumb label="Location" overflowLabel="Earlier pages" collapse="auto" currentLines={2}
+  items={[{ id: "library", label: "Library", href: "/library", icon: <LibraryIcon />, iconOnly: true },
+    { id: "books", label: "Books", href: "/library/books" }, { id: "proof", label: "Proof" }]}
   render={({ href, ...props }) => <Link to={href} {...props} />} />
 ```
 
@@ -540,7 +545,7 @@ for text on the active fill and `--elea-stepper-track` for the upcoming line.
   alone, the accessible names staying. Give `href` the address of a page, as `page => string`, and
   the pages are links that work without a script; `onPageChange` is then optional and `render`
   hands the links to the host router, as with `Button`.
-- `Select` for a single choice or a checklist; give options a `group` to list them under headings.
+- `Select` for a single choice or a checklist. Give options a `group` to list them under headings. Its list follows the trigger when a table or page scrolls and uses the available window height to flip or shrink. The browser’s top layer lets it extend beyond a scrolling container while preserving its place in a modal dialog. Browsers without native popovers use fixed positioning, which a transformed ancestor can contain.
 - `ColorPicker` pairs a native colour swatch with a hex input. Supply `value`, `onChange`,
   `label`, `hexLabel` and `invalidMessage`. The swatch applies immediately. Enter or blur applies
   a six-digit hex value (with or without `#`), and Escape cancels an edit. Both inputs support `disabled`.
