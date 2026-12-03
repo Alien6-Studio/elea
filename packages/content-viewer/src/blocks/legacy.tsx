@@ -1,6 +1,5 @@
-import { asRecord, asString, fileKind, isSafeUrl, isSiteRelativeUrl } from "@alien6-studio/elea-content";
+import { asString, isSafeUrl } from "@alien6-studio/elea-content";
 import { SanitizedHtml } from "../components/SanitizedHtml.js";
-import { AttachmentIcon } from "../components/AttachmentIcon.js";
 import { VideoEmbed } from "../components/VideoEmbed.js";
 import type { BlockRendererProps } from "../context.js";
 
@@ -36,45 +35,6 @@ export function EmbedBlock({ block, context }: Readonly<BlockRendererProps>) {
     <figure className="elea-figure elea-figure--embed">
       <VideoEmbed url={url} title={caption || undefined} messages={context.messages} />
       {caption && <figcaption className="elea-caption">{caption}</figcaption>}
-    </figure>
-  );
-}
-
-/** EditorJS `attaches` (file attachment tool): a download card. */
-export function AttachesBlock({ block, context }: Readonly<BlockRendererProps>) {
-  const file = asRecord(block.data.file);
-  if (Object.keys(file).length === 0) return null;
-  const fileName = asString(file.name);
-  const title = asString(block.data.title) || asString(file.title) || fileName;
-  const id = asString(file.fileId) || asString(file.id);
-  const url = asString(file.url);
-  const href = id || url ? context.resolveAssetUrl({ url, id }) : "";
-  const extension = asString(file.extension);
-  const kind = fileKind(extension || asString(file.type), fileName, title, url);
-  const { onAttachmentClick } = context;
-  const safeHref = href && (isSafeUrl(href) || isSiteRelativeUrl(href)) ? href : null;
-  const icon = <AttachmentIcon type={extension} kind={kind} blockType="attaches" render={context.renderAttachmentIcon} />;
-  return (
-    <figure className="elea-attachment elea-attachment--legacy">
-      {safeHref ? (
-        <a
-          href={safeHref} target="_blank" rel="noopener noreferrer" download={fileName || undefined} className="elea-attachment__link"
-          onClick={onAttachmentClick ? () => onAttachmentClick({ blockType: "attaches", href: safeHref, fileName: fileName || undefined }) : undefined}
-        >
-          {icon}
-          <span className="elea-attachment__body">
-            <span className="elea-attachment__title">{title}</span>
-            {extension && <span className="elea-attachment__type">{extension.toUpperCase()}</span>}
-          </span>
-        </a>
-      ) : (
-        <span className="elea-attachment__link elea-attachment__link--static">
-          {icon}
-          <span className="elea-attachment__body">
-            <span className="elea-attachment__title">{title}</span>
-          </span>
-        </span>
-      )}
     </figure>
   );
 }

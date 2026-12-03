@@ -31,6 +31,11 @@ extra:
       parts:
         - { title: Atlas, slug: atlas }
         - { title: Laboratory, slug: laboratory }
+    - title: Computational architecture
+      slug: computational-architecture
+      parts:
+        - { title: Atlas, slug: atlas }
+        - { title: Laboratory, slug: laboratory }
 theme:
   name: null
   custom_dir: overrides
@@ -47,6 +52,7 @@ nav:
   - Getting started: getting-started.md
   - Content: content.md
   - UI integration: components.md
+  - Spatial engine: spatial-engine.md
   - Observe: observe.md
   - Versions: versions.md
 exclude_docs: |

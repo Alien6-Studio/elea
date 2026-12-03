@@ -3,11 +3,16 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { posix } from "node:path";
 import { createElement, type ReactElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { htmlToText, markdownToBlocks, type BlockLike } from "@alien6-studio/elea-content";
 import { ContentView, type BlockRendererProps } from "@alien6-studio/elea-content-viewer";
 import { Breadcrumb, Pagination, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@alien6-studio/elea-ui";
 import { sitePath } from "../src/links.js";
+import { tokens } from "@alien6-studio/elea-tokens";
+import { compileSpatial } from "@alien6-studio/elea-ui/spatial";
+import proof from "../../docs/examples/spatial-proof.json" with { type: "json" };
+import { ProofSheet } from "../src/spatial/ProofSheet.js";
+import { LayoutComparison } from "../src/architecture/LayoutComparison.js";
 import { GapStudyFigure } from "../src/pages/hierarchy/HierarchyAtlas.js";
 import { ContrastFigure, DwellFigure, ExposureFigure, OutcomeFigure, SlotFigure, TimestampFigure } from "./observatory-figures.js";
 
@@ -124,11 +129,23 @@ function pager(page: string): string | undefined {
 }
 
 function render(page: string): string {
+  if (page === "research/computational-architecture/laboratory.md") return renderToStaticMarkup(<div id="spatial-studio"><div className="elea-frame ss-edition"><h1 id="lab">Laboratory</h1><p>Enable JavaScript to edit the sheet and measure its regions.</p></div></div>);
   const source = readFileSync(new URL(page, docs), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
   const lifted = liftHtml(source);
   const resolveComment = (comment: string): BlockLike => {
     const [kind, name = ""] = comment.split(":");
     if (kind === "site-html") return { type: "site-html", data: { html: lifted.html[Number(name)]! } };
+    if (kind === "elea-spatial" && name === "proof") {
+      const { css, model } = compileSpatial(proof, tokens);
+      const html = `<style>${css}</style><div id="spatial-example">${renderToString(<ProofSheet model={model} />)}</div>`
+        + `<script id="proof-model" type="application/json">${JSON.stringify(model)}</script>`
+        + `<script type="module" src="${sitePath}playground/spatial-example.js"></script>`;
+      return { type: "site-html", data: { html } };
+    }
+    if (kind === "elea-architecture") {
+      if (name !== "hours" && name !== "form" && name !== "charts") throw new Error(`Unknown architecture plate ${name} in ${page}`);
+      return { type: "site-html", data: { html: renderToStaticMarkup(<LayoutComparison plate={name} />) } };
+    }
     if (kind === "elea-hierarchy" && name === "gaps") {
       return { type: "site-html", data: { html: renderToStaticMarkup(<GapStudyFigure />) } };
     }

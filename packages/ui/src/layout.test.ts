@@ -47,3 +47,9 @@ test("a rail states the measure it needs, and two columns hold it in the default
   assert.ok(rail(48, 8) >= 9);
   assert.ok(rail(72, 12) >= 9);
 });
+
+test("frame width can be inherited or reset to the locally configured content measure", () => {
+  assert.match(css, /\[data-elea-width="full"\] \{ --elea-frame-size: 100%;/);
+  assert.match(css, /\[data-elea-width="content"\] \{ --elea-frame-size: initial;/);
+  assert.match(css, /inline-size: var\(--elea-frame-size, min\(var\(--elea-layout-width\)/);
+});

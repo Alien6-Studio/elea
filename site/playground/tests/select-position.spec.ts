@@ -14,6 +14,19 @@ async function hitOptions(list: Locator) {
   }).map(row => row.textContent));
 }
 
+test("the select chevron has a full spacing step at the trailing edge in both directions", async ({ page }) => {
+  const trigger = page.getByRole("combobox", { name: "Field type", exact: true });
+  for (const dir of ["ltr", "rtl"] as const) {
+    await page.locator("html").evaluate((root, direction) => root.setAttribute("dir", direction), dir);
+    const gap = await trigger.evaluate((el) => {
+      const field = el.getBoundingClientRect();
+      const icon = el.querySelector(".elea-ui-select__chevron")!.getBoundingClientRect();
+      return getComputedStyle(el).direction === "rtl" ? icon.left - field.left : field.right - icon.right;
+    });
+    expect(gap).toBeGreaterThanOrEqual(16);
+  }
+});
+
 test("both options escape a single table row and follow horizontal and page scrolling", async ({ page }, info) => {
   const table = page.getByRole("region", { name: "Proof queue" });
   const button = table.getByRole("combobox");

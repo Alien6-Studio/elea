@@ -5,9 +5,7 @@ description: Studies on the construction of interfaces, with their sources, thei
 
 # Research
 
-Studies of form, composition and interaction. Each connects a worked
-construction to published evidence and identifies the decisions that
-remain in the designer’s hands.
+Studies of form, composition and interaction. The programme starts with questions that designers face across systems, examines published work and tests what can be measured.
 
 ## Geometry of interfaces
 
@@ -59,3 +57,12 @@ sampling window grows.
 - [Read Visual Hierarchy](visual-hierarchy.md) for the evidence and design rules.
 - [Open the Visual Hierarchy atlas](visual-hierarchy/atlas.md) for four controlled comparisons.
 - [Open the Visual Hierarchy laboratory](visual-hierarchy/laboratory.md) to edit and measure two compositions.
+
+## Computational architecture
+
+When should two entries stay on a line, and when should one move below the other?
+Three synthetic cases compare content-driven wrapping, fixed rules and a search over permitted arrangements.
+
+- [Read the computational architecture study](computational-architecture.md) for the comparison and its limits.
+- [Open the computational architecture atlas](computational-architecture/atlas.md) for three measured comparisons.
+- [Open the laboratory](computational-architecture/laboratory.md?family=hours) to measure the three cases and edit their regions.

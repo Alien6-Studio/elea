@@ -58,11 +58,8 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(function Navbar({ lab
       compact = next;
       const active = row.ownerDocument.activeElement;
       focusAfterExpansion.current = !next && active === toggle.current;
-      if (next) {
-        setLayout(panel.current?.contains(active) ? "expanded" : "collapsed");
-      } else {
-        setLayout("wide");
-      }
+      if (!next) setLayout("wide");
+      else setLayout(panel.current?.contains(active) ? "expanded" : "collapsed");
     };
     fit();
     const observer = view.ResizeObserver ? new view.ResizeObserver(fit) : null;
@@ -95,6 +92,8 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(function Navbar({ lab
     const dismiss = (event: Event) => {
       const path = event.composedPath();
       root.querySelectorAll<HTMLDetailsElement>("details.elea-navigation-list__disclosure[open]").forEach(branch => {
+        // WebKit focuses main mid-click.
+        if (event.type === "focusin" && branch.matches(":active")) return;
         if (!path.includes(branch)) branch.open = false;
       });
     };

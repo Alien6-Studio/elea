@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-elea-theme="site">
+<html lang="en" data-elea-theme="site" data-elea-layout="spatial" data-elea-width="content">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="{{ 'assets/elea-mark.svg' | url }}">
   <title>{% if not page.is_homepage %}{{ page.title | e }} · {% endif %}{{ config.site_name }}</title>
   {% if page and page.is_homepage %}
+    <link rel="stylesheet" href="{{ 'assets/home-specimens.css' | url }}">
     <link rel="preload" as="image" href="{{ 'assets/glacier.webp' | url }}" fetchpriority="high">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Elea — A design system for rich content">
@@ -19,6 +20,10 @@
     <link rel="stylesheet" href="{{ path | url }}">
   {% endfor %}
   {% set page_styles = page.meta.stylesheet | default(page.meta.lab) %}
+  {% if page.meta.spatial_edition == "studio" %}
+    <link rel="stylesheet" href="{{ 'assets/architecture-lab.css' | url }}">
+    <link rel="stylesheet" href="{{ 'assets/laboratory-layout.css' | url }}">
+  {% endif %}
   {% if page_styles %}<link rel="stylesheet" href="{{ ('assets/' ~ page_styles ~ '.css') | url }}">{% endif %}
 </head>
 {% set typography_page = page.file.src_uri == 'typography.md' %}
@@ -79,7 +84,10 @@
       </div>
     </div>
   {% endif %}
-  {% if page.meta.lab %}
+  {% if page.meta.spatial_edition %}
+    <main id="main" tabindex="-1">{{ page.content }}</main>
+    {% if page.meta.spatial_edition == "studio" %}<script type="module" src="{{ 'playground/spatial-studio.js' | url }}"></script>{% endif %}
+  {% elif page.meta.lab %}
     <main id="main" class="frame research-lab" tabindex="-1">
       {{ page.meta.trail | default('') }}
       <div id="research-lab" data-view="{{ page.meta.view | e }}">{{ page.content }}</div>

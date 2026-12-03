@@ -639,6 +639,8 @@ its `open` prop to play the exit.
 
 ## Page layout
 
+Set `data-elea-layout="spatial"` on the root to make every ELEA grid respond to its own width, including grids with existing column or start classes. Plain grids fit items with a shared width floor (`--elea-spatial-min`, default 16rem). Set `data-elea-layout="classic"` on a site or section to restore the viewport ruling. Set `data-elea-width="content"` or `"full"` independently to center and cap frames or fill the available width with an inner gutter. Set `--elea-layout-margin: 0px` on a full frame for edge-to-edge content. Both settings inherit through regular HTML and React markup. [Site example and migration switch](../../site/docs/spatial-engine.md#set-the-layout-once-for-a-site)
+
 The optional `css/layout.css` sheet composes pages with classes, in HTML or JSX. `elea-frame` sets
 the outer edges that every view shares and `elea-grid` rules it into equal columns: four, eight
 from 48rem of viewport (`md`) and twelve from 72rem (`lg`). A block takes the whole line until it
@@ -696,6 +698,23 @@ The configuration is declared on `:root`. Set a property there to change it and 
 | `--elea-layout-width` | `74rem` | Widest frame |
 | `--elea-layout-margin` | `1.25rem` to `3rem` | Space outside the frame |
 | `--elea-layout-gutter` | `1rem` to `2rem` | Space between columns and between rows |
+
+## Spatial engine
+
+Import `compileSpatial` and `parseSpatialModel` from `@alien6-studio/elea-ui/spatial` to validate a version 1 JSON brief, find feasible equal-track layouts and generate container-query CSS at build time. The entry point runs in Node without React or a browser. Supply region width minima in reading order to infer responsive arrangements. Explicit alternatives override inference when an editorial design requires a particular grouping. Both paths return the same inspectable model and static stylesheet. [Responsive layout and site examples](../../site/docs/spatial-engine.md#responsive-layout-from-region-widths)
+
+```ts
+import { compileSpatial } from "@alien6-studio/elea-ui/spatial";
+const layout = compileSpatial({
+  version: 1, id: "opening-hours", unit: "px", gap: 12,
+  regions: [{ id: "day", minInline: 96, minBlock: 32 }, { id: "hours", minInline: 120, minBlock: 32 }],
+  relations: [],
+  alternatives: [{ id: "pair", tracks: 2, spans: [1, 1] }, { id: "stack", tracks: 1, spans: [1, 1] }],
+});
+const { selected, candidates } = layout.solve(251); // stack, with the pair's width deficit
+```
+
+Serve `layout.css` with a `data-elea-spatial="opening-hours"` frame containing one `data-elea-spatial-grid` and its direct `data-elea-region="day"` and `data-elea-region="hours"` children. Import `inspectSpatial` separately from `@alien6-studio/elea-ui/spatial/browser`. Pass the compiled layout, grid element and ordered region refs for a single geometry reading. [Format, HTML and React integration](../../site/docs/spatial-engine.md) · [Qualification](../../site/docs/research/spatial-engine-qualification.md).
 
 ## Portals and local appearance
 

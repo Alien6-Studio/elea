@@ -14,10 +14,17 @@
 
 :where(.elea-frame, .elea-grid) { box-sizing: border-box; min-inline-size: 0; }
 
-/* Frame: the outer edges every view shares */
+/* A frame reads the width policy of its nearest configured ancestor. */
+[data-elea-width="full"] { --elea-frame-size: 100%; }
+[data-elea-width="content"] { --elea-frame-size: initial; }
 .elea-frame {
-  inline-size: min(var(--elea-layout-width), 100% - 2 * var(--elea-layout-margin));
+  inline-size: var(--elea-frame-size, min(var(--elea-layout-width), 100% - 2 * var(--elea-layout-margin)));
   margin-inline: auto;
+}
+
+/* The full frame can carry a full-bleed background while its contents keep their inset. */
+@scope ([data-elea-width="full"]) to ([data-elea-width="content"]) {
+  :is(:scope.elea-frame, .elea-frame) { padding-inline: var(--elea-layout-margin); }
 }
 
 .elea-grid {

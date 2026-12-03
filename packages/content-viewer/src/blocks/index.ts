@@ -1,10 +1,12 @@
 import type { BlockRendererMap } from "../context.js";
-import { AttachesBlock, CodeBlock, DelimiterBlock, EmbedBlock, RawBlock, TableBlock } from "./legacy.js";
-import { AttachmentBlock, ImageBlock, VideoBlock } from "./media.js";
+import { CodeBlock, DelimiterBlock, EmbedBlock, RawBlock, TableBlock } from "./legacy.js";
+import { AttachesBlock, AttachmentBlock } from "./attachments.js";
+import { ImageBlock, VideoBlock } from "./media.js";
 import { HeaderBlock, ListBlock, ParagraphBlock, QuoteBlock } from "./text.js";
 
-export { AttachesBlock, CodeBlock, DelimiterBlock, EmbedBlock, RawBlock, TableBlock, UnknownBlock } from "./legacy.js";
-export { AttachmentBlock, ImageBlock, VideoBlock, attachmentHref } from "./media.js";
+export { CodeBlock, DelimiterBlock, EmbedBlock, RawBlock, TableBlock, UnknownBlock } from "./legacy.js";
+export { AttachesBlock, AttachmentBlock, attachmentHref } from "./attachments.js";
+export { ImageBlock, VideoBlock } from "./media.js";
 export { HeaderBlock, ListBlock, ParagraphBlock, QuoteBlock } from "./text.js";
 
 /** Renderers of the seven Elea blocks and of the legacy EditorJS types. */

@@ -18,6 +18,7 @@ import { gzipSync } from "node:zlib";
 // theme its open body surfaces track from the editor. It also holds the parts loaded on demand and what
 // loads them: the package is larger for it, what a host downloads first is smaller, and that first
 // load has its own budget where a bundler measures it, in check-package.
+// Layout also ships scoped container placement rules for existing column utilities. The bare edition accepts both class spellings.
 // ui is budgeted per component instead: each one answers for its own script and stylesheet, so
 // the package can grow by components without any of them growing unnoticed. This includes scoped
 // control tokens, independent feedback fills and foregrounds with local host fallbacks,
@@ -48,7 +49,7 @@ const cropAdjustmentFiles = new Set(["AdjustableCrop.js", "CropFormatControls.js
 // Breadcrumb includes container-based folding, current-label clamping and decorative icons.
 const UI_BUDGETS = {
   breadcrumb: 2_300, labels: 750, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 6_150, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
-  "card-network": 325, "identifier-input": 5_000, layout: 1_275, "layout-bare": 1_275, phone: 175, "phone-input": 3_600,
+  "card-network": 325, "identifier-input": 5_000, layout: 2_100, "layout-bare": 2_375, phone: 175, "phone-input": 3_600,
   experiments: 2_500,
   "code-block": 3_500,
   banner: 4_750,

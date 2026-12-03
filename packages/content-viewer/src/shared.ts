@@ -11,7 +11,7 @@ export type {
   ContentViewContext,
 } from "./context.js";
 export { SanitizedHtml, type SanitizedHtmlProps } from "./components/SanitizedHtml.js";
-export { AttachmentIcon } from "./components/AttachmentIcon.js";
+export { AttachmentIcon } from "./blocks/attachments.js";
 export { VideoEmbed, type VideoEmbedProps } from "./components/VideoEmbed.js";
 export { ContentSkeleton, type ContentSkeletonProps } from "./components/ContentSkeleton.js";
 export { ContentExcerpt, type ContentExcerptProps } from "./components/ContentExcerpt.js";

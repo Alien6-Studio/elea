@@ -17,7 +17,12 @@ export function collectLayout([frame, component, declared]: readonly [string, st
   const probe = document.createElement("div");
   probe.className = frame;
   probe.style.cssText = "visibility:hidden;block-size:0;row-gap:0;overflow:hidden";
-  for (let column = 0; column < 24; column += 1) probe.appendChild(document.createElement("i")).style.cssText = "grid-column:auto;block-size:0";
+  // This probe measures the site's column ruling, so request one column per mark.
+  for (let column = 0; column < 24; column += 1) {
+    const marker = probe.appendChild(document.createElement("i"));
+    marker.className = "col-1 elea-col-1";
+    marker.style.cssText = "grid-column:auto;block-size:0";
+  }
   document.body.append(probe);
   const tracks = [...probe.children].map(child => child.getBoundingClientRect());
   const row = tracks.filter(track => track.top === tracks[0]!.top);

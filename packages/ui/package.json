@@ -1,6 +1,6 @@
 {
   "name": "@alien6-studio/elea-ui",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Elea UI primitives for React: buttons, fields, cards, tables, alerts, toasts, dialogs, sheets, popovers, menus, tabs and more, styled with Elea tokens only",
   "type": "module",
   "sideEffects": [
@@ -36,6 +36,8 @@
       "default": "./dist/phone.js"
     },
     "./observe": { "types": "./dist/observe.d.ts", "import": "./dist/observe.js", "default": "./dist/observe.js" },
+    "./spatial": { "types": "./dist/spatial/index.d.ts", "import": "./dist/spatial/index.js", "default": "./dist/spatial/index.js" },
+    "./spatial/browser": { "types": "./dist/spatial/browser.d.ts", "import": "./dist/spatial/browser.js", "default": "./dist/spatial/browser.js" },
     "./motion": { "types": "./dist/motion/kinematics.d.ts", "import": "./dist/motion/kinematics.js", "default": "./dist/motion/kinematics.js" },
     "./experiments": { "types": "./dist/experiments/index.d.ts", "import": "./dist/experiments/index.js", "default": "./dist/experiments/index.js" },
     "./experiments/code-signal": { "types": "./dist/experiments/code-signal.d.ts", "browser": null, "import": "./dist/experiments/code-signal.js", "default": "./dist/experiments/code-signal.js" },
@@ -103,7 +105,7 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@alien6-studio/elea-tokens": "^0.1.7"
+    "@alien6-studio/elea-tokens": "^0.1.8"
   },
   "peerDependencies": {
     "libphonenumber-js": "^1.13.17",

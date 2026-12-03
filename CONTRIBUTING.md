@@ -26,6 +26,13 @@ data attributes. Name domain callbacks for their intent and document their value
 and when it fires. Use existing slots or exported parts for structured content.
 Test the public targets and callbacks alongside keyboard and accessible names.
 
+## Design research
+
+Start with a design question that can be asked independently of ELEA. Compare existing methods
+and test the question on material chosen independently of a proposed product feature. Report where
+a simpler method suffices, where the findings change, and what the evidence can establish.
+Use those findings to assess a concrete ELEA application and its limits.
+
 ## Gallery examples
 
 Render the public ELEA API in the preview and show the same calls, slots and

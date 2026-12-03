@@ -26,6 +26,27 @@ steps:
       - site/playground/src/examples/select/ProofQueue.tsx
       - site/playground/src/examples/multi-select/KeywordTags.tsx
       - site/playground/tests/select-position.spec.ts
+      - site/playground/src/architecture/
+      - site/playground/src/composition/grid.d.mts
+      - site/playground/tests/computational-architecture.spec.ts
+      - site/playground/scripts/architecture-corpus.ts
+      - site/docs/research/computational-architecture.md
+      - site/docs/research/computational-architecture/
+      - site/docs/research/spatial-engine-qualification.md
+      - site/docs/spatial-engine.md
+      - site/docs/examples/spatial-proof.json
+      - site/docs/assets/spatial-studio.css
+      - site/playground/src/spatial-studio/
+      - site/playground/spatial-studio.tsx
+      - site/playground/tests/spatial-studio.spec.ts
+      - site/docs/assets/spatial-engine.css
+      - site/playground/src/spatial/
+      - site/playground/spatial-example.ts
+      - site/playground/tests/spatial-engine.spec.ts
+      - site/playground/scripts/site-home.tsx
+      - site/playground/scripts/render-site.tsx
+      - site/playground/src/hierarchy/analysis.ts
+      - site/docs/assets/architecture-lab.css
       - .github/release/
       - package.json
       - package-lock.json

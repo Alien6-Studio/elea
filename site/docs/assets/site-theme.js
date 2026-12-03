@@ -123,3 +123,42 @@
     if (profile && profile !== "ponctuation" && /^[a-z-]+$/.test(profile)) root.dataset.eleaTheme = "site-" + profile;
   } catch { /* Storage is optional. */ }
 })();
+
+// A migration preview applies to the current tab as the reader moves between the site and gallery.
+(() => {
+  const root = document.documentElement;
+  const settings = { layout: ["spatial", "classic"], width: ["content", "full"] };
+  const listeners = new Set();
+  function notify() { for (const listener of listeners) listener(); }
+  function apply(option, value) {
+    if (!settings[option]?.includes(value)) return;
+    root.setAttribute("data-elea-" + option, value);
+    try { sessionStorage.setItem("elea-preview-" + option, value); } catch { /* The current page still applies the choice. */ }
+  }
+  function restore() {
+    const query = new URLSearchParams(location.search);
+    for (const [option, allowed] of Object.entries(settings)) {
+      const value = query.get(option);
+      if (allowed.includes(value)) apply(option, value);
+      else {
+        try {
+          const saved = sessionStorage.getItem("elea-preview-" + option);
+          if (allowed.includes(saved)) root.setAttribute("data-elea-" + option, saved);
+        } catch { /* Keep the authored setting. */ }
+      }
+    }
+  }
+  restore();
+  window.addEventListener("pageshow", event => { if (event.persisted) { restore(); notify(); } });
+  globalThis.eleaSiteLayout = {
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+    set(option, value) {
+      if (!settings[option]?.includes(value)) return;
+      apply(option, value);
+      const url = new URL(location.href);
+      url.searchParams.set(option, value);
+      history.replaceState(history.state, "", url);
+      notify();
+    },
+  };
+})();

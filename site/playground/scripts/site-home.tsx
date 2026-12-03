@@ -1,6 +1,7 @@
 import type { EleaBlock } from "@alien6-studio/elea-content";
 import { ContentView } from "@alien6-studio/elea-content-viewer";
 import { Badge, Button, Tabs, Toggle } from "@alien6-studio/elea-ui";
+import { compileSpatial } from "@alien6-studio/elea-ui/spatial";
 import { alien6ContactUrl, repositoryUrl, sitePath } from "../src/links.js";
 import { brandRoute, defaultSiteTheme } from "../src/pages/brandTheme.js";
 import { glacierImage, notebookSummary, notebookTitle } from "../src/notebook.js";
@@ -54,6 +55,11 @@ const componentSamples = [
   { slug: "choice", label: "Toggle", preview: <Toggle label="Comments" checked onCheckedChange={() => {}} /> },
 ];
 
+export const specimenLayout = compileSpatial({
+  version: 1, id: "component-specimens", unit: "rem", gap: 1,
+  regions: componentSamples.map(({ slug }) => ({ id: slug, minInline: 9 })),
+});
+
 export function SiteHome() {
   return (
     <>
@@ -83,16 +89,18 @@ export function SiteHome() {
         <div id="theme-comparison"><ThemeComparison interactive={false} /></div>
       </section>
       <div className="frame grid home-tools">
-        <section className="grid col-lg-8 home-tool" aria-labelledby="home-components">
+        <section className="col-lg-8 home-tool" aria-labelledby="home-components">
           <h2 id="home-components"><a href={`${interactive}ui`}>Component library <span aria-hidden="true">↗</span></a></h2>
           <p>Open a component to try its states, test the keyboard behaviour and copy the React example.</p>
-          <div className="grid home-specimens">
-            {componentSamples.map(({ slug, label, preview }) => (
-              <div className="col-2 home-specimen" key={slug}>
-                <div className="home-specimen__demo" inert aria-hidden="true">{preview}</div>
-                <a href={`${interactive}ui/${slug}`}>{label}</a>
-              </div>
-            ))}
+          <div data-elea-spatial={specimenLayout.model.id}>
+            <div className="home-specimens" data-elea-spatial-grid="">
+              {componentSamples.map(({ slug, label, preview }) => (
+                <div className="home-specimen" data-elea-region={slug} key={slug}>
+                  <div className="home-specimen__demo" inert aria-hidden="true">{preview}</div>
+                  <a href={`${interactive}ui/${slug}`}>{label}</a>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
         <section className="col-lg-4 home-tool home-services" aria-labelledby="services-title">

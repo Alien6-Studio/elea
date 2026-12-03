@@ -11,7 +11,7 @@ import { VideoEmbed } from "./components/VideoEmbed.js";
 import { createContentViewContext, type BlockRendererProps } from "./context.js";
 import { createDefaultSanitizer, htmlToPlainText } from "./sanitizer.js";
 import { SanitizedHtml } from "./components/SanitizedHtml.js";
-import { attachmentHref } from "./blocks/media.js";
+import { attachmentHref } from "./blocks/attachments.js";
 import { safeImageSource, safeLocation } from "./safeUrl.js";
 
 const render = (element: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(element);

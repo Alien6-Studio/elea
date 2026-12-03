@@ -35,6 +35,8 @@ export default defineConfig({
         "geometry-lab": "geometry-lab.js",
         "motion-lab": "motion-lab.js",
         "visual-hierarchy-lab": "visual-hierarchy-lab.tsx",
+        "spatial-studio": "spatial-studio.tsx",
+        "spatial-example": "spatial-example.ts",
         "composition-lab": "composition-lab.js",
         "interaction-lab": "interaction-lab.tsx",
         "site-profile": "site-profile.js",

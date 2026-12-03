@@ -80,7 +80,8 @@ main .elea-content { max-width: none; overflow-wrap: normal; }
 .docs-article .elea-block + .elea-block { margin-top: var(--elea-space-4); }
 @media (min-width: 72rem) {
   /* The prose measure of the grid, which reads the direct children of the article */
-  .docs-article .elea-block:not(.elea-block--table) { max-inline-size: calc((100% + var(--elea-layout-gutter)) * 8 / 10 - var(--elea-layout-gutter)); }
+  .docs-article { --docs-prose-measure: calc((100% + var(--elea-layout-gutter)) * 8 / 10 - var(--elea-layout-gutter)); }
+  .docs-article .elea-block:not(.elea-block--table) { max-inline-size: var(--docs-prose-measure); }
 }
 .docs-article .elea-paragraph { color: var(--elea-color-text-muted); }
 .docs-article .elea-heading--3 { font-size: 1.17em; }
@@ -349,14 +350,13 @@ main .elea-content { max-width: none; overflow-wrap: normal; }
 .home-tool h2 a span { color: var(--elea-color-text-link); font-size: .68em; vertical-align: .15em; }
 .home-tool h2 a:hover { text-decoration: underline; }
 .home-tool > p, .home-services p { max-width: 49ch; color: var(--elea-color-text-muted); margin: .7rem 0 1.3rem; }
-.home-specimens { row-gap: 1rem; }
 .home-specimen {
   position: relative; display: flex; flex-direction: column; gap: .5rem;
   color: var(--elea-color-text-default); font-size: .85rem; font-weight: 560; text-decoration: none;
 }
 .home-specimen__demo {
-  height: 4.1rem; border-radius: var(--elea-radius-lg);
-  display: grid; place-items: center; background: var(--elea-color-surface-subtle); border: 1px solid var(--elea-color-border-default);
+  min-height: 4.1rem; border-radius: var(--elea-radius-lg);
+  display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; place-items: center; background: var(--elea-color-surface-subtle); border: 1px solid var(--elea-color-border-default);
 }
 .home-specimen__demo .elea-tabs__panel { padding: 0; }
 .home-specimen a { width: fit-content; color: inherit; text-decoration: none; }
@@ -382,12 +382,15 @@ main .elea-content { max-width: none; overflow-wrap: normal; }
   .docs-rail { display: none; }
   .docs-contents { display: block; }
 }
+/* The contents switch follows the same local column change as the article. */
+@container elea-ruling (inline-size < 48rem) {
+  .docs-layout > .docs-rail { display: none; }
+  .docs-article > .docs-contents { display: block; }
+}
 @media (max-width: 30rem) {
   .home-spread { padding-block: 2rem; }
   .home-actions { gap: .8rem; }
   .notebook__bar, .notebook__foot { padding-inline: .8rem; }
-  .home-specimen__demo .elea-tabs__tab { padding-inline: .25rem; font-size: .75rem; }
-  .home-specimen__demo .elea-button { padding-inline: .4rem; }
 }
 
 .comparison-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.5rem); margin-block-start: 1.75rem; }

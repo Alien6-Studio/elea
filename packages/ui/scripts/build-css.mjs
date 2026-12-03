@@ -1,4 +1,5 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spatialLayout } from "./spatial-layout.mjs";
 import { LAYERS, animationsIn, bundle, keyframesIn, layered } from "../../../scripts/css.mjs";
 
 // Ships every sheet of src/css on its own (dist/css/<component>.css), all of them as dist/styles.css,
@@ -37,7 +38,8 @@ const keyframesOf = (css) => [...animationsIn(css)].filter((name) => shared.has(
 mkdirSync("dist/css", { recursive: true });
 writeFileSync(`dist/css/${BASE}`, `${LAYERS}\n${layered("base", read(BASE))}`);
 const parts = ordered.map((name) => {
-  const css = read(name);
+  const source = read(name);
+  const css = name === "layout.css" ? source + spatialLayout(source) : source;
   const standalone = [...(dependencies[name] ?? []).map(read), css].join("\n");
   const keyframes = keyframesOf(standalone);
   writeFileSync(`dist/css/${name}`, `${LAYERS}\n${keyframes.length > 0 ? layered("base", keyframes.join("\n")) : ""}${layered("components", standalone)}`);
@@ -45,7 +47,9 @@ const parts = ordered.map((name) => {
 });
 // The layout classes also ship without their prefix, for a page that owns its class names. Only on request:
 // frame, grid, col-4 and start-2 are names another sheet of the host may already use.
-writeFileSync("dist/css/layout-bare.css", `${LAYERS}\n${layered("components", read("layout.css").replaceAll(/(?<!-)elea-(?=frame|grid|col-|start-)/g, ""))}`);
+const layout = read("layout.css");
+const bareLayout = layout.replaceAll(/(?<!-)elea-(?=frame|grid|col-|start-)/g, "");
+writeFileSync("dist/css/layout-bare.css", `${LAYERS}\n${layered("components", bareLayout + spatialLayout(layout, true))}`);
 writeFileSync("dist/styles.css", [
   "/* Elea UI primitives: every value comes from the tokens of @alien6-studio/elea-tokens (elea.css). */",
   LAYERS,

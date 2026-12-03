@@ -23,3 +23,7 @@ def on_post_build(*, config):
             redirect(directory, target, "Composition of interfaces", "Read Composition of interfaces")
     redirect(site / "observatory", "../research/interaction-observatory/laboratory/",
              "Interaction Observatory", "Open the Interaction laboratory")
+    architecture = site / "research/computational-architecture"
+    redirect(architecture / "publication", "../", "Computational architecture", "Read the study")
+    redirect(architecture / "compositions", "../atlas/", "Computational architecture atlas", "Open the atlas")
+    redirect(architecture / "studio", "../laboratory/", "Laboratory", "Open the laboratory")

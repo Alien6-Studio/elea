@@ -1,5 +1,6 @@
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
+import { compileSpatial } from "@alien6-studio/elea-ui/spatial";
 import { Button } from "@alien6-studio/elea-ui";
 import { sitePath } from "../src/links.js";
 import { NotFound } from "../src/components/NotFound.js";
@@ -7,7 +8,7 @@ import { GlyphCarousel } from "../src/components/GlyphCarousel.js";
 import { SiteHeader } from "../src/components/SiteHeader.js";
 import { SiteFooter } from "../src/components/SiteFooter.js";
 import { defaultSiteProfile, defaultSiteTheme, featuredColourThemes, makeBrandTheme, studioTheme } from "../src/pages/brandTheme.js";
-import { SiteHome } from "./site-home.js";
+import { SiteHome, specimenLayout } from "./site-home.js";
 
 const assets = new URL("../../docs/assets/", import.meta.url);
 const templates = new URL("../../overrides/", import.meta.url);
@@ -74,4 +75,10 @@ writeFileSync(new URL("typography-cover.html", templates), renderToString(
   </header>
 ));
 writeFileSync(new URL("site-home.html", templates), renderToStaticMarkup(<SiteHome />));
+writeFileSync(new URL("home-specimens.css", assets), specimenLayout.css);
+const workbench = compileSpatial({
+  version: 1, id: "laboratory", unit: "rem", gap: 2,
+  regions: [{ id: "sheet", minInline: 34 }, { id: "inspector", minInline: 16 }],
+});
+writeFileSync(new URL("laboratory-layout.css", assets), workbench.css);
 writeFileSync(new URL("site-footer.html", templates), renderToStaticMarkup(<SiteFooter />));

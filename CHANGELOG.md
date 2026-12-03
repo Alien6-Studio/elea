@@ -1,12 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.1.8 - 2026-12-03
 
-- `MultiSelect` adds `commitOnBlur` to include a pending free tag when focus leaves the field, and `presentation="tags"` for free entry without a search icon or suggestion list.
+In host applications, a long navigation trail could push a page heading below the fold, and a scrolling table could hide an option in its last row. In a tag field, moving straight to Save could drop the final entry.
 
-- `Select` opens its list above scrolling tables and other clipping containers. The list follows the trigger on scroll and fits to the window, including inside a dialog.
+- `Breadcrumb` can show the parent and current page up to 32rem with `collapse="auto"`. The disclosure reveals the full trail. `currentLines` limits the visible lines of the current label at that width. Entries support decorative icons and icon-only labels, separators follow their entries across line breaks, and the English and French label sets supply both navigation labels.
+- `Select` opens above clipping containers by default. In a scrolling table or dialog the list stays anchored, fits to the window and wraps long option labels.
+- A creatable `MultiSelect` with `commitOnBlur` commits the pending tag when focus leaves the field, using the same trimming, duplicate and limit rules as explicit creation. Escape discards the draft. Use `presentation="tags"` for free entry without suggestions.
+- A `Navbar` submenu link accepts a pointer click in WebKit when the navigation sits inside a focusable ancestor.
 
-- `Breadcrumb` can fold to the parent and current page with `collapse="auto"` and limit the current label with `currentLines` in containers up to 32rem. Entries support decorative icons and icon-only labels. Separators follow their entries across line breaks. The English and French `LabelsProvider` sets include both breadcrumb labels.
+A site can enable container-responsive ELEA grids with `data-elea-layout="spatial"`, including existing column spans, and restore classic placement on any subtree. Frames support inherited content and full-width settings. [Layout API](https://elea.alien6.com/spatial-engine/#set-the-layout-once-for-a-site)
+
+The composition study asks which regions should stay together as a container narrows. Across three synthetic cases, ordinary wrapping used the least height on average. At 592 px it put two comparison charts on separate rows. Keeping the charts together saved 28 px in that case. The spatial engine compiles permitted groupings to native CSS. The same API can infer responsive arrangements directly from region minima. It sizes the component samples on the home page and the drawing and inspector in the Laboratory. [Study](https://elea.alien6.com/research/computational-architecture/) · [Engine API and example](https://elea.alien6.com/spatial-engine/)
 
 ## 0.1.7 - 2026-12-01
 

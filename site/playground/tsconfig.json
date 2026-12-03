@@ -23,6 +23,8 @@
     "scripts",
     "interaction-lab.tsx",
     "visual-hierarchy-lab.tsx",
+    "spatial-studio.tsx",
+    "spatial-example.ts",
     "vite.config.ts",
     "playwright.config.ts"
   ],
