@@ -117,8 +117,8 @@
 .catalog-editorial-cards__layouts { display: grid; align-items: start; gap: var(--elea-space-6); }
 .catalog-editorial-cards figure { display: grid; min-inline-size: 0; gap: var(--elea-space-2); margin: 0; }
 .catalog-editorial-cards figcaption { color: var(--elea-color-text-muted); font-size: var(--elea-font-size-sm); font-weight: var(--elea-font-weight-semibold); }
-@container editorial-card-gallery (min-width: 52rem) {
-  .catalog-editorial-cards__layouts { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+@container editorial-card-gallery (min-width: 58rem) {
+  .catalog-editorial-cards__layouts { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 }
 .catalog-card-demo { inline-size: min(24rem, 100%); }
 .subject-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--elea-space-3); }

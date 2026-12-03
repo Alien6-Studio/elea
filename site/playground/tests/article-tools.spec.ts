@@ -19,7 +19,9 @@ test("the guides link to the previous and the next one", async ({ page }) => {
   await expect(page).toHaveURL(/\/content\/$/);
   await expect(pager.getByRole("link", { name: "Guide 2" })).toHaveAttribute("aria-current", "page");
   await expect(pager.getByRole("link").first()).toHaveAccessibleName("Getting started");
-  await pager.getByRole("link", { name: "Guide 5" }).click();
+  await pager.getByRole("link", { name: "Guide 4" }).click();
+  await expect(page).toHaveURL(/\/spatial-engine\/$/);
+  await pager.getByRole("link", { name: "Guide 6" }).click();
   await expect(page).toHaveURL(/\/versions\/$/);
 });
 

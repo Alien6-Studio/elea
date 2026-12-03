@@ -93,7 +93,7 @@ export function CardPage({ brand }: Readonly<{ brand?: BrandTheme }>) {
     <>
       <h1>Card</h1>
       <p className="lead">Group related content on one surface. Use an image, a heading and a footer action when they help someone decide what to open.</p>
-      <Demo title="Editorial card" description={<>Compose <code>CardHeader</code>, <code>CardImage</code> and <code>CardFooter</code>. Use the ELEA grid to place the image beside the title on wide screens and below it on narrow screens.</>} code={editorialCard}>
+      <Demo title="Editorial card" description={<>Compose <code>CardHeader</code>, <code>CardImage</code> and <code>CardFooter</code>. The horizontal card places its image beside the title when two columns fit inside the card. In a narrower container the image moves below the title.</>} code={editorialCard}>
         <div className="catalog-editorial-cards">
           <div className="catalog-editorial-cards__layouts">
             {(["Vertical", "Horizontal"] as const).map(layout => (

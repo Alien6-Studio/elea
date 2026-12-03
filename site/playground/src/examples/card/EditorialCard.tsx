@@ -12,8 +12,7 @@ interface EditorialCardProps {
 export function EditorialCard({ imageSrc, notebookHref, horizontal = false }:
   Readonly<EditorialCardProps>) {
   const heading = (
-    <CardHeader
-      className={horizontal ? "elea-col-md-5 elea-col-lg-7" : undefined}>
+    <CardHeader>
       <div><Badge tone="warning">In review</Badge></div>
       <CardTitle>The glacier notebook</CardTitle>
       <CardDescription>
@@ -23,11 +22,10 @@ export function EditorialCard({ imageSrc, notebookHref, horizontal = false }:
   );
   const image = (
     <CardImage src={imageSrc} width={1050} height={525}
-      alt="Blue crevasses and white ridges on a glacier"
-      className={horizontal ? "elea-col-md-3 elea-col-lg-5" : undefined} />
+      alt="Blue crevasses and white ridges on a glacier" />
   );
   return (
-    <Card>
+    <Card data-elea-layout={horizontal ? "spatial" : undefined}>
       {horizontal
         ? <CardContent className="elea-grid">{heading}{image}</CardContent>
         : <>{heading}<CardContent>{image}</CardContent></>}
