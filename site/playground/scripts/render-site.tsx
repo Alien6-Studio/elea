@@ -75,7 +75,11 @@ writeFileSync(new URL("typography-cover.html", templates), renderToString(
   </header>
 ));
 writeFileSync(new URL("site-home.html", templates), renderToStaticMarkup(<SiteHome />));
-writeFileSync(new URL("home-specimens.css", assets), specimenLayout.css);
+const { regions, gap, unit } = specimenLayout.model;
+const rowMinimum = regions.reduce((total, region) => total + region.minInline, 0);
+// Share the site's column edges as soon as the four specimens can afford its gutter.
+const specimenGutter = `clamp(${gap}${unit}, (100% - ${rowMinimum}${unit}) / ${regions.length - 1}, var(--elea-layout-gutter))`;
+writeFileSync(new URL("home-specimens.css", assets), `${specimenLayout.css}\n.home-specimens { column-gap: ${specimenGutter}; }\n`);
 const workbench = compileSpatial({
   version: 1, id: "laboratory", unit: "rem", gap: 2,
   regions: [{ id: "sheet", minInline: 34 }, { id: "inspector", minInline: 16 }],

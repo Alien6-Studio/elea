@@ -65,4 +65,4 @@ Three synthetic cases compare content-driven wrapping, fixed rules and a search 
 
 - [Read the computational architecture study](computational-architecture.md) for the comparison and its limits.
 - [Open the computational architecture atlas](computational-architecture/atlas.md) for three measured comparisons.
-- [Open the laboratory](computational-architecture/laboratory.md?family=hours) to measure the three cases and edit their regions.
+- [Open the computational architecture laboratory](computational-architecture/laboratory.md?family=hours) to measure the three cases and edit their regions.
