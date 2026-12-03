@@ -30,7 +30,8 @@ jobs:
   publish:
     needs: attestation
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Each of the seven qualified archives may take five minutes to appear on npm.
+    timeout-minutes: 45
     environment: release
     permissions:
       contents: write
