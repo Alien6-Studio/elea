@@ -16,10 +16,17 @@
 
 :where(.frame, .grid) { box-sizing: border-box; min-inline-size: 0; }
 
-/* Frame: the outer edges every view shares */
+/* A frame reads the width policy of its nearest configured ancestor. */
+[data-elea-width="full"] { --elea-frame-size: 100%; }
+[data-elea-width="content"] { --elea-frame-size: initial; }
 .frame {
-  inline-size: min(var(--elea-layout-width), 100% - 2 * var(--elea-layout-margin));
+  inline-size: var(--elea-frame-size, min(var(--elea-layout-width), 100% - 2 * var(--elea-layout-margin)));
   margin-inline: auto;
+}
+
+/* The full frame can carry a full-bleed background while its contents keep their inset. */
+@scope ([data-elea-width="full"]) to ([data-elea-width="content"]) {
+  :is(:scope.frame, .frame) { padding-inline: var(--elea-layout-margin); }
 }
 
 .grid {
@@ -49,5 +56,78 @@
   .start-lg-1 { grid-column-start: 1; } .start-lg-2 { grid-column-start: 2; } .start-lg-3 { grid-column-start: 3; } .start-lg-4 { grid-column-start: 4; } .start-lg-5 { grid-column-start: 5; } .start-lg-6 { grid-column-start: 6; } .start-lg-7 { grid-column-start: 7; } .start-lg-8 { grid-column-start: 8; } .start-lg-9 { grid-column-start: 9; } .start-lg-10 { grid-column-start: 10; } .start-lg-11 { grid-column-start: 11; } .start-lg-12 { grid-column-start: 12; }
   /* Prose on ten columns: its text keeps eight, a plate takes all ten */
   .grid__prose > :where(:not(.grid__plate)) { max-inline-size: calc((100% + var(--elea-layout-gutter)) * 8 / 10 - var(--elea-layout-gutter)); }
+}
+
+@supports (width: round(down, 100%, 1rem)) {
+  @scope ([data-elea-layout="spatial"]) to ([data-elea-layout="classic"] > *) {
+    :is(:scope:is(.grid, .elea-grid), :is(.grid, .elea-grid)):not([data-elea-layout="classic"], [data-elea-spatial-grid]) {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--elea-spatial-min, 16rem)), 1fr));
+      & > * { grid-column: auto; }
+      &:has(> :is(.elea-col-1, .col-1, .elea-col-2, .col-2, .elea-col-3, .col-3, .elea-col-4, .col-4, .elea-start-1, .start-1, .elea-start-2, .start-2, .elea-start-3, .start-3, .elea-start-4, .start-4, .elea-col-md-1, .col-md-1, .elea-col-md-2, .col-md-2, .elea-col-md-3, .col-md-3, .elea-col-md-4, .col-md-4, .elea-col-md-5, .col-md-5, .elea-col-md-6, .col-md-6, .elea-col-md-7, .col-md-7, .elea-col-md-8, .col-md-8, .elea-start-md-1, .start-md-1, .elea-start-md-2, .start-md-2, .elea-start-md-3, .start-md-3, .elea-start-md-4, .start-md-4, .elea-start-md-5, .start-md-5, .elea-start-md-6, .start-md-6, .elea-start-md-7, .start-md-7, .elea-start-md-8, .start-md-8, .elea-col-lg-1, .col-lg-1, .elea-col-lg-2, .col-lg-2, .elea-col-lg-3, .col-lg-3, .elea-col-lg-4, .col-lg-4, .elea-col-lg-5, .col-lg-5, .elea-col-lg-6, .col-lg-6, .elea-col-lg-7, .col-lg-7, .elea-col-lg-8, .col-lg-8, .elea-col-lg-9, .col-lg-9, .elea-col-lg-10, .col-lg-10, .elea-col-lg-11, .col-lg-11, .elea-col-lg-12, .col-lg-12, .elea-start-lg-1, .start-lg-1, .elea-start-lg-2, .start-lg-2, .elea-start-lg-3, .start-lg-3, .elea-start-lg-4, .start-lg-4, .elea-start-lg-5, .start-lg-5, .elea-start-lg-6, .start-lg-6, .elea-start-lg-7, .start-lg-7, .elea-start-lg-8, .start-lg-8, .elea-start-lg-9, .start-lg-9, .elea-start-lg-10, .start-lg-10, .elea-start-lg-11, .start-lg-11, .elea-start-lg-12, .start-lg-12)) {
+        container: elea-ruling / inline-size;
+        --_elea-gutter: min(var(--elea-layout-gutter), 8%);
+        column-gap: var(--_elea-gutter);
+        --_elea-four: min((100% - 3 * var(--_elea-gutter)) / 4, 48rem - round(down, 100%, 48rem));
+        --_elea-eight: min((100% - 7 * var(--_elea-gutter)) / 8, 72rem - round(down, 100%, 72rem));
+        --_elea-twelve: calc((100% - 11 * var(--_elea-gutter)) / 12);
+        grid-template-columns: repeat(auto-fill, minmax(max(1px, var(--_elea-four), var(--_elea-eight), var(--_elea-twelve)), 1fr));
+        & > * { grid-column: 1 / -1; }
+        & > .elea-col-1, & > .col-1 { grid-column: auto / span 1; }
+& > .elea-col-2, & > .col-2 { grid-column: auto / span 2; }
+& > .elea-col-3, & > .col-3 { grid-column: auto / span 3; }
+& > .elea-col-4, & > .col-4 { grid-column: auto / span 4; }
+& > .elea-start-1, & > .start-1 { grid-column-start: 1; }
+& > .elea-start-2, & > .start-2 { grid-column-start: 2; }
+& > .elea-start-3, & > .start-3 { grid-column-start: 3; }
+& > .elea-start-4, & > .start-4 { grid-column-start: 4; }
+        @container elea-ruling (min-width: 48rem) { & > .elea-col-md-1, & > .col-md-1 { grid-column: auto / span 1; }
+& > .elea-col-md-2, & > .col-md-2 { grid-column: auto / span 2; }
+& > .elea-col-md-3, & > .col-md-3 { grid-column: auto / span 3; }
+& > .elea-col-md-4, & > .col-md-4 { grid-column: auto / span 4; }
+& > .elea-col-md-5, & > .col-md-5 { grid-column: auto / span 5; }
+& > .elea-col-md-6, & > .col-md-6 { grid-column: auto / span 6; }
+& > .elea-col-md-7, & > .col-md-7 { grid-column: auto / span 7; }
+& > .elea-col-md-8, & > .col-md-8 { grid-column: auto / span 8; }
+& > .elea-start-md-1, & > .start-md-1 { grid-column-start: 1; }
+& > .elea-start-md-2, & > .start-md-2 { grid-column-start: 2; }
+& > .elea-start-md-3, & > .start-md-3 { grid-column-start: 3; }
+& > .elea-start-md-4, & > .start-md-4 { grid-column-start: 4; }
+& > .elea-start-md-5, & > .start-md-5 { grid-column-start: 5; }
+& > .elea-start-md-6, & > .start-md-6 { grid-column-start: 6; }
+& > .elea-start-md-7, & > .start-md-7 { grid-column-start: 7; }
+& > .elea-start-md-8, & > .start-md-8 { grid-column-start: 8; } }
+        @container elea-ruling (min-width: 72rem) { & > .elea-col-lg-1, & > .col-lg-1 { grid-column: auto / span 1; }
+& > .elea-col-lg-2, & > .col-lg-2 { grid-column: auto / span 2; }
+& > .elea-col-lg-3, & > .col-lg-3 { grid-column: auto / span 3; }
+& > .elea-col-lg-4, & > .col-lg-4 { grid-column: auto / span 4; }
+& > .elea-col-lg-5, & > .col-lg-5 { grid-column: auto / span 5; }
+& > .elea-col-lg-6, & > .col-lg-6 { grid-column: auto / span 6; }
+& > .elea-col-lg-7, & > .col-lg-7 { grid-column: auto / span 7; }
+& > .elea-col-lg-8, & > .col-lg-8 { grid-column: auto / span 8; }
+& > .elea-col-lg-9, & > .col-lg-9 { grid-column: auto / span 9; }
+& > .elea-col-lg-10, & > .col-lg-10 { grid-column: auto / span 10; }
+& > .elea-col-lg-11, & > .col-lg-11 { grid-column: auto / span 11; }
+& > .elea-col-lg-12, & > .col-lg-12 { grid-column: auto / span 12; }
+& > .elea-start-lg-1, & > .start-lg-1 { grid-column-start: 1; }
+& > .elea-start-lg-2, & > .start-lg-2 { grid-column-start: 2; }
+& > .elea-start-lg-3, & > .start-lg-3 { grid-column-start: 3; }
+& > .elea-start-lg-4, & > .start-lg-4 { grid-column-start: 4; }
+& > .elea-start-lg-5, & > .start-lg-5 { grid-column-start: 5; }
+& > .elea-start-lg-6, & > .start-lg-6 { grid-column-start: 6; }
+& > .elea-start-lg-7, & > .start-lg-7 { grid-column-start: 7; }
+& > .elea-start-lg-8, & > .start-lg-8 { grid-column-start: 8; }
+& > .elea-start-lg-9, & > .start-lg-9 { grid-column-start: 9; }
+& > .elea-start-lg-10, & > .start-lg-10 { grid-column-start: 10; }
+& > .elea-start-lg-11, & > .start-lg-11 { grid-column-start: 11; }
+& > .elea-start-lg-12, & > .start-lg-12 { grid-column-start: 12; } }
+      }
+    }
+    @container elea-ruling (inline-size < 72rem) {
+      :is(.grid__prose, .elea-grid__prose) > :where(:not(.grid__plate, .elea-grid__plate)) { max-inline-size: none; }
+    }
+    @container elea-ruling (inline-size >= 72rem) {
+      :is(.grid__prose, .elea-grid__prose) > :where(:not(.grid__plate, .elea-grid__plate)) { max-inline-size: calc((100% + var(--elea-layout-gutter)) * 8 / 10 - var(--elea-layout-gutter)); }
+    }
+  }
 }
 }

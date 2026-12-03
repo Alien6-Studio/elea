@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-elea-theme="site" data-elea-layout="spatial" data-elea-width="content">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browser reference grids, limits and build-time costs for spatial model version 1.">
+  <link rel="canonical" href="https://elea.alien6.com/research/spatial-engine-qualification/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/elea-mark.svg">
+  <title>Spatial engine qualification · Elea</title>
+  
+  <script src="../../assets/site-theme.js"></script>
+  
+    <link rel="stylesheet" href="../../assets/elea.css">
+  
+    <link rel="stylesheet" href="../../assets/type-roles.css">
+  
+    <link rel="stylesheet" href="../../assets/editions.css">
+  
+    <link rel="stylesheet" href="../../assets/site-profile.css">
+  
+    <link rel="stylesheet" href="../../assets/elea-viewer.css">
+  
+    <link rel="stylesheet" href="../../assets/elea-ui.css">
+  
+    <link rel="stylesheet" href="../../assets/elea-layout.css">
+  
+    <link rel="stylesheet" href="../../assets/brand.css">
+  
+    <link rel="stylesheet" href="../../assets/site-search.css">
+  
+    <link rel="stylesheet" href="../../assets/site.css">
+  
+    <link rel="stylesheet" href="../../assets/research.css">
+  
+  
+  
+  
+</head>
+
+
+<body>
+  
+    <a class="site__skip" href="#main">Skip to content</a><header class="site__masthead"><div class="frame grid site__masthead-inner"><div class="site__brand col-md-2"><a class="site__wordmark" href="/" aria-label="Elea">elea</a></div><div class="start-md-3 site__bar"><div id="site-search"><div role="search" aria-label="Site" class="site-search"><div class="elea-search-autocomplete"><div class="elea-search-field elea-search-field--clearable"><svg class="elea-search-field__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><input aria-keyshortcuts="Control+k Meta+k" id="elea-site-query" role="combobox" aria-autocomplete="list" autoComplete="off" aria-expanded="false" type="search" aria-label="Search the site" placeholder="Search" class="elea-ui-input elea-ui-input--md" value=""/></div></div><kbd aria-hidden="true" class="site-search__shortcut">Ctrl K</kbd></div></div><a class="site-repo" href="https://github.com/Alien6-Studio/elea" aria-label="Alien6-Studio/elea on GitHub, Latest release v0.1.7, 1 star, 0 forks"><svg class="site-repo__glyph" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7m12 5v-3.4c0-1 .1-1.5-.5-2.1 3.1-.4 6.4-1.6 6.4-7a5.4 5.4 0 0 0-1.5-3.8 5 5 0 0 0-.1-3.8s-1.2-.4-3.9 1.5a13.2 13.2 0 0 0-7 0C5.7.8 4.5 1.2 4.5 1.2a5 5 0 0 0-.1 3.8 5.4 5.4 0 0 0-1.5 3.8c0 5.4 3.3 6.6 6.4 7-.5.5-.7 1.1-.7 2.1v3.4"></path></svg><span class="site-repo__copy" aria-hidden="true"><span class="site-repo__name">Alien6-Studio/<wbr/>elea</span><span class="site-repo__facts"><span class="site-repo__fact"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M8.5 2H14v5.5l-6.3 6.3a1 1 0 0 1-1.4 0L2.2 9.7a1 1 0 0 1 0-1.4Z"></path><circle cx="11.5" cy="4.5" r=".65" fill="currentColor" stroke="none"></circle></svg>v0.1.7</span><span class="site-repo__fact"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.5l-3.8 2.1.7-4.3-3.1-3 4.3-.6Z"></path></svg>1</span><span class="site-repo__fact"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><circle cx="4" cy="3" r="1.6"></circle><circle cx="12" cy="3" r="1.6"></circle><circle cx="8" cy="13" r="1.6"></circle><path d="M4 4.6v1.5c0 2 4 1.5 4 4v1.3m4-6.8v1.5c0 2-4 1.5-4 4"></path></svg>0</span></span></span></a><div class="site__tools"><div id="site-profile-picker" hidden=""><div class="elea-ui-select elea-ui-select--sm site-profile-select"><button type="button" id="site-profile" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="site-profile-listbox" aria-label="Site theme"><span class="elea-ui-select__value"><span class="site-profile-option"><span class="site-profile-option__swatches" aria-hidden="true"><span style="background-color:#edbb28"></span><span style="background-color:#232321"></span><span style="background-color:#739397"></span></span><span>Ponctuation</span></span></span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><button data-site-theme-toggle="" data-testid="theme-toggle" class="elea-button elea-button--ghost elea-button--sm site__theme-toggle" type="button"><span class="elea-button__label"><span class="site__theme-when-light"><span class="site__visually-hidden">Switch to the dark theme</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg></span><span class="site__theme-when-dark"><span class="site__visually-hidden">Switch to the light theme</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"></path></svg></span></span></button></div></div><div id="site-navigation" class="start-md-3 site__navigation" data-section="research"><nav aria-label="Main" class="elea-navbar site__masthead-links" data-collapse="auto" data-submenu-layout="list"><div class="elea-navbar__bar"><button type="button" class="elea-navbar__toggle" hidden="" aria-controls="_R_e_" aria-expanded="false"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>Menu</button><div id="_R_e_" class="elea-navbar__panel"><ul class="elea-navigation-list"><li><a href="/getting-started/" class="elea-navigation-list__link"><span>Docs</span></a></li><li><a href="/playground/#/ui" class="elea-navigation-list__link"><span>Components</span></a></li><li><a href="/typography/" class="elea-navigation-list__link"><span>Typography</span></a></li><li><a href="/playground/#/colours" class="elea-navigation-list__link"><span>Colours</span></a></li><li><a href="/playground/#/theme" class="elea-navigation-list__link"><span>Theme studio</span></a></li><li><a href="/playground/#/playground" class="elea-navigation-list__link"><span>Editorial workspace</span></a></li><li><a href="/research/" class="elea-navigation-list__link" aria-current="true"><span>Research</span></a></li></ul></div></div></nav></div></div></header>
+    <div class="docs-guidebar">
+      <div class="frame grid docs-guidebar__inner">
+        <span class="elea-grid__rail col-md-2 docs-guidebar__label">Research</span>
+        <nav class="start-md-3 docs-guidebar__links" aria-label="Research">
+          <a href="../">All studies</a>
+          
+            
+            <a href="../geometry-of-interfaces/">Geometry of interfaces</a>
+          
+            
+            <a href="../composition-of-interfaces/">Composition of interfaces</a>
+          
+            
+            <a href="../interaction-observatory/">Interaction Observatory</a>
+          
+            
+            <a href="../motion-and-time/">Motion and time</a>
+          
+            
+            <a href="../visual-hierarchy/">Visual Hierarchy</a>
+          
+            
+            <a href="../computational-architecture/">Computational architecture</a>
+          
+        </nav>
+      </div>
+    </div>
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+  
+  
+    <main id="main" class="frame grid docs-layout" tabindex="-1">
+      <div class="elea-grid__rail col-md-2 docs-rail">
+        
+          <nav class="docs-toc" aria-label="On this page">
+            <p>On this page</p>
+            
+              <a href="#reference-layouts">Reference layouts</a>
+            
+              <a href="#results">Results</a>
+            
+              <a href="#component-specimens-on-the-home-page">Component specimens on the home page</a>
+            
+              <a href="#inherited-site-layout">Inherited site layout</a>
+            
+              <a href="#repeating-the-checks">Repeating the checks</a>
+            
+              <a href="#cost-and-scope">Cost and scope</a>
+            
+          </nav>
+        
+      </div>
+      <article class="elea-grid__prose start-md-3 docs-article">
+        <nav aria-label="Breadcrumb" class="elea-breadcrumb docs-trail"><ol class="elea-breadcrumb__list" id="_R_0_"><li><a href="/research/" class="elea-breadcrumb__entry elea-breadcrumb__link">Research</a><span aria-hidden="true" class="elea-breadcrumb__separator">/</span></li><li><span class="elea-breadcrumb__entry" aria-current="page">Spatial engine qualification</span></li></ol></nav>
+        <div id="docs-contents" class="docs-contents"></div>
+        <div class="elea-content elea-content--inherit"><div class="elea-block elea-block--header" data-elea-block-id="elea-1" data-elea-block-type="header"><h1 id="spatial-engine-qualification" class="elea-heading elea-heading--1">Spatial engine qualification</h1></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-2" data-elea-block-type="paragraph"><div class="elea-paragraph">The <a href="../../spatial-engine/">spatial engine</a> compiles an ordered set of equal-track alternatives. The qualification compares its output with independently authored CSS at the same container width. The reference fixtures use synthetic data. The site examples use the actual home page controls and Laboratory panels.</div></div><div class="elea-block elea-block--header" data-elea-block-id="elea-3" data-elea-block-type="header"><h2 id="reference-layouts" class="elea-heading elea-heading--2">Reference layouts</h2></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-4" data-elea-block-type="paragraph"><div class="elea-paragraph">The opening-hours reference changes to two columns at 252 px. The address reference places the city beside the postcode at 296 px, pairs the four fields at 432 px and fits one row at 656 px. The chart reference pairs its notes at 228 px, its charts at 420 px and fits a caption beside the charts at 640 px. The alternatives and region envelopes come from the R05.1 reference briefs. The reference CSS uses fixed, handwritten breakpoints and spans. It shares no threshold calculation with the compiler.</div></div><div class="elea-block elea-block--header" data-elea-block-id="elea-5" data-elea-block-type="header"><h2 id="results" class="elea-heading elea-heading--2">Results</h2></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-6" data-elea-block-type="paragraph"><div class="elea-paragraph">In Chromium, Firefox and WebKit, all three reference grids had the same region positions and sizes as the compiled CSS at the ten feasibility or selection thresholds and at one CSS pixel on either side. That is 30 frame comparisons per browser. The numerical envelopes of admissible choices agreed with browser geometry within 0.05 CSS pixel. The nine R05.1 briefs, including long labels and enlarged type, also passed 90 numerical checks at the bounds and at offsets of ±0.01 px.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-7" data-elea-block-type="paragraph"><div class="elea-paragraph">The print proof exercises fractional rem thresholds on a padded frame inside a wider container. Narrowing its inner grid independently produced a measurable deficit even while the frame continued selecting three tracks. German and Arabic fixtures grew in height under a font change, RTL, doubled root type and 125% CSS zoom. Changing density or surface radius preserved the declared grid gap. A 320 px viewport fitted the proof. Chromium also preserved the field and the geometry at 2× visual viewport zoom. That last check uses Chromium’s protocol and was run in that browser only.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-8" data-elea-block-type="paragraph"><div class="elea-paragraph">Across the tested width changes, the controlled React input retained its DOM identity, focus and edited value. With JavaScript disabled, the server-rendered sheet still changed tracks and the native input kept its value. Forcing a 256-character unbroken string onto one line produced a positive overflow reading even when its region met the declared minimum. Missing registrations and reordered children produced errors. A pair constrained to share both row and start track had no admissible alternative at any width. The solver identified a different violated relation in each proposed template.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-9" data-elea-block-type="paragraph"><div class="elea-paragraph">The experiment test used the public Code Signal resolver with a synthetic transport. The assigned compact arm and the default arm produced distinct breakpoints. This qualification did not contact a production attribution service. Box comparisons provide no evidence about perceived hierarchy or comprehension.</div></div><div class="elea-block elea-block--header" data-elea-block-id="elea-10" data-elea-block-type="header"><h2 id="component-specimens-on-the-home-page" class="elea-heading elea-heading--2">Component specimens on the home page</h2></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-11" data-elea-block-type="paragraph"><div class="elea-paragraph">Each of the four specimens needs at least 9rem. The gutter starts at 1rem. When all four fit, surplus width lets their gaps grow to the site gutter while preserving that minimum. At a 16 px root, the widest control measured 125.5 px in ELEA Sans, 132.1 px in Instrument Sans and 126.5 px in Roboto in Chromium. The floor rounds the largest width plus the two 1 px borders up to the next whole rem. The site compiles a scoped stylesheet before rendering the page. It contains two container queries, at 19rem and 39rem. The page no longer assigns column spans to the specimens or reduces button and tab padding on small screens.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-12" data-elea-block-type="paragraph"><div class="elea-paragraph">We compared the <a href="https://github.com/Alien6-Studio/elea/blob/02fc05c/site/playground/scripts/site-home.tsx" target="_blank" rel="noopener noreferrer">previous home layout</a> with the compiled layout in Chromium, using ELEA Sans. We crossed ten viewport widths (320, 375, 500, 680, 767, 768, 820, 1024, 1152 and 1440 px) with root sizes of 16, 20, 24 and 32 px. A frame failed when a control's border box extended more than one rounded CSS pixel past its tile. The count fell from <strong>16 of 40 frames to zero</strong>. At 320 px with a 24 px root, the Toggle exceeded its old tile by 71 px. Its new tile occupies a full row. Four rows take more vertical space than two. Native <code>auto-fit</code> with the same width floor also contained the controls in all 40 frames. It placed three items on one row and one on the next in 12 frames.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-13" data-elea-block-type="paragraph"><div class="elea-paragraph">The same compiler places the 34rem drawing and 16rem inspector side by side from a 52rem Laboratory frame, including their 2rem gap. The site declares each panel once. Narrowing the workbench preserves the inspector controls and the nested drawing.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-14" data-elea-block-type="paragraph"><div class="elea-paragraph">With four stable items, the author maintains the IDs, width floor and gap. The engine can derive both thresholds again when those inputs change. Handwritten container queries with the same thresholds give the same grid. For changing counts or unknown text widths, the <a href="../computational-architecture/#when-should-every-row-be-full">collection study</a> gives the limits of this choice.</div></div><div class="elea-block elea-block--header" data-elea-block-id="elea-15" data-elea-block-type="header"><h2 id="inherited-site-layout" class="elea-heading elea-heading--2">Inherited site layout</h2></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-16" data-elea-block-type="paragraph"><div class="elea-paragraph">A 1440 px window held independently sized grids on either side of the 48rem and 72rem column thresholds. The tests compared track counts, row placement and start edges, then changed the layout on the document and on a nested section while a field retained focus and its edited value. A separate HTML fixture exercised the namespaced public stylesheet with scripting disabled.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-17" data-elea-block-type="paragraph"><div class="elea-paragraph">The site alignment audit covered 32 pages and 42 component guides at eight viewport widths from 320 to 1920 px, once with content-width frames and once with full-width frames. All 1,184 measurements fit the viewport and passed the heading and minimum-width checks. With content-width frames, all five audit rules passed. In full-width mode, the audit flags internal edges on the home comparison and controls, and in the Laboratory workbench.</div></div><div class="elea-block elea-block--header" data-elea-block-id="elea-18" data-elea-block-type="header"><h2 id="repeating-the-checks" class="elea-heading elea-heading--2">Repeating the checks</h2></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-19" data-elea-block-type="paragraph"><div class="elea-paragraph">Run <code>npm run check</code> at the repository root. Build the site with <code>site/scripts/build.sh</code>, then run <code>site/scripts/browser-check.sh tests/spatial-engine.spec.ts</code>. The browser fixtures use the freshly packed public entry points. Tests read only the regions registered by the fixture. The site example uses the same adapter when the reader activates <strong>Inspect boxes</strong>.</div></div><div class="elea-block elea-block--header" data-elea-block-id="elea-20" data-elea-block-type="header"><h2 id="cost-and-scope" class="elea-heading elea-heading--2">Cost and scope</h2></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-21" data-elea-block-type="paragraph"><div class="elea-paragraph">Run <code>node packages/ui/scripts/benchmark-spatial.mjs</code> after building the packages. Each timing is the mean cost per call within a batch of 100 calls. The script warms each operation with 100 calls and reports the median and 95th percentile across 31 batches. Each solve returns the reports for every alternative. Layout on resize needs no calls.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-22" data-elea-block-type="paragraph"><div class="elea-paragraph">On an Apple M4 Max running Node 22.22.2, one run gave these per-call measurements (median / p95).</div></div><div class="elea-block elea-block--table" data-elea-block-id="elea-23" data-elea-block-type="table"><div role="region" aria-label="Input, Compile, median / p95, Solve, median / p95, CSS bytes" tabindex="0" class="elea-table elea-table--md"><table><thead><tr><th scope="col">Input</th><th scope="col">Compile, median / p95</th><th scope="col">Solve, median / p95</th><th scope="col">CSS bytes</th></tr></thead><tbody><tr><td>Proof, including token lookup</td><td>18.50 / 30.56 µs</td><td>—</td><td>1,295</td></tr><tr><td>Resolved proof</td><td>14.23 / 26.15 µs</td><td>9.18 / 15.48 µs</td><td>1,295</td></tr><tr><td>32 regions, 16 explicit alternatives, 64 relations</td><td>119.15 / 211.89 µs</td><td>196.38 / 236.86 µs</td><td>1,253</td></tr><tr><td>Two Laboratory panels, inferred</td><td>7.17 / 28.70 µs</td><td>2.48 / 3.28 µs</td><td>787</td></tr><tr><td>32 different width minima, inferred</td><td>134.61 / 139.75 µs</td><td>64.71 / 66.20 µs</td><td>7,440</td></tr></tbody></table></div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-24" data-elea-block-type="paragraph"><div class="elea-paragraph">CSS sizes are before compression. The compiler shares declarations between regions and emits changes only at widths where the grid or its spans change.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-25" data-elea-block-type="paragraph"><div class="elea-paragraph">A separate Playwright measurement recorded a single explicit snapshot of the three settled boxes. After 50 warm-up reads, 31 batches of 100 inspections gave median / p95 times of <strong>10 / 14 µs</strong> in Chromium, <strong>10 / 20 µs</strong> in WebKit and <strong>20 / 120 µs</strong> in Firefox. Chromium and WebKit ran natively on macOS and Firefox in the project’s Linux amd64 container. These runs used Playwright 1.65.1. Font loading, a forced relayout and painting are outside this timing. Each browser writes its own <code>settled-inspection.json</code> in the Playwright output directory. Reading text or the input value would throw during this check.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-26" data-elea-block-type="paragraph"><div class="elea-paragraph">The proof has three regions and three alternatives. The capacity fixture uses 32 regions, 16 alternatives and 64 hard relations. It exercises contradictory alternatives and repeated geometries. CSS byte counts and timings depend on how many alternatives become selected. Measurements describe these inputs and the stated machine. They do not predict frame rate, painting time or semantic quality.</div></div></div>
+        
+      </article>
+    </main>
+  
+  <footer role="contentinfo" class="elea-footer site-footer"><div class="elea-footer__main"><div class="elea-footer__brand"><a class="site__wordmark" href="/" aria-label="Elea">elea</a><p>Open-source React components for products built around rich content.</p></div><div class="elea-footer__groups"><nav aria-label="Explore Elea"><p class="elea-footer__label">Explore Elea</p><ul><li><a href="/getting-started/">Docs</a></li><li><a href="/playground/#/ui">Components</a></li><li><a href="/typography/">Typography</a></li><li><a href="/playground/#/colours">Colours</a></li><li><a href="/playground/#/theme">Theme studio</a></li><li><a href="/playground/#/playground">Editorial workspace</a></li><li><a href="/research/">Research</a></li></ul></nav><nav aria-label="Project"><p class="elea-footer__label">Project</p><ul><li><a href="/versions/">Versions and changes</a></li><li><a href="https://github.com/Alien6-Studio/elea">Source on GitHub</a></li><li><a href="https://github.com/Alien6-Studio/elea/blob/main/LICENSE">Apache 2.0 license</a></li></ul></nav></div></div><div class="elea-footer__end"><a class="site-footer__signature" href="https://alien6.com"><span>Built by</span><img src="/assets/alien6.png" width="92" height="41" alt="Alien6" loading="lazy"/></a></div></footer>
+  <script type="module" src="../../playground/site-profile.js"></script>
+</body>
+</html>

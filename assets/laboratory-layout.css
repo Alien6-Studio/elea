@@ -1,0 +1,9 @@
+@layer elea {
+[data-elea-spatial="laboratory"] { container: elea-spatial-laboratory / inline-size; }
+[data-elea-spatial="laboratory"] > [data-elea-spatial-grid] { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 2rem; }
+[data-elea-spatial="laboratory"] > [data-elea-spatial-grid] > :is([data-elea-region="sheet"], [data-elea-region="inspector"]) { min-inline-size: 0; min-block-size: 0rem; box-sizing: border-box; grid-column: auto / span 1; }
+@container elea-spatial-laboratory (min-width: 52rem) {
+  [data-elea-spatial="laboratory"] > [data-elea-spatial-grid] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-elea-spatial="laboratory"] > [data-elea-spatial-grid] > [data-elea-region="sheet"] { grid-column: auto / span 2; }
+}
+}

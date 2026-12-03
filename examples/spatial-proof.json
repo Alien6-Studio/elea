@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "proof-sheet",
+  "unit": "rem",
+  "gap": { "token": "space.3" },
+  "regions": [
+    { "id": "proof", "minInline": 13, "minBlock": 7 },
+    { "id": "stock", "minInline": 8, "minBlock": 4 },
+    { "id": "edition", "minInline": 7, "minBlock": 4 }
+  ],
+  "relations": [{ "kind": "larger-surface", "from": "proof", "to": "stock" }],
+  "alternatives": [
+    { "id": "three-across", "tracks": 3, "spans": [1, 1, 1] },
+    { "id": "paired-notes", "tracks": 2, "spans": [2, 1, 1] },
+    { "id": "stack", "tracks": 1, "spans": [1, 1, 1] }
+  ]
+}

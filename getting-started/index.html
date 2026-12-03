@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-elea-theme="site">
+<html lang="en" data-elea-theme="site" data-elea-layout="spatial" data-elea-width="content">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,6 +34,7 @@
   
   
   
+  
 </head>
 
 
@@ -50,6 +51,8 @@
             <a href="../content/">Content</a>
           
             <a href="../components/">UI integration</a>
+          
+            <a href="../spatial-engine/">Spatial engine</a>
           
             <a href="../observe/">Observe</a>
           
@@ -93,7 +96,7 @@ import { ContentView } from &quot;@alien6-studio/elea-content-viewer/core&quot;;
 const sanitizer = createSanitizer(purifier, { links: { siteHostnames: [&quot;members.example.org&quot;] } });
 
 &lt;ContentView data={storedDocument} sanitizer={sanitizer} /&gt;;</code></pre></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-16" data-elea-block-type="paragraph"><div class="elea-paragraph">What the sanitizer returns is written to the page as HTML: it is the only thing between stored content and your readers.</div></div><div class="elea-block elea-block--paragraph" data-elea-block-id="elea-17" data-elea-block-type="paragraph"><div class="elea-paragraph">For an unpublished checkout, see the <a href="https://github.com/Alien6-Studio/elea#develop" target="_blank" rel="noopener noreferrer">repository instructions</a> for building and qualifying the npm archives.</div></div></div>
-        <nav class="elea-pagination elea-pagination--labels docs-pager" aria-label="Guides in order"><ul class="elea-pagination__list"><li><a class="elea-pagination__button elea-pagination__button--step" aria-label="Previous guide" role="link" aria-disabled="true"><span class="elea-pagination__arrow" aria-hidden="true">‹</span><span class="elea-pagination__label">Previous guide</span></a></li><li><a class="elea-pagination__button elea-pagination__button--current" aria-label="Guide 1" aria-current="page" href="/getting-started/">1</a></li><li><a class="elea-pagination__button" aria-label="Guide 2" href="/content/">2</a></li><li><a class="elea-pagination__button" aria-label="Guide 3" href="/components/">3</a></li><li><a class="elea-pagination__button" aria-label="Guide 4" href="/observe/">4</a></li><li><a class="elea-pagination__button" aria-label="Guide 5" href="/versions/">5</a></li><li><a class="elea-pagination__button elea-pagination__button--step" aria-label="Content" href="/content/"><span class="elea-pagination__label">Content</span><span class="elea-pagination__arrow" aria-hidden="true">›</span></a></li></ul></nav>
+        <nav class="elea-pagination elea-pagination--labels docs-pager" aria-label="Guides in order"><ul class="elea-pagination__list"><li><a class="elea-pagination__button elea-pagination__button--step" aria-label="Previous guide" role="link" aria-disabled="true"><span class="elea-pagination__arrow" aria-hidden="true">‹</span><span class="elea-pagination__label">Previous guide</span></a></li><li><a class="elea-pagination__button elea-pagination__button--current" aria-label="Guide 1" aria-current="page" href="/getting-started/">1</a></li><li><a class="elea-pagination__button" aria-label="Guide 2" href="/content/">2</a></li><li><a class="elea-pagination__button" aria-label="Guide 3" href="/components/">3</a></li><li><a class="elea-pagination__button" aria-label="Guide 4" href="/spatial-engine/">4</a></li><li><a class="elea-pagination__button" aria-label="Guide 5" href="/observe/">5</a></li><li><a class="elea-pagination__button" aria-label="Guide 6" href="/versions/">6</a></li><li><a class="elea-pagination__button elea-pagination__button--step" aria-label="Content" href="/content/"><span class="elea-pagination__label">Content</span><span class="elea-pagination__arrow" aria-hidden="true">›</span></a></li></ul></nav>
       </article>
     </main>
   

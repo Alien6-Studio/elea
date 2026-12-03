@@ -1,0 +1,48 @@
+.docs-article .elea-block--table { max-inline-size: var(--docs-prose-measure, 100%); }
+.docs-article .elea-table thead th { white-space: normal; }
+
+.arch-lab { padding-block: var(--site-page-inset); }
+.arch-lab header p, .arch-lab section > p { max-inline-size: 65ch; line-height: 1.55; }
+.arch-demo { margin: var(--elea-space-6) 0; padding-block: var(--elea-space-5); border-block: 1px solid var(--elea-color-border-default); }
+.arch-sheet { display: flex; flex-wrap: wrap; margin-block: var(--elea-space-3) 0; }
+.ss-reference-scroll { max-inline-size: 100%; overflow-x: auto; }
+.arch-sheet > *, .arch-probes > * { box-sizing: border-box; margin: 0; padding-block: var(--elea-space-2); border-radius: 16px; }
+.arch-sheet > * { flex: 1 0 max-content; min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+.arch-day, .arch-hours { font: 500 1.125rem/1.35 "Instrument Sans Variable", sans-serif; letter-spacing: 0; }
+.arch-hours { font-variant-numeric: tabular-nums; background: var(--elea-color-surface-subtle); }
+.arch-probes { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.arch-probes > * { display: block; width: max-content; white-space: nowrap; }
+.arch-demo figcaption { margin-top: var(--elea-space-4); color: var(--elea-color-text-muted); }
+.arch-demo output { font-variant-numeric: tabular-nums; }
+.arch-plate { display: grid; gap: var(--elea-space-4); margin: var(--elea-space-5) 0; }
+.arch-plate section { min-width: 0; }
+.arch-plate h3 { margin: 0 0 var(--elea-space-2); font: inherit; color: var(--elea-color-text-muted); }
+.arch-plate dl { box-sizing: border-box; max-width: 320px; margin: 0; padding-block: var(--elea-space-2); border-block: 1px solid currentColor; display: flex; flex-wrap: wrap; gap: 12px; }
+.arch-plate :is(dt,dd) { margin: 0; max-width: 100%; overflow-wrap: anywhere; }
+.arch-plate dt { flex: 1 0 96px; }
+.arch-plate dd { flex: 1 0 120px; font-variant-numeric: tabular-nums; }
+.arch-plate .arch-long { flex-basis: 224px; }
+.arch-plate figcaption { font-size: var(--elea-font-size-sm); color: var(--elea-color-text-muted); }
+@media (min-width: 60rem) {
+  .arch-plate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arch-plate figcaption { grid-column: 1 / -1; }
+}
+
+.arch-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: var(--elea-space-5);
+  margin-block: var(--elea-space-5);
+}
+.arch-diagram { min-width: 0; margin: 0; border-top: 2px solid currentColor; }
+.arch-diagram figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--elea-space-1) var(--elea-space-3); padding-block: var(--elea-space-2); font-weight: var(--elea-font-weight-semibold); }
+.arch-diagram figcaption span, .arch-diagram p { color: var(--elea-color-text-muted); font-size: var(--elea-font-size-sm); font-variant-numeric: tabular-nums; }
+.arch-diagram svg { display: block; width: 100%; }
+.arch-diagram rect { fill: var(--elea-color-surface-subtle); stroke: var(--elea-color-border-default); vector-effect: non-scaling-stroke; }
+.arch-diagram text { fill: var(--elea-color-text-default); }
+.arch-diagram :is([data-role="hours"], [data-role="city"], [data-role="first"], [data-role="second"]) rect { fill: var(--elea-color-surface-inverse); }
+.arch-diagram :is([data-role="hours"], [data-role="city"], [data-role="first"], [data-role="second"]) text { fill: var(--elea-color-text-inverse); }
+.arch-diagram [data-conflict] rect { stroke: var(--elea-color-text-default); stroke-width: 2px; stroke-dasharray: 4 3; fill: var(--elea-color-surface-subtle); }
+.arch-diagram [data-conflict] text { fill: var(--elea-color-text-default); }
+.arch-lab .arch-comparison { max-inline-size: 58rem; }

@@ -1,0 +1,1 @@
+export{t as inspectSpatial}from"./browser-3b2R8a8-.js";
