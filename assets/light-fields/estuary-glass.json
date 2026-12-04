@@ -1,0 +1,144 @@
+{
+  "field": {
+    "ground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3411764705882353,
+          0.49019607843137253,
+          0.4745098039215686
+        ],
+        "alpha": 1
+      }
+    },
+    "$extensions": {
+      "com.alien6.elea.chromatic-fields": {
+        "version": 1,
+        "field": {
+          "ground": "#577d79",
+          "layers": [
+            {
+              "kind": "linear",
+              "angle": 187,
+              "space": "oklab",
+              "stops": [
+                {
+                  "position": 0,
+                  "color": "#95b9db"
+                },
+                {
+                  "position": 0.22,
+                  "color": "#afcdd4"
+                },
+                {
+                  "position": 0.43,
+                  "color": "#bedcc1"
+                },
+                {
+                  "position": 0.62,
+                  "color": "#91c692"
+                },
+                {
+                  "position": 0.83,
+                  "color": "#52925d"
+                },
+                {
+                  "position": 1,
+                  "color": "#234e36"
+                }
+              ]
+            }
+          ],
+          "material": {
+            "drawing": 2,
+            "scale": "short-edge",
+            "fade": 0.12,
+            "kind": "halftone",
+            "frequency": 29,
+            "strength": 0.43,
+            "seed": 23,
+            "ink": "#55816b"
+          }
+        }
+      }
+    },
+    "ramp-1": {
+      "$type": "gradient",
+      "$value": [
+        {
+          "position": 0,
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5843137254901961,
+              0.7254901960784313,
+              0.8588235294117647
+            ],
+            "alpha": 1
+          }
+        },
+        {
+          "position": 0.22,
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6862745098039216,
+              0.803921568627451,
+              0.8313725490196079
+            ],
+            "alpha": 1
+          }
+        },
+        {
+          "position": 0.43,
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7450980392156863,
+              0.8627450980392157,
+              0.7568627450980392
+            ],
+            "alpha": 1
+          }
+        },
+        {
+          "position": 0.62,
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5686274509803921,
+              0.7764705882352941,
+              0.5725490196078431
+            ],
+            "alpha": 1
+          }
+        },
+        {
+          "position": 0.83,
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3215686274509804,
+              0.5725490196078431,
+              0.36470588235294116
+            ],
+            "alpha": 1
+          }
+        },
+        {
+          "position": 1,
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.13725490196078433,
+              0.3058823529411765,
+              0.21176470588235294
+            ],
+            "alpha": 1
+          }
+        }
+      ]
+    }
+  }
+}

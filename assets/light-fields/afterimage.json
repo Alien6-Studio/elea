@@ -1,0 +1,248 @@
+{
+  "field": {
+    "ground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.12549019607843137,
+          0.11372549019607843,
+          0.1607843137254902
+        ],
+        "alpha": 1
+      }
+    },
+    "$extensions": {
+      "com.alien6.elea.chromatic-fields": {
+        "version": 1,
+        "field": {
+          "ground": "#201d29",
+          "layers": [
+            {
+              "kind": "mesh",
+              "rows": [
+                [
+                  "#381b32",
+                  "#43223f",
+                  "#282136"
+                ],
+                [
+                  "#843347",
+                  "#9c374a",
+                  "#b14d55"
+                ],
+                [
+                  "#bd6c69",
+                  "#ce786a",
+                  "#d89584"
+                ],
+                [
+                  "#a4afb7",
+                  "#acbbbf",
+                  "#c4c6c7"
+                ],
+                [
+                  "#b7d9db",
+                  "#cee3dc",
+                  "#d6e0d9"
+                ]
+              ]
+            }
+          ],
+          "material": {
+            "drawing": 2,
+            "scale": "short-edge",
+            "fade": 0.12,
+            "kind": "scanlines",
+            "frequency": 47,
+            "strength": 0.24,
+            "seed": 44,
+            "ink": "#bd9fab"
+          }
+        }
+      }
+    },
+    "mesh-1": {
+      "vertex-1-1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2196078431372549,
+            0.10588235294117647,
+            0.19607843137254902
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-2-1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2627450980392157,
+            0.13333333333333333,
+            0.24705882352941178
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-3-1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1568627450980392,
+            0.12941176470588237,
+            0.21176470588235294
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-1-2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5176470588235295,
+            0.2,
+            0.2784313725490196
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-2-2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.611764705882353,
+            0.21568627450980393,
+            0.2901960784313726
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-3-2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6941176470588235,
+            0.30196078431372547,
+            0.3333333333333333
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-1-3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7411764705882353,
+            0.4235294117647059,
+            0.4117647058823529
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-2-3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.807843137254902,
+            0.47058823529411764,
+            0.41568627450980394
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-3-3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8470588235294118,
+            0.5843137254901961,
+            0.5176470588235295
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-1-4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6431372549019608,
+            0.6862745098039216,
+            0.7176470588235294
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-2-4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6745098039215687,
+            0.7333333333333333,
+            0.7490196078431373
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-3-4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7686274509803922,
+            0.7764705882352941,
+            0.7803921568627451
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-1-5": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7176470588235294,
+            0.8509803921568627,
+            0.8588235294117647
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-2-5": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.807843137254902,
+            0.8901960784313725,
+            0.8627450980392157
+          ],
+          "alpha": 1
+        }
+      },
+      "vertex-3-5": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8392156862745098,
+            0.8784313725490196,
+            0.8509803921568627
+          ],
+          "alpha": 1
+        }
+      }
+    }
+  }
+}

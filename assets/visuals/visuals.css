@@ -1,0 +1,247 @@
+@layer elea.tokens, elea.base, elea.components;
+@layer elea.components {
+.gradient-west-window {
+  background-color: #192537;
+  background-image: url("./fields/west-window.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-red-earth {
+  background-color: #764236;
+  background-image: url("./fields/red-earth.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-pumice {
+  background-color: #c2b9a2;
+  background-image: url("./fields/pumice.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-heat-shelf {
+  background-color: #ae5327;
+  background-image: url("./fields/heat-shelf.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-indigo-ledger {
+  background-color: #192740;
+  background-image: url("./fields/indigo-ledger.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-verdigris-bed {
+  background-color: #57685b;
+  background-image: url("./fields/verdigris-bed.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-saffron-paper {
+  background-color: #edd58c;
+  background-image: url("./fields/saffron-paper.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-estuary-glass {
+  background-color: #577d79;
+  background-image: url("./fields/estuary-glass.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-littoral-section {
+  background-color: #27494c;
+  background-image: url("./fields/littoral-section.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-night-instrument {
+  background-color: #152321;
+  background-image: url("./fields/night-instrument.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-sounding-line {
+  background-color: #082934;
+  background-image: url("./fields/sounding-line.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-salt-pan {
+  background-color: #e6dac9;
+  background-image: url("./fields/salt-pan.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-borrowed-daylight {
+  background-color: #ddd5c5;
+  background-image: url("./fields/borrowed-daylight.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-cut-chalk {
+  background-color: #d1c7bb;
+  background-image: url("./fields/cut-chalk.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-reading-plaster {
+  background-color: #e6e3d6;
+  background-image: url("./fields/reading-plaster.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-carbon-paper {
+  background-color: #202531;
+  background-image: url("./fields/carbon-paper.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-ferry-signal {
+  background-color: #1b2541;
+  background-image: url("./fields/ferry-signal.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-glass-landing {
+  background-color: #18283c;
+  background-image: url("./fields/glass-landing.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-vein-register {
+  background-color: #e8decf;
+  background-image: url("./fields/vein-register.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-cleavage {
+  background-color: #55625d;
+  background-image: url("./fields/cleavage.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-shell-interior {
+  background-color: #ccc2bf;
+  background-image: url("./fields/shell-interior.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-peacock-silk {
+  background-color: #283e40;
+  background-image: url("./fields/peacock-silk.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-nacre-fold {
+  background-color: #d3c7b9;
+  background-image: url("./fields/nacre-fold.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-gnomon {
+  background-color: #924827;
+  background-image: url("./fields/gnomon.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-oxide-fault {
+  background-color: #384446;
+  background-image: url("./fields/oxide-fault.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-interleaf {
+  background-color: #adabad;
+  background-image: url("./fields/interleaf.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-oil-aperture {
+  background-color: #233942;
+  background-image: url("./fields/oil-aperture.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-pressure-bell {
+  background-color: #0b2529;
+  background-image: url("./fields/pressure-bell.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-sodium-quay {
+  background-color: #111e26;
+  background-image: url("./fields/sodium-quay.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-carbon-cut {
+  background-color: #201e23;
+  background-image: url("./fields/carbon-cut.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-occultation {
+  background-color: #25131b;
+  background-image: url("./fields/occultation.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-kiln-mouth {
+  background-color: #271a21;
+  background-image: url("./fields/kiln-mouth.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-madder-lake {
+  background-color: #612c38;
+  background-image: url("./fields/madder-lake.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-cooling-bed {
+  background-color: #352a33;
+  background-image: url("./fields/cooling-bed.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-occult-beacon {
+  background-color: #141b2a;
+  background-image: url("./fields/occult-beacon.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-afterimage {
+  background-color: #201d29;
+  background-image: url("./fields/afterimage.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gradient-none {
+  background-image: none;
+  background-color: transparent;
+}
+.mask-circle {
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 calc(100% - 1px), transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 calc(100% - 1px), transparent 100%);
+}
+.mask-none {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.mask-fade-top {
+  -webkit-mask-image: linear-gradient(to top, #000 var(--elea-mask-start, 55%), transparent 100%);
+  mask-image: linear-gradient(to top, #000 var(--elea-mask-start, 55%), transparent 100%);
+}
+.mask-fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 var(--elea-mask-start, 55%), transparent 100%);
+  mask-image: linear-gradient(to right, #000 var(--elea-mask-start, 55%), transparent 100%);
+}
+.mask-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--elea-mask-start, 55%), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 var(--elea-mask-start, 55%), transparent 100%);
+}
+.mask-fade-left {
+  -webkit-mask-image: linear-gradient(to left, #000 var(--elea-mask-start, 55%), transparent 100%);
+  mask-image: linear-gradient(to left, #000 var(--elea-mask-start, 55%), transparent 100%);
+}
+}

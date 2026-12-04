@@ -2,114 +2,162 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://elea.alien6.com/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/components/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/content/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/getting-started/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/gradients/</loc>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/observe/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/photographic-api/</loc>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/spatial-engine/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/typography/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/versions/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/visual-utilities/</loc>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/composition-of-interfaces/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/computational-architecture/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/geometry-of-interfaces/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/interaction-observatory/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/research/light-and-chromatic-fields/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/research/materials-and-light/</loc>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/motion-and-time/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/research/photographic-rendering/</loc>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/spatial-engine-qualification/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/visual-hierarchy/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/composition-of-interfaces/atlas/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/composition-of-interfaces/laboratory/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/computational-architecture/atlas/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/computational-architecture/laboratory/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/geometry-of-interfaces/atlas/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/geometry-of-interfaces/laboratory/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/interaction-observatory/atlas/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/interaction-observatory/laboratory/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/research/light-and-chromatic-fields/atlas/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/research/light-and-chromatic-fields/laboratory/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/research/materials-and-light/plates/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/research/materials-and-light/studio/</loc>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/motion-and-time/atlas/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/motion-and-time/laboratory/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/research/photographic-rendering/atlas/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://elea.alien6.com/research/photographic-rendering/laboratory/</loc>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/visual-hierarchy/atlas/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://elea.alien6.com/research/visual-hierarchy/laboratory/</loc>
-         <lastmod>2026-12-03</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
 </urlset>

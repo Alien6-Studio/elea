@@ -917,6 +917,8 @@
 .elea-data-table__detail > td { padding: var(--elea-space-4); }
 @media (prefers-reduced-motion: reduce) { .elea-data-table__toggle svg { transition: none; } }
 
+.elea-data-table__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--elea-space-1) var(--elea-space-4); margin-block-start: var(--elea-space-1); }
+
 .elea-date-field { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
 .elea-date-field__control {
   display: flex;
@@ -1502,7 +1504,7 @@
   font-weight: var(--elea-font-weight-semibold);
 }
 
-.elea-ui-select.elea-multi-select { display: block; min-inline-size: 0; }
+.elea-ui-select.elea-multi-select { display: block; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .elea-multi-select .elea-multi-select__trigger {
   box-sizing: border-box;
   flex-wrap: wrap;
@@ -1782,6 +1784,16 @@
 @media (pointer: coarse) {
   .elea-navigation-list__link, .elea-navigation-list__disclosure > summary { min-block-size: 2.75rem; }
 }
+
+.elea-number-input {
+  display: inline-flex;
+  gap: var(--elea-space-2);
+  align-items: baseline;
+  min-inline-size: 0;
+  color: var(--elea-color-text-default);
+  font-family: var(--elea-font-family-sans);
+}
+.elea-number-input > .elea-ui-input { min-inline-size: 0; }
 
 /* Pagination */
 .elea-pagination { font-family: var(--elea-font-family-sans); display: flex; flex-wrap: wrap; align-items: center; gap: var(--elea-space-3); font-size: var(--elea-font-size-sm); }
@@ -2559,6 +2571,23 @@ summary.elea-sidebar__label:focus-visible {
   .elea-stepper__step[data-state="current"] .elea-stepper__indicator { background: Highlight; border-color: Highlight; outline-color: Highlight; color: HighlightText; forced-color-adjust: none; }
 }
 
+.elea-table-column-filter.elea-ui-select--filter .elea-ui-select__trigger {
+  min-inline-size: var(--elea-space-8);
+  min-block-size: var(--elea-space-8);
+  padding: var(--elea-space-1);
+  justify-content: center;
+  gap: var(--elea-space-1);
+  border-color: transparent;
+  background: transparent;
+  color: var(--elea-color-text-muted);
+  box-shadow: none;
+}
+.elea-table-column-filter.elea-ui-select--filter .elea-ui-select__trigger[data-active] {
+  background: var(--elea-color-action-primary-container);
+  color: var(--elea-color-action-primary-on-container);
+}
+.elea-table-column-filter .elea-ui-select__list { text-align: start; white-space: normal; font-weight: var(--elea-font-weight-regular); }
+
 /* Table: the wrapper scrolls, so a wide table never widens the page */
 .elea-table { font-family: var(--elea-font-family-sans); --elea-table-pad: var(--elea-density-table-padding, var(--elea-space-3)); max-inline-size: 100%; overflow: auto; color: var(--elea-color-text-default); font-size: var(--elea-font-size-sm); }
 .elea-table:focus-visible { outline: 2px solid var(--elea-color-focus); outline-offset: 2px; }
@@ -2585,8 +2614,8 @@ summary.elea-sidebar__label:focus-visible {
 .elea-table__sort svg { flex: none; opacity: 0; transition: rotate var(--elea-motion-duration-slow) var(--elea-motion-bounce, var(--elea-motion-easing-standard)), opacity var(--elea-motion-duration-fast); }
 .elea-table__sort:is(:hover, :focus-visible) svg { opacity: 0.5; }
 .elea-table th[aria-sort]:not([aria-sort="none"]) { color: var(--elea-color-text-default); }
-.elea-table th[aria-sort]:not([aria-sort="none"]) svg { opacity: 1; }
-.elea-table th[aria-sort="descending"] svg { rotate: 180deg; }
+.elea-table__sort:not([data-sort="none"]) svg { opacity: 1; }
+.elea-table__sort[data-sort="descending"] svg { rotate: 180deg; }
 .elea-table__cell--end .elea-table__sort { flex-direction: row-reverse; }
 @media (prefers-reduced-motion: reduce) { .elea-table__sort svg, .elea-table tbody tr { transition: none; } }
 /* An expandable row: the toggle turns a quarter when its detail is open, and the detail sits under the row on a quieter surface. */
@@ -2598,6 +2627,8 @@ summary.elea-sidebar__label:focus-visible {
 .elea-table__toggle:dir(rtl) svg { scale: -1 1; }
 .elea-table tbody tr.elea-table__detail, .elea-table tbody tr.elea-table__detail:hover { background: var(--elea-color-surface-subtle); color: var(--elea-color-text-default); }
 @media (prefers-reduced-motion: reduce) { .elea-table__toggle svg { transition: none; } }
+
+.elea-table__heading { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--elea-space-2); }
 
 /* Tabs */
 .elea-tabs { font-family: var(--elea-font-family-sans); min-width: 0; }

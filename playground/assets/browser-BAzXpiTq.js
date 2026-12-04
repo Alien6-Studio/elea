@@ -1,0 +1,1 @@
+export{t as inspectSpatial}from"./browser-Ez_DHox-.js";

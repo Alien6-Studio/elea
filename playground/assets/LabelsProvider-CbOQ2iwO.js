@@ -1,1 +1,0 @@
-import{n as e,t}from"./jsx-runtime-B52ECO0f.js";var n=t(),r=e(),i=(0,r.createContext)(void 0);function a({labels:e,children:t}){return(0,n.jsx)(i.Provider,{value:e,children:t})}function o(e,t){let n=(0,r.useContext)(i)?.[e];if(!n&&!t)throw Error(`The labels of ${e} are missing: pass \`labels\` or wrap the application in <LabelsProvider>.`);return{...n,...t}}export{o as n,a as t};

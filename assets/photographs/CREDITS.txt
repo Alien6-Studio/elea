@@ -1,0 +1,35 @@
+ELEA photographic reference images
+
+The five local PNGs are oriented sRGB reference reductions. They were prepared with sharp 0.35.5 using autoOrient(), resize({width:720,height:640,fit:"inside",withoutEnlargement:true}), toColourspace("srgb"), removeAlpha() and png(). The prints are labelled derivatives. The source pages identify the photographers and rights.
+
+CC0 1.0 dedication: https://creativecommons.org/publicdomain/zero/1.0/
+
+architecture.png — Building Facade in Hong Kong
+Wilfredor · CC0 1.0
+https://commons.wikimedia.org/wiki/File:Building_Facade_in_Hong_Kong.jpg
+Retrieved source SHA-256 364d8e8cf244b912a8ab235a4204c4665399d390dd69d2a5ebfd447762193add
+Local reference SHA-256 e86842765cf6646268096b30143e25811a0a0c3c1eae115029c0dbd73144491e
+
+nature.png — Moss-covered boulder and ferns on a forest floor
+Krishna k. sahh · CC0 1.0
+https://commons.wikimedia.org/wiki/File:Moss-covered_boulder_and_ferns_on_a_forest_floor.png
+Retrieved source SHA-256 48bfe222f2b00bef260ed87645ea49f4bdcdadcd32f798ef340e385c561ab659
+Local reference SHA-256 2b55a8da2a5736cf8d2c8ad44f5ad243eb4117aee418b3c2b159d8a532c95436
+
+portrait.png — Eileen Collins
+NASA, via scikit-image · Public domain
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut
+Retrieved source SHA-256 88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5
+Local reference SHA-256 b1f6960fe0c626f26d3ef455f657d407c52153bd7d5101a1dbb937e7c955c6dc
+
+product.png — Camera lens
+freestocks.org · CC0 1.0
+https://commons.wikimedia.org/wiki/File:Camera_lens_(29030649476).jpg
+Retrieved source SHA-256 6bc624789e24c1cd11ab48b4064286f28b8bb7988fbae612c55d365292d844be
+Local reference SHA-256 624ae5282d0d87c86ce5e531048cc481653e0f7747e16d64c85eb2ba2053ff56
+
+night.png — Long exposure of urban cityscape at night
+Peng LIU · CC0 1.0
+https://commons.wikimedia.org/wiki/File:Long_exposure_of_urban_cityscape_at_night.jpg
+Retrieved source SHA-256 38dbe09d4a50885a7a824d6a07fc0a455d67a311128f410a05cf8b5702e65eda
+Local reference SHA-256 c46843435bc0da421aeefaa3ece3410f336691920a03dca84845f31c4d51bd3b

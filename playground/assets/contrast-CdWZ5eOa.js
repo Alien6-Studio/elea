@@ -1,0 +1,1 @@
+function e(e){return[1,3,5].map(t=>Number.parseInt(e.slice(t,t+2),16))}function t(t){let[n=0,r=0,i=0]=e(t).map(e=>{let t=e/255;return t<=.04045?t/12.92:((t+.055)/1.055)**2.4});return n*.2126+r*.7152+i*.0722}function n(e,n){let r=t(e)+.05,i=t(n)+.05;return Math.max(r/i,i/r)}export{n,e as t};
