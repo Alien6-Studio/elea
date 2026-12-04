@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { componentGuides } from "../src/data/componentGuides.js";
 import { textContrast } from "./contrast.js";
 
 const studioPath = "/playground/#/theme";
@@ -435,7 +436,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await open.press("Enter");
     await expect(page.getByRole("heading", { name: "Components", exact: true })).toBeVisible();
     const previews = page.locator(".gallery__preview");
-    await expect(previews).toHaveCount(44);
+    await expect(previews).toHaveCount(componentGuides.length);
     const guideCount = await previews.count();
     await expect(previews.first()).toHaveCSS("--elea-color-primary-500", "#6750a4");
     await page.getByRole("link", { name: "Button", exact: true }).click();

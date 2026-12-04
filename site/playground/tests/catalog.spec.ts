@@ -1,14 +1,18 @@
 import { test, expect } from "@playwright/test";
 
+import { componentGuides } from "../src/data/componentGuides.js";
+
 const catalog = "/playground/#/ui";
 
 test("the catalogue combines category and search and recovers from an empty result", async ({ page }) => {
   await page.goto(catalog);
   const main = page.getByRole("main");
   const results = main.getByRole("status").filter({ hasText: /component guide/ });
-  await expect(results).toHaveText("44 component guides");
+  await expect(results).toHaveText(`${componentGuides.length} component guides`);
   await main.getByRole("button", { name: "Forms" }).click();
-  await expect(results).toHaveText("11 component guides");
+  const forms = componentGuides.filter(guide => guide.category === "Forms");
+  await expect(results).toHaveText(`${forms.length} component guides`);
+  await expect(main.getByRole("link", { name: "NumberInput", exact: true })).toBeVisible();
   const search = main.getByRole("searchbox", { name: "Search components" });
   await search.fill("radio");
   await expect(results).toHaveText("1 component guide");
@@ -18,7 +22,7 @@ test("the catalogue combines category and search and recovers from an empty resu
   await main.getByRole("button", { name: "Clear filters" }).press("Enter");
   await expect(search).toBeFocused();
   await expect(search).toHaveValue("");
-  await expect(results).toHaveText("44 component guides");
+  await expect(results).toHaveText(`${componentGuides.length} component guides`);
 });
 
 test("the mobile catalogue opens the Carousel guide and its three layouts fit the screen", async ({ page }) => {
@@ -90,6 +94,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(language).toHaveAttribute("aria-invalid", "true");
     const errorBorder = await language.evaluate(element => getComputedStyle(element).borderTopColor);
     await page.keyboard.press("Tab");
+    await language.scrollIntoViewIfNeeded();
+    await expect(language).toBeInViewport();
     await language.focus();
     await expect(language).toBeFocused();
     await expect(language).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
@@ -107,7 +113,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(language).toHaveCSS("outline-style", "dashed");
     await demos.evaluate((element: HTMLElement) => element.style.removeProperty("--elea-control-focus-outline"));
     await language.press("ArrowDown");
-    await page.keyboard.press("Enter");
+    await expect(page.getByRole("option", { name: "Français" })).toBeVisible();
+    await language.press("Enter");
     await expect(language).toHaveText("Français");
     await expect(language).not.toHaveAttribute("aria-invalid", "true");
     await expect(language).toBeFocused();
