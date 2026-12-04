@@ -12,6 +12,7 @@ export function createCoreContext(options: CoreContentViewOptions): ContentViewC
     registry: options.registry ?? defaultRegistry,
     sanitizer: options.sanitizer,
     resolveAssetUrl: options.resolveAssetUrl ?? defaultAssetUrlResolver,
+    renderImage: options.renderImage,
     renderAttachmentIcon: options.renderAttachmentIcon,
     onAttachmentClick: options.onAttachmentClick,
     messages: options.messages ?? en,

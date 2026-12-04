@@ -1,0 +1,40 @@
+<div class="elea-grid research-shelves">
+  {% for study in config.extra.research | reverse %}
+    {% set root = 'research/' ~ study.slug ~ '/' %}
+    <article id="{{ study.slug }}" class="elea-col-md-4 elea-col-lg-6 research-entry">
+      <a class="research-open" href="{{ root | url }}">
+        <div class="research-figure" data-study="{{ study.slug }}" aria-hidden="true">
+          {% if study.slug == 'materials-and-light' %}
+            <img src="{{ 'assets/material-planes/register.png' | url }}" width="256" height="256" alt="">
+          {% elif study.slug == 'photographic-rendering' %}
+            <img src="{{ 'assets/photo-proofs/blue-watch-night.webp' | url }}" width="720" height="481" alt="">
+          {% elif study.slug == 'light-and-chromatic-fields' %}
+            <img src="{{ 'assets/light-fields/occultation-wide.png' | url }}" width="1152" height="640" alt="">
+          {% elif study.slug == 'computational-architecture' %}
+            <div class="research-hours"><span>Monday</span><strong>09:00–17:00</strong></div>
+            <div class="research-hours"><span>Saturdays during the school holidays</span><strong>10:00–14:00</strong></div>
+          {% elif study.slug == 'visual-hierarchy' %}
+            <div class="research-notice"><small>Listening session</small><strong>14:00</strong><span>Room change · Upstairs</span></div>
+          {% elif study.slug == 'motion-and-time' %}
+            <div class="research-positions">{% for position in [0, 3, 13, 30, 50, 70, 87, 97, 100] %}<i style="--position: {{ position }}%"></i>{% endfor %}</div>
+          {% elif study.slug == 'interaction-observatory' %}
+            <div class="research-signals"><span>Activation</span><i></i><span>Save</span><i></i><span>Outcome</span><i></i></div>
+          {% elif study.slug == 'composition-of-interfaces' %}
+            <div class="research-poster"><small>Quay House</small><strong>Soundings</strong><span>14:00</span><span>Listening room</span></div>
+          {% elif study.slug == 'geometry-of-interfaces' %}
+            <div class="research-contours"><i><b></b></i></div>
+          {% endif %}
+        </div>
+        <h2 data-elea-type="section">
+          {{ study.title | e }}
+        </h2>
+      </a>
+      <p>{{ study.summary | e }}</p>
+      <div class="research-links">
+        {% for part in study.parts %}
+          <a href="{{ (root ~ part.slug ~ '/') | url }}" aria-label="{{ part.title | e }} · {{ study.title | e }}">{{ part.title | e }}</a>
+        {% endfor %}
+      </div>
+    </article>
+  {% endfor %}
+</div>

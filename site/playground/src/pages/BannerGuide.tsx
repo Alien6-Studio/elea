@@ -8,7 +8,7 @@ import maintenance from "../examples/banner/MaintenanceBanner.tsx?raw";
 import { sitePath } from "../links.js";
 import { brandRoute, type BrandTheme } from "./brandTheme.js";
 
-export function BannerPage({ brand }: { brand?: BrandTheme }) {
+export function BannerPage({ brand }: Readonly<{ brand?: BrandTheme }>) {
   return (
     <>
       <h1>Banner</h1>

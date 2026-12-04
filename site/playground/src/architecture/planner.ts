@@ -28,7 +28,7 @@ export interface Anchor {
 }
 const positive = (n: number) => Number.isFinite(n) && n > 0;
 
-export function assess(brief: Brief, plan: Plan, width: number, previous?: Anchor) {
+function validatePlan(brief: Brief, plan: Plan, width: number) {
   const { regions, gap, measureRole, proximityPairs } = brief;
   const ids = new Set(regions.map(region => region.id));
   if (!positive(width) || !Number.isFinite(gap) || gap < 0 || !positive(brief.rhythm) ||
@@ -40,6 +40,11 @@ export function assess(brief: Brief, plan: Plan, width: number, previous?: Ancho
   if (!Number.isSafeInteger(plan.tracks) || plan.tracks < 1 || plan.spans.length !== regions.length) {
     throw new RangeError("Provide one span per region and a positive track count");
   }
+}
+
+export function assess(brief: Brief, plan: Plan, width: number, previous?: Anchor) {
+  const { regions, gap, measureRole, proximityPairs } = brief;
+  validatePlan(brief, plan, width);
   const gutterFloor = (plan.tracks - 1) * gap;
   const grid = width > gutterFloor ? columnGrid(width, plan.tracks, 0, gap) : null;
   const boxes: Record<string, Rect> = Object.create(null);

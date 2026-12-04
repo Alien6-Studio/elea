@@ -3,7 +3,7 @@ import type { Ref } from "react";
 import type { Note, Workspace } from "./document.js";
 import { Estuary, Impression, SectionDrawing, Trace } from "./Drawings.js";
 
-function Lines({ rows }: { rows: readonly (readonly [string, string])[] }) {
+function Lines({ rows }: Readonly<{ rows: readonly (readonly [string, string])[] }>) {
   return (
     <dl className="ss-lines">
       {rows.map(([name, value]) => (
@@ -15,7 +15,7 @@ function Lines({ rows }: { rows: readonly (readonly [string, string])[] }) {
     </dl>
   );
 }
-function Region({ w, n }: { w: Workspace; n: Note }) {
+function Region({ w, n }: Readonly<{ w: Workspace; n: Note }>) {
   const full = w.volume === "extended";
   const label = <span className="ss-label">{n.label}</span>;
   switch (n.id) {
@@ -161,13 +161,13 @@ export function Sheet({
   gridRef,
   register,
   onSelect,
-}: {
+}: Readonly<{
   w: Workspace;
   css: string;
   onSelect?: (id: string) => void;
   gridRef?: Ref<HTMLDivElement>;
   register?: (id: string, el: HTMLElement | null) => void;
-}) {
+}>) {
   return (
     <>
       <style>{css}</style>

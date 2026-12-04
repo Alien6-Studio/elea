@@ -23,7 +23,7 @@ const CLASS = { linear: "linear", standard: "standard", exit: "exit", spring: "s
 
 const steps = (count) => Array.from({ length: count + 1 }, (_, index) => index / count);
 const round = (value) => Number(value.toFixed(2));
-const path = (points) => `M${points.map(([x, y]) => `${round(x)} ${round(y)}`).join("L")}`;
+const path = (points) => "M" + points.map(([x, y]) => `${round(x)} ${round(y)}`).join("L");
 
 /** A plot area that maps data to the figure, with the y axis pointing up. */
 function frame(left, top, width, height, [x0, x1], [y0, y1]) {
@@ -32,13 +32,17 @@ function frame(left, top, width, height, [x0, x1], [y0, y1]) {
   return { x, y, left, top, width, height, right: left + width, bottom: top + height };
 }
 
-function axes(plot, { xTicks = [0, 1], yTicks, xLabel, yLabel, yFormat = (value) => String(value) }) {
+function axes(plot, { xTicks = [0, 1], yTicks, xLabel, yLabel, yFormat = String }) {
   const out = [];
-  out.push(`<path class="geo-rule" d="M${plot.left} ${plot.bottom}L${plot.right} ${plot.bottom}"/>`);
-  out.push(`<path class="geo-rule" d="M${plot.left} ${plot.top}L${plot.left} ${plot.bottom}"/>`);
+  out.push(
+    `<path class="geo-rule" d="M${plot.left} ${plot.bottom}L${plot.right} ${plot.bottom}"/>`,
+    `<path class="geo-rule" d="M${plot.left} ${plot.top}L${plot.left} ${plot.bottom}"/>`,
+  );
   for (const value of yTicks) {
-    out.push(`<path class="geo-guide" d="M${plot.left} ${round(plot.y(value))}L${plot.right} ${round(plot.y(value))}"/>`);
-    out.push(`<text class="geo-note" x="${plot.left - 8}" y="${round(plot.y(value) + 4.5)}" text-anchor="end">${yFormat(value)}</text>`);
+    out.push(
+      `<path class="geo-guide" d="M${plot.left} ${round(plot.y(value))}L${plot.right} ${round(plot.y(value))}"/>`,
+      `<text class="geo-note" x="${plot.left - 8}" y="${round(plot.y(value) + 4.5)}" text-anchor="end">${yFormat(value)}</text>`,
+    );
   }
   for (const value of xTicks) out.push(`<text class="geo-note" x="${round(plot.x(value))}" y="${plot.bottom + 20}" text-anchor="middle">${value}</text>`);
   if (xLabel) out.push(`<text class="geo-note" x="${round((plot.left + plot.right) / 2)}" y="${plot.bottom + 38}" text-anchor="middle">${xLabel}</text>`);
@@ -157,21 +161,27 @@ function retargetFigure() {
   const velocityOf = (fn) => (t) => (fn(Math.min(horizon, t + 1e-4)) - fn(Math.max(0, t - 1e-4))) / (Math.min(horizon, t + 1e-4) - Math.max(0, t - 1e-4));
   const body = [];
   const top = frame(60, 40, 380, 150, [0, horizon], [-0.2, 1.2]);
-  body.push(...axes(top, { yTicks: [0, 1], yLabel: "Position" }));
-  body.push(`<path class="geo-measure" d="M${round(top.x(at))} ${top.top}L${round(top.x(at))} ${top.bottom}"/>`);
+  body.push(
+    ...axes(top, { yTicks: [0, 1], yLabel: "Position" }),
+    `<path class="geo-measure" d="M${round(top.x(at))} ${top.top}L${round(top.x(at))} ${top.bottom}"/>`,
+  );
   for (const [id, fn] of [["standard", restartAt], ["spring-b", springPosition]]) {
     body.push(`<path class="geo-curve mot-curve--${id}" d="${path(sampled(fn).map(([t, p]) => [top.x(t), top.y(p)]))}"/>`);
   }
   const bottom = frame(60, 250, 380, 150, [0, horizon], [-3.5, 3.5]);
-  body.push(...axes(bottom, { yTicks: [-3, 0, 3], yLabel: "Velocity", xLabel: "Time", xTicks: [0, 0.35, 1] }));
-  body.push(`<path class="geo-measure" d="M${round(bottom.x(at))} ${bottom.top}L${round(bottom.x(at))} ${bottom.bottom}"/>`);
+  body.push(
+    ...axes(bottom, { yTicks: [-3, 0, 3], yLabel: "Velocity", xLabel: "Time", xTicks: [0, 0.35, 1] }),
+    `<path class="geo-measure" d="M${round(bottom.x(at))} ${bottom.top}L${round(bottom.x(at))} ${bottom.bottom}"/>`,
+  );
   for (const [id, fn] of [["standard", restartAt], ["spring-b", springPosition]]) {
     const points = steps(SAMPLES).map((t) => [t, velocityOf(fn)(t)]).filter(([t]) => Math.abs(t - at) > 2e-3);
     const split = [points.filter(([t]) => t < at), points.filter(([t]) => t > at)];
     for (const part of split) body.push(`<path class="geo-curve mot-curve--${id}" d="${path(part.map(([t, v]) => [bottom.x(t), bottom.y(Math.max(-3.5, Math.min(3.5, v)))]))}"/>`);
   }
-  body.push(...legend([{ id: "standard", label: "Restart from rest, standard curve" }, { id: "spring-b", label: "Spring, same position and velocity" }], 480, 76));
-  body.push(`<text class="geo-note" x="480" y="150">The destination changes at 0.35.</text>`);
+  body.push(
+    ...legend([{ id: "standard", label: "Restart from rest, standard curve" }, { id: "spring-b", label: "Spring, same position and velocity" }], 480, 76),
+    `<text class="geo-note" x="480" y="150">The destination changes at 0.35.</text>`,
+  );
   return figure("retarget", 760, 440, "Two trajectories redirected at time 0.35", body,
     "A movement towards 1 is redirected towards 0 at 0.35 of its duration. A new curve starts at rest, so the velocity drops to zero in one instant. A spring that keeps its position and velocity changes direction by deceleration alone, with no jump.");
 }
@@ -183,8 +193,10 @@ function chronophotographFigure() {
   const body = [`<path class="geo-rule" d="M${left} 36L${left} ${rows.length * 44 + 20}"/>`, `<path class="geo-rule" d="M${left + width} 36L${left + width} ${rows.length * 44 + 20}"/>`];
   rows.forEach(([id, label], index) => {
     const y = 60 + index * 44;
-    body.push(`<text x="${left - 14}" y="${y + 4.5}" text-anchor="end">${label}</text>`);
-    body.push(`<path class="geo-guide" d="M${left} ${y}L${left + width} ${y}"/>`);
+    body.push(
+      `<text x="${left - 14}" y="${y + 4.5}" text-anchor="end">${label}</text>`,
+      `<path class="geo-guide" d="M${left} ${y}L${left + width} ${y}"/>`,
+    );
     for (let frame = 0; frame <= 12; frame += 1) {
       const position = curves[id].curve(frame / 12);
       body.push(`<circle class="geo-fill mot-frame--${CLASS[id]}" cx="${round(left + position * width)}" cy="${y}" r="5"/>`);

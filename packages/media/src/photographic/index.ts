@@ -1,0 +1,207 @@
+import { isValidOutputSize } from "../crop.js";
+import { parseRecipe, type Knot, type Operation, type PhotoRecipe } from "./recipe.js";
+export * from "./recipe.js";
+
+/** Unassociated RGBA8 in display-referred sRGB, at the final oriented/cropped output dimensions. */
+export interface PhotoRaster {
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+}
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const linear = (x: number) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+const encoded = (x: number) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
+// Dense tables keep the transfer functions out of the inner loop. Linear interpolation is part of v1.
+const steps = 4096;
+function table(fn: (x: number) => number) {
+  return Float64Array.from({ length: steps + 1 }, (_, i) => fn(i / steps));
+}
+function lookup(t: Float64Array, v: number) {
+  const x = clamp(v) * steps,
+    i = Math.floor(x);
+  return lerp(t[i]!, t[Math.min(steps, i + 1)]!, x - i);
+}
+const decode = table(linear),
+  encode = table(encoded);
+const Y = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+function sourceSize(input: PhotoRaster) {
+  if (
+    !isValidOutputSize(input) ||
+    !(input.data instanceof Uint8ClampedArray) ||
+    input.data.length !== input.width * input.height * 4
+  )
+    throw new RangeError("Expected bounded RGBA8 pixels for the declared dimensions");
+}
+function noise(index: number, seed: number) {
+  let n = Math.imul(index ^ seed, 0x45d9f3b);
+  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
+  return ((n ^ (n >>> 16)) >>> 0) / 0x100000000 - 0.5;
+}
+function curve(points: readonly Knot[]) {
+  let segment = 1;
+  return table((x) => {
+    while (segment < points.length - 1 && x > points[segment]![0]) segment++;
+    const [a, b] = [points[segment - 1]!, points[segment]!];
+    return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0]));
+  });
+}
+
+// A separable normalized box blur with replicated borders. Cost is linear in pixel count.
+function blurLine(
+  input: Float32Array,
+  output: Float32Array,
+  start: number,
+  length: number,
+  stride: number,
+  radius: number,
+) {
+  const at = (x: number) => input[start + Math.max(0, Math.min(length - 1, x)) * stride]!;
+  let sum = 0;
+  for (let x = -radius; x <= radius; x++) sum += at(x);
+  for (let x = 0; x < length; x++) {
+    output[start + x * stride] = sum / (2 * radius + 1);
+    sum += at(x + radius + 1) - at(x - radius);
+  }
+}
+function highlightSpread(rgb: Float32Array, source: PhotoRaster, threshold: number, scale: number) {
+  const { width, height, data } = source;
+  const radius = Math.max(1, Math.round(Math.min(width, height) * scale));
+  const light = new Float32Array(width * height),
+    scratch = new Float32Array(light.length);
+  for (let p = 0; p < light.length; p++) {
+    const k = p * 3;
+    const y = Y(lookup(decode, rgb[k]!), lookup(decode, rgb[k + 1]!), lookup(decode, rgb[k + 2]!));
+    light[p] = (clamp((y - threshold) / (1 - threshold)) * data[p * 4 + 3]!) / 255;
+  }
+  for (let y = 0; y < height; y++) blurLine(light, scratch, y * width, width, 1, radius);
+  for (let x = 0; x < width; x++) blurLine(scratch, light, x, height, width, radius);
+  return light;
+}
+
+type Transform = (r: number, g: number, b: number, p: number, out: Float64Array) => void;
+function lutTransform(op: Extract<Operation, { kind: "lut" }>): Transform {
+  const n = op.size;
+  return (r, g, b, _, out) => {
+    const x = r * (n - 1),
+      y = g * (n - 1),
+      z = b * (n - 1);
+    const i = Math.min(n - 2, Math.floor(x)),
+      j = Math.min(n - 2, Math.floor(y)),
+      k = Math.min(n - 2, Math.floor(z));
+    const at = (dx: number, dy: number, dz: number, c: number) =>
+      op.values[3 * (i + dx + n * (j + dy + n * (k + dz))) + c]!;
+    for (let c = 0; c < 3; c++) {
+      const row = (dy: number, dz: number) => lerp(at(0, dy, dz, c), at(1, dy, dz, c), x - i);
+      out[c] = lerp(lerp(row(0, 0), row(1, 0), y - j), lerp(row(0, 1), row(1, 1), y - j), z - k);
+    }
+  };
+}
+function transform(op: Operation, rgb: Float32Array, source: PhotoRaster): Transform {
+  switch (op.kind) {
+    case "curve": {
+      const t = curve(op.points);
+      return (r, g, b, _, o) => {
+        o[0] = lookup(t, r);
+        o[1] = lookup(t, g);
+        o[2] = lookup(t, b);
+      };
+    }
+    case "brightness":
+      return (r, g, b, _, o) => {
+        o[0] = r * op.factor;
+        o[1] = g * op.factor;
+        o[2] = b * op.factor;
+      };
+    case "tone":
+      return (r, g, b, _, o) => {
+        const grey = lookup(encode, Y(lookup(decode, r), lookup(decode, g), lookup(decode, b)));
+        for (let c = 0; c < 3; c++) o[c] = lerp(op.shadows[c]!, op.highlights[c]!, grey);
+      };
+    case "grade":
+      return (r, g, b, _, o) => {
+        o[0] = lookup(decode, r) * op.gain[0];
+        o[1] = lookup(decode, g) * op.gain[1];
+        o[2] = lookup(decode, b) * op.gain[2];
+        const y = Y(o[0], o[1], o[2]);
+        for (let c = 0; c < 3; c++) o[c] = lookup(encode, lerp(y, o[c]!, op.saturation));
+      };
+    case "grain":
+      return (r, g, b, p, o) => {
+        const delta = noise(p, op.seed) * op.amount;
+        o[0] = r + delta;
+        o[1] = g + delta;
+        o[2] = b + delta;
+      };
+    case "vignette":
+      return (r, g, b, p, o) => {
+        const x = 2 * (((p % source.width) + 0.5) / source.width) - 1;
+        const y = 2 * ((Math.floor(p / source.width) + 0.5) / source.height) - 1;
+        const gain = 1 - (op.amount * (x * x + y * y)) / 2;
+        o[0] = lookup(encode, lookup(decode, r) * gain);
+        o[1] = lookup(encode, lookup(decode, g) * gain);
+        o[2] = lookup(encode, lookup(decode, b) * gain);
+      };
+    case "halation": {
+      const spread = highlightSpread(rgb, source, op.threshold, op.radius);
+      return (r, g, b, p, o) => {
+        const light = spread[p]! * op.amount;
+        o[0] = lookup(encode, lookup(decode, r) + light);
+        o[1] = lookup(encode, lookup(decode, g) + light * 0.19);
+        o[2] = lookup(encode, lookup(decode, b) + light * 0.035);
+      };
+    }
+    case "lut":
+      return lutTransform(op);
+  }
+}
+function applyOperation(op: Operation, rgb: Float32Array, source: PhotoRaster) {
+  const pixels = source.width * source.height;
+  const out = new Float64Array(3);
+  const apply = transform(op, rgb, source);
+  for (let p = 0; p < pixels; p++) {
+    if (!source.data[4 * p + 3]) continue;
+    const i = 3 * p,
+      a = rgb[i]!,
+      b = rgb[i + 1]!,
+      c = rgb[i + 2]!;
+    const mask = op.mask
+      ? clamp((Y(lookup(decode, a), lookup(decode, b), lookup(decode, c)) - op.mask[0]) / (op.mask[1] - op.mask[0]))
+      : 1;
+    apply(a, b, c, p, out);
+    for (let channel = 0; channel < 3; channel++)
+      rgb[i + channel] = lerp(rgb[i + channel]!, clamp(out[channel]!), mask);
+  }
+}
+
+export function renderPhoto(source: PhotoRaster, recipe: PhotoRecipe): PhotoRaster {
+  sourceSize(source);
+  const r = parseRecipe(recipe);
+  const result = { width: source.width, height: source.height, data: new Uint8ClampedArray(source.data) };
+  if (!r.enabled || !r.intensity || (!r.operations.length && !r.dither)) return result;
+  const pixels = source.width * source.height,
+    rgb = new Float32Array(pixels * 3);
+  for (let p = 0; p < pixels; p++) for (let c = 0; c < 3; c++) rgb[3 * p + c] = source.data[4 * p + c]! / 255;
+  for (const op of r.operations) applyOperation(op, rgb, source);
+  for (let p = 0; p < pixels; p++) {
+    if (!source.data[4 * p + 3]) continue;
+    const d = r.dither ? r.intensity * noise(p, 0x71bc) : 0;
+    for (let c = 0; c < 3; c++) {
+      const i = p * 4 + c;
+      result.data[i] = Math.round(lerp(source.data[i]!, rgb[p * 3 + c]! * 255, r.intensity) + d);
+    }
+  }
+  return result;
+}
+
+/** Relative luminance binned on an encoded sRGB grey scale. Each pixel contributes its fractional coverage. */
+export function histogram(source: PhotoRaster): number[] {
+  sourceSize(source);
+  const bins = new Array<number>(256).fill(0);
+  for (let i = 0; i < source.data.length; i += 4) {
+    const channel = (c: number) => lookup(decode, source.data[i + c]! / 255);
+    const value = Math.round(255 * lookup(encode, Y(channel(0), channel(1), channel(2))));
+    bins[value]! += source.data[i + 3]! / 255;
+  }
+  return bins;
+}

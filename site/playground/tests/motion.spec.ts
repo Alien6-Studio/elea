@@ -131,8 +131,7 @@ test("Observe Motion keeps model, WAAPI and CSS records separate and clears on r
 test("the atlas names its five plates and describes every drawing", async ({ page }) => {
   await page.goto(study + "atlas/");
   await expect(page).toHaveTitle("Motion and time, atlas · Elea");
-  const studies = page.getByRole("navigation", { name: "Research", exact: true });
-  await expect(studies.getByRole("link", { name: "Motion and time" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("navigation", { name: "Research", exact: true })).toHaveCount(0);
   const guide = page.getByRole("navigation", { name: "Motion and time", exact: true });
   await expect(guide.getByRole("link")).toHaveText(["Study", "Atlas", "Laboratory"]);
   await expect(page.locator(".geo-plate")).toHaveCount(5);

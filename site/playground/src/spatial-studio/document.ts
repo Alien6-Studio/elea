@@ -226,12 +226,14 @@ export function workspaceName(family: Workspace["family"]) {
   return catalogue[family].title;
 }
 
+const workspaceFamilies = new Set<string>(["blank", ...families, ...studyCases]);
+
 export function readWorkspace(input: unknown): Workspace {
   if (!input || typeof input !== "object") throw new Error("Choose a laboratory workspace JSON file.");
   const w = input as Partial<Workspace>;
   if (
     w.version !== 1 ||
-    (w.family !== "blank" && !families.some((f) => f === w.family) && !Object.hasOwn(plates, w.family ?? "")) ||
+    !workspaceFamilies.has(w.family ?? "") ||
     !["concise", "extended"].includes(w.volume!) ||
     !Number.isInteger(w.width) ||
     w.width! < 160 ||
@@ -245,8 +247,7 @@ export function readWorkspace(input: unknown): Workspace {
     throw new Error("Include a pixel model and one note per region.");
   const notes = w.notes.map((n, i) => {
     if (
-      !n ||
-      n.id !== model.regions[i]!.id ||
+      n?.id !== model.regions[i]!.id ||
       typeof n.label !== "string" ||
       !n.label.trim() ||
       n.label.length > 100 ||

@@ -4,9 +4,9 @@ import { defineConfig, type PreviewServer, type ViteDevServer } from "vite";
 import { documentedRelease } from "./scripts/repository-metadata.js";
 
 function serveSiteAssets(server: ViteDevServer | PreviewServer) {
-  for (const filename of ["glacier.webp", "glacier-560.webp", "harbour-light.webp", "harbour-light-square.webp"]) {
+  for (const filename of ["glacier.webp", "glacier-560.webp", "harbour-light.webp", "harbour-light-square.webp", "photographs/architecture.png"]) {
     server.middlewares.use(`/assets/${filename}`, (_request, response) => {
-      response.setHeader("Content-Type", "image/webp");
+      response.setHeader("Content-Type", filename.endsWith(".png") ? "image/png" : "image/webp");
       response.end(readFileSync(new URL(`../docs/assets/${filename}`, import.meta.url)));
     });
   }
@@ -33,6 +33,11 @@ export default defineConfig({
         index: "index.html",
         "glyph-carousel": "glyph-carousel.js",
         "geometry-lab": "geometry-lab.js",
+        "light-atlas": "src/pages/light/atlas-canvas.ts",
+        "visual-utilities": "visual-utilities.tsx",
+        "materials-studio": "materials-studio.tsx",
+        "photographic-lab": "photographic-lab.tsx",
+        "light-fields-lab": "light-fields-lab.tsx",
         "motion-lab": "motion-lab.js",
         "visual-hierarchy-lab": "visual-hierarchy-lab.tsx",
         "spatial-studio": "spatial-studio.tsx",

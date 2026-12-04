@@ -94,7 +94,7 @@ export interface ContentProviderProps extends ContentViewOptions, ContentEditorS
 export function ContentProvider({ children, ...options }: Readonly<ContentProviderProps>) {
   const value = useMemo<ContentContextValue>(
     () => ({ ...options, ...createContentViewContext(options) }),
-    [options.registry, options.sanitizer, options.resolveAssetUrl, options.renderAttachmentIcon, options.onAttachmentClick, options.messages, options.siteHostnames, options.uploadImage, options.renderAttachmentPicker, options.imageCrop, options.allowSvgUpload, options.renderers],
+    [options.registry, options.sanitizer, options.resolveAssetUrl, options.renderImage, options.renderAttachmentIcon, options.onAttachmentClick, options.messages, options.siteHostnames, options.uploadImage, options.renderAttachmentPicker, options.imageCrop, options.allowSvgUpload, options.renderers],
   );
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
 }

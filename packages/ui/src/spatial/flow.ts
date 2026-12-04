@@ -9,10 +9,16 @@ export function minimumFrame(minInline: number, span: number, tracks: number, ga
   return (tracks - 1) * gap + tracks * Math.max(0, minInline - (span - 1) * gap) / span;
 }
 
+interface PartitionStep { rows: number; cost: number; end: number }
+
+function preferStep(rows: number, cost: number, current: PartitionStep) {
+  return Number.isFinite(rows) && (rows < current.rows || (rows === current.rows && cost <= current.cost));
+}
+
 /** For each suffix, prefer fewer rows, then the smallest sum of squared row lengths.
  * Equal costs keep the longer first row. No legal break can split a same-row group. */
 function partition(count: number, capacity: number, forbidden: Set<number>, required: Set<number>) {
-  const best: { rows: number; cost: number; end: number }[] = Array(count + 1);
+  const best = new Array<PartitionStep>(count + 1);
   best[count] = { rows: 0, cost: 0, end: count };
   for (let i = count - 1; i >= 0; i--) {
     let choice = { rows: Infinity, cost: Infinity, end: i };
@@ -20,17 +26,28 @@ function partition(count: number, capacity: number, forbidden: Set<number>, requ
       if (!forbidden.has(end)) {
         const tail = best[end]!;
         const rows = 1 + tail.rows, cost = (end - i) ** 2 + tail.cost;
-        if (Number.isFinite(rows) && (rows < choice.rows || (rows === choice.rows && cost <= choice.cost)))
+        if (preferStep(rows, cost, choice))
           choice = { rows, cost, end };
       }
       if (required.has(end)) break;
     }
     best[i] = choice;
   }
+  if (!Number.isFinite(best[0]!.rows)) return [];
   const ends: number[] = [];
-  if (Number.isFinite(best[0]!.rows))
-    for (let i = 0; i < count; i = best[i]!.end) ends.push(best[i]!.end);
+  for (let i = 0; i < count; i = best[i]!.end) ends.push(best[i]!.end);
   return ends;
+}
+
+function allotTracks(regions: readonly SpatialRegion[], spans: number[], start: number, end: number, tracks: number, gap: number) {
+  for (let free = tracks - (end - start); free > 0; free--) {
+    let widest = start;
+    for (let i = start + 1; i < end; i++) {
+      if ((regions[i]!.minInline + gap) / spans[i]! > (regions[widest]!.minInline + gap) / spans[widest]!)
+        widest = i;
+    }
+    spans[widest] = spans[widest]! + 1;
+  }
 }
 
 /** Give each spare track to the region currently imposing the greatest frame minimum.
@@ -43,14 +60,7 @@ function fitRows(regions: readonly SpatialRegion[], ends: number[], gap: number)
     const spans = regions.map(() => 1);
     let start = 0, width = 0;
     for (const end of ends) {
-      for (let free = tracks - (end - start); free > 0; free--) {
-        let widest = start;
-        for (let i = start + 1; i < end; i++) {
-          if ((regions[i]!.minInline + gap) / spans[i]! > (regions[widest]!.minInline + gap) / spans[widest]!)
-            widest = i;
-        }
-        spans[widest] = spans[widest]! + 1;
-      }
+      allotTracks(regions, spans, start, end, tracks, gap);
       for (let i = start; i < end; i++)
         width = Math.max(width, minimumFrame(regions[i]!.minInline, spans[i]!, tracks, gap));
       start = end;
@@ -63,7 +73,7 @@ function fitRows(regions: readonly SpatialRegion[], ends: number[], gap: number)
   return choice!;
 }
 
-export function inferAlternatives(regions: readonly SpatialRegion[], relations: readonly SpatialRelation[], gap: number) {
+function breakConstraints(regions: readonly SpatialRegion[], relations: readonly SpatialRelation[]) {
   const forbidden = new Set<number>(), required = new Set<number>();
   const indices = new Map(regions.map((r, i) => [r.id, i]));
   for (const { kind, from, to } of relations) {
@@ -75,6 +85,20 @@ export function inferAlternatives(regions: readonly SpatialRegion[], relations: 
       required.add(b);
     }
   }
+  return { indices, forbidden, required };
+}
+
+function columnStarts(plan: Pick<SpatialAlternative, "spans" | "tracks">) {
+  let column = 0;
+  return plan.spans.map(span => {
+    const start = column;
+    column = (column + span) % plan.tracks;
+    return start;
+  });
+}
+
+export function inferAlternatives(regions: readonly SpatialRegion[], relations: readonly SpatialRelation[], gap: number) {
+  const { indices, forbidden, required } = breakConstraints(regions, relations);
   const aligned = relations.filter(r => r.kind === "aligned-start");
   const fits = new Map<string, ReturnType<typeof fitRows>>();
   function fit(ends: number[]) {
@@ -89,12 +113,7 @@ export function inferAlternatives(regions: readonly SpatialRegion[], relations: 
     if (!ends.length) continue;
     if (aligned.length) {
       const natural = fit(ends);
-      let column = 0;
-      const starts = natural.spans.map(span => {
-        const start = column;
-        column = (column + span) % natural.tracks;
-        return start;
-      });
+      const starts = columnStarts(natural);
       if (aligned.some(r => starts[indices.get(r.from)!] !== starts[indices.get(r.to)!]))
         ends = partition(regions.length, capacity, forbidden, required);
     }

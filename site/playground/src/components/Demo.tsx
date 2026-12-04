@@ -25,7 +25,8 @@ export interface DemoProps {
   /** Keeps a guide permalink when its heading changes. */
   id?: string;
   description?: ReactNode;
-  children: ReactNode;
+  /** A render function places the live source beside its example. */
+  children: ReactNode | ((source: ReactNode) => ReactNode);
   /** The code shown under the demo. */
   code: string;
   /** Application files needed by the displayed snippet. */
@@ -47,6 +48,22 @@ export function Demo({ title, id: givenId, description, children, code, files = 
   const withIcons = code.includes(iconImport);
   const source = withIcons ? code.replace(iconImport, 'from "./icons"') : code;
   const sources = withIcons ? [...files, { name: "icons.tsx", code: exampleIcons, language: "tsx" }] : files;
+  const panel = (
+    <details className="catalog-source" onToggle={event => {
+      if (!event.currentTarget.open) setSourceVersion(version => version + 1);
+    }}>
+      <summary>View code</summary>
+      <CodeBlock key={sourceVersion} code={source.trim()}
+        aria-label={`${title ?? "Example"} source`} copyLabels={exampleCopyLabels} />
+      {sources.map(file => (
+        <div className="catalog-source__file" key={`${sourceVersion}-${file.name}`}>
+          <h3>{file.name}</h3>
+          <CodeBlock code={file.code.trim()} language={file.language} aria-label={file.name}
+            copyLabels={{ ...exampleCopyLabels, copy: `Copy ${file.name}` }} />
+        </div>
+      ))}
+    </details>
+  );
   return (
     <section className="demo">
       {title && <h2 className="demo__title" id={id} tabIndex={-1}>
@@ -55,21 +72,8 @@ export function Demo({ title, id: givenId, description, children, code, files = 
         }}>{title}</a> : title}
       </h2>}
       {description && <p className="demo__description">{description}</p>}
-      <div className="demo__stage">{children}</div>
-      <details className="catalog-source" onToggle={event => {
-        if (!event.currentTarget.open) setSourceVersion(version => version + 1);
-      }}>
-        <summary>View code</summary>
-        <CodeBlock key={sourceVersion} code={source.trim()}
-          aria-label={`${title ?? "Example"} source`} copyLabels={exampleCopyLabels} />
-        {sources.map(file => (
-          <div className="catalog-source__file" key={`${sourceVersion}-${file.name}`}>
-            <h3>{file.name}</h3>
-            <CodeBlock code={file.code.trim()} language={file.language} aria-label={file.name}
-              copyLabels={{ ...exampleCopyLabels, copy: `Copy ${file.name}` }} />
-          </div>
-        ))}
-      </details>
+      <div className="demo__stage">{typeof children === "function" ? children(panel) : children}</div>
+      {typeof children !== "function" && panel}
     </section>
   );
 }

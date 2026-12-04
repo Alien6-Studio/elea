@@ -62,8 +62,8 @@ function assess(model: SpatialModel, plan: Prepared, width: number) {
     if (slot.start + slot.span === plan.alternative.tracks) { y += rowHeight + gap; rowHeight = 0; }
     checks.push({ constraint: "min-inline", regions: [region.id], required: region.minInline, available: size,
       satisfied: width < gutters ? size >= region.minInline : width >= slot.bound,
-      explanation: `${region.id} needs ${region.minInline}${unit}; its span provides ${Number(size.toFixed(5))}${unit}.` });
-    checks.push({ constraint: "min-block", regions: [region.id], required: region.minBlock, available: region.minBlock, satisfied: true,
+      explanation: `${region.id} needs ${region.minInline}${unit}; its span provides ${Number(size.toFixed(5))}${unit}.` },
+    { constraint: "min-block", regions: [region.id], required: region.minBlock, available: region.minBlock, satisfied: true,
       explanation: `${region.id} reserves at least ${region.minBlock}${unit} and can grow with its content.` });
   }
   return { id: plan.alternative.id, minimum: plan.minimum, boxes, checks, conflicts: checks.filter(c => !c.satisfied) };

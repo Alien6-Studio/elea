@@ -43,7 +43,7 @@ function UploadStatus({ status, quiet = false }: Readonly<{ status: ImageUploadS
  * then shows it with its caption and the actions to replace or remove it.
  */
 export function ImageBlock({ block, onUpdate, onFocus, context }: Readonly<MediaBlockProps>) {
-  const { messages, uploadImage, resolveAssetUrl, imageCrop, allowSvgUpload } = useContentServices();
+  const { messages, uploadImage, resolveAssetUrl, renderImage, imageCrop, allowSvgUpload } = useContentServices();
   const data = block.data;
   const { file, caption, alt } = imageBlock.normalize(data);
   const lengthAttributes = useTextLimitAttributes(caption);
@@ -139,9 +139,10 @@ export function ImageBlock({ block, onUpdate, onFocus, context }: Readonly<Media
     control = <cropper.ImageFrame input={pending.input} options={cropOptions} messages={messages} defaults={en}
       status={status} allowSvg={allowSvgUpload} onConfirm={upload} onCancel={closeCrop} onFailure={cropFailed} />;
   } else if (source) {
+    const image = { src: source, alt: alt ?? (caption || messages.viewer.imageAlt), className: "elea-media-block__image" };
     control = (
       <div className="elea-media-block__frame">
-        <img src={source} alt={alt ?? (caption || messages.viewer.imageAlt)} className="elea-media-block__image" />
+        {renderImage?.({ ...image, file }) ?? <img {...image} alt={image.alt} />}
         <MediaActions
           icon={<UploadIcon />} replace={status?.label ?? messages.image.replace} remove={messages.image.remove}
           busy={busy} canReplace={Boolean(uploadImage)} onReplace={() => replaceInput.current?.click()}

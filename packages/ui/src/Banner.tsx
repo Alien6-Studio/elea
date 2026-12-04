@@ -31,10 +31,13 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
     if (!next) onDismiss?.();
   }
 
+  // A dismissible banner keeps its named group and focus target after its contents change.
+  const focusGroup = dismissLabel ? { role: "group", tabIndex: tabIndex ?? -1 } : { tabIndex };
+  const dismissAction = dismissLabel ? { dismissLabel, onDismiss: () => show(false) } : {};
   return (
-    <div role={dismissLabel ? "group" : undefined} {...rest} ref={root} tabIndex={tabIndex ?? (dismissLabel ? -1 : undefined)} className={cx("elea-banner", className)}>
+    <div {...focusGroup} {...rest} ref={root} className={cx("elea-banner", className)}>
       {visible ? (
-        <Alert role="note" tone={tone} {...(dismissLabel ? { dismissLabel, onDismiss: () => show(false) } : {})}>
+        <Alert role="note" tone={tone} {...dismissAction}>
           <div className="elea-banner__layout">
             {media != null && <div className="elea-banner__media">{media}</div>}
             <div className="elea-banner__copy">

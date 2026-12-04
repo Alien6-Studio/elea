@@ -78,12 +78,26 @@ function checkBudget(name, paths, budget) {
 for (const [pkg, budget] of Object.entries(BUDGETS)) {
   const paths = files(join("packages", pkg, "dist"));
   if (pkg === "tokens") {
-    checkBudget(pkg, paths.filter(file => basename(file) !== "qualification.js" && !referencePaletteFiles.has(basename(file))), budget);
+    const visuals = files(join("packages", pkg, "dist/visuals"));
+    for (const sheet of visuals) checkBudget("tokens/" + basename(sheet), [sheet], 2_000);
+    const tiles = readdirSync(join("packages", pkg, "dist/visuals/fields"));
+    checkBudget("tokens/visual tiles", tiles.map(name => join("packages", pkg, "dist/visuals/fields", name)), 1_800_000);
+    const materials = files(join("packages", pkg, "dist/src/materials"));
+    checkBudget("tokens/materials", materials, 3_000);
+    const fields = files(join("packages", pkg, "dist/src/fields"));
+    // The field API includes independent pattern selection. The optional collection contains 36 compositions.
+    checkBudget("tokens/fields", fields.filter(file => basename(file) !== "collection.js"), 9_250);
+    checkBudget("tokens/fields/collection", [join("packages", pkg, "dist/src/fields/collection.js")], 5_650);
+    checkBudget(pkg, paths.filter(file => !visuals.includes(file) && !materials.includes(file) && !fields.includes(file) && basename(file) !== "qualification.js" && !referencePaletteFiles.has(basename(file))), budget);
     checkBudget("tokens/qualification", [join("packages", pkg, "dist/src/qualification.js")], 950);
     checkBudget("tokens/typography", [join("packages", pkg, "typography.css")], 500);
     checkBudget("tokens/palette", paths.filter(file => referencePaletteFiles.has(basename(file))), referencePaletteBudget);
   } else if (pkg === "media") {
-    checkBudget(pkg, paths.filter(file => !cropAdjustmentFiles.has(basename(file))), budget);
+    const surface = paths.filter(file => basename(file) === "material-surface.js");
+    checkBudget("media/material-surface", surface, 1_500);
+    const photography = files(join("packages", pkg, "dist/photographic"));
+    checkBudget("media/photographic", photography, 7_150);
+    checkBudget(pkg, paths.filter(file => !surface.includes(file) && !photography.includes(file) && !cropAdjustmentFiles.has(basename(file))), budget);
     checkBudget("media/crop-adjustments", paths.filter(file => cropAdjustmentFiles.has(basename(file))), 5_900);
   } else {
     checkBudget(pkg, paths, budget);

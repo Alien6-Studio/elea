@@ -27,6 +27,21 @@
       "import": "./dist/src/index.js",
       "default": "./dist/src/index.js"
     },
+    "./fields": {
+      "types": "./dist/src/fields/index.d.ts",
+      "import": "./dist/src/fields/index.js",
+      "default": "./dist/src/fields/index.js"
+    },
+    "./fields/collection": {
+      "types": "./dist/src/fields/collection.d.ts",
+      "import": "./dist/src/fields/collection.js",
+      "default": "./dist/src/fields/collection.js"
+    },
+    "./materials": {
+      "types": "./dist/src/materials/index.d.ts",
+      "import": "./dist/src/materials/index.js",
+      "default": "./dist/src/materials/index.js"
+    },
     "./brand": {
       "types": "./dist/src/brand.d.ts",
       "import": "./dist/src/brand.js",
@@ -60,13 +75,16 @@
     "./tokens/elea.dark.tokens.json": "./tokens/elea.dark.tokens.json",
     "./dtcg/2025.10/elea.tokens.json": "./dist/dtcg/2025.10/elea.tokens.json",
     "./dtcg/2025.10/elea.dark.tokens.json": "./dist/dtcg/2025.10/elea.dark.tokens.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./visuals.css": "./dist/visuals/visuals.css",
+    "./tailwind-visuals.css": "./dist/visuals/tailwind.css",
+    "./tailwind-visuals": "./dist/visuals/plugin.cjs"
   },
   "types": "./dist/src/index.d.ts",
   "main": "./dist/src/index.js",
   "scripts": {
     "export:dtcg": "node --import tsx scripts/export-dtcg.ts",
-    "build": "tsc -p tsconfig.build.json && node --import tsx scripts/build-css.ts && npm run export:dtcg",
+    "build": "tsc -p tsconfig.build.json && node --import tsx scripts/build-css.ts && node scripts/build-visuals.mjs && npm run export:dtcg",
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {},

@@ -1,7 +1,7 @@
 import { Banner, Button, CardImage } from "@alien6-studio/elea-ui";
 
 export function EditorialBanner(
-  { image, href }: { image: string; href: string },
+  { image, href }: Readonly<{ image: string; href: string }>,
 ) {
   return (
     <Banner title="The glacier notebook"

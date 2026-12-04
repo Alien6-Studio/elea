@@ -1,3 +1,4 @@
+import { download } from "../components/download.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Accordion, Button, Input, Slider, Tabs } from "@alien6-studio/elea-ui";
 import { compileSpatial } from "@alien6-studio/elea-ui/spatial";
@@ -46,40 +47,32 @@ function initial() {
     Number.isInteger(width) && width >= 160 && width <= 1440 ? width : undefined,
   );
 }
-function download(name: string, data: string, type: string) {
-  const url = URL.createObjectURL(new Blob([data], { type })),
-    a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 export function Studio() {
-  const [w, set] = useState(initial);
+  const [workspace, setWorkspace] = useState(initial);
   useEffect(() => {
     const url = new URL(location.href);
     const previousFamily = url.searchParams.get("family");
     const legacy = url.hash === "#lab" || url.hash === "#compose";
-    if (previousFamily === w.family && !legacy) return;
-    if (previousFamily && previousFamily !== w.family) {
+    if (previousFamily === workspace.family && !legacy) return;
+    if (previousFamily && previousFamily !== workspace.family) {
       url.searchParams.delete("volume");
       url.searchParams.delete("width");
     }
-    url.searchParams.set("family", w.family);
+    url.searchParams.set("family", workspace.family);
     if (legacy) url.hash = "";
     history.replaceState(history.state, "", url);
-  }, [w.family]);
-  const selected = w.activeRegion;
-  const select = (id: string) => set((previous) => ({ ...previous, activeRegion: id }));
-  const [editTab, setTab] = useState("Regions"),
+  }, [workspace.family]);
+  const selected = workspace.activeRegion;
+  const select = (id: string) => setWorkspace((previous) => ({ ...previous, activeRegion: id }));
+  const [editTab, setEditTab] = useState("Regions"),
     [notice, setNotice] = useState("");
   const drafts = useRef(new Map<Workspace["family"], Workspace>());
   const file = useRef<HTMLInputElement>(null);
-  const compiled = useMemo(() => compileSpatial(w.model), [w.model]),
-    result = useMemo(() => compiled.solve(w.width), [compiled, w.width]);
+  const compiled = useMemo(() => compileSpatial(workspace.model), [workspace.model]),
+    result = useMemo(() => compiled.solve(workspace.width), [compiled, workspace.width]);
   function open(next: Workspace) {
-    drafts.current.set(w.family, w);
-    set(next);
+    drafts.current.set(workspace.family, workspace);
+    setWorkspace(next);
     setNotice("");
   }
   function changeFamily(value: string) {
@@ -89,12 +82,12 @@ export function Studio() {
   const preferred = result.candidates[0]!,
     active = result.selected;
   function chooseTemplate(id: string) {
-    const alternatives = w.model.alternatives;
+    const alternatives = workspace.model.alternatives;
     if (alternatives[0]!.id !== id) {
       const template = alternatives.find((a) => a.id === id)!;
-      set({ ...w, model: { ...w.model, alternatives: [template, ...alternatives.filter((a) => a.id !== id)] } });
+      setWorkspace({ ...workspace, model: { ...workspace.model, alternatives: [template, ...alternatives.filter((a) => a.id !== id)] } });
     }
-    setTab("Layouts");
+    setEditTab("Layouts");
   }
   return (
     <article className="elea-frame ss-edition ss-studio" data-elea-spatial="laboratory">
@@ -116,7 +109,7 @@ export function Studio() {
                     size="sm"
                     variant="outline"
                     onClick={() =>
-                      download(w.model.id + ".workspace.json", JSON.stringify(w, null, 2), "application/json")
+                      download(workspace.model.id + ".workspace.json", JSON.stringify(workspace, null, 2), "application/json")
                     }
                   >
                     Save workspace
@@ -128,7 +121,7 @@ export function Studio() {
                     size="sm"
                     variant="outline"
                     onClick={() =>
-                      download(w.model.id + ".json", JSON.stringify(compiled.model, null, 2), "application/json")
+                      download(workspace.model.id + ".json", JSON.stringify(compiled.model, null, 2), "application/json")
                     }
                   >
                     Export specification
@@ -136,7 +129,7 @@ export function Studio() {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => download(w.model.id + ".css", compiled.css, "text/css")}
+                    onClick={() => download(workspace.model.id + ".css", compiled.css, "text/css")}
                   >
                     Export layout CSS
                   </Button>
@@ -177,27 +170,27 @@ export function Studio() {
           ]}
         />
       </header>
-      {notice && <p role="status">{notice}</p>}
+      {notice && <output className="ss-status">{notice}</output>}
       <div className="ss-tools">
         <StudioSelect
           label="Composition"
           id="studio-composition"
-          value={w.family}
+          value={workspace.family}
           onChange={changeFamily}
           options={sheetFamilies.map((value) => ({
             value,
             label: workspaceName(value),
           }))}
         />
-        {w.family !== "blank" && (
+        {workspace.family !== "blank" && (
           <StudioSelect
             label="Content volume"
-            value={w.volume}
+            value={workspace.volume}
             options={[
               { value: "concise", label: "Concise" },
               { value: "extended", label: "Extended" },
             ]}
-            onChange={(volume) => set(withVolume(w, volume === "extended" ? volume : "concise"))}
+            onChange={(volume) => setWorkspace(withVolume(workspace, volume === "extended" ? volume : "concise"))}
           />
         )}
         <Slider
@@ -205,10 +198,10 @@ export function Studio() {
           min={160}
           max={1440}
           step={1}
-          value={w.width}
+          value={workspace.width}
           showValue
           formatValue={(v) => v + " px"}
-          onChange={(width) => set({ ...w, width })}
+          onChange={(width) => setWorkspace({ ...workspace, width })}
         />
       </div>
       <nav className="ss-panel-nav" aria-label="Laboratory panels">
@@ -224,28 +217,28 @@ export function Studio() {
       </nav>
       <div id="drawing-sheet" className="ss-workbench" data-elea-spatial-grid>
         <div className="ss-work" data-elea-region="sheet">
-          <div className="ss-layer-bar" role="group" aria-label="Drawing layers">
+          <fieldset className="ss-layer-bar" aria-label="Drawing layers">
             {layers.map((l) => (
               <Button
                 size="xs"
-                variant={w.layers.includes(l) ? "solid" : "outline"}
+                variant={workspace.layers.includes(l) ? "solid" : "outline"}
                 key={l}
-                aria-pressed={w.layers.includes(l)}
+                aria-pressed={workspace.layers.includes(l)}
                 onClick={() =>
-                  set({ ...w, layers: w.layers.includes(l) ? w.layers.filter((x) => x !== l) : [...w.layers, l] })
+                  setWorkspace({ ...workspace, layers: workspace.layers.includes(l) ? workspace.layers.filter((x) => x !== l) : [...workspace.layers, l] })
                 }
               >
                 {l}
               </Button>
             ))}
-          </div>
+          </fieldset>
           <Canvas
-            w={w}
+            w={workspace}
             compiled={compiled}
             selected={selected}
             onSelect={(id) => {
               select(id);
-              setTab("Regions");
+              setEditTab("Regions");
             }}
           />
           <section id="compare-layouts" className="ss-solutions">
@@ -255,18 +248,18 @@ export function Studio() {
                 {result.admissible.length} of {result.candidates.length} fit
               </small>
             </h2>
-            <p role="status">
-              Showing <b>{active ? words(active.id) : "Fallback stack"}</b> at {w.width} px.
+            <output className="ss-status">
+              Showing <b>{active ? words(active.id) : "Fallback stack"}</b> at {workspace.width} px.
               {preferred.id !== active?.id &&
                 ` First choice is ${words(preferred.id)}. ${preferred.conflicts[0]?.explanation ?? ""}`}
-            </p>
-            <div className="ss-candidates" role="group" aria-label="Choose a template">
+            </output>
+            <fieldset className="ss-candidates" aria-label="Choose a template">
               {result.candidates.map((c) => (
                 <div key={c.id} data-feasible={!c.conflicts.length}>
                   <Button
                     size="sm"
                     variant={preferred.id === c.id ? "solid" : "outline"}
-                    icon={<MiniPlan candidate={c} width={w.width} />}
+                    icon={<MiniPlan candidate={c} width={workspace.width} />}
                     aria-pressed={preferred.id === c.id}
                     onClick={() => chooseTemplate(c.id)}
                   >
@@ -276,9 +269,9 @@ export function Studio() {
                     {c.minimum === null ? "Incompatible locks" : "Fits from " + Number(c.minimum.toFixed(2)) + " px"}
                   </small>
                   <small className="ss-preference-readout">
-                    {w.notes.find((n) => n.id === selected)?.label} · {Math.round(c.boxes[selected]!.width)} px wide
+                    {workspace.notes.find((n) => n.id === selected)?.label} · {Math.round(c.boxes[selected]!.width)} px wide
                     {" / "}
-                    {w.notes.find((n) => n.id === selected)?.preferredInline} preferred
+                    {workspace.notes.find((n) => n.id === selected)?.preferredInline} preferred
                   </small>
                   {c.conflicts.length > 0 && (
                     <Accordion
@@ -289,8 +282,8 @@ export function Studio() {
                           label: c.conflicts.length + " " + (c.conflicts.length === 1 ? "conflict" : "conflicts"),
                           panel: (
                             <ul>
-                              {c.conflicts.map((k, i) => (
-                                <li key={i}>{k.explanation}</li>
+                              {c.conflicts.map((k) => (
+                                <li key={`${k.constraint}:${k.regions.join(":")}`}>{k.explanation}</li>
                               ))}
                             </ul>
                           ),
@@ -300,9 +293,9 @@ export function Studio() {
                   )}
                 </div>
               ))}
-            </div>
+            </fieldset>
           </section>
-          {isStudyCase(w.family) && <StudyComparison w={w} preferred={preferred} change={set} />}
+          {isStudyCase(workspace.family) && <StudyComparison w={workspace} preferred={preferred} change={setWorkspace} />}
           <section className="ss-thresholds">
             <h2>Transformation thresholds</h2>
             {compiled.transitions.length === 0 ? (
@@ -315,7 +308,7 @@ export function Studio() {
                       size="xs"
                       variant="outline"
                       disabled={Math.ceil(t.at) < 160 || Math.ceil(t.at) > 1440}
-                      onClick={() => set({ ...w, width: Math.ceil(t.at) })}
+                      onClick={() => setWorkspace({ ...workspace, width: Math.ceil(t.at) })}
                     >
                       {Number(t.at.toFixed(2))} px
                     </Button>
@@ -331,15 +324,15 @@ export function Studio() {
             label="Edit composition"
             presentation="underline"
             value={editTab}
-            onChange={setTab}
+            onChange={setEditTab}
             items={[
               {
                 value: "Regions",
                 label: "Regions",
-                panel: <RegionEditor w={w} change={set} selected={selected} select={select} />,
+                panel: <RegionEditor w={workspace} change={setWorkspace} selected={selected} select={select} />,
               },
-              { value: "Relations", label: "Relations", panel: <RelationEditor w={w} change={set} /> },
-              { value: "Layouts", label: "Layouts", panel: <LayoutEditor key={preferred.id} w={w} change={set} /> },
+              { value: "Relations", label: "Relations", panel: <RelationEditor w={workspace} change={setWorkspace} /> },
+              { value: "Layouts", label: "Layouts", panel: <LayoutEditor key={preferred.id} w={workspace} change={setWorkspace} /> },
             ]}
           />
         </aside>

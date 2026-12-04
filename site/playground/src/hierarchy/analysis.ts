@@ -1,7 +1,7 @@
-import { channels, contrast } from "../../../../packages/tokens/src/contrast.js";
+import { channels } from "../../../../packages/tokens/src/contrast.js";
 import { assertRect, contains, type Rect } from "../../../../packages/ui/src/spatial/geometry.js";
 
-export { contrast };
+export { contrast } from "../../../../packages/tokens/src/contrast.js";
 export { alignment, measureSpace, separation, targetDimensions, type Rect } from "../../../../packages/ui/src/spatial/geometry.js";
 
 export interface ColourRegion {
@@ -20,9 +20,9 @@ function oklab(ink: string): Lab {
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
   return [
-    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   ];
 }
 

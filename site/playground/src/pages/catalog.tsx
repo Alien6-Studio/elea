@@ -1,6 +1,9 @@
 import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { brandPalettes } from "@alien6-studio/elea-tokens/brand";
 import { Accordion, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, CodeBlock, ColorPicker, Combobox, DateField, TimeField, MultiSelect, Card, CardHeader, CardImage, CardTitle, Checkbox, Field, Hero, Input, Pagination, Progress, RadioGroup, SaveStatus, SearchField, Select, Separator, Sidebar, Skeleton, Slider, Stepper, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, Toggle } from "@alien6-studio/elea-ui";
+import { PhotographicImage } from "@alien6-studio/elea-media/photographic/image";
+import { MaterialSurface } from "@alien6-studio/elea-media/material-surface";
+import facade from "../../../docs/assets/photographs/architecture.png";
 import { NotFound } from "../components/NotFound.js";
 import { GuideRoute, sectionHref, sectionId, visitSection } from "../components/Demo.js";
 import { sitePath } from "../links.js";
@@ -37,6 +40,8 @@ import "@alien6-studio/elea-content-viewer/styles.css";
 import "./catalog.css";
 
 const MediaPage = lazy(async () => ({ default: (await import("./media.js")).MediaPage }));
+const PhotographicImagePage = lazy(async () => ({ default: (await import("./PhotographicImageGuide.js")).PhotographicImagePage }));
+const MaterialSurfacePage = lazy(async () => ({ default: (await import("./MaterialSurfaceGuide.js")).MaterialSurfacePage }));
 interface Presentation {
   interaction: ReactNode;
   page: ComponentType<{ brand?: BrandTheme }>;
@@ -103,6 +108,16 @@ const examples: Record<GuideSlug, Presentation> = {
     page: MediaPage,
     interaction: <>Use the arrow keys on the frame to move it or on a corner to resize it. Hold <kbd>Shift</kbd> for larger steps. Open Adjust crop to return to a saved composition.</>,
     preview: <img className="gallery__crop" src={`${sitePath}assets/harbour-light.webp`} alt="" loading="lazy" />,
+  },
+  "photographic-image": {
+    page: PhotographicImagePage,
+    interaction: <>Describe the subject with the image’s <code>alt</code> text. The intensity slider supports the arrow keys and Home restores the source.</>,
+    preview: <PhotographicImage className="gallery__crop" src={facade} alt="" loading="lazy" treatment="prussian-wash" />,
+  },
+  "material-surface": {
+    page: MaterialSurfacePage,
+    interaction: <>The painted plane is decorative. Links and buttons placed above it keep their usual keyboard behaviour. Check text contrast on the finished surface.</>,
+    preview: <MaterialSurface className="gallery__crop" gradient="heat-shelf" />,
   },
   "choice": {
     page: ChoicesPage,

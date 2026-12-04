@@ -14,8 +14,8 @@ export function LayoutSettings() {
   const root = document.documentElement;
   const spatial = useSyncExternalStore(settings.subscribe, () => root.dataset.eleaLayout === "spatial");
   const full = useSyncExternalStore(settings.subscribe, () => root.dataset.eleaWidth === "full");
-  return <div className="elea-grid" role="group" aria-label="Site layout preview">
+  return <fieldset className="elea-grid" style={{ border: 0, padding: 0, margin: 0, minInlineSize: 0 }} aria-label="Site layout preview">
     <Toggle label="Use spatial layout" checked={spatial} onCheckedChange={on => settings.set("layout", on ? "spatial" : "classic")} />
     <Toggle label="Full-width frames" checked={full} onCheckedChange={on => settings.set("width", on ? "full" : "content")} />
-  </div>;
+  </fieldset>;
 }

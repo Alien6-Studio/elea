@@ -73,7 +73,7 @@ function Trail({
       return <span className={entry} aria-current={last ? "page" : undefined}>{children}</span>;
     }
     const link = { href: item.href, className: cx(entry, "elea-breadcrumb__link"), children };
-    return render ? render(link) : <a {...link} />;
+    return render ? render(link) : <a href={link.href} className={link.className}>{children}</a>;
   }
 
   const responsive = auto || lines !== undefined;

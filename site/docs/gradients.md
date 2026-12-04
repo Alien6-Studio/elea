@@ -1,0 +1,62 @@
+# Gradients API
+
+A product can reuse the 36 fields from the [Light Atlas](research/light-and-chromatic-fields/atlas.md) or describe its own. Both public entry points work in Node and in a browser. The colour library, the named collection and React have independent imports.
+
+Use the [visual utilities and image components](visual-utilities.md) to apply a named result directly in HTML or JSX.
+
+## Define and sample a ramp
+
+```js
+import { compileField, cssBackground, encodeRGB, qualifyRegion, rasterize, toDTCG }
+  from "@alien6-studio/elea-tokens/fields";
+
+const field = {
+  ground: "#000000",
+  layers: [{
+    kind: "linear", angle: 90, space: "srgb-linear",
+    stops: [{ position: 0, color: "#000000" }, { position: 1, color: "#ffffff" }]
+  }]
+};
+const frame = { width: 320, height: 180 };
+const sample = compileField(field, frame);
+const grey = encodeRGB(sample(0.5, 0.5).rgb);
+Math.round(255 * grey[0]); // 188
+const region = { x: 0, y: 0, width: 0.1, height: 1 };
+const contrast = qualifyRegion(field, frame, region, "#ffffff", 4.5);
+const background = cssBackground(field);
+const pixels = rasterize(field, frame, "clip", true);
+const tokens = toDTCG(field);
+```
+
+A sample returns linear sRGB and alpha. Geometry uses the frame's aspect ratio and normalized sample positions. Supply physical pixel dimensions to rasterize to RGBA8. Setting the interpolation space to encoded sRGB gives byte 128 at the same midpoint. Oklab gives about 99. In the example above the darkest tenth of the ramp admits a continuous lower bound of 7:1 for white text. Read the returned method, verdict and unrounded minimum.
+
+## Reuse a gradient or a printed plate
+
+```js
+import { getComposition } from "@alien6-studio/elea-tokens/fields/collection";
+
+import { rasterize, withPattern } from "@alien6-studio/elea-tokens/fields";
+
+const plate = getComposition("occultation");
+const smooth = plate.gradient;
+const engraved = withPattern(smooth, "engraving");
+const borrowed = withPattern(smooth, getComposition("pressure-bell").pattern);
+const pixels = rasterize(plate.field, { width: 280, height: 1680 }, "clip", true);
+```
+
+A collection item exposes its public ID, family, title, intended use, smooth gradient, independent pattern recipe and finished field. The gradient contains the ground and ordered colour layers. The field also records the print screen and any mosaic chosen for that plate. Unknown IDs return `undefined`. Use the 280 × 1680 frame to reproduce the plate's painted area. The adjacent swatches and type belong to the Atlas layout.
+
+| Input | Meaning |
+| --- | --- |
+| Linear, radial, conic | Supply an angle in degrees, ellipse centre and fractional radii, or centre and start angle. |
+| Mesh | Supply a rectangular grid of colour vertices. Each cell blends its four corners. |
+| Layers | Supply an opaque ground and an ordered array painted from back to front. |
+| Mosaic and material | Tile geometry determines sample position. A print screen then adds ink. Their parameters travel separately. |
+| Colour | Use a hex colour or a colour object with space, components and optional alpha. Interpolate in sRGB, linear sRGB, Display P3, Oklab or Oklch. |
+| Output | Native CSS is available for representable backgrounds. A null result selects the raster path. At output, choose channel clipping or Oklch chroma reduction. |
+
+## Contrast and token interchange
+
+For solid fields and eligible opaque linear-light gradients, analytical bounds cover the declared rectangle. For layered fields, mesh, print screens and other nonlinear cases, a sampled pass covers the visited grid points. A failed sample identifies a real sub-threshold point. The default grid has 33 × 33 points.
+
+`toDTCG` writes standard gradient stops and colour vertices. The versioned group extension `com.alien6.elea.chromatic-fields` records geometry, interpolation, layer order, mosaics and ink. Save the frame, gamut method and dither choice alongside the group for pixel-identical replay. Consumers that only understand standard tokens can read the ramps. [Research and numerical comparisons](research/light-and-chromatic-fields.md)

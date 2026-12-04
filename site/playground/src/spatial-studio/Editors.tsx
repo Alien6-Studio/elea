@@ -7,7 +7,7 @@ import { words } from "./Canvas.js";
 import { StudioInput, StudioSelect } from "./Fields.js";
 
 type EditProps = { w: Workspace; change: (w: Workspace) => void };
-function NumberField({ label, value, onValue }: { label: string; value: number; onValue: (n: number) => void }) {
+function NumberField({ label, value, onValue }: Readonly<{ label: string; value: number; onValue: (n: number) => void }>) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <StudioInput
@@ -99,7 +99,7 @@ const relationNames: Record<SpatialRelation["kind"], string> = {
   "same-row": "Lock to same row",
   "larger-surface": "Larger rendered area",
 };
-export function RelationEditor({ w, change }: EditProps) {
+export function RelationEditor({ w, change }: Readonly<EditProps>) {
   const [from, setFrom] = useState(w.notes[0]!.id);
   const [to, setTo] = useState(w.notes[1]?.id ?? "");
   const a = w.notes.some((n) => n.id === from) ? from : w.notes[0]!.id;
@@ -147,7 +147,7 @@ export function RelationEditor({ w, change }: EditProps) {
   );
 }
 
-export function LayoutEditor({ w, change }: EditProps) {
+export function LayoutEditor({ w, change }: Readonly<EditProps>) {
   const template = w.model.alternatives[0]!;
   const [draft, setDraft] = useState<{ base: typeof template; tracks: string; spans: string; error: string } | null>(
     null,

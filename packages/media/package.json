@@ -28,7 +28,32 @@
     "./styles.css": "./dist/styles.css",
     "./crop-adjustments.css": "./dist/crop-adjustments.css",
     "./bundle.css": "./dist/bundle.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./photographic": {
+      "types": "./dist/photographic/index.d.ts",
+      "import": "./dist/photographic/index.js",
+      "default": "./dist/photographic/index.js"
+    },
+    "./photographic/collection": {
+      "types": "./dist/photographic/collection.d.ts",
+      "import": "./dist/photographic/collection.js",
+      "default": "./dist/photographic/collection.js"
+    },
+    "./photographic/image": {
+      "types": "./dist/photographic/image.d.ts",
+      "import": "./dist/photographic/image.js",
+      "default": "./dist/photographic/image.js"
+    },
+    "./photographic/canvas": {
+      "types": "./dist/photographic/canvas.d.ts",
+      "import": "./dist/photographic/canvas.js",
+      "default": "./dist/photographic/canvas.js"
+    },
+    "./material-surface": {
+      "types": "./dist/material-surface.d.ts",
+      "import": "./dist/material-surface.js",
+      "default": "./dist/material-surface.js"
+    }
   },
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",

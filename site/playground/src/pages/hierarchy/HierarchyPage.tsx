@@ -91,7 +91,7 @@ function Drawing({ label, specimen, reading, overlay, caption }: Readonly<{
   );
 }
 
-export function HierarchyLaboratory({ initial }: Readonly<{ initial?: ExperimentSnapshot | undefined }>) {
+export function HierarchyLaboratory({ initial }: Readonly<{ initial?: ExperimentSnapshot }>) {
   return <ExperimentProvider initial={initial}><CompositionComparison /></ExperimentProvider>;
 }
 

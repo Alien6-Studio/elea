@@ -355,3 +355,60 @@ node docs/examples/qualify-theme.mjs --profile reserve --evidence path/to/theme-
 ```
 
 The command checks the recorded profile configuration and tokens version, retains the original run metadata and returns a failing status for unsuccessful measurements. Use results from the same library and site revisions as your delivery.
+
+## Sample a chromatic field
+
+The optional fields entry has no React or DOM dependency. Import the atlas recipes separately from `@alien6-studio/elea-tokens/fields/collection`. Their order is the published colour sequence. Each composition exposes its published `field`, including its ink screen. Omit `material` to sample the underlying colour. A material can declare an opaque `ink`, a frequency measured across the shorter frame edge (`scale: "short-edge"`) and an end fade expressed as a fraction of the frame height.
+
+```ts
+import { compileField, cssBackground, qualifyRegion, rasterize, toDTCG, type Field } from "@alien6-studio/elea-tokens/fields";
+
+const dusk: Field = {
+  ground: "#183237",
+  layers: [{
+    kind: "linear", angle: 90, space: "srgb-linear",
+    stops: [{ position: 0, color: "#183237" }, { position: 0.72, color: "#456257" },
+            { position: 1, color: "#dcc194" }],
+  }],
+};
+const frame = { width: 640, height: 360 };
+const linearPixel = compileField(dusk, frame)(0.25, 0.5);
+const region = qualifyRegion(dusk, frame, { x: 0, y: 0, width: 0.3, height: 1 }, "#ffffff");
+const rgba = rasterize(dusk, frame, "clip", true);
+const tokenGroup = toDTCG(dusk);
+const background = cssBackground(dusk);
+```
+
+Paint the array of layers from ground to foreground. Frames are in pixels, sample points and stop positions are normalized. Equal adjacent stop positions form a cut. Angles increase clockwise from noon. Radial layers take a centre and two radii, each in units of its respective frame dimension. A mesh takes a rectangular array of at least two rows and two columns of colour vertices. Each cell blends bilinearly in premultiplied linear sRGB. Supported colour inputs are hex RGB or RGBA and numeric DTCG-style values in sRGB, linear sRGB, Display P3, Oklab and Oklch. Ramp interpolation uses the selected space, then source-over composes the layers in linear sRGB.
+
+`qualifyRegion` reports a continuous lower bound for a solid or a single opaque in-gamut linear-sRGB linear ramp using clipping. Other cases report a sampled minimum, grid size and distinct verdict. Both concern the reference field before raster quantization. `rasterize` returns opaque RGBA8 pixels for a positive integer frame of up to 16,777,216 pixels. `cssBackground` returns a native background shorthand or `null` for meshes, active mosaics and print treatments. Browser alpha composition and gamut mapping can differ from the reference.
+
+Set `field.mosaic` to e.g. `{ shape: "diamonds", cells: 6, mix: 0.9 }` to sample the field through a regular tiling. Shapes include squares, staggered bricks, paired triangles and diamonds. The shorter frame edge defines the pitch (2–80 grid units). At mix zero the field is continuous. At one each tile samples a single representative point. Active mosaics use the reference raster and sampled regional contrast. The DTCG group extension preserves these parameters.
+
+`toDTCG` emits standard 2025.10 colour and gradient tokens. Its group extension `com.alien6.elea.chromatic-fields` contains a version and the complete field recipe. Standard consumers can read each ramp and each named mesh vertex colour independently. Reconstruct the drawing by passing the extension’s field to the sampler with the same frame and rendering options.
+
+`getComposition("occultation")` from `@alien6-studio/elea-tokens/fields/collection` resolves the same identifier used in the Atlas, laboratory and token downloads. Each of the 36 entries exposes its smooth colour recipe as `gradient`, the screen and mosaic recipe as `pattern`, and the authored Atlas recipe as `field`. Use `withPattern(plate.gradient, "halftone")` to apply the same print screen to any field. [Gradient API guide](../../site/docs/gradients.md) · [Runnable consumer example](../../docs/examples/gradient-fields.mjs)
+
+### Directional surfaces
+
+`@alien6-studio/elea-tokens/materials` exports the nine surface descriptions, an identity surface, a versioned recipe parser and a CPU renderer. Supply unassociated sRGB bytes and retain the original buffer. The returned raster owns its bytes. Azimuth runs clockwise from up. Scale ranges from 1 to 32 cycles on the shorter edge. Relief, diffusion and intensity range from 0 to 1.
+
+```ts
+import { renderSurface } from "@alien6-studio/elea-tokens/materials";
+import { rasterize } from "@alien6-studio/elea-tokens/fields";
+
+const size = { width: 256, height: 256 };
+const ground = { ...size, data: rasterize(field, size) };
+const lit = renderSurface(ground, {
+  version: 1, material: "alloy", relief: 0.8, scale: 12,
+  light: { direction: 45, diffusion: 0.2, intensity: 1 },
+});
+```
+
+The material renderer works in linear sRGB and clips at the output boundary. Neutral, zero intensity and zero relief each return an exact copy. Alpha and fully transparent colour bytes are preserved. The studio token document stores this recipe under the root extension `com.alien6.elea.surface`. The field group uses the [gradient API](../../site/docs/gradients.md) and its own geometry extension.
+
+### Visual utilities
+
+Import `@alien6-studio/elea-tokens/visuals.css` to use `gradient-west-window`, `gradient-pumice` and the other 34 catalogue fields directly in HTML. Combine a field with `mask-fade-bottom` on a foreground image. The four edge fades accept `--elea-mask-start` (default 55%). Use `mask-circle` for a centred disc or `mask-none` to remove a mask. Each gradient class contains only the colour layers. Its graphic is served from the stylesheet's sibling `fields/` directory and uses the studio's 256 × 256 reference raster. Preserve those relative paths when copying the sheet without a bundler.
+
+For native Tailwind v4 variants import `@alien6-studio/elea-tokens/tailwind-visuals.css` after Tailwind. For example, `gradient-pumice md:gradient-west-window` changes the field at the medium breakpoint. Tailwind v3 also accepts `require("@alien6-studio/elea-tokens/tailwind-visuals")` in its plugins array. Both integrations embed the selected PNGs into the compiled CSS. The plain sheet serves separate images.

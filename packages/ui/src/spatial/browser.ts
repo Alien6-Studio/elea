@@ -5,6 +5,17 @@ function pixels(box: Rect, factor: number): Rect {
   return { x: box.x * factor, y: box.y * factor, width: box.width * factor, height: box.height * factor };
 }
 
+function validateRegions(grid: HTMLElement, regions: readonly HTMLElement[], expected: CompiledSpatial["model"]["regions"]) {
+  if (grid.childElementCount !== expected.length || regions.length !== expected.length) {
+    throw new TypeError("Register every direct region exactly once");
+  }
+  for (const [i, region] of regions.entries()) {
+    if (grid.children[i] !== region || region.dataset.eleaRegion !== expected[i]!.id) {
+      throw new TypeError(`Expected the registered region ${expected[i]!.id} at source position ${i + 1}`);
+    }
+  }
+}
+
 /**
  * Take one geometry snapshot of explicitly registered direct children in semantic order.
  * Coordinates are CSS pixels from the grid's logical start and physical top.
@@ -14,33 +25,26 @@ export function inspectSpatial(compiled: CompiledSpatial, grid: HTMLElement, reg
   const { model } = compiled;
   const frame = grid.parentElement;
   const view = grid.ownerDocument.defaultView;
-  if (!view || !grid.isConnected || frame?.getAttribute("data-elea-spatial") !== model.id || !grid.hasAttribute("data-elea-spatial-grid")) {
+  if (!view || !grid.isConnected || frame?.dataset.eleaSpatial !== model.id || grid.dataset.eleaSpatialGrid === undefined) {
     throw new TypeError("Register a connected spatial grid in its declared frame");
   }
-  if (grid.childElementCount !== model.regions.length || regions.length !== model.regions.length) {
-    throw new TypeError("Register every direct region exactly once");
-  }
-  for (const [i, region] of regions.entries()) {
-    if (grid.children[i] !== region || region.getAttribute("data-elea-region") !== model.regions[i]!.id) {
-      throw new TypeError(`Expected the registered region ${model.regions[i]!.id} at source position ${i + 1}`);
-    }
-  }
+  validateRegions(grid, regions, model.regions);
   const style = view.getComputedStyle(grid);
   if (style.writingMode !== "horizontal-tb" || [style.paddingTop, style.paddingBottom, style.paddingLeft, style.paddingRight,
-    style.borderTopWidth, style.borderBottomWidth, style.borderLeftWidth, style.borderRightWidth].some(v => parseFloat(v) > 0)) {
+    style.borderTopWidth, style.borderBottomWidth, style.borderLeftWidth, style.borderRightWidth].some(v => Number.parseFloat(v) > 0)) {
     throw new RangeError("Use a horizontal grid with padding and borders on the surrounding frame");
   }
   const bounds = grid.getBoundingClientRect();
-  const width = parseFloat(style.width);
+  const width = Number.parseFloat(style.width);
   if (!(Number.isFinite(width) && width > 0 && bounds.width > 0)) throw new RangeError("The grid must have a visible inline extent");
   const scale = bounds.width / width;
-  const unit = model.unit === "rem" ? parseFloat(view.getComputedStyle(grid.ownerDocument.documentElement).fontSize) : 1;
-  if (!(unit > 0)) throw new RangeError("The model unit must resolve to a positive length");
+  const unit = model.unit === "rem" ? Number.parseFloat(view.getComputedStyle(grid.ownerDocument.documentElement).fontSize) : 1;
+  if (!Number.isFinite(unit) || unit <= 0) throw new RangeError("The model unit must resolve to a positive length");
   const frameStyle = view.getComputedStyle(frame);
-  let frameWidth = parseFloat(frameStyle.width);
+  let frameWidth = Number.parseFloat(frameStyle.width);
   if (frameStyle.boxSizing === "border-box") {
     for (const edge of [frameStyle.paddingLeft, frameStyle.paddingRight, frameStyle.borderLeftWidth, frameStyle.borderRightWidth]) {
-      frameWidth -= parseFloat(edge);
+      frameWidth -= Number.parseFloat(edge);
     }
   }
   const solution = compiled.solve(frameWidth / unit);
@@ -65,8 +69,9 @@ export function inspectSpatial(compiled: CompiledSpatial, grid: HTMLElement, reg
   const relations = model.relations.map(relation => {
     const a = byId.get(relation.from)!.box, b = byId.get(relation.to)!.box;
     const delta = alignment(a, b);
+    const offset = relation.kind === "same-row" ? delta.y : delta.x;
     const difference = relation.kind === "larger-surface" ? a.width * a.height - b.width * b.height
-      : relation.kind === "same-row" ? delta.y : delta.x;
+      : offset;
     return { ...relation, difference, satisfied: relation.kind === "larger-surface" ? difference > 0 : Math.abs(difference) <= 0.05 };
   });
   const spacing = observations.slice(1).map((current, i) => {

@@ -1,3 +1,4 @@
+import { DrawingImage } from "../geometry/plates.js";
 import { Alert, Button, Select, Slider, Toggle } from "@alien6-studio/elea-ui";
 import { cubicBezier, profileOf, settlingTime, springProfile } from "@alien6-studio/elea-ui/motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -23,7 +24,7 @@ function Chart({ traces, clock, pick, range, label, ticks }: Readonly<{
   const y = (v: number) => top + height - (Math.max(range[0], Math.min(range[1], v)) - range[0]) / (range[1] - range[0]) * height;
   const upTo = Math.min(clock, WINDOW);
   return (
-    <svg className="gp mot-chart" viewBox="0 0 640 170" role="img" aria-label={label}>
+    <DrawingImage className="gp mot-chart" viewBox="0 0 640 170" title={label}>
       <path className="gp-dim" d={`M${left} ${top + height}H${left + width}M${left} ${top}V${top + height}`} />
       {ticks.map(value => (
         <g key={value}>
@@ -38,16 +39,16 @@ function Chart({ traces, clock, pick, range, label, ticks }: Readonly<{
           const t = upTo * step / count;
           return `${x(t).toFixed(1)} ${y(stateAt(model, segments, t)[pick]).toFixed(1)}`;
         });
-        return segments.length ? <path key={index} className={`gp-curve mot-curve--${index ? "spring-b" : "standard"}`} d={`M${points.join("L")}`} /> : null;
+        return segments.length ? <path key={model.kind} className={`gp-curve mot-curve--${index ? "spring-b" : "standard"}`} d={`M${points.join("L")}`} /> : null;
       })}
       <path className="gp-ring" d={`M${x(upTo)} ${top}V${top + height}`} />
-    </svg>
+    </DrawingImage>
   );
 }
 
 function Rail({ models, segments, clock }: Readonly<{ models: readonly Model[]; segments: readonly (readonly Segment[])[]; clock: number }>) {
   return (
-    <svg className="gp mot-rail" viewBox="0 0 640 110" role="img" aria-label="The two things on their rails, curve above and spring below">
+    <DrawingImage className="gp mot-rail" viewBox="0 0 640 110" title="The two things on their rails, curve above and spring below">
       {models.map((model, index) => {
         const y = 30 + index * 44;
         const at = stateAt(model, segments[index] ?? [], clock).position;
@@ -60,7 +61,7 @@ function Rail({ models, segments, clock }: Readonly<{ models: readonly Model[]; 
           </g>
         );
       })}
-    </svg>
+    </DrawingImage>
   );
 }
 
@@ -110,7 +111,7 @@ export function Lab({ reduced }: Readonly<{ reduced: boolean }>) {
   }, [models]);
   const jumps = models.map((model, index) => velocityJump(model, segments[index] ?? []));
   const setPoint = (index: number, value: number) => { setPreset("custom"); setBezier(current => current.map((entry, at) => at === index ? value : entry) as unknown as Bezier); };
-  const pickPreset = (value: string | undefined) => { const next = value ?? "standard"; setPreset(next); const known = BEZIERS[next]; if (known) setBezier(known); };
+  const pickPreset = (next = "standard") => { setPreset(next); const known = BEZIERS[next]; if (known) setBezier(known); };
 
   return (
     <div className="geo-lab mot-lab">

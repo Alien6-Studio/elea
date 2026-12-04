@@ -58,8 +58,8 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(function Navbar({ lab
       compact = next;
       const active = row.ownerDocument.activeElement;
       focusAfterExpansion.current = !next && active === toggle.current;
-      if (!next) setLayout("wide");
-      else setLayout(panel.current?.contains(active) ? "expanded" : "collapsed");
+      if (next) setLayout(panel.current?.contains(active) ? "expanded" : "collapsed");
+      else setLayout("wide");
     };
     fit();
     const observer = view.ResizeObserver ? new view.ResizeObserver(fit) : null;

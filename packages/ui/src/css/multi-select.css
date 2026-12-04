@@ -1,4 +1,4 @@
-.elea-ui-select.elea-multi-select { display: block; min-inline-size: 0; }
+.elea-ui-select.elea-multi-select { display: block; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .elea-multi-select .elea-multi-select__trigger {
   box-sizing: border-box;
   flex-wrap: wrap;

@@ -1,6 +1,6 @@
 import { Badge } from "@alien6-studio/elea-ui";
 import { colorThemes } from "@alien6-studio/elea-tokens/palette";
-import { type CSSProperties, type ReactNode, useId } from "react";
+import { type CSSProperties, type SVGProps, type ReactNode, useId } from "react";
 import {
   arcLengths, curvatureComb, curvatures, cutCompensation, diagonalCurvature, diagonalCut, exponentOf, gap, matchCut,
   measureCorner, offsetContour, scaleCorner, spiralCorner, superellipseCorner, toPath, vertexCubicCorner, type Point,
@@ -28,7 +28,7 @@ export function Plate({ number, total = PLATES, study = "Geometry of Interfaces"
         <Badge tone={statuses[status].tone} variant="outline" size="sm">{statuses[status].label}</Badge>
       </header>
       <div className={`geo-plate__body${wide ? " geo-plate__body--wide" : ""}`}>
-        <div className="geo-plate__sheet" role="region" tabIndex={0} aria-label={`${title}: drawing`}>{drawing}</div>
+        <DrawingRegion className="geo-plate__sheet" label={`${title}: drawing`}>{drawing}</DrawingRegion>
         <div className="geo-plate__notes">{children}</div>
       </div>
       <footer className="geo-plate__block" aria-hidden="true">
@@ -38,18 +38,26 @@ export function Plate({ number, total = PLATES, study = "Geometry of Interfaces"
   );
 }
 
+/** An inline drawing exposed as one named image, including a native SVG title. */
+export function DrawingImage({ title, description, children, ...svg }: Readonly<
+  Omit<SVGProps<SVGSVGElement>, "title"> & { title: string; description?: string }
+>) {
+  return <svg {...svg} role="img" aria-label={title}>
+    <title>{title}</title>
+    {description && <desc>{description}</desc>}
+    {children}
+  </svg>;
+}
+
+export function DrawingRegion({ label, className, children }: Readonly<{ label: string; className?: string; children: ReactNode }>) {
+  return <section className={className} aria-label={label} tabIndex={0}>{children}</section>;
+}
+
 export function Drawing({ width, height, title, description, children }: Readonly<{
   width: number; height: number; title: string; description: string; children: ReactNode;
 }>) {
-  const id = useId();
-  return (
-    <svg className="gp" viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={`${id}t ${id}d`}
-      style={{ "--gp-min": `${width * 0.62}px` } as CSSProperties}>
-      <title id={`${id}t`}>{title}</title>
-      <desc id={`${id}d`}>{description}</desc>
-      {children}
-    </svg>
-  );
+  return <DrawingImage className="gp" viewBox={`0 0 ${width} ${height}`} title={title} description={description}
+    style={{ "--gp-min": `${width * 0.62}px` } as CSSProperties}>{children}</DrawingImage>;
 }
 
 const placed = (origin: Point, scale: number) => ([x, y]: Point): Point => [origin[0] + x * scale, origin[1] + y * scale];

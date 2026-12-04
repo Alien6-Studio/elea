@@ -1,3 +1,4 @@
+import { DrawingImage } from "../pages/geometry/plates.js";
 import { useId } from "react";
 import { superellipseCorner } from "../geometry/corner.js";
 
@@ -16,14 +17,13 @@ function coast(level: number, south: boolean) {
   }).join(" ");
 }
 
-export function Estuary({ detailed = false }: { detailed?: boolean }) {
+export function Estuary({ detailed = false }: Readonly<{ detailed?: boolean }>) {
   const id = useId();
   return (
-    <svg
+    <DrawingImage
       className="ss-art ss-estuary"
       viewBox="0 0 800 320"
-      role="img"
-      aria-label="Synthetic estuary chart with two banks, sounding contours and a marked transect"
+      title="Synthetic estuary chart with two banks, sounding contours and a marked transect"
     >
       <defs>
         <pattern id={id} width="80" height="80" patternUnits="userSpaceOnUse">
@@ -80,18 +80,17 @@ export function Estuary({ detailed = false }: { detailed?: boolean }) {
             </g>
           ))}
       </g>
-    </svg>
+    </DrawingImage>
   );
 }
 
-export function SectionDrawing({ detailed }: { detailed: boolean }) {
+export function SectionDrawing({ detailed }: Readonly<{ detailed: boolean }>) {
   const id = useId();
   return (
-    <svg
+    <DrawingImage
       className="ss-art ss-section"
       viewBox="0 0 560 262"
-      role="img"
-      aria-label="Section A to A prime through a roof, stepped quay, piles and tidal water"
+      title="Section A to A prime through a roof, stepped quay, piles and tidal water"
     >
       <defs>
         <pattern id={id} width="7" height="7" patternUnits="userSpaceOnUse">
@@ -141,7 +140,7 @@ export function SectionDrawing({ detailed }: { detailed: boolean }) {
           <path d="M255 41l42 32" stroke="#e9e9d8" />
         </g>
       )}
-    </svg>
+    </DrawingImage>
   );
 }
 
@@ -164,18 +163,17 @@ function ring(k: number, reverse: boolean) {
   return "M" + points.join("L") + "Z";
 }
 const pulls = [false, true].map((reverse) => Array.from({ length: 21 }, (_, i) => ring(i, reverse)));
-export function Impression({ reverse }: { reverse: boolean }) {
+export function Impression({ reverse }: Readonly<{ reverse: boolean }>) {
   return (
-    <svg
+    <DrawingImage
       className="ss-art ss-pull"
       viewBox="0 0 292 290"
-      role="img"
-      aria-label={reverse ? "Counter-impression in plum on lilac paper" : "First impression in green on citron paper"}
+      title={reverse ? "Counter-impression in plum on lilac paper" : "First impression in green on citron paper"}
     >
       <rect width="292" height="290" fill={reverse ? "#d9bddf" : "#e4e6a3"} />
       {pulls[Number(reverse)]!.map((d, i) => (
         <path
-          key={i}
+          key={d}
           d={d}
           fill="none"
           stroke={reverse ? "#63385e" : "#315c41"}
@@ -183,22 +181,21 @@ export function Impression({ reverse }: { reverse: boolean }) {
         />
       ))}
       <path d="M10 15h10m-5-5v10m257 255h10m-5-5v10" stroke={reverse ? "#63385e" : "#315c41"} />
-    </svg>
+    </DrawingImage>
   );
 }
 
 export const readings = [
   1.32, 1.38, 1.42, 1.54, 1.6, 1.71, 1.85, 1.9, 2.1, 2.19, 2.25, 2.3, 2.47, 2.56, 2.6, 2.76, 2.84,
 ];
-export function Trace({ detailed }: { detailed: boolean }) {
+export function Trace({ detailed }: Readonly<{ detailed: boolean }>) {
   const y = (v: number) => 126 - (v - 1) * 49;
   const line = readings.map((v, i) => `${i === 0 ? "M" : "L"}${24 + i * 24} ${y(v)}`).join(" ");
   return (
-    <svg
+    <DrawingImage
       className="ss-art ss-trace"
       viewBox="0 0 434 156"
-      role="img"
-      aria-label="Synthetic rising tide, from 1.32 to 2.84 metres in six hours"
+      title="Synthetic rising tide, from 1.32 to 2.84 metres in six hours"
     >
       <g stroke="currentColor" opacity=".22">
         {[1, 2, 3].map((v) => (
@@ -232,6 +229,6 @@ export function Trace({ detailed }: { detailed: boolean }) {
           2.84
         </text>
       </g>
-    </svg>
+    </DrawingImage>
   );
 }

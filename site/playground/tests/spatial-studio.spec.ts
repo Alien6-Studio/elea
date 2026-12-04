@@ -66,7 +66,7 @@ test("edit the blank sheet, compare admissible layouts and reproduce its selecte
   await page.getByLabel("Spans in order").fill("1 1");
   await expect(page.getByLabel("Spans in order")).toBeFocused();
   await expect(page.getByRole("button", { name: "pair", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".ss-solutions [role=status]")).toContainText("pair");
+  await expect(page.locator(".ss-solutions").getByRole("status")).toContainText("pair");
   await page.getByRole("slider", { name: "Sheet width" }).fill("360");
   await layer(page, "Deviations").click();
   await expect(page.getByTestId("box-comparison")).toContainText("Model");
@@ -107,7 +107,7 @@ test("one template choice drives the sheet, the editor and the fallback at narro
   const choose = (name: string) => choices.getByRole("button", { name, exact: true });
   const heading = editor(page).getByRole("heading", { name: /Edit template/ });
   const spans = editor(page).getByLabel("Spans in order");
-  const feedback = page.locator(".ss-solutions [role=status]");
+  const feedback = page.locator(".ss-solutions").getByRole("status");
   const grid = page.locator(".ss-stage [data-elea-spatial-grid]");
   const tracks = () => grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
   const width = page.getByRole("slider", { name: "Sheet width" });
@@ -165,10 +165,10 @@ test("locks expose conflicts and the exact recovery threshold without losing the
   await pick(page, "To", "Margin");
   await pick(page, "To", "Sounding chart");
   await page.getByRole("checkbox", { name: "Lock start edges" }).check();
-  await expect(page.locator(".ss-solutions [role=status]")).toContainText("marginalia");
+  await expect(page.locator(".ss-solutions").getByRole("status")).toContainText("marginalia");
   await expect(layer(page, "Relations")).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("checkbox", { name: "Lock to same row" }).check();
-  await expect(page.locator(".ss-solutions [role=status]")).toContainText("Fallback stack");
+  await expect(page.locator(".ss-solutions").getByRole("status")).toContainText("Fallback stack");
   await expect(page.getByText("No template satisfies the locked relations.")).toBeVisible();
   await page.getByRole("checkbox", { name: "Lock to same row" }).uncheck();
   const model = compileSpatial({
@@ -179,14 +179,14 @@ test("locks expose conflicts and the exact recovery threshold without losing the
   await page.getByRole("button", { name: threshold.at + " px", exact: true }).click();
   await expect(page.getByRole("slider")).toHaveValue(String(threshold.at));
   await page.getByRole("slider").fill(String(threshold.at - 1));
-  await expect(page.locator(".ss-solutions [role=status]")).toContainText("stack");
+  await expect(page.locator(".ss-solutions").getByRole("status")).toContainText("stack");
   await page.getByRole("button", { name: "Edit Sounding chart" }).press("Enter");
   await expect(page.getByRole("combobox", { name: "Active region" })).toHaveText("Sounding chart");
   for (const name of ["Grid", "Dimensions", "Empty space", "Deviations"]) await layer(page, name).click();
   await expect(page.getByText(/of the rendered sheet is unoccupied/)).toBeVisible();
   await expect(page.getByTestId("box-comparison")).toContainText("actual");
   await page.getByLabel("Min width (px)").fill("950");
-  await expect(page.locator(".ss-solutions [role=status]")).toContainText("Fallback stack");
+  await expect(page.locator(".ss-solutions").getByRole("status")).toContainText("Fallback stack");
   await pick(page, "Composition", "Signal watch");
   await pick(page, "Composition", "Tidal leaves");
   await expect(page.getByLabel("Min width (px)")).toHaveValue("950");

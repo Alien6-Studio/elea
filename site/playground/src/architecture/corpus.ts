@@ -43,7 +43,8 @@ function prepare(method: Method, family: typeof families[number], brief: Brief) 
   const { plans } = family;
   const stack = plans[0]!;
   const frozen = method === "Viewport rules" || method === "Container rules";
-  const rules = frozen || method === "Per-brief rules" ? compile(frozen ? family.brief : brief, plans) : [];
+  const ruleBrief = frozen ? family.brief : brief;
+  const rules = frozen || method === "Per-brief rules" ? compile(ruleBrief, plans) : [];
   return (width: number, viewport: number, previous?: Anchor) => {
     if (method === "Intrinsic wrap") return wrap(brief, width);
     if (method === "Finite search") {
@@ -72,60 +73,82 @@ function totals() {
 type Reading = ReturnType<typeof inspect>;
 const shift = (a: Reading, b: Reading) => Math.max(...a.anchors.map((v, i) => Math.abs(v - b.anchors[i]!)));
 
-export function runCorpus() {
-  const summary = Object.fromEntries(methods.map(m => [m, totals()])) as Record<Method, ReturnType<typeof totals>>;
-  const byFamily = families.map(() => Object.fromEntries(methods.map(m => [m, 0])) as Record<Method, number>);
-  for (const [familyIndex, family] of families.entries()) for (const nested of [false, true]) {
-    const reference = new Map<string, Reading>();
-    for (const setting of settings) {
-      const brief = variant(family, setting);
-      const arrange = methods.map(method => prepare(method, family, brief));
-      const previous = new Map<Method, { placement: Anchor; reading: Reading }>();
-      for (const width of widths) {
-        const possible = brief.regions.every(r => r.minWidth <= width);
-        const placements = methods.map((m, i) => arrange[i]!(width, nested ? 1280 : width, previous.get(m)?.placement));
-        const readings = placements.map(p => inspect(brief, p));
-        const common = readings.every(r => r.deficit < 1e-8);
-        for (const [i, method] of methods.entries()) {
-          const s = summary[method], now = readings[i]!, last = previous.get(method)?.reading;
-          const valid = now.deficit < 1e-8;
-          s.frames++;
-          if (possible) s.possible++;
-          if (!valid) s.failed++;
-          if (!valid && possible) {
-            s.avoidable++;
-            byFamily[familyIndex]![method]++;
-          }
-          s.peakDeficit = Math.max(s.peakDeficit, now.deficit);
-          if (common) {
-            s.common++;
-            s.height += now.height;
-            if (family.name === "Chart comparison") {
-              const { first, second } = placements[i]!.boxes;
-              s.chartFrames++;
-              if (first!.y === second!.y) s.chartsTogether++;
-            }
-          }
-          if (last && last.deficit < 1e-8 && valid) {
-            s.validSteps++;
-            if (last.breaks !== now.breaks) s.changes++;
-            s.shift += shift(last, now);
-          }
-          const key = method + width;
-          if (setting === "Reference") reference.set(key, now);
-          else {
-            const original = reference.get(key)!;
-            if (original.deficit < 1e-8 && valid) {
-              s.viewPairs++;
-              if (original.breaks !== now.breaks) s.viewChanges++;
-              s.viewShift += shift(original, now);
-            }
-          }
-          previous.set(method, { placement: placements[i]!, reading: now });
-        }
-      }
+type Summary = Record<Method, ReturnType<typeof totals>>;
+type Failures = Record<Method, number>;
+type Family = typeof families[number];
+const valid = (reading: Reading) => reading.deficit < 1e-8;
+
+function recordPlacement(s: ReturnType<typeof totals>, now: Reading, possible: boolean) {
+  s.frames++;
+  if (possible) s.possible++;
+  if (!valid(now)) s.failed++;
+  s.peakDeficit = Math.max(s.peakDeficit, now.deficit);
+  if (possible && !valid(now)) {
+    s.avoidable++;
+    return true;
+  }
+  return false;
+}
+
+function recordCommonFrame(s: ReturnType<typeof totals>, reading: Reading, family: Family, placement: Anchor) {
+  s.common++;
+  s.height += reading.height;
+  if (family.name === "Chart comparison") {
+    const { first, second } = placement.boxes;
+    s.chartFrames++;
+    if (first!.y === second!.y) s.chartsTogether++;
+  }
+}
+
+function recordTransitions(s: ReturnType<typeof totals>, now: Reading, last?: Reading, reference?: Reading) {
+  if (!valid(now)) return;
+  if (last && valid(last)) {
+    s.validSteps++;
+    if (last.breaks !== now.breaks) s.changes++;
+    s.shift += shift(last, now);
+  }
+  if (reference && valid(reference)) {
+    s.viewPairs++;
+    if (reference.breaks !== now.breaks) s.viewChanges++;
+    s.viewShift += shift(reference, now);
+  }
+}
+
+function measureSetting(family: Family, setting: typeof settings[number], nested: boolean,
+  summary: Summary, failures: Failures, reference: Map<string, Reading>) {
+  const brief = variant(family, setting);
+  const policies = methods.map(method => ({ method, arrange: prepare(method, family, brief) }));
+  const previous = new Map<Method, { placement: Anchor; reading: Reading }>();
+  for (const width of widths) {
+    const possible = brief.regions.every(r => r.minWidth <= width);
+    const viewport = nested ? 1280 : width;
+    const frame = policies.map(({ method, arrange }) => {
+      const placement = arrange(width, viewport, previous.get(method)?.placement);
+      return { method, placement, reading: inspect(brief, placement) };
+    });
+    const common = frame.every(({ reading }) => valid(reading));
+    for (const { method, placement, reading } of frame) {
+      const stats = summary[method];
+      if (recordPlacement(stats, reading, possible)) failures[method]++;
+      if (common) recordCommonFrame(stats, reading, family, placement);
+      const key = method + width;
+      recordTransitions(stats, reading, previous.get(method)?.reading, reference.get(key));
+      if (setting === "Reference") reference.set(key, reading);
+      previous.set(method, { placement, reading });
     }
   }
+}
+
+export function runCorpus() {
+  const summary = Object.fromEntries(methods.map(m => [m, totals()])) as Summary;
+  const byFamily = families.map(family => {
+    const failures = Object.fromEntries(methods.map(m => [m, 0])) as Failures;
+    for (const nested of [false, true]) {
+      const reference = new Map<string, Reading>();
+      for (const setting of settings) measureSetting(family, setting, nested, summary, failures, reference);
+    }
+    return failures;
+  });
   return { summary, byFamily };
 }
 

@@ -1269,3 +1269,17 @@ test("an editor keyed by its document starts a new history with each one", () =>
   act(() => handle.current?.undo());
   assert.equal(screen.getByTestId("b").textContent, JSON.stringify([paragraph("pb", "B")]));
 });
+
+test("the photographic renderer receives the same asset, alternative text and safe URL in edit and preview", () => {
+  const blocks = [{ id: "image", type: "image", data: { file: { id: "p", url: "/source.png" }, alt: "Bright window", caption: "At noon" } }];
+  for (const preview of [false, true]) {
+    const view = render(<ContentProvider renderImage={({ file, ...image }) => <img {...image} data-asset={file.id} />}>
+      <Harness initial={blocks} preview={preview} />
+    </ContentProvider>);
+    const pict = screen.getByAltText("Bright window");
+    assert.equal(pict.getAttribute("data-asset"), "p");
+    assert.equal(pict.getAttribute("src"), "/source.png");
+    assert.ok(pict.classList.contains(preview ? "elea-image" : "elea-media-block__image"));
+    view.unmount();
+  }
+});

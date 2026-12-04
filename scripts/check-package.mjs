@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { copyFileSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
@@ -60,7 +61,7 @@ function checkExports(name, consumer) {
 
 // Aliases a host declares itself, outside the layers: Tailwind reads `@theme` at build time, and the
 // shadcn bridge has to win over the variables a shadcn project already sets
-const UNLAYERED = new Set(["@alien6-studio/elea-tokens/theme.css", "@alien6-studio/elea-tokens/shadcn.css"]);
+const UNLAYERED = new Set(["@alien6-studio/elea-tokens/theme.css", "@alien6-studio/elea-tokens/tailwind-visuals.css", "@alien6-studio/elea-tokens/shadcn.css"]);
 
 /** `file` with the sheets it imports in their place, resolved as a bundler resolves them. */
 function inlineImports(file) {
@@ -121,6 +122,17 @@ function checkTailwindHost(consumer) {
     run(join(consumer, "node_modules", ".bin", "tailwindcss"), ["-i", `${name}.css`, "-o", `${name}.out.css`], consumer, true);
     return layerOrder(readFileSync(join(consumer, `${name}.out.css`), "utf8"));
   };
+  compile("visuals", [
+    '@import "tailwindcss" source(none);',
+    '@import "@alien6-studio/elea-tokens/tailwind-visuals.css";',
+    '@source inline("gradient-pumice md:gradient-west-window hover:mask-fade-bottom");',
+  ]);
+  const visualCSS = readFileSync(join(consumer, "visuals.out.css"), "utf8");
+  assert.ok(visualCSS.includes(String.raw`.md\:gradient-west-window`));
+  assert.ok(visualCSS.includes(String.raw`.hover\:mask-fade-bottom`));
+  const images = Array.from(visualCSS.matchAll(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g), match => match[1]);
+  const tile = (id) => readFileSync(join(consumer, "node_modules/@alien6-studio/elea-tokens/dist/visuals/fields", id + ".png"), "base64");
+  assert.deepEqual(images.sort(), ["pumice", "west-window"].map(tile).sort());
   const expected = layerOrder(TAILWIND_ORDER);
   for (const [name, imports] of [["tailwind-first", TAILWIND_IMPORTS], ["elea-first", TAILWIND_IMPORTS.toReversed()]]) {
     const order = compile(`ordered-${name}`, [TAILWIND_ORDER, ...imports]);
@@ -164,6 +176,15 @@ for (const name of ["ELEASans-Variable.woff2", "ELEASans-Italic-Variable.woff2"]
   const font = output.find(file => file.fileName.endsWith(".woff2") && original.equals(file.source));
   assert.ok(font && css.includes("/portal/" + font.fileName), "the deployed UI stylesheet must resolve " + name);
 }
+assert.ok(!css.includes(".gradient-pumice") && !output.some(file => file.fileName.endsWith(".png")), "ordinary UI imported visual assets");
+const { output: visualOutput } = await build({
+  logLevel: "error", configFile: false, base: "/portal/",
+  build: { write: false, assetsInlineLimit: 0, rollupOptions: { input: "visual.css" } },
+});
+const visualSheet = visualOutput.find(file => file.fileName.endsWith(".css")).source;
+const visualImages = visualOutput.filter(file => file.fileName.endsWith(".png"));
+assert.equal(visualImages.length, 36);
+for (const image of visualImages) assert.ok(visualSheet.includes("/portal/" + image.fileName), "unresolved field " + image.fileName);
 const controls = renderToString(createElement("div", null, createElement(Input), createElement(Button, null, "Save")));
 const brand = makeBrandTheme({ ...editions.Precision, font: "Georgia, serif" }, "journal");
 const { window } = new JSDOM("<style>" + css + brand.css + "</style><body style='font-family: serif'>" +
@@ -459,6 +480,12 @@ import { ContentEditor, ContentProvider, type ContentEditorProps, type ImageCrop
 import { tokens, type FlatToken } from "@alien6-studio/elea-tokens";
 import { createThemeProfile, editions, makeBrandTheme, type BrandTheme } from "@alien6-studio/elea-tokens/brand";
 import { ImageCropper, type CropState, type DropZoneProps } from "@alien6-studio/elea-media";
+import { MaterialSurface, type MaterialSurfaceProps } from "@alien6-studio/elea-media/material-surface";
+import { PhotographicImage } from "@alien6-studio/elea-media/photographic/image";
+const plane: MaterialSurfaceProps = { gradient: "pumice", material: "alloy", light: { direction: 60 } };
+createElement(MaterialSurface, plane, createElement(PhotographicImage, { src: "/architecture.png", alt: "Facade", treatment: "silver-gelatin", intensity: 0.75 }));
+// @ts-expect-error catalogue identifiers are checked at the product boundary
+const unknownGradient: MaterialSurfaceProps = { gradient: "missing-plate" };
 import { Button, IbanInput, Stepper, StepperPanel, StepperSkeleton, type ButtonProps, type IdentifierInputProps, type InputProps, type LinkButtonProps } from "@alien6-studio/elea-ui";
 import { ibanFormat } from "@alien6-studio/elea-ui/formats";
 export const ibanInput: InputProps = { format: ibanFormat };
@@ -578,12 +605,24 @@ try {
   const unordered = checkTailwindHost(host);
   console.log(`tailwind host verified: with the order line, ${layerOrder(TAILWIND_ORDER).join(", ")}; without it and Elea imported first, ${unordered.join(", ")}`);
 
+  const classic = join(temporary, "tailwind3");
+  mkdirSync(classic);
+  writeFileSync(join(classic, "package.json"), JSON.stringify({ private: true }));
+  run("npm", [...install, "tailwindcss@3.4.17", ...archives], classic);
+  writeFileSync(join(classic, "tailwind.config.cjs"), `module.exports = { content: [{ raw: 'md:gradient-pumice mask-fade-bottom' }], plugins: [require('@alien6-studio/elea-tokens/tailwind-visuals')] };`);
+  writeFileSync(join(classic, "input.css"), "@tailwind utilities;");
+  run(join(classic, "node_modules/.bin/tailwindcss"), ["-i", "input.css", "-o", "output.css"], classic, true);
+  const classicCSS = readFileSync(join(classic, "output.css"), "utf8");
+  assert.ok(classicCSS.includes(String.raw`.md\:gradient-pumice`) && classicCSS.includes(".mask-fade-bottom") && classicCSS.includes("data:image/png;base64,"));
+  console.log("Visual utilities verified in Tailwind 3.4.17 and " + TAILWIND);
+
   const bundler = join(temporary, "bundler");
   mkdirSync(bundler);
   writeFileSync(join(bundler, "package.json"), JSON.stringify({ private: true, type: "module" }));
   console.log(`\n== Vite ${VITE}`);
   run("npm", [...install, `vite@${VITE}`, `jsdom@${devDependencies.jsdom}`, "react@19.3.1", "react-dom@19.3.1", ...archives], bundler);
   writeFileSync(join(bundler, "entry.js"), 'import "@alien6-studio/elea-ui/bundle.css";\nexport { ContentEditor, ContentProvider } from "@alien6-studio/elea-content-editor";\n');
+  writeFileSync(join(bundler, "visual.css"), '@import "@alien6-studio/elea-tokens/visuals.css";');
   writeFileSync(join(bundler, "build.mjs"), BUNDLER_SCRIPT);
   run("node", ["build.mjs", String(EDITOR_FIRST_LOAD)], bundler);
 

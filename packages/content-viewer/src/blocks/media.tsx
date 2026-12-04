@@ -12,9 +12,10 @@ export function ImageBlock({ block, context }: Readonly<BlockRendererProps>) {
   // The resolver is host code; its result is checked like any stored URL
   const source = data.file?.url || data.file?.id ? safeImageSource(context.resolveAssetUrl(data.file)) : null;
   if (!source) return null;
+  const image = { src: source, alt: data.alt ?? data.caption ?? context.messages.viewer.imageAlt, className: "elea-image", loading: "lazy" as const };
   return (
     <figure className="elea-figure elea-figure--image">
-      <img src={source} alt={data.alt ?? data.caption ?? context.messages.viewer.imageAlt} className="elea-image" loading="lazy" />
+      {context.renderImage?.({ ...image, file: data.file }) ?? <img {...image} alt={image.alt} />}
       <Caption text={data.caption} />
     </figure>
   );

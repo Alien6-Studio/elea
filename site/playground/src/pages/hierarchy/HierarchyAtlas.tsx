@@ -1,6 +1,6 @@
 import { colourDifference, contrast } from "../../hierarchy/analysis.js";
 import { centreContrast, contrastSweep, equalGapY, gapCases, resolutionComparison, square, squareField } from "../../hierarchy/constructions.js";
-import { Drawing, Plate } from "../geometry/plates.js";
+import { Drawing, DrawingRegion, Plate } from "../geometry/plates.js";
 import { fixed, percent } from "./Specimen.js";
 
 const signed = (value: number) => value > 0 ? "+" + value.toFixed(3) : value.toFixed(3).replace("-", "−");
@@ -11,12 +11,12 @@ export function GapDrawing() {
     <Drawing width={720} height={297} title="Same area, two attachment gaps"
       description="Two 180 by 120 fields. The first places the change note 5 units below the title and 40 before the action. The second has gaps of 41 and 4 units. Both occupy 27.3 per cent.">
       {gapCases.map(({ field, title, message, action, before, after, space }, index) => (
-        <g key={index} transform={`translate(${36 + index * 342} 42)`}>
+        <g key={before} transform={`translate(${36 + index * 342} 42)`}>
           <text y="-15">{index ? "B · NOTE BY THE ACTION" : "A · NOTE BY THE TITLE"}</text>
           <g transform="scale(1.7)">
             <rect {...field} className="vh-outline" />
             <path d="M18 0v120" className="gp-guide" />
-            {[title, message, action].map((rect, i) => <rect key={i} {...rect} className={i === 1 ? "vh-role-mark" : "vh-outline"} />)}
+            {[title, message, action].map((rect, i) => <rect key={rect.y} {...rect} className={i === 1 ? "vh-role-mark" : "vh-outline"} />)}
             <g className="vh-gap-text">
               <text x="23" y={title.y + 10}>14:00 · LISTENING ROOM</text>
               <text x="23" y={message.y + 12}>ROOM CHANGED</text>
@@ -39,7 +39,7 @@ export function GapDrawing() {
 
 export function GapStudyFigure() {
   return <figure className="geo-page vh-inline-figure">
-    <div role="region" aria-label="Measured gaps" tabIndex={0}><GapDrawing /></div>
+    <DrawingRegion label="Measured gaps"><GapDrawing /></DrawingRegion>
     <figcaption>One note moves. Both fields occupy 27.3% of the frame. The shorter gap moves from the title to the action.</figcaption>
   </figure>;
 }
@@ -50,7 +50,7 @@ function GapPlate() {
     <table className="geo-table">
       <caption>Gaps and area in the same frame</caption>
       <thead><tr><th scope="col">Setting</th><th scope="col">Title → note</th><th scope="col">Note → action</th><th scope="col">Occupied</th></tr></thead>
-      <tbody>{gapCases.map(({ before, after, space }, index) => <tr key={index}>
+      <tbody>{gapCases.map(({ before, after, space }, index) => <tr key={before}>
         <th scope="row">{index ? "B" : "A"}</th><td>{before}</td><td>{after}</td><td>{percent(space.occupiedFraction)}</td>
       </tr>)}</tbody>
     </table>
@@ -105,7 +105,8 @@ function SquarePlate() {
 }
 
 function SweepPlate() {
-  const series = contrastSweep();
+  const [ledger, folio] = contrastSweep();
+  const series = [{ name: "Ledger", values: ledger! }, { name: "Folio", values: folio! }];
   const [coarse, fine] = resolutionComparison()[1]!;
   const left = 82;
   const right = 635;
@@ -119,11 +120,11 @@ function SweepPlate() {
         <path d={`M${left} ${y(value)}H${right}`} className={value ? "gp-guide" : "gp-edge"} />
         <text x={left - 10} y={y(value) + 4} textAnchor="end" className="gp-muted">{value.toFixed(2)}</text>
       </g>)}
-      {series[0]!.map(({ radius }) => <text key={radius} x={x(radius)} y="288" textAnchor="middle" className="gp-muted">{radius}</text>)}
-      {series.map((values, i) => <g key={i} className={i ? "vh-series-folio" : undefined}>
+      {series[0]!.values.map(({ radius }) => <text key={radius} x={x(radius)} y="288" textAnchor="middle" className="gp-muted">{radius}</text>)}
+      {series.map(({ name, values }) => <g key={name} className={name === "Folio" ? "vh-series-folio" : undefined}>
         <path d={values.map(({ radius, difference }, j) => `${j ? "L" : "M"}${x(radius)} ${y(difference)}`).join("")} className="gp-curve" />
         {values.map(({ radius, difference }) => <circle key={radius} cx={x(radius)} cy={y(difference)} r="3" className="gp-mark" />)}
-        <text x={right + 12} y={y(values.at(-1)!.difference) + 4}>{i ? "Folio" : "Ledger"}</text>
+        <text x={right + 12} y={y(values.at(-1)!.difference) + 4}>{name}</text>
       </g>)}
       <text x={left} y="323" className="gp-muted">Surround radius, in cells</text>
     </Drawing>
@@ -132,8 +133,8 @@ function SweepPlate() {
     <table className="geo-table">
       <caption>Signed gap at the laboratory's two radii</caption>
       <thead><tr><th scope="col">Setting</th><th scope="col">Radius 1</th><th scope="col">Radius 3</th></tr></thead>
-      <tbody>{series.map((values, index) => <tr key={index}>
-        <th scope="row">{index ? "Folio" : "Ledger"}</th><td>{signed(values[0]!.difference)}</td><td>{signed(values[2]!.difference)}</td>
+      <tbody>{series.map(({ name, values }) => <tr key={name}>
+        <th scope="row">{name}</th><td>{signed(values[0]!.difference)}</td><td>{signed(values[2]!.difference)}</td>
       </tr>)}</tbody>
     </table>
     <p className="geo-note">At the same 30-unit reach, a finer sample grid moves the folio’s difference from {signed(coarse![0]!)} to {signed(fine![0]!)}. Its sign is sensitive to the sampling grid at that reach.</p>

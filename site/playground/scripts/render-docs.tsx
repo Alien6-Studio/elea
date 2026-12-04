@@ -11,8 +11,16 @@ import { sitePath } from "../src/links.js";
 import { tokens } from "@alien6-studio/elea-tokens";
 import { compileSpatial } from "@alien6-studio/elea-ui/spatial";
 import proof from "../../docs/examples/spatial-proof.json" with { type: "json" };
+import { VisualUtilities } from "../src/components/VisualUtilities.js";
 import { ProofSheet } from "../src/spatial/ProofSheet.js";
 import { LayoutComparison } from "../src/architecture/LayoutComparison.js";
+import { MosaicFigure } from "../src/pages/light/MosaicFigure.js";
+import { InterpolationFigure } from "../src/pages/light/InterpolationFigure.js";
+import { Comparison, PhotoAtlas } from "../src/pages/photography/Atlas.js";
+import { Plates, PresetBoard, SampleBook } from "../src/pages/materials/Plates.js";
+import { makePlanes } from "./material-planes.js";
+import { makeProofs } from "./photographic-proofs.js";
+import { LightAtlas } from "../src/pages/light/LightAtlas.js";
 import { GapStudyFigure } from "../src/pages/hierarchy/HierarchyAtlas.js";
 import { ContrastFigure, DwellFigure, ExposureFigure, OutcomeFigure, SlotFigure, TimestampFigure } from "./observatory-figures.js";
 
@@ -23,6 +31,12 @@ const figures: Record<string, () => ReactElement> = {
   exposure: ExposureFigure, outcomes: OutcomeFigure, slot: SlotFigure,
   timestamp: TimestampFigure, dwell: DwellFigure, contrast: ContrastFigure,
 };
+const studyFigures = new Map<string, Record<string, () => ReactElement>>([
+  ["elea-observatory", figures],
+  ["elea-material", { samples: SampleBook, fold: () => <PresetBoard id="register" /> }],
+  ["elea-photo", { comparison: Comparison }],
+  ["elea-light", { mosaic: MosaicFigure, interpolation: InterpolationFigure }],
+]);
 
 function pages(directory = ""): string[] {
   return readdirSync(new URL(directory, docs), { withFileTypes: true }).flatMap(entry => {
@@ -128,13 +142,24 @@ function pager(page: string): string | undefined {
     href={number => `${sitePath}${served(guides[number - 1]!.file)}`} />);
 }
 
+await makePlanes();
+const photographicProofs = await makeProofs();
+
 function render(page: string): string {
+  if (page === "research/materials-and-light/plates.md") return renderToStaticMarkup(<Plates />);
+  if (page === "research/photographic-rendering/atlas.md") return renderToStaticMarkup(<PhotoAtlas editions={photographicProofs} />);
+  if (page === "research/light-and-chromatic-fields/atlas.md") return renderToStaticMarkup(<LightAtlas />);
   if (page === "research/computational-architecture/laboratory.md") return renderToStaticMarkup(<div id="spatial-studio"><div className="elea-frame ss-edition"><h1 id="lab">Laboratory</h1><p>Enable JavaScript to edit the sheet and measure its regions.</p></div></div>);
   const source = readFileSync(new URL(page, docs), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
   const lifted = liftHtml(source);
   const resolveComment = (comment: string): BlockLike => {
-    const [kind, name = ""] = comment.split(":");
+    const [kind = "", name = ""] = comment.split(":");
     if (kind === "site-html") return { type: "site-html", data: { html: lifted.html[Number(name)]! } };
+    if (kind === "elea-visual" && name === "utilities") {
+      const html = `<div id="visual-utilities-example">${renderToString(<VisualUtilities />)}</div>`
+        + `<script type="module" src="${sitePath}playground/visual-utilities.js"></script>`;
+      return { type: "site-html", data: { html } };
+    }
     if (kind === "elea-spatial" && name === "proof") {
       const { css, model } = compileSpatial(proof, tokens);
       const html = `<style>${css}</style><div id="spatial-example">${renderToString(<ProofSheet model={model} />)}</div>`
@@ -149,8 +174,9 @@ function render(page: string): string {
     if (kind === "elea-hierarchy" && name === "gaps") {
       return { type: "site-html", data: { html: renderToStaticMarkup(<GapStudyFigure />) } };
     }
-    const Figure = kind === "elea-observatory" ? figures[name] : undefined;
-    if (kind === "elea-observatory" && !Figure) throw new Error(`Unknown Observatory figure ${name} in ${page}`);
+    const family = studyFigures.get(kind);
+    const Figure = family?.[name];
+    if (family && !Figure) throw new Error(`Unknown ${kind} figure ${name} in ${page}`);
     // Other comments are markers for the scripts that maintain the page
     return { type: "site-html", data: { html: Figure ? renderToStaticMarkup(<Figure />) : `<!-- ${comment} -->` } };
   };

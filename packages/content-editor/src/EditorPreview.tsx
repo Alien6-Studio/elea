@@ -14,7 +14,7 @@ interface EditorPreviewProps {
 }
 
 export function EditorPreview({ className, blocks, title, summary, titled, summaryDisabled }: Readonly<EditorPreviewProps>) {
-  const { registry, messages, sanitizer, resolveAssetUrl, renderAttachmentIcon, onAttachmentClick, renderers } = useContentServices();
+  const { registry, messages, sanitizer, resolveAssetUrl, renderImage, renderAttachmentIcon, onAttachmentClick, renderers } = useContentServices();
   return (
     <div className={`${className} elea-content-editor--preview`}>
       <article className="elea-content-editor__preview">
@@ -24,7 +24,7 @@ export function EditorPreview({ className, blocks, title, summary, titled, summa
             {!summaryDisabled && summary && <p className="elea-content-editor__preview-summary">{summary}</p>}
           </header>
         )}
-        <ContentView data={createDocument(blocks)} {...(renderers && { renderers })} registry={registry} sanitizer={sanitizer} resolveAssetUrl={resolveAssetUrl} renderAttachmentIcon={renderAttachmentIcon} onAttachmentClick={onAttachmentClick} messages={messages} />
+        <ContentView data={createDocument(blocks)} {...(renderers && { renderers })} registry={registry} sanitizer={sanitizer} resolveAssetUrl={resolveAssetUrl} renderImage={renderImage} renderAttachmentIcon={renderAttachmentIcon} onAttachmentClick={onAttachmentClick} messages={messages} />
       </article>
     </div>
   );

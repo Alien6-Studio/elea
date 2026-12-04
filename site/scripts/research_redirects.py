@@ -27,3 +27,5 @@ def on_post_build(*, config):
     redirect(architecture / "publication", "../", "Computational architecture", "Read the study")
     redirect(architecture / "compositions", "../atlas/", "Computational architecture atlas", "Open the atlas")
     redirect(architecture / "studio", "../laboratory/", "Laboratory", "Open the laboratory")
+    fields = site / "research/light-and-chromatic-fields"
+    redirect(fields / "review", "../atlas/#selected-plates", "Light Atlas", "Open the twelve selected plates")

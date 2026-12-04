@@ -9,7 +9,7 @@ import { type Workspace } from "./document.js";
 const px = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 1 }) + " px";
 const inset = Math.ceil((16 * diagonalCut(1)) / Math.SQRT2);
 
-function OpeningHours({ w, change }: { w: Workspace; change: (w: Workspace) => void }) {
+function OpeningHours({ w, change }: Readonly<{ w: Workspace; change: (w: Workspace) => void }>) {
   const probes = useRef<HTMLDivElement>(null);
   const [sizes, setSizes] = useState<number[]>([]);
   useLayoutEffect(() => {
@@ -27,6 +27,7 @@ function OpeningHours({ w, change }: { w: Workspace; change: (w: Workspace) => v
   ));
   const ready = sizes.length === entries.length;
   const bound = sizes.reduce((sum, size) => sum + size, 0) + w.model.gap * (entries.length - 1);
+  const arrangement = w.width >= bound ? "Side by side" : "Stacked";
   return (
     <section className="arch-lab" aria-label="Native wrapping">
       <h2>Native wrapping</h2>
@@ -41,7 +42,7 @@ function OpeningHours({ w, change }: { w: Workspace; change: (w: Workspace) => v
         </div>
         <figcaption>
           <output aria-label="Arrangement">
-            {ready ? (w.width >= bound ? "Side by side" : "Stacked") + " in " + px(w.width) : "Measuring the text"}
+            {ready ? arrangement + " in " + px(w.width) : "Measuring the text"}
           </output>
           {ready && w.width < Math.max(...sizes) && " · The longer entry wraps to keep its full text visible."}
         </figcaption>
@@ -75,11 +76,11 @@ export function StudyComparison({
   w,
   preferred,
   change,
-}: {
+}: Readonly<{
   w: Workspace;
   preferred: Candidate;
   change: (w: Workspace) => void;
-}) {
+}>) {
   if (w.family === "hours") return <OpeningHours w={w} change={change} />;
   const regions = w.model.regions.map((r) => ({ id: r.id, minWidth: r.minInline, height: r.minBlock }));
   const names = new Map(w.notes.map((n) => [n.id, n.label]));

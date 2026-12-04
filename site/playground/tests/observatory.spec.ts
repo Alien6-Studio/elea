@@ -34,7 +34,7 @@ test("Research presents the computed figures without loading the laboratory", as
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
   try {
     await page.goto("/research/");
-    await page.getByRole("link", { name: "Read the interaction study" }).click();
+    await page.getByRole("link", { name: "Interaction Observatory", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(study + "$"));
     await expect(page.getByRole("heading", { name: "Interaction Observatory", level: 1 })).toBeVisible();
     await expect(page.getByRole("img", { name: /timing of intersection/i })).toBeVisible();

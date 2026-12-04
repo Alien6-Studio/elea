@@ -63,7 +63,8 @@ const stepper: Recipe = {
 };
 
 function block(description: string, height: number, width = "100%", count = 1): Recipe {
-  const attributes = `height={${height}} width="${width}"${count > 1 ? ` count={${count}}` : ""}`;
+  const countAttribute = count > 1 ? ` count={${count}}` : "";
+  const attributes = `height={${height}} width="${width}"${countAttribute}`;
   return {
     placeholder: <Skeleton variant="rect" height={height} width={width} count={count} />,
     imports: "Skeleton",
@@ -103,6 +104,8 @@ const recipes = {
   combobox: field,
   "color-picker": field,
   media: image,
+  "photographic-image": image,
+  "material-surface": image,
   choice: options,
   "radio-group": options,
   dialog: panel,

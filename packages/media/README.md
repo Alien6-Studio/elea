@@ -83,3 +83,22 @@ image can keep its own recipe.
   }}
 />
 ```
+
+## Photographic rendering
+
+Import `renderPhoto`, `parseRecipe`, `histogram` and `resolveTreatment` from `@alien6-studio/elea-media/photographic`. The reference renderer accepts straight RGBA8 sRGB and returns a fresh buffer. Version 1 recipes record enablement, intensity, ordered operations and final dither. Save these alongside the original file and crop recipe. The optional `/photographic/collection` entry contains twelve treatments. `/photographic/canvas` reads and exports a browser frame and `/photographic/image` supplies the opt-in React preview. The default media entry does not import these modules. See the [API guide](../../site/docs/photographic-api.md).
+
+### Named photographic treatments and materials
+
+```tsx
+import "@alien6-studio/elea-tokens/visuals.css";
+import { PhotographicImage } from "@alien6-studio/elea-media/photographic/image";
+import { MaterialSurface } from "@alien6-studio/elea-media/material-surface";
+
+<MaterialSurface gradient="pumice" material="paper" light={{ direction: 40 }}>
+  <PhotographicImage src="/facade.jpg" alt="Balconies above the street"
+    treatment="silver-gelatin" intensity={0.75} className="mask-fade-bottom" />
+</MaterialSurface>
+```
+
+Use `treatment` for a catalogue print or `recipe` for a saved edit. Intensity 0 restores the source. The surface accepts a named gradient or a field object, an independent `pattern` (for example `"halftone"`, `"mosaic-bricks"` or `"none"`), a material finish, relief, scale and light. Named gradients start smooth. Custom fields keep their authored pattern until explicitly overridden. Its canvas is decorative. All children retain their ordinary DOM semantics.

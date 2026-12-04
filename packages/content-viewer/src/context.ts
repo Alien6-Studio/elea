@@ -14,6 +14,15 @@ import { createDefaultSanitizer, defaultSanitizer } from "./sanitizer.js";
 /** Turns a stored file reference into a URL the browser can load; defaults to the stored URL. */
 export type AssetUrlResolver = (file: FileRef) => string;
 
+export interface ContentImageProps {
+  file: FileRef;
+  src: string;
+  alt: string;
+  className: string;
+  loading?: "lazy";
+}
+export type ContentImageRenderer = (props: ContentImageProps) => ReactNode;
+
 export interface AttachmentIconProps {
   /** The stored attachment type or EditorJS file extension. */
   type: string;
@@ -45,6 +54,7 @@ export interface ContentViewContext {
   registry: BlockRegistry;
   sanitizer: HtmlSanitizer;
   resolveAssetUrl: AssetUrlResolver;
+  renderImage?: ContentImageRenderer | undefined;
   renderAttachmentIcon?: AttachmentIconRenderer | undefined;
   onAttachmentClick?: AttachmentClickHandler | undefined;
   messages: EleaMessages;
@@ -54,6 +64,7 @@ export interface ContentViewOptions extends LinkPolicyOptions {
   registry?: BlockRegistry;
   sanitizer?: HtmlSanitizer;
   resolveAssetUrl?: AssetUrlResolver;
+  renderImage?: ContentImageRenderer | undefined;
   renderAttachmentIcon?: AttachmentIconRenderer | undefined;
   onAttachmentClick?: AttachmentClickHandler | undefined;
   messages?: EleaMessages;

@@ -8,7 +8,7 @@ interface Family {
   plans: Plan[];
 }
 
-const stack = (count: number): Plan => ({ name: "Stack", tracks: 1, spans: Array<number>(count).fill(1) });
+const stack = (count: number): Plan => ({ name: "Stack", tracks: 1, spans: new Array<number>(count).fill(1) });
 
 // Constructed envelopes in CSS pixels. No font files, product components or measurements enter these cases.
 export const families: Family[] = [

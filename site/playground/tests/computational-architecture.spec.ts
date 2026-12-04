@@ -18,7 +18,7 @@ test("the study presents the comparison and its limits without JavaScript", asyn
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 1400, height: 900 } });
   try {
     await page.goto("/research/");
-    await page.getByRole("link", { name: "Read the computational architecture study" }).click();
+    await page.getByRole("link", { name: "Computational architecture", exact: true }).click();
     await expect(page.getByRole("figure", { name: "Two opening-hours notices" })).toBeVisible();
     const headings = await page.locator("main h2").allTextContents();
     expect(headings.indexOf("Comparing six layout methods")).toBeGreaterThan(headings.indexOf("What earlier work can answer"));
@@ -179,14 +179,12 @@ test("the study uses the shared research navigation at desktop and mobile widths
     for (const width of [1440, 375]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/research/geometry-of-interfaces/atlas/");
-      const studies = await research.getByRole("link").allTextContents();
-      const alignment = (await research.boundingBox())!.x;
+      const alignment = (await page.getByRole("navigation", { name: "Geometry of interfaces", exact: true }).boundingBox())!.x;
       await page.goto(study);
       for (const title of ["Study", "Atlas", "Laboratory"]) {
         await studyNav.getByRole("link", { name: title, exact: true }).click();
-        await expect(research.getByRole("link")).toHaveText(studies);
-        expect((await research.boundingBox())!.x).toBeCloseTo(alignment);
-        await expect(research.getByRole("link", { name: "Computational architecture", exact: true })).toHaveAttribute("aria-current", title === "Study" ? "page" : "true");
+        await expect(research).toHaveCount(0);
+        expect((await studyNav.boundingBox())!.x).toBeCloseTo(alignment);
         await expect(studyNav.locator('[aria-current="page"]')).toHaveText(title);
         await expect(page.getByRole("main")).toHaveCount(1);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

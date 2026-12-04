@@ -8,7 +8,7 @@ export interface CodeSignalResolverOptions {
 
 /** Connects ELEA to Code Signal's server-side assignment endpoint. Create this resolver on the server. */
 export function createCodeSignalResolver({ origin, apiKey, request = fetch }: CodeSignalResolverOptions): ExperimentResolver {
-  if (typeof window !== "undefined") throw new Error("Create the Code Signal resolver on the server.");
+  if (globalThis.window !== undefined) throw new Error("Create the Code Signal resolver on the server.");
   const base = new URL(origin);
   if (base.protocol !== "https:" || base.username || base.password || !apiKey.trim()) {
     throw new TypeError("Code Signal requires an HTTPS origin and a server API key.");

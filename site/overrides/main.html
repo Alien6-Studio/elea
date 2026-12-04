@@ -43,18 +43,6 @@
     <script type="module" src="{{ 'playground/glyph-carousel.js' | url }}"></script>
   {% elif research_page %}
     {% include "header-research.html" %}
-    <div class="docs-guidebar">
-      <div class="frame grid docs-guidebar__inner">
-        <span class="elea-grid__rail col-md-2 docs-guidebar__label">Research</span>
-        <nav class="start-md-3 docs-guidebar__links" aria-label="Research">
-          <a href="{{ 'research/' | url }}"{% if page.file.src_uri == 'research/index.md' %} aria-current="page"{% endif %}>All studies</a>
-          {% for study in config.extra.research %}
-            {% set root = 'research/' ~ study.slug %}
-            <a href="{{ (root ~ '/') | url }}"{% if page.file.src_uri == root ~ '.md' %} aria-current="page"{% elif page.file.src_uri.startswith(root ~ '/') %} aria-current="true"{% endif %}>{{ study.title | e }}</a>
-          {% endfor %}
-        </nav>
-      </div>
-    </div>
     {% for study in config.extra.research %}
       {% set root = 'research/' ~ study.slug %}
       {% if study.parts and (page.file.src_uri == root ~ '.md' or page.file.src_uri.startswith(root ~ '/')) %}
@@ -84,7 +72,12 @@
       </div>
     </div>
   {% endif %}
-  {% if page.meta.spatial_edition %}
+  {% if page.file.src_uri == 'research/index.md' %}
+    <main id="main" class="elea-frame research-index" tabindex="-1">
+      {{ page.content }}
+      {% include "research-index.html" %}
+    </main>
+  {% elif page.meta.spatial_edition %}
     <main id="main" tabindex="-1">{{ page.content }}</main>
     {% if page.meta.spatial_edition == "studio" %}<script type="module" src="{{ 'playground/spatial-studio.js' | url }}"></script>{% endif %}
   {% elif page.meta.lab %}
@@ -93,6 +86,9 @@
       <div id="research-lab" data-view="{{ page.meta.view | e }}">{{ page.content }}</div>
     </main>
     <script type="module" src="{{ ('playground/' ~ page.meta.lab ~ '.js') | url }}"></script>
+  {% elif page.meta.field_edition %}
+    <main id="main" class="elea-frame lf-edition" tabindex="-1">{{ page.content }}</main>
+
   {% elif not page.is_homepage and not typography_page %}
     <main id="main" class="frame grid docs-layout" tabindex="-1">
       <div class="elea-grid__rail col-md-2 docs-rail">
@@ -112,6 +108,9 @@
         {{ page.meta.pager | default('') }}
       </article>
     </main>
+  {% endif %}
+  {% if page.meta.stylesheet == "light-fields" and not page.meta.lab %}
+    <script type="module" src="{{ 'playground/light-atlas.js' | url }}"></script>
   {% endif %}
   {% include "site-footer.html" %}
   <script type="module" src="{{ 'playground/site-profile.js' | url }}"></script>

@@ -321,3 +321,14 @@ test("a checklist shows which of its tasks are done, at every level", () => {
   assert.equal(page.querySelectorAll("ol").length, 0);
   assert.equal(page.querySelectorAll("ul.elea-list--checklist").length, 2);
 });
+
+test("a host can render photographic assets without losing the text or altering the source", () => {
+  const file = { id: "archive", url: "/original.png" };
+  const doc = createDocument([block("p","image",{file,alt:"Archive façade",caption:"Hong Kong"})]);
+  const html = render(<ContentView data={doc} renderImage={({file: source,...image})=><img {...image} data-asset={source.id} />} />);
+  const picture = new JSDOM(html).window.document;
+  assert.equal(picture.querySelector("img")?.getAttribute("alt"),"Archive façade");
+  assert.equal(picture.querySelector("img")?.getAttribute("src"),file.url);
+  assert.equal(picture.querySelector("img")?.dataset.asset,"archive");
+  assert.equal(picture.querySelector("figcaption")?.textContent,"Hong Kong");
+});

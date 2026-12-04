@@ -30,7 +30,7 @@ function PublicationOrder({ animated, log }: Readonly<{ animated: boolean; log: 
     const animations = moves.filter(({ distance }) => distance !== 0).map(({ row, distance }) => {
       const animation = row.animate([{ transform: `translateY(${distance}px)` }, { transform: "none" }], { duration: reorderDuration, easing });
       const current = log.current;
-      const stop = current && row.hasAttribute("data-motion-probe") ? watchReorder(current, animation) : undefined;
+      const stop = current && row instanceof HTMLElement && row.dataset.motionProbe !== undefined ? watchReorder(current, animation) : undefined;
       return { animation, stop };
     });
     return () => animations.forEach(({ animation, stop }) => {

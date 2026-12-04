@@ -38,7 +38,7 @@ export const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(function Cod
       if (current !== attempt.current) return;
       const element = text.current;
       const selection = element?.ownerDocument.getSelection();
-      if (element && element.textContent === code && selection) {
+      if (element?.textContent === code && selection) {
         const range = element.ownerDocument.createRange();
         range.selectNodeContents(element);
         selection.removeAllRanges();
@@ -54,7 +54,7 @@ export const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(function Cod
     <div className="elea-code-block__panel">
       <div className="elea-code-block__toolbar">
         {copyLabels && <>
-          <span role="status" dir="auto">{feedback?.code === code ? copyLabels[feedback.result] : null}</span>
+          <output dir="auto">{feedback?.code === code ? copyLabels[feedback.result] : null}</output>
           <IconButton className="elea-code-block__copy" label={copyLabels.copy} size="sm" onClick={copy}>
             <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
               <rect x="9" y="9" width="11" height="11" rx="2" />

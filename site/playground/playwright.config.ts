@@ -10,7 +10,7 @@ const criticalFlows = [
   "**/stepper.spec.ts", "**/date-field.spec.ts", "**/multi-select.spec.ts",
   "**/dialog-motion.spec.ts", "**/theme-proof.spec.ts", "**/layout-guides.spec.ts", "**/site-search.spec.ts",
   "**/composition.spec.ts", "**/composition-atlas.spec.ts", "**/computational-architecture.spec.ts", "**/spatial-engine.spec.ts", "**/spatial-studio.spec.ts", "**/observatory.spec.ts", "**/motion.spec.ts", "**/visual-hierarchy.spec.ts",
-  "**/content-viewer.spec.ts",
+  "**/content-viewer.spec.ts", "**/light-fields.spec.ts", "**/photographic-rendering.spec.ts", "**/photographic-backends.spec.ts", "**/materials-studio.spec.ts", "**/visual-utilities.spec.ts", "**/visual-media-gallery.spec.ts",
 ];
 const desktop = { width: 1400, height: 1300 };
 

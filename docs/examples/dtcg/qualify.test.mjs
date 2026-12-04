@@ -93,3 +93,15 @@ test("a consumer can rebrand a primitive and its chained aliases follow", async 
   assert.equal(result.tokens.color.action.info.$value, "#ff0000");
   assert.equal(result.tokens.color.primary["500"].$value, "#4567cf");
 });
+
+test("standard consumers read the chromatic field ramps and keep geometry in the group extension", async () => {
+  const { toDTCG } = await import("@alien6-studio/elea-tokens/fields");
+  const { compositions } = await import("@alien6-studio/elea-tokens/fields/collection");
+  const field = compositions.find(plate => plate.title === "Occultation").field;
+  const group = toDTCG(field);
+  const sd = new StyleDictionary({ tokens: group, usesDtcg: true, platforms: { raw: {} } });
+  const result = await sd.getPlatformTokens("raw");
+  assert.deepEqual(result.allTokens.map(token => token.path.join(".")).sort(), ["field.ground", "field.ramp-1", "field.ramp-2"]);
+  assert.deepEqual(result.tokens.field["ramp-2"].original.$value, group.field["ramp-2"].$value);
+  assert.deepEqual(group.field.$extensions["com.alien6.elea.chromatic-fields"].field, field);
+});

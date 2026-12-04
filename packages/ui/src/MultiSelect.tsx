@@ -53,6 +53,15 @@ function groupedOptions(options: MultiSelectOption[]) {
   return groups;
 }
 
+function selectableOptions(options: readonly MultiSelectOption[], selected: Set<string>) {
+  const choices = new Map(options.map(option => [option.value, option]));
+  // Keep free tags and previously committed values accessible when a host refreshes its options.
+  for (const entry of selected) {
+    if (!choices.has(entry)) choices.set(entry, { label: entry, value: entry });
+  }
+  return choices;
+}
+
 function SearchIcon() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" />
@@ -78,11 +87,7 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
   const commitOnExit = commitOnBlur && acceptsTags;
   const expanded = open && !disabled && !tagsOnly;
   const selected = new Set(value);
-  const choices = new Map(options.map(option => [option.value, option]));
-  // Keep free tags and previously committed values accessible when a host refreshes its options.
-  for (const entry of selected) {
-    if (!choices.has(entry)) choices.set(entry, { label: entry, value: entry });
-  }
+  const choices = selectableOptions(options, selected);
   const entries = Array.from(choices.values());
   const text = query.trim();
   const needle = text.toLowerCase();
@@ -137,7 +142,7 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
     setCursor(next?.value ?? null);
     setOpen(true);
   }
-  function closeOnBlur(event: FocusEvent<HTMLDivElement>) {
+  function closeOnBlur(event: FocusEvent<HTMLFieldSetElement>) {
     if (event.currentTarget.contains(event.relatedTarget)) return;
     if (commitOnExit && !composing.current && creation) toggle(creation, false);
     composing.current = false;
@@ -150,7 +155,15 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
     close();
     input.current?.focus();
   }
+  function removeLastTag(event: KeyboardEvent) {
+    const entry = [...value].reverse().find(item => !choices.get(item)?.disabled);
+    if (entry !== undefined) {
+      event.preventDefault();
+      remove(entry);
+    }
+  }
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") return onEscape(event);
     if (disabled || composing.current || ignoresKey(event)) return;
     const { key } = event;
     if (!tagsOnly && (key === "ArrowDown" || key === "ArrowUp")) {
@@ -161,11 +174,7 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
       const choice = tagsOnly ? creation : active;
       if (choice) toggle(choice);
     } else if (key === "Backspace" && !query) {
-      const entry = [...value].reverse().find(item => !choices.get(item)?.disabled);
-      if (entry !== undefined) {
-        event.preventDefault();
-        remove(entry);
-      }
+      removeLastTag(event);
     }
   }
   const row = (option: MultiSelectOption) => {
@@ -181,13 +190,13 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
 
   // A required multiselect validates the committed tags. Typing a search alone cannot satisfy it.
   const selectionConstraint = required && !selected.size ? { required: true, pattern: "(?!)" } : {};
-  return <div className={cx("elea-ui-select", "elea-multi-select", className)} onBlur={closeOnBlur} onKeyDown={onEscape}>
+  return <fieldset className={cx("elea-ui-select", "elea-multi-select", className)} onBlur={closeOnBlur}>
     <div ref={trigger} className={cx("elea-ui-select__trigger", "elea-multi-select__trigger",
       aria["aria-invalid"] && aria["aria-invalid"] !== "false" && "elea-ui-select__trigger--invalid")} data-disabled={disabled || undefined}>
       {Array.from(selected, entry => {
         const option = choices.get(entry)!;
         return <button key={entry} type="button" disabled={disabled || option.disabled} className="elea-multi-select__tag"
-          aria-label={labels.remove(option.label)} onClick={() => remove(entry)}>
+          onKeyDown={onEscape} aria-label={labels.remove(option.label)} onClick={() => remove(entry)}>
           <Badge tone="primary" size="sm"><span className="elea-multi-select__tag-label">{option.label}</span><span aria-hidden="true">×</span></Badge>
         </button>;
       })}
@@ -204,7 +213,7 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
       </label>
     </div>
     {expanded && <div ref={popup} className="elea-ui-select__list" tabIndex={-1}>
-      <ChoiceList id={listId} aria-label={label} multiple>
+      <ChoiceList id={listId} onKeyDown={onEscape} aria-label={label} multiple>
         {Array.from(groups, ([group, members]) => group === undefined ? members.map(row)
           : <fieldset key={`group:${group}`} className="elea-multi-select__group">
             <legend>{group}</legend>
@@ -216,7 +225,7 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
       {!needle && labels.selectGroup && Array.from(groups, ([group, members]) => {
         if (group === undefined) return null;
         const missing = members.filter(option => !option.disabled && !selected.has(option.value));
-        return <button key={group} type="button" className="elea-multi-select__bulk"
+        return <button key={group} type="button" onKeyDown={onEscape} className="elea-multi-select__bulk"
           disabled={!missing.length || selected.size + missing.length > limit}
           onClick={() => { input.current?.focus(); onChange([...value, ...missing.map(option => option.value)]); }}>
           {labels.selectGroup!(group)}
@@ -224,5 +233,5 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
       })}
     </div>}
     {name && Array.from(selected, entry => <input key={entry} type="hidden" name={name} value={entry} disabled={disabled} />)}
-  </div>;
+  </fieldset>;
 }

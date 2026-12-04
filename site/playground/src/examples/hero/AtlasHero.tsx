@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { Button, Hero } from "@alien6-studio/elea-ui";
 
-export function AtlasHero({ children }: { children: ReactNode }) {
+export function AtlasHero({ children }: Readonly<{ children: ReactNode }>) {
   const [open, setOpen] = useState(false);
   const paletteId = useId();
   return <Hero headingLevel="h3" heading="The colour atlas"

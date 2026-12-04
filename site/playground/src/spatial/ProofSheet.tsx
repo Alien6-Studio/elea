@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Input, Slider } from "@alien6-studio/elea-ui";
 import type { SpatialModel } from "@alien6-studio/elea-ui/spatial";
 
-export function ProofSheet({ model }: { model: SpatialModel }) {
+export function ProofSheet({ model }: Readonly<{ model: SpatialModel }>) {
   const [interactive, setInteractive] = useState(false);
   const [width, setWidth] = useState(46);
   const [editionNote, setEditionNote] = useState("First impression");

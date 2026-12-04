@@ -25,9 +25,9 @@ const options = ["Bretagne", "Île-de-France", "Occitanie"]
   .map(region => ({ value: region, label: region }));
 const pageSize = 2;
 
-export function PublicationFilter({ publications }: {
+export function PublicationFilter({ publications }: Readonly<{
   publications: readonly Publication[];
-}) {
+}>) {
   const [page, setPage] = useState(1);
   const [chosen, setChosen] = useState(["Bretagne"]);
   const matching = publications.filter(({ region }) =>

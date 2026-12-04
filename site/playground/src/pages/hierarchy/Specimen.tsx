@@ -1,3 +1,4 @@
+import { DrawingImage } from "../geometry/plates.js";
 import { useId } from "react";
 import { frame, type Reading, type Specimen as Composition } from "../../hierarchy/specimens.js";
 
@@ -25,21 +26,22 @@ export function Specimen({ specimen, reading, overlay, label }: Readonly<{
 }>) {
   const clip = useId();
   const { design, palette, title, kicker, image, notes, action, bodyLine, radius, guides } = specimen;
-  const heat = overlay === "near" || overlay === "wide" ? reading.surrounds[overlay === "near" ? 0 : 1] : undefined;
+  const radiusIndex = overlay === "near" ? 0 : 1;
+  const surroundLabel = overlay === "near" ? "Near" : "Wide";
+  const heat = overlay === "near" || overlay === "wide" ? reading.surrounds[radiusIndex] : undefined;
   const folio = design.layout === "folio";
-  const description = heat ? `${overlay === "near" ? "Near" : "Wide"} surround. The tint encodes increasing local colour difference.`
+  const description = heat ? `${surroundLabel} surround. The tint encodes increasing local colour difference.`
     : "A 14:00 listening session has moved from the hall to the upstairs studio. The drawing marks the message, room plan and action.";
   return (
-    <svg className="vh-sheet" viewBox={`0 0 ${frame.width} ${frame.height}`} role="img"
-      aria-label={`${label}. ${description}`}>
+    <DrawingImage className="vh-sheet" viewBox={`0 0 ${frame.width} ${frame.height}`} title={`${label}. ${description}`}>
       <defs><clipPath id={clip}><rect width={image.width} height={image.height} rx={radius} /></clipPath></defs>
       <rect width={frame.width} height={frame.height} fill={palette.surface} />
       {heat ? (
         <g aria-hidden="true">
           <rect width={frame.width} height={frame.height} className="gp-body" />
-          {heat.cells.map(({ x, y, value }, i) => <rect key={i} x={x - reading.cell.width / 2} y={y - reading.cell.height / 2}
+          {heat.cells.map(({ x, y, value }) => <rect key={`${x},${y}`} x={x - reading.cell.width / 2} y={y - reading.cell.height / 2}
             width={reading.cell.width} height={reading.cell.height} className="vh-contrast-cell" opacity={Math.min(1, value / .45)} />)}
-          {[title, kicker].map((rect, i) => <rect key={i} {...rect} fill="none" stroke="currentColor" strokeDasharray={i ? "3 3" : undefined} />)}
+          {[title, kicker].map((rect, i) => <rect key={`${rect.x},${rect.y}`} {...rect} fill="none" stroke="currentColor" strokeDasharray={i ? "3 3" : undefined} />)}
         </g>
       ) : (
         <g aria-hidden="true">
@@ -64,12 +66,12 @@ export function Specimen({ specimen, reading, overlay, label }: Readonly<{
             <g stroke={palette.line} strokeWidth="1.25" fill="none">
               {guides.x.map(x => <path key={x} d={`M${x} 0v${frame.height}`} />)}
               {guides.y.map(y => <path key={y} d={`M0 ${y}h${frame.width}`} strokeDasharray="3 4" />)}
-              {specimen.regions.map(({ rect }, i) => <rect key={i} {...rect} stroke={palette.ink} strokeDasharray="2 3" />)}
+              {specimen.regions.map(({ rect }) => <rect key={`${rect.x},${rect.y}`} {...rect} stroke={palette.ink} strokeDasharray="2 3" />)}
             </g>
           )}
-          {overlay === "space" && reading.space.empty.map((rect, i) => <rect key={i} {...rect} fill={palette.line} opacity=".35" />)}
+          {overlay === "space" && reading.space.empty.map((rect) => <rect key={`${rect.x},${rect.y}`} {...rect} fill={palette.line} opacity=".35" />)}
         </g>
       )}
-    </svg>
+    </DrawingImage>
   );
 }

@@ -7,7 +7,7 @@ test("the research index opens the study, its measured plates and the working ar
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
   try {
     await page.goto("/research/");
-    await page.getByRole("link", { name: "Read the composition study" }).click();
+    await page.getByRole("link", { name: "Composition of interfaces", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(study + "$"));
     await expect(page.locator(".grid-plot")).toHaveCount(5);
     for (const name of ["Archive at 40 rem", "Archive at 46 rem", "Facing pages divided into ninths",

@@ -17,3 +17,5 @@ export { ContentSkeleton, type ContentSkeletonProps } from "./components/Content
 export { ContentExcerpt, type ContentExcerptProps } from "./components/ContentExcerpt.js";
 export * from "./blocks/index.js";
 export { safeImageSource, safeLocation } from "./safeUrl.js";
+
+export type { ContentImageProps, ContentImageRenderer } from "./context.js";

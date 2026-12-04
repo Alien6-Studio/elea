@@ -10,17 +10,20 @@
     "audit:gallery": "tsx scripts/check-examples.ts && playwright test tests/gallery-audit.spec.ts --project=chromium",
     "audit:layout": "tsx scripts/audit-layout.ts",
     "build": "vite build",
-    "lint": "tsc -p tsconfig.json --noEmit && tsx scripts/check-examples.ts && npm run test:geometry && npm run test:layout && npm run test:grids && npm run test:observation && npm run test:motion && npm run test:hierarchy && npm run test:architecture",
+    "lint": "tsc -p tsconfig.json --noEmit && tsx scripts/check-examples.ts && npm run test:geometry && npm run test:layout && npm run test:grids && npm run test:observation && npm run test:motion && npm run test:hierarchy && npm run test:architecture && npm run test:workspace",
     "test": "playwright test --project=chromium --project=firefox --project=webkit",
     "research:architecture": "tsx scripts/architecture-corpus.ts",
     "test:architecture": "node --import tsx --test src/architecture/planner.test.ts",
+    "test:workspace": "node --import tsx --test src/spatial-studio/document.test.ts",
+    "test:coverage": "mkdir -p coverage && node --import tsx --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='**/*.test.*' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info 'src/**/*.test.ts' 'src/**/*.test.tsx' 'src/**/*.test.mjs'",
     "test:geometry": "node --import tsx --test src/geometry/geometry.test.ts",
     "test:layout": "node --import tsx --test src/composition/audit.test.ts",
     "test:grids": "node --test src/composition/grid.test.mjs && node ../scripts/research/layout-grids.mjs --check",
     "test:motion": "node --import tsx --test src/motion/motion.test.ts",
     "test:hierarchy": "node --import tsx --test src/hierarchy/analysis.test.ts src/hierarchy/signal.test.tsx",
     "test:observation": "node --import tsx --test src/observe/study.test.ts src/observe/timeline.test.ts",
-    "test:next": "next build tests/fixtures/next"
+    "test:next": "next build tests/fixtures/next",
+    "qualify:photography": "node --import tsx scripts/qualify-photography.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "5.3.0",
@@ -36,6 +39,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "next": "16.4.6",
+    "sharp": "0.35.5",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vite": "8.4.0"

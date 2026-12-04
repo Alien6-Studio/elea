@@ -13,8 +13,8 @@
 .vh-caption { font-family: var(--elea-font-family-sans); }
 .vh-atlas { margin-block: var(--elea-space-12); }
 .vh-inline-figure { margin: 0; }
-.vh-inline-figure > div { background: var(--elea-color-surface-subtle); overflow-x: auto; }
-.vh-inline-figure > div:focus-visible { outline: var(--elea-control-focus-outline, 2px solid currentColor); outline-offset: -2px; }
+.vh-inline-figure > section { background: var(--elea-color-surface-subtle); overflow-x: auto; }
+.vh-inline-figure > section:focus-visible { outline: var(--elea-control-focus-outline, 2px solid currentColor); outline-offset: -2px; }
 .vh-inline-figure > figcaption { margin-block-start: var(--elea-space-2); color: var(--elea-color-text-muted); }
 .vh-outline, .vh-role-mark, .vh-surround { stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .vh-outline { fill: none; }

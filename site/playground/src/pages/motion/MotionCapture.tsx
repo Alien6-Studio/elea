@@ -94,9 +94,9 @@ export function MotionCapture({ active, observations, toggle }: Readonly<{
         )}</TableRow></TableHead>
         <TableBody>{observations.map(({ index, atMs, event }) => (
           <TableRow key={index} data-motion-source={event.motion.source} data-motion-phase={event.phase}>
-            {[event.motion.source, event.phase, event.motion.property, event.motion.plannedMs ?? "—", event.motion.elapsedMs ?? "—", atMs].map((value, i) =>
-              <TableCell key={i}>{value}</TableCell>,
-            )}
+            <TableCell>{event.motion.source}</TableCell><TableCell>{event.phase}</TableCell>
+            <TableCell>{event.motion.property}</TableCell><TableCell>{event.motion.plannedMs ?? "—"}</TableCell>
+            <TableCell>{event.motion.elapsedMs ?? "—"}</TableCell><TableCell>{atMs}</TableCell>
           </TableRow>
         ))}</TableBody>
       </Table>}

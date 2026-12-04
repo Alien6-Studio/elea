@@ -8,34 +8,58 @@ extra:
   research:
     - title: Geometry of interfaces
       slug: geometry-of-interfaces
+      summary: How a curve meets an edge, how nested corners keep their spacing and where optical corrections begin.
       parts:
         - { title: Atlas, slug: atlas }
         - { title: Laboratory, slug: laboratory }
     - title: Composition of interfaces
       slug: composition-of-interfaces
+      summary: One exhibition programme arranged as a poster, a timetable and a guide.
       parts:
         - { title: Atlas, slug: atlas }
         - { title: Laboratory, slug: laboratory }
     - title: Interaction Observatory
       slug: interaction-observatory
+      summary: Trace a save from activation to outcome and see what can be inferred when events go missing.
       parts:
         - { title: Atlas, slug: atlas }
         - { title: Laboratory, slug: laboratory }
     - title: Motion and time
       slug: motion-and-time
+      summary: Follow a panel, a list and a save confirmation through their changes of state.
       parts:
         - { title: Atlas, slug: atlas }
         - { title: Laboratory, slug: laboratory }
     - title: Visual Hierarchy
       slug: visual-hierarchy
+      summary: Move a room-change notice and measure how spacing, scale and contrast affect its surroundings.
       parts:
         - { title: Atlas, slug: atlas }
         - { title: Laboratory, slug: laboratory }
     - title: Computational architecture
       slug: computational-architecture
+      summary: Compare side-by-side and stacked layouts as a timetable, address or chart outgrows its space.
       parts:
         - { title: Atlas, slug: atlas }
         - { title: Laboratory, slug: laboratory }
+    - title: Light & Chromatic Fields
+      slug: light-and-chromatic-fields
+      summary: Explore light, colour and printed texture in 36 fields, then measure contrast across a chosen region.
+      parts:
+        - { title: Light Atlas, slug: atlas }
+        - { title: Laboratory, slug: laboratory }
+    - title: Photographic Rendering
+      slug: photographic-rendering
+      summary: Compare tonal curves, colour separations and highlight spill across five photographs.
+      parts:
+        - { title: Photographic Atlas, slug: atlas }
+        - { title: Laboratory, slug: laboratory }
+    - title: Materials & Light Studio
+      slug: materials-and-light
+      summary: Four compositions share a light source, a surface grammar and a photographic process.
+      parts:
+        - { title: Compositions, slug: plates }
+        - { title: Studio, slug: studio }
 theme:
   name: null
   custom_dir: overrides
@@ -47,17 +71,23 @@ hooks:
   - scripts/package_typeface.py
   - scripts/research_redirects.py
   - scripts/elea_content.py
+  - scripts/light_fields.py
+  - scripts/photographic_proofs.py
+  - scripts/material_planes.py
 nav:
   - Overview: index.md
   - Getting started: getting-started.md
   - Content: content.md
   - UI integration: components.md
+  - Gradients API: gradients.md
+  - Photographic API: photographic-api.md
   - Spatial engine: spatial-engine.md
   - Observe: observe.md
   - Versions: versions.md
 exclude_docs: |
   node_modules/
 not_in_nav: |
+  /visual-utilities.md
   /typography.md
   /research/
 extra_css:

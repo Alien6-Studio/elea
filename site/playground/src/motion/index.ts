@@ -40,8 +40,11 @@ function within(model: Model, segment: Segment, time: number): Kinematics {
 
 /** Where the thing is, how fast it moves and how hard it accelerates at `time`, units per second. */
 export function stateAt(model: Model, segments: readonly Segment[], time: number): Kinematics {
-  const segment = segments.filter(candidate => candidate.time <= time).at(-1);
-  return segment ? within(model, segment, time) : REST;
+  for (let i = segments.length - 1; i >= 0; i--) {
+    const segment = segments[i]!;
+    if (segment.time <= time) return within(model, segment, time);
+  }
+  return REST;
 }
 
 /** A new destination at `time`: the movement leaves from where the thing is, and the spring also from its speed. */

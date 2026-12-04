@@ -1,3 +1,4 @@
+import { DrawingImage } from "../pages/geometry/plates.js";
 import { plates, variant, type Plate, type Setting } from "./briefs.js";
 import { wrap } from "./corpus.js";
 import { assess, select, solve, type Anchor, type Region } from "./planner.js";
@@ -20,14 +21,14 @@ export function LayoutFigure({ title, layout, regions: input, names }: Readonly<
   return (
     <figure className="arch-diagram">
       <figcaption>{title} <span>{px(height)} tall</span></figcaption>
-      <svg viewBox={`0 0 ${layout.width} ${Math.max(1, height)}`} role="img"
-        aria-label={title + ". " + [...rows.values()].map((row, i) => "Row " + (i + 1) + ", " + row.join(" and ")).join(". ")}>
+      <DrawingImage viewBox={`0 0 ${layout.width} ${Math.max(1, height)}`}
+        title={title + ". " + [...rows.values()].map((row, i) => "Row " + (i + 1) + ", " + row.join(" and ")).join(". ")}>
         {regions.map(({ id, box, minWidth }) => <g key={id} data-role={id} data-conflict={box.width + 1e-8 < minWidth || undefined}>
           <rect x={box.x + .5} y={box.y + .5} width={Math.max(0, box.width - 1)} height={Math.max(0, box.height - 1)} />
           <text x={box.x + box.width / 2} y={box.y + box.height / 2} dominantBaseline="central" textAnchor="middle"
             fontSize={Math.min(22, layout.width / 23, box.height * .65)}>{name(id)}</text>
         </g>)}
-      </svg>
+      </DrawingImage>
       {deficits.map(({ id, minWidth, box }) => <p key={id}>{name(id)} needs {px(minWidth)}. Its slot is {px(box.width)}.</p>)}
     </figure>
   );

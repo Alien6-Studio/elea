@@ -1,9 +1,8 @@
 import { cubicBezier, derivatives, profileOf, settlingTime, springAt, springProfile, type Curve } from "@alien6-studio/elea-ui/motion";
-import type { ReactNode } from "react";
 import { eleaEasings, retarget, stateAt, velocityJump, type Model } from "../../motion/index.js";
-import { Drawing, Plate as GeometryPlate, type Status } from "../geometry/plates.js";
+import { Drawing, Plate as GeometryPlate } from "../geometry/plates.js";
 
-export { statuses } from "../geometry/plates.js";
+export { statuses, type Status } from "../geometry/plates.js";
 
 const PLATES = 5;
 const Plate = (props: Omit<Parameters<typeof GeometryPlate>[0], "total" | "study" | "basis"> & { basis?: string }) =>
@@ -20,7 +19,7 @@ function plot(left: number, top: number, width: number, height: number, [x0, x1]
     y: value => top + height - (value - y0) / (y1 - y0) * height,
   };
 }
-const d = (points: readonly (readonly [number, number])[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`;
+const d = (points: readonly (readonly [number, number])[]) => "M" + points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
 const line = (frame: Plot, f: (t: number) => number, domain: readonly [number, number], count = 160) =>
   d(steps(count).map(step => { const t = domain[0] + step * (domain[1] - domain[0]); return [frame.x(t), frame.y(f(t))] as const; }));
 
@@ -63,10 +62,6 @@ function Key({ entries }: Readonly<{ entries: readonly { id: string; name: strin
   );
 }
 
-function Row({ name, cells }: Readonly<{ name: ReactNode; cells: readonly ReactNode[] }>) {
-  return <tr><th scope="row">{name}</th>{cells.map((cell, index) => <td key={index}>{cell}</td>)}</tr>;
-}
-
 export function CurvesPlate() {
   const frame = plot(70, 40, 640, 330, [0, 1], [-0.1, 1.2]);
   return (
@@ -84,7 +79,7 @@ export function CurvesPlate() {
         <caption>Measured on 400 steps</caption>
         <thead><tr><th scope="col">Curve</th><th scope="col">Peak</th><th scope="col">Monotonic</th></tr></thead>
         <tbody>{PROFILES.map(({ id, name, profile }) => (
-          <Row key={id} name={name} cells={[unit(profile.peak), profile.monotonic ? "yes" : "no"]} />
+          <tr key={id}><th scope="row">{name}</th><td>{unit(profile.peak)}</td><td>{profile.monotonic ? "yes" : "no"}</td></tr>
         ))}</tbody>
       </table>
     </Plate>
@@ -110,7 +105,8 @@ export function SpeedPlate() {
         <caption>Speeds are in mean speeds</caption>
         <thead><tr><th scope="col">Curve</th><th scope="col">Start</th><th scope="col">Peak</th><th scope="col">End</th><th scope="col">Rests at both ends</th></tr></thead>
         <tbody>{PROFILES.map(({ id, name, profile }) => (
-          <Row key={id} name={name} cells={[unit(profile.startVelocity), unit(profile.maxVelocity), unit(profile.endVelocity), profile.restsAtBothEnds ? "yes" : "no"]} />
+          <tr key={id}><th scope="row">{name}</th><td>{unit(profile.startVelocity)}</td><td>{unit(profile.maxVelocity)}</td>
+            <td>{unit(profile.endVelocity)}</td><td>{profile.restsAtBothEnds ? "yes" : "no"}</td></tr>
         ))}</tbody>
       </table>
       <p>A curve that does not rest at an end meets its neighbour with a jump of speed. Whether that jump is seen,
@@ -143,7 +139,8 @@ export function SpringPlate() {
         <thead><tr><th scope="col">ζ</th><th scope="col">Overshoot</th><th scope="col">Settled at</th></tr></thead>
         <tbody>{RATIOS.map(ratio => {
           const settled = settlingTime(paramsOf(ratio), 0.02);
-          return <Row key={ratio} name={ratio} cells={[`${unit(springProfile(paramsOf(ratio)).overshoot * 100, 1)} %`, settled === null ? "not within the horizon" : `${Math.round(settled * 1000)} ms`]} />;
+          return <tr key={ratio}><th scope="row">{ratio}</th><td>{unit(springProfile(paramsOf(ratio)).overshoot * 100, 1)} %</td>
+            <td>{settled === null ? "not within the horizon" : `${Math.round(settled * 1000)} ms`}</td></tr>;
         })}</tbody>
       </table>
       <p>The overshoot and the damping ratio are exact for a spring at rest. The settling time depends on the tolerance
@@ -187,8 +184,8 @@ export function InterruptionPlate() {
         <caption>Change of velocity at the interruption</caption>
         <thead><tr><th scope="col">Model</th><th scope="col">Jump</th></tr></thead>
         <tbody>
-          <Row name="Curve" cells={[`${unit(curve.jump)} distances per second`]} />
-          <Row name="Spring" cells={[`${unit(spring.jump)} distances per second`]} />
+          <tr><th scope="row">Curve</th><td>{unit(curve.jump)} distances per second</td></tr>
+          <tr><th scope="row">Spring</th><td>{unit(spring.jump)} distances per second</td></tr>
         </tbody>
       </table>
     </Plate>
@@ -218,12 +215,10 @@ export function ChronophotographPlate() {
       </Drawing>
     }>
       <p>Each dot is the position after one twelfth more of the time. Close dots read as slow, wide gaps as fast.
-        That the eye reads a gap as speed is the premise of every chronophotograph; how well it reads the
-        <em> differences</em> between these rows at 60 frames per second is a hypothesis that has to be tested.</p>
+        That the eye reads a gap as speed is the premise of every chronophotograph; how well it reads the{" "}
+        <em>differences</em> between these rows at 60 frames per second is a hypothesis that has to be tested.</p>
       <p>The ELEA theme sets its three durations at 100, 150 and 250 ms and its easings at the curves above.
         Those are design decisions of this theme, not derived values.</p>
     </Plate>
   );
 }
-
-export type { Status };

@@ -9,14 +9,14 @@ export type Candidate = ReturnType<CompiledSpatial["solve"]>["candidates"][numbe
 const round = (n: number) => Number(n.toFixed(1));
 export const words = (s: string) => s.replaceAll("-", " ");
 
-export function MiniPlan({ candidate, width }: { candidate: Candidate; width: number }) {
-  const boxes = Object.values(candidate.boxes);
-  const height = Math.max(1, ...boxes.map((b) => b.y + b.height));
+export function MiniPlan({ candidate, width }: Readonly<{ candidate: Candidate; width: number }>) {
+  const boxes = Object.entries(candidate.boxes);
+  const height = Math.max(1, ...boxes.map(([, b]) => b.y + b.height));
   return (
     <svg className="ss-mini" aria-hidden="true" viewBox="0 0 100 44" preserveAspectRatio="none">
-      {boxes.map((b, i) => (
+      {boxes.map(([id, b]) => (
         <rect
-          key={i}
+          key={id}
           x={(100 * b.x) / width}
           y={(44 * b.y) / height}
           width={Math.max(0.5, (100 * b.width) / width - 1.6)}
@@ -27,7 +27,7 @@ export function MiniPlan({ candidate, width }: { candidate: Candidate; width: nu
   );
 }
 
-function Overlay({ w, report, selected, height }: { w: Workspace; report: Reading; selected: string; height: number }) {
+function Overlay({ w, report, selected, height }: Readonly<{ w: Workspace; report: Reading; selected: string; height: number }>) {
   const boxes = report.regions,
     chosen = report.solution.selected;
   const alternative = w.model.alternatives.find((a) => a.id === chosen?.id);
@@ -86,7 +86,7 @@ function Overlay({ w, report, selected, height }: { w: Workspace; report: Readin
         </g>
       )}
       {w.layers.includes("Relations") &&
-        w.model.relations.map((r, i) => {
+        w.model.relations.map((r) => {
           const a = boxes.find((b) => b.id === r.from)?.box,
             b = boxes.find((b) => b.id === r.to)?.box;
           if (!a || !b) return null;
@@ -95,7 +95,7 @@ function Overlay({ w, report, selected, height }: { w: Workspace; report: Readin
             xx = b.x + b.width / 2,
             yy = b.y + b.height / 2;
           return (
-            <g className="ss-relation" key={i}>
+            <g className="ss-relation" key={`${r.kind}:${r.from}:${r.to}`}>
               <line x1={x} y1={y} x2={xx} y2={yy} />
               <circle cx={x} cy={y} r="4" />
               <circle cx={xx} cy={yy} r="4" />
@@ -111,12 +111,12 @@ export function Canvas({
   compiled,
   selected,
   onSelect,
-}: {
+}: Readonly<{
   w: Workspace;
   compiled: CompiledSpatial;
   selected: string;
   onSelect: (id: string) => void;
-}) {
+}>) {
   const stage = useRef<HTMLDivElement>(null),
     grid = useRef<HTMLDivElement>(null);
   const regions = useRef(new Map<string, HTMLElement>());

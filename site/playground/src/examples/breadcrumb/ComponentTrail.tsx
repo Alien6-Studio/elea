@@ -1,6 +1,8 @@
 import { Breadcrumb } from "@alien6-studio/elea-ui";
 
-export function ComponentTrail({ componentsHref }: { componentsHref: string }) {
+export function ComponentTrail(
+  { componentsHref }: Readonly<{ componentsHref: string }>,
+) {
   return (
     <Breadcrumb
       label="Component location"

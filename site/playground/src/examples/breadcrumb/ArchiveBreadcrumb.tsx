@@ -11,7 +11,7 @@ interface Props {
   onFollow: (event: MouseEvent<HTMLAnchorElement>, href: string) => void;
 }
 
-export function ArchiveBreadcrumb({ sections, onFollow }: Props) {
+export function ArchiveBreadcrumb({ sections, onFollow }: Readonly<Props>) {
   return (
     <LabelsProvider labels={en}>
       <Breadcrumb
