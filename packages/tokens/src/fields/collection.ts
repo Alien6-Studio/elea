@@ -17,7 +17,7 @@ function plate<T extends string>(family: Family, title: T, use: Use, note: strin
   const gradient = gradientField(field);
   const pattern: FieldPattern = {
     ...(field.mosaic && { mosaic: field.mosaic }),
-    material: { scale: "short-edge", fade: 0.12, ...print },
+    material: { drawing: 2, scale: "short-edge", fade: 0.12, ...print },
   };
   return { id: title.toLowerCase().replaceAll(" ", "-") as Slug<T>, family, title, use, note,
     gradient, pattern, field: { ...gradient, ...pattern } };

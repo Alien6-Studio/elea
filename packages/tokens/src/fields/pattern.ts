@@ -14,18 +14,24 @@ export function gradientField({ ground, layers }: Field): Field {
 }
 
 /** Replace the screen and mosaic independently of the colour field and the lit finish. */
-export function withPattern(field: Field, pattern: Pattern): Field {
+function applyPattern(field: Field, pattern: Pattern): Field {
   const gradient = gradientField(field);
   if (pattern === "none") return gradient;
   if (typeof pattern === "string") {
     const mosaic = mosaics.find(([id]) => id === pattern);
     if (mosaic) return { ...gradient, mosaic: { shape: mosaic[1], cells: 24, mix: 1 } };
     if (!textures.includes(pattern as Texture)) throw new RangeError("Unknown field pattern");
-    return { ...gradient, material: { kind: pattern as Texture, frequency: 32, strength: 0.32,
-      seed: 1, scale: "short-edge", ink: "#20242a" } };
+    return { ...gradient, material: { kind: pattern as Texture, drawing: 2, frequency: 32, strength: 0.32,
+      seed: 1, scale: "short-edge", fade: 0.09, ink: "#20242a" } };
   }
   if (!pattern || (!pattern.material && !pattern.mosaic)) throw new TypeError("Expected a print screen or mosaic");
   if (pattern.material) gradient.material = pattern.material;
   if (pattern.mosaic) gradient.mosaic = pattern.mosaic;
   return gradient;
+}
+
+/** White ink affects only printed marks. Mosaics and the underlying gradient retain their colours. */
+export function withPattern(field: Field, pattern?: Pattern, invert = false): Field {
+  const result = pattern === undefined ? field : applyPattern(field, pattern);
+  return invert && result.material ? { ...result, material: { ...result.material, ink: "#ffffff" } } : result;
 }

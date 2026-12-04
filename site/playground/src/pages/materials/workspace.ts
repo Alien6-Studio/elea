@@ -1,6 +1,6 @@
 import { compileField, gradientField, rasterize, toDTCG, withPattern, type Field, type Layer, type Pattern } from "@alien6-studio/elea-tokens/fields";
 import { getComposition } from "@alien6-studio/elea-tokens/fields/collection";
-import { parseSurface, renderSurface, type Surface, type SurfaceRecipe } from "@alien6-studio/elea-tokens/materials";
+import { defaultMaterialScale, parseSurface, renderSurface, type Surface, type SurfaceRecipe } from "@alien6-studio/elea-tokens/materials";
 import { parseRecipe, type PhotoRecipe } from "@alien6-studio/elea-media/photographic";
 import { treatments } from "@alien6-studio/elea-media/photographic/collection";
 import { editions, editionIds, type Edition } from "./editions.js";
@@ -16,16 +16,16 @@ export interface Composition {
   print: { id: string; recipe: PhotoRecipe } | null;
 }
 export interface Workspace {
-  version: 2;
+  version: 3;
   slots: [Composition, Composition];
   active: 0 | 1;
   compare: boolean;
 }
-const settings: Record<Edition, [Surface, number, number, number, number, Composition["variant"]]> = {
-  elevation: ["paper", 0.58, 18, 310, 0.65, "spread"],
-  axis: ["alloy", 0.86, 22, 55, 0.19, "detail"],
-  register: ["prism", 0.82, 4, 270, 0.22, "spread"],
-  console: ["porcelain", 0.32, 7, 310, 0.7, "spread"],
+const settings: Record<Edition, [Surface, number, number, number, Composition["variant"]]> = {
+  elevation: ["paper", 0.58, 310, 0.65, "spread"],
+  axis: ["alloy", 0.86, 55, 0.19, "detail"],
+  register: ["prism", 0.82, 270, 0.22, "spread"],
+  console: ["porcelain", 0.32, 310, 0.7, "spread"],
 };
 export function namedField(id: string): Composition["field"] {
   const match = getComposition(id);
@@ -43,13 +43,13 @@ function authoredPattern(field?: Field): Pattern {
   };
 }
 export function editionPreset(edition: Edition): Composition {
-  const [material, relief, scale, direction, diffusion, variant] = settings[edition];
+  const [material, relief, direction, diffusion, variant] = settings[edition];
   return {
     edition,
     source: editions[edition].subject,
     variant,
     enabled: true,
-    surface: { version: 1, material, relief, scale, light: { direction, diffusion, intensity: 1 } },
+    surface: { version: 1, material, relief, scale: defaultMaterialScale, light: { direction, diffusion, intensity: 1 } },
     field: namedField(editions[edition].field),
     pattern: structuredClone(editions[edition].pattern),
     print: namedPrint(editions[edition].print),
@@ -58,13 +58,13 @@ export function editionPreset(edition: Edition): Composition {
 export function newWorkspace(id: string | null): Workspace {
   const edition = editionIds.find((key) => key === id) ?? "elevation";
   return {
-    version: 2,
+    version: 3,
     slots: [editionPreset(edition), editionPreset(edition === "axis" ? "elevation" : "axis")],
     active: 0,
     compare: false,
   };
 }
-function parseComposition(value: Composition, legacy: boolean): Composition {
+function parseComposition(value: Composition, version: number): Composition {
   if (
     !value ||
     !editionIds.includes(value.edition) ||
@@ -93,33 +93,41 @@ function parseComposition(value: Composition, legacy: boolean): Composition {
     if (!treatments.some((t) => t.id === printId)) throw new TypeError("Unknown print reference");
     parseRecipe(value.print.recipe);
   }
-  const pattern = legacy ? authoredPattern(value.field?.recipe) : value.pattern;
+  let pattern = version === 1 ? authoredPattern(value.field?.recipe) : value.pattern;
   const field = value.field && { ...value.field, recipe: gradientField(value.field.recipe) };
   const clean = field?.recipe ?? { ground: editions[value.edition].ground, layers: [] };
+  if (!pattern) throw new TypeError("Missing surface pattern");
+  if (version === 2 && typeof pattern === "string" && pattern !== "none") {
+    const previous = withPattern(clean, pattern);
+    if (previous.material) {
+      const { fade: _fade, ...screen } = previous.material;
+      pattern = { material: { ...screen, drawing: 1 } };
+    }
+  }
   compileField(withPattern(clean, pattern), { width: 1, height: 1 })(0.5, 0.5);
   return { ...value, field, pattern, surface: parseSurface(value.surface) };
 }
 export function readWorkspace(input: unknown): Workspace {
   const w = input as Omit<Workspace, "version"> & { version: number };
   if (
-    (w?.version !== 1 && w?.version !== 2) ||
+    (w?.version !== 1 && w?.version !== 2 && w?.version !== 3) ||
     !Array.isArray(w.slots) ||
     w.slots.length !== 2 ||
     !(w.active === 0 || w.active === 1) ||
     typeof w.compare !== "boolean"
   )
-    throw new TypeError("Expected a version 1 or 2 studio pair");
+    throw new TypeError("Expected a version 1, 2 or 3 studio pair");
   return {
-    version: 2,
+    version: 3,
     active: w.active,
     compare: w.compare,
-    slots: [parseComposition(w.slots[0], w.version === 1), parseComposition(w.slots[1], w.version === 1)],
+    slots: [parseComposition(w.slots[0], w.version), parseComposition(w.slots[1], w.version)],
   };
 }
 export const planeSize = { width: 256, height: 256 };
 export function effectiveField(c: Composition): Field {
   const solid: Field = { ground: editions[c.edition].ground, layers: [] };
-  return c.enabled ? withPattern(c.field?.recipe ?? solid, c.pattern) : solid;
+  return c.enabled ? withPattern(c.field?.recipe ?? solid, c.pattern, c.surface.invert) : solid;
 }
 export function basePlane(field: Field) {
   return { ...planeSize, data: rasterize(field, planeSize, "clip", false) };

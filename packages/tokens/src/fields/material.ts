@@ -1,4 +1,5 @@
 import { clamp, unit, type Colour } from "./colour.js";
+import { printScreen } from "./screens.js";
 import type { Frame } from "./model.js";
 
 export const textures = ["engraving", "currents", "aquatint", "halftone", "strata", "woven",
@@ -6,6 +7,8 @@ export const textures = ["engraving", "currents", "aquatint", "halftone", "strat
 export type Texture = (typeof textures)[number];
 export interface Material {
   kind: Texture;
+  /** Absent in original screen recipes. */
+  drawing?: 1 | 2;
   frequency: number;
   strength: number;
   seed: number;
@@ -51,10 +54,13 @@ export function engraving(material: Material, frame: Frame) {
   const fade = material.fade ?? 0;
   if (!unit(fade) || fade > 0.5) throw new RangeError("Screen fade must be between zero and half the height");
   const side = material.scale === "short-edge" ? Math.min(frame.width, frame.height) : frame.height;
+  if (material.drawing !== undefined && material.drawing !== 1 && material.drawing !== 2) throw new RangeError("Unknown screen drawing");
+  const revised = material.drawing === 2 ? printScreen(kind, seed, frequency / side) : undefined;
   const phase = fract(seed * 0.61803398875);
   const mark = (x: number, y: number) => {
     const u = x * frequency,
       v = y * frequency;
+    if (revised) return revised(u, v);
     switch (kind) {
       case "engraving":
         return ridge(u * 0.72 + v + phase);

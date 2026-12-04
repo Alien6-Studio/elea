@@ -297,3 +297,21 @@ test("every catalogue colour field excludes the authored screen and mosaic", () 
   assert.deepEqual(withPattern(plate.gradient, { material: plate.field.material!, mosaic: plate.field.mosaic }), plate.field);
   assert.throws(() => withPattern(plate.gradient, "missing" as never));
 });
+
+test("white ink uses the same numeral drawing and retains the ground through its margins", () => {
+  const gradient = { ground: "#808080", layers: [] };
+  const frame = { width: 144, height: 96 };
+  const dark = rasterize(withPattern(gradient, "numerals"), frame);
+  const white = rasterize(withPattern(gradient, "numerals", true), frame);
+  let marks = 0;
+  for (let i = 0; i < dark.length; i += 4) {
+    if (dark[i]! < 127) {
+      marks++;
+      assert.ok(white[i]! > 128);
+    }
+  }
+  assert.ok(marks > 100);
+  assert.deepEqual(withPattern(gradient, "none", true), gradient);
+  const mosaic = withPattern(gradient, "mosaic-bricks");
+  assert.deepEqual(withPattern(mosaic, undefined, true), mosaic);
+});

@@ -7,6 +7,7 @@ export type Operation = (
   | { kind: "tone"; shadows: RGB; highlights: RGB }
   | { kind: "lut"; size: number; values: readonly number[] }
   | { kind: "grain"; amount: number; seed: number }
+  | { kind: "wide-angle"; amount: number }
   | { kind: "vignette"; amount: number }
   | { kind: "halation"; threshold: number; radius: number; amount: number }
 ) & { mask?: Knot };
@@ -53,6 +54,7 @@ function validOperation(op: Operation) {
       return numbers(op.shadows, 3) && numbers(op.highlights, 3);
     case "grain":
       return unit(op.amount) && between(op.seed, 0, 0xffffffff) && Number.isInteger(op.seed);
+    case "wide-angle":
     case "vignette":
       return unit(op.amount);
     case "halation":

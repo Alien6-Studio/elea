@@ -70,8 +70,8 @@ test("a red-fast identity cube preserves intermediate colours via trilinear inte
 });
 test("serialized editions reproduce straight-alpha pixels and deterministic grain", () => {
   const original = frame.data.slice();
-  assert.equal(treatments.length, 12);
-  assert.equal(new Set(treatments.map((t) => t.family)).size, 8);
+  assert.equal(treatments.length, 15);
+  assert.equal(new Set(treatments.map((t) => t.family)).size, 10);
   for (const t of treatments) {
     const json = JSON.parse(JSON.stringify(t.recipe));
     const a = renderPhoto(frame, t.recipe),
@@ -120,4 +120,26 @@ test("only classified photographs inherit a direction; CSS picks representable c
   assert.equal(cssPhotoFilter({ ...direction, intensity: 0.5 }), null);
   assert.equal(cssPhotoFilter({ ...recipe({ kind: "brightness", factor: 0.5 }), intensity: 0.5 }), "brightness(0.75)");
   assert.equal(cssPhotoFilter(treatments[0]!.recipe), null);
+});
+
+test("wide angle expands a central stripe, anchors corners and ignores hidden colours", () => {
+  const width = 17, height = 11;
+  const pixels = Uint8ClampedArray.from({ length: 4 * width * height }, (_, i) =>
+    i % 4 === 3 || Math.floor(i / 4) % width === 7 ? 255 : 0);
+  const frame = { width, height, data: pixels };
+  const warp = recipe({ kind: "wide-angle", amount: 1 });
+  const result = renderPhoto(frame, warp);
+  const at = (x: number) => 4 * (5 * width + x);
+  assert.equal(pixels[at(6)], 0);
+  assert.ok(result.data[at(6)]! > 180);
+  assert.equal(result.data[at(8)], pixels[at(8)]);
+  assert.deepEqual(renderPhoto(frame, { ...warp, intensity: 0.5 }),
+    renderPhoto(frame, recipe({ kind: "wide-angle", amount: 0.5 })));
+  assert.deepEqual(result.data.slice(0, 4), pixels.slice(0, 4));
+  assert.deepEqual(renderPhoto(frame, recipe({ kind: "wide-angle", amount: 0 })), frame);
+  pixels[at(7) + 3] = 0;
+  const masked = renderPhoto(frame, warp);
+  assert.equal(masked.data[at(6)], 0);
+  assert.deepEqual(masked.data.slice(at(7), at(7) + 4), pixels.slice(at(7), at(7) + 4));
+  assert.throws(() => parseRecipe(recipe({ kind: "wide-angle", amount: 1.1 })));
 });

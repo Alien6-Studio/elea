@@ -32,7 +32,7 @@ function distribution(raster: PhotoRaster): Distribution {
 }
 function greyResponse(recipe: PhotoRecipe) {
   const ramp = Uint8ClampedArray.from({ length: 256 * 4 }, (_, i) => (i % 4 === 3 ? 255 : Math.floor(i / 4)));
-  const operations = recipe.operations.filter((op) => !["halation", "vignette", "grain"].includes(op.kind));
+  const operations = recipe.operations.filter((op) => !["halation", "vignette", "grain", "wide-angle"].includes(op.kind));
   const result = renderPhoto({ data: ramp, width: 256, height: 1 }, { ...recipe, dither: false, operations });
   return Array.from({ length: 64 }, (_, i) => {
     const start = 4 * Math.round((i * 255) / 63);

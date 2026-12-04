@@ -61,13 +61,14 @@ test("the selected plane equals the public API, and an independent B survives fi
   await page.getByRole("button", { name: "Copy A to B" }).click();
   await choose(page, "Material", "Carbon");
   await choose(page, "Pattern", "Dot screen");
-  const changed = { ...preset, pattern: "halftone" as const, surface: { ...preset.surface, material: "carbon" as const } };
+  await page.getByRole("checkbox", { name: /Invert/ }).check();
+  const changed = { ...preset, pattern: "halftone" as const, surface: { ...preset.surface, invert: true, material: "carbon" as const } };
   await expect.poll(() => planePixels(page, "B")).toBe(expected(changed));
   await expect.poll(() => planePixels(page, "A")).toBe(expected(preset));
   const workspace = await downloadJSON(page, "Download pair JSON");
   expect(workspace.slots[1].surface.material).toBe("carbon");
   expect(workspace.slots[1].pattern).toBe("halftone");
-  expect(workspace.version).toBe(2);
+  expect(workspace.version).toBe(3);
   const tokens = await downloadJSON(page, "Download surface tokens");
   expect(tokens.$extensions["com.alien6.elea.surface"]).toEqual(changed.surface);
   await page.getByRole("button", { name: "Save pair locally" }).click();
@@ -85,7 +86,7 @@ test("the selected plane equals the public API, and an independent B survives fi
   await expect.poll(() => planePixels(page, "B")).toBe(expected(changed));
   await page
     .locator("input[type=file]")
-    .setInputFiles({ name: "future.json", mimeType: "application/json", buffer: Buffer.from('{"version":3}') });
+    .setInputFiles({ name: "future.json", mimeType: "application/json", buffer: Buffer.from('{"version":4}') });
   await expect(page.getByText("Could not open this pair.", { exact: false })).toBeVisible();
   await expect.poll(() => planePixels(page, "B")).toBe(expected(changed));
 });

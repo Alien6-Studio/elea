@@ -120,6 +120,29 @@ export const treatments = [
     },
     curve([0, 0], [0.24, 0.18], [0.68, 0.75], [1, 1]),
   ),
+  edition(
+    "lomo", "Cross-process", "Lomo",
+    "Petrol shadows, saturated reds and honey-coloured lights fall into dark corners.",
+    grade([0.85, 1.09, 1.17], 1.42),
+    { ...grade([1.30, 1.05, 0.68], 1.06), mask: [0.09, 0.65] },
+    curve([0, 0.016], [0.23, 0.135], [0.53, 0.59], [0.81, 0.91], [1, 0.985]),
+    { kind: "vignette", amount: 0.78 }, grain(0.018, 273),
+  ),
+  edition(
+    "wide-angle", "Optical", "Wide angle",
+    "The centre expands gently and straight lines bow toward the edges of the frame.",
+    { kind: "wide-angle", amount: 0.82 },
+    { kind: "vignette", amount: 0.19 },
+  ),
+  edition(
+    "redscale", "Cross-process", "Redscale",
+    "Deep garnet shadows open into burnt orange and straw. Fine grain remains visible across the highlights.",
+    { kind: "lut", size: 2, values: [
+      0.07,0.015,0.035, 0.84,0.20,0.07, 0.66,0.31,0.09, 1,0.74,0.26,
+      0.29,0.08,0.12, 0.81,0.28,0.15, 0.76,0.45,0.21, 1,0.91,0.64,
+    ] },
+    grain(0.025, 439),
+  ),
 ] as const;
 
 export type TreatmentId = (typeof treatments)[number]["id"];

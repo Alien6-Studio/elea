@@ -73,7 +73,7 @@ export function Facade({ src, alt }: { src: string; alt: string }) {
 }
 ```
 
-`MaterialSurface` accepts a catalogue identifier or a full field recipe. The material options are paper, alloy, obsidian, frost, canvas, concrete, porcelain, prism, carbon and neutral. Direction runs clockwise from the top in degrees. Diffusion, light intensity and relief range from 0 to 1. Scale ranges from 1 to 32. The defaults are neutral, 315°, diffusion 0.6, light intensity 1, relief 0.5 and scale 12. The component paints a decorative plane beneath ordinary DOM children. With the optional stylesheet a named gradient is visible before hydration.
+`MaterialSurface` accepts a catalogue identifier or a full field recipe. The material options are paper, alloy, obsidian, frost, canvas, concrete, porcelain, prism, carbon and neutral. Direction runs clockwise from the top in degrees. Diffusion, light intensity and relief range from 0 to 1. Scale ranges from 1 to 32. The defaults are neutral, 315°, diffusion 0.6, light intensity 1, relief 0.5 and scale 32. Set `invert` for white screen ink and illuminated relief. The component paints a decorative plane beneath ordinary DOM children. With the optional stylesheet a named gradient is visible before hydration.
 
 `PhotographicImage` accepts a named treatment from the [Photographic Atlas](research/photographic-rendering/atlas.md) or a versioned `recipe`. Intensity 0 displays the original photograph. Set treatments on individual photographs or use the [asset classification API](photographic-api.md) for a product default. Logos and documents can use the regular image component. Geometric masks also work on ordinary HTML images.
 

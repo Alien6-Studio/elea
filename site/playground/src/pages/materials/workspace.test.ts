@@ -62,7 +62,7 @@ test("version 1 imports preserve pixels and allow replacing the gradient indepen
   const old = { ...source, field: { id: "pressure-bell", recipe: getComposition("pressure-bell")!.field } };
   const migrated = readWorkspace({ ...workspace, version: 1, slots: [old, old] });
   const a = migrated.slots[0];
-  assert.equal(migrated.version, 2);
+  assert.equal(migrated.version, 3);
   assert.deepEqual(effectiveField(a), old.field.recipe);
   assert.deepEqual(a.field!.recipe, getComposition("pressure-bell")!.gradient);
   const b = { ...a, field: namedField("pumice") };
@@ -70,4 +70,14 @@ test("version 1 imports preserve pixels and allow replacing the gradient indepen
   assert.deepEqual(effectiveField(b).material, old.field.recipe.material);
   assert.deepEqual(effectiveField({ ...b, pattern: "none" }), getComposition("pumice")!.gradient);
   assert.deepEqual(readWorkspace(JSON.parse(JSON.stringify(migrated))), migrated);
+});
+
+test("old named screens replay the original cut and recorded scale; new pairs start at 32", () => {
+  const fresh = newWorkspace("axis");
+  assert.equal(fresh.slots[0].surface.scale, 32);
+  const saved = { ...fresh.slots[0], pattern: "numerals", surface: { ...fresh.slots[0].surface, scale: 4 } };
+  const reopened = readWorkspace({ ...fresh, version: 2, slots: [saved, saved] }).slots[0];
+  assert.equal(reopened.surface.scale, 4);
+  assert.equal(effectiveField(reopened).material?.drawing, 1);
+  assert.equal(effectiveField({ ...fresh.slots[0], pattern: "numerals" }).material?.drawing, 2);
 });

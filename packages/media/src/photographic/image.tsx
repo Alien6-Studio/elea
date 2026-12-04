@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ImgHTMLAttributes } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type ImgHTMLAttributes } from "react";
 import { treatments, type TreatmentId } from "./collection.js";
 import { cssPhotoFilter, type PhotoRecipe } from "./recipe.js";
 import { exportPhoto, readPhoto } from "./canvas.js";
@@ -11,8 +11,16 @@ export interface PhotographicImageProps extends Pick<
   src: string;
   alt: string;
   recipe?: PhotoRecipe | undefined;
-  treatment?: TreatmentId | undefined;
+  treatment?: TreatmentId | "original" | undefined;
   intensity?: number | undefined;
+}
+
+type Direction = Pick<PhotographicImageProps, "treatment" | "recipe" | "intensity">;
+const PageDirection = createContext<Direction>({});
+
+/** The nearest direction supplies defaults only to PhotographicImage descendants. */
+export function PhotographicDirection({ children, ...settings }: Readonly<Direction & { children: ReactNode }>) {
+  return <PageDirection.Provider value={settings}>{children}</PageDirection.Provider>;
 }
 
 function RasterPreview({
@@ -53,8 +61,13 @@ function RasterPreview({
   return <img {...attributes} ref={ref} alt={alt} src={url ?? src} onLoad={() => setLoaded(true)} />;
 }
 
-export function PhotographicImage({ recipe: custom, treatment, intensity, ...image }: Readonly<PhotographicImageProps>) {
+export function PhotographicImage({ recipe: localRecipe, treatment: localTreatment, intensity: localIntensity, ...image }: Readonly<PhotographicImageProps>) {
+  const page = useContext(PageDirection);
+  const inherit = localRecipe === undefined && localTreatment === undefined;
+  const { treatment, recipe: custom } = inherit ? page : { treatment: localTreatment, recipe: localRecipe };
+  const intensity = localIntensity ?? (inherit ? page.intensity : undefined);
   if (custom && treatment) throw new TypeError("Choose a treatment or a recipe");
+  if (treatment === "original") return <img {...image} alt={image.alt} />;
   const source = treatment === undefined ? custom : treatments.find((item) => item.id === treatment)?.recipe;
   if (treatment !== undefined && !source) throw new RangeError("Unknown photographic treatment");
   const recipe = source && intensity !== undefined ? { ...source, intensity } : source;

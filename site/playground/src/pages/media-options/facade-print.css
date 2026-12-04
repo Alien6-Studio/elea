@@ -1,5 +1,10 @@
-.facade-print__mount img {
+.facade-print__mount img, .facade-spread img {
   display: block;
   width: 100%;
   height: auto;
 }
+
+.facade-spread { padding: var(--elea-space-4); background: var(--elea-color-surface); color: var(--elea-color-text); }
+.facade-spread header { border-block-start: 2px solid currentColor; padding-block: var(--elea-space-3); }
+.facade-spread h3 { margin: 0; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; }
+.facade-spread footer { padding-block-start: var(--elea-space-2); font-size: var(--elea-font-size-sm); }

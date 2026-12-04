@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from "react";
-import { Button, RadioGroup, Slider } from "@alien6-studio/elea-ui";
+import { Button, Checkbox, RadioGroup, Slider } from "@alien6-studio/elea-ui";
 import { parseRecipe, type PhotoRecipe } from "@alien6-studio/elea-media/photographic";
 import { treatments } from "@alien6-studio/elea-media/photographic/collection";
 import type { PhotographicImageProps } from "@alien6-studio/elea-media/photographic/image";
@@ -8,6 +8,7 @@ import { PrintPreview } from "./media-options/PrintPreview.js";
 import { printCode } from "./media-options/snippets.js";
 import { photographs, sourceURL } from "./photography/corpus.js";
 import { RecipeEditor } from "./MediaOptions.js";
+import pageCss from "./media-options/facade-print.css?raw";
 import "./media-options.css";
 
 const photo = photographs[0];
@@ -23,6 +24,7 @@ const defaultRecipe: PhotoRecipe = {
 
 export function PhotographicImagePage() {
   const preview = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(false);
   const [edition, setEdition] = useState("prussian-wash");
   const [strength, setStrength] = useState(100);
   const [mask, setMask] = useState("mask-none");
@@ -39,14 +41,15 @@ export function PhotographicImagePage() {
     <>
       <h1>Photographic<wbr />Image</h1>
       <p className="lead">Choose a print to see its effect on one photograph and copy the settings into your project.</p>
-      <Demo title="Photographic treatments" id="cyanotype-print" code={printCode(sample)}>
+      <Demo title="Photographic treatments" id="cyanotype-print" code={printCode(sample, page)} files={page ? [{ name: "facade-print.css", code: pageCss, language: "css" }] : []}>
         <div className="media-options">
           <div className="media-options__edition" ref={preview} tabIndex={-1} role="region" aria-label="Photographic preview">
-            <PrintPreview {...sample} />
+            <PrintPreview page={page} {...sample} />
             <p><strong>{treatment?.title ?? (custom ? "Custom recipe" : "Original")}</strong>{treatment && " · " + treatment.note}</p>
             <p className="media-options__credit">{photo.title} · {photo.credit} · <a href={photo.source}>{photo.rights}</a></p>
           </div>
           <div className="media-options__choices">
+            <Checkbox label="Preview as a page composition" checked={page} onCheckedChange={setPage} />
             <RadioGroup name="photo-treatment" label="Print" value={edition} onChange={setEdition}
               options={[
                 { value: "original", label: "Original" },
@@ -68,7 +71,7 @@ export function PhotographicImagePage() {
       <h2>Props</h2>
       <PropsTable rows={[
         { name: "src, alt", type: "string", description: "Supply the original photograph and its text alternative." },
-        { name: "treatment", type: "TreatmentId", description: "Apply a named print from the photographic collection." },
+        { name: "treatment", type: 'TreatmentId | "original"', description: "Choose a print or optical style. Inside PhotographicDirection an image inherits the page recipe until you choose a local treatment, recipe or original." },
         { name: "recipe", type: "PhotoRecipe", description: "Use a custom versioned sRGB recipe in place of a named print. It stores the ordered operations, intensity, enabled state and dithering." },
         { name: "intensity", type: "number", description: "Override recipe strength from 0 (source) to 1 (full print)." },
         { name: "width, height", type: "number | string", description: "Reserve the original image dimensions." },

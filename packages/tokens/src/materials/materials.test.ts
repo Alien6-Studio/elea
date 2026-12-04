@@ -76,3 +76,12 @@ test("rejects malformed or unsupported recipes and mismatched frames before rend
   ])
     assert.throws(() => renderSurface({ ...frame, ...size }, recipe));
 });
+
+test("white relief raises dark marks without reversing the ground or alpha", () => {
+  const original = renderSurface(frame, recipe).data;
+  const white = renderSurface(frame, { ...recipe, invert: true }).data;
+  assert.ok(original.some((v, i) => v < frame.data[i]!));
+  assert.ok(white.every((v, i) => v >= frame.data[i]!));
+  assert.deepEqual(renderSurface(frame, { ...recipe, material: "neutral", invert: true }), frame);
+  assert.throws(() => parseSurface({ ...recipe, invert: "white" }));
+});

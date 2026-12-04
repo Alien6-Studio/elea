@@ -36,7 +36,7 @@ function surfaceCode(c: Composition) {
     ? ` pattern=${JSON.stringify(c.pattern)}` : ` pattern={${JSON.stringify(c.pattern)}}`;
   return {
     entry: 'import { MaterialSurface } from "@alien6-studio/elea-media/material-surface";',
-    open: `<MaterialSurface gradient=${gradient}${pattern} material="${material}"\n      relief={${relief}} scale={${scale}} light={${JSON.stringify(light)}}>`,
+    open: `<MaterialSurface gradient=${gradient}${pattern}${c.surface.invert ? " invert" : ""} material="${material}"\n      relief={${relief}} scale={${scale}} light={${JSON.stringify(light)}}>`,
     close: "</MaterialSurface>",
   };
 }

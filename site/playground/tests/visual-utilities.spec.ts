@@ -25,11 +25,13 @@ test("the utility sheet, live surface and named masked photo use the published r
       const bytes = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
       return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), n => n.toString(16).padStart(2, "0")).join("");
     }
-    return { tile: await hash(tile), material: await hash(element.querySelector("canvas")!), mask: getComputedStyle(element.querySelector("img")!).maskImage };
+    const { width, height } = element.querySelector("canvas")!;
+    return { width, height, tile: await hash(tile), material: await hash(element.querySelector("canvas")!), mask: getComputedStyle(element.querySelector("img")!).maskImage };
   });
   const frame = { width: 256, height: 256 };
   const data = rasterize(getComposition("pumice")!.gradient, frame);
-  const material = renderSurface({ ...frame, data }, { version: 1, material: "alloy", relief: 0.5, scale: 12,
+  const plane = { width: hashes.width, height: hashes.height };
+  const material = renderSurface({ ...plane, data: rasterize(getComposition("pumice")!.gradient, plane) }, { version: 1, material: "alloy", relief: 0.5, scale: 32,
     light: { direction: 60, diffusion: 0.3, intensity: 1 } });
   const hash = (bytes: Uint8ClampedArray) => createHash("sha256").update(bytes).digest("hex");
   expect(hashes.tile).toBe(hash(data));

@@ -10,4 +10,4 @@ stylesheet: photography
 
 <!-- elea-photo:comparison -->
 
-The [Photographic Atlas](atlas.md) contains the five references and all sixty prints. Enable JavaScript to adjust the treatment.
+The [Photographic Atlas](atlas.md) contains the five references and all 75 prints. Enable JavaScript to adjust the treatment.

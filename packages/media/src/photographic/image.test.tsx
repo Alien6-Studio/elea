@@ -2,7 +2,7 @@ import "../test/dom.js";
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
-import { PhotographicImage } from "./image.js";
+import { PhotographicDirection, PhotographicImage } from "./image.js";
 import { exportPhoto, readPhoto } from "./canvas.js";
 import { treatments } from "./collection.js";
 
@@ -101,4 +101,16 @@ test("unknown, incompatible and invalid photographic settings report errors", as
   assert.throws(() => renderToStaticMarkup(<PhotographicImage {...base} treatment={"unknown" as never} />), RangeError);
   assert.throws(() => renderToStaticMarkup(<PhotographicImage {...base} treatment="soft-proof" recipe={treatments[0].recipe} />), TypeError);
   assert.throws(() => renderToStaticMarkup(<PhotographicImage {...base} treatment="soft-proof" intensity={NaN} />));
+});
+
+test("page direction reaches only opted-in photographs and accepts a local override", () => {
+  const recipe = { ...treatments[0].recipe, dither: false, operations: [{ kind: "brightness" as const, factor: 0.6 }] };
+  const page = render(<PhotographicDirection recipe={recipe} intensity={0.5}>
+    <PhotographicImage src="/facade.png" alt="Inherited" />
+    <PhotographicImage src="/wall.png" alt="Local intensity" intensity={1} />
+    <PhotographicImage src="/sample.png" alt="Bypass" treatment="original" />
+    <img src="/logo.png" alt="Logo" />
+  </PhotographicDirection>);
+  const filters = page.getAllByRole("img").map(image => (image as HTMLImageElement).style.filter);
+  assert.deepEqual(filters, ["brightness(0.8)", "brightness(0.6)", "", ""]);
 });

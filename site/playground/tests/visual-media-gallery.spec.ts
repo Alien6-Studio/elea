@@ -39,6 +39,13 @@ test("the photographic guide applies every print to one image and copies the act
     await expect(code).toContainText('treatment="' + treatment.id + '"');
     await expect(photo).toHaveAttribute("src", /^blob:/);
   }
+  await prints.getByRole("radio", { name: "Lomo", exact: true }).check();
+  await stage.getByLabel("Preview as a page composition").check();
+  await expect(stage.getByRole("heading", { name: "Occupied elevation" })).toBeVisible();
+  await expect(photo).toHaveCount(1);
+  await expect(photo).toHaveAttribute("src", /^blob:/);
+  await expect(code).toContainText('<PhotographicDirection treatment="lomo"');
+  await stage.getByLabel("Preview as a page composition").uncheck();
   await prints.getByRole("radio", { name: "Original", exact: true }).check();
   await expect(photo).toHaveAttribute("src", /architecture.*\.png$/);
   await expect(code).not.toContainText("treatment=");
@@ -98,10 +105,16 @@ test("material and gradient options drive the live surface and lighting controls
   const patterns = stage.getByRole("group", { name: "Pattern", exact: true });
   await expect(patterns.getByRole("radio", { name: "None", exact: true })).toBeChecked();
   await expect(materials.getByRole("radio", { name: "Neutral" })).toBeChecked();
+  await expect(stage.getByRole("slider", { name: "Material scale" })).toHaveValue("32");
   const smooth = await pixels();
   await patterns.getByRole("radio", { name: "Dot screen" }).check();
   await expect.poll(pixels).not.toBe(smooth);
   await expect(code).toContainText('pattern="halftone"');
+  const darkInk = await pixels();
+  await stage.getByRole("checkbox", { name: /Invert/ }).check();
+  await expect.poll(pixels).not.toBe(darkInk);
+  await expect(code).toContainText("      invert");
+  await stage.getByRole("checkbox", { name: /Invert/ }).uncheck();
   await gradients.getByRole("radio", { name: "Solid ground", exact: true }).check();
   await expect(patterns.getByRole("radio", { name: "Dot screen" })).toBeChecked();
   await expect(code).toContainText('"ground": "#958c7a"');

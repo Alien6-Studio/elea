@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, ColorPicker, RadioGroup } from "@alien6-studio/elea-ui";
-import { compileField, type Field, type PatternId } from "@alien6-studio/elea-tokens/fields";
+import { Button, Checkbox, ColorPicker, RadioGroup } from "@alien6-studio/elea-ui";
+import { compileField, rasterize, withPattern, type Field, type PatternId } from "@alien6-studio/elea-tokens/fields";
 import { compositions } from "@alien6-studio/elea-tokens/fields/collection";
-import { renderSurface, surfaces, type Surface } from "@alien6-studio/elea-tokens/materials";
+import { defaultMaterialScale, renderSurface, surfaces, type Surface } from "@alien6-studio/elea-tokens/materials";
 import { Demo, PropsTable } from "../components/Demo.js";
 import { SurfacePreview, type SurfaceSettings } from "./media-options/SurfacePreview.js";
 import { surfaceCode } from "./media-options/snippets.js";
@@ -25,6 +25,23 @@ function readField(value: unknown): Field {
   return field;
 }
 
+function PatternSample({ pattern, invert }: Readonly<{ pattern: PatternId | "none"; invert: boolean }>) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+    const field = withPattern(defaultField, pattern, invert);
+    // A detail crop gives every mark enough space to be read in the selector.
+    if (field.material) field.material = { ...field.material, frequency: 5, strength: 0.78 };
+    if (field.mosaic) field.mosaic = { ...field.mosaic, cells: 4 };
+    const pixels = context.createImageData(canvas.width, canvas.height);
+    pixels.data.set(rasterize(field, canvas));
+    context.putImageData(pixels, 0, 0);
+  }, [pattern, invert]);
+  return <canvas aria-hidden="true" ref={ref} className="media-options__sample" width={160} height={48} />;
+}
+
 function FinishSample({ material }: Readonly<{ material: Surface }>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -32,7 +49,7 @@ function FinishSample({ material }: Readonly<{ material: Surface }>) {
     if (!context) return;
     const frame = context.createImageData(144, 48);
     for (let i = 0; i < frame.data.length; i += 4) frame.data.set([154, 151, 145, 255], i);
-    const result = renderSurface(frame, { version: 1, material, relief: 0.82, scale: 4,
+    const result = renderSurface(frame, { version: 1, material, relief: 0.82, scale: defaultMaterialScale,
       light: { direction: 270, diffusion: 0.22, intensity: 1 } });
     frame.data.set(result.data);
     context.putImageData(frame, 0, 0);
@@ -44,14 +61,15 @@ export function MaterialSurfacePage() {
   const preview = useRef<HTMLDivElement>(null);
   const [gradient, setGradient] = useState("heat-shelf");
   const [pattern, setPattern] = useState<PatternId | "none">("none");
+  const [invert, setInvert] = useState(false);
   const [material, setMaterial] = useState<Surface>("neutral");
   const [ground, setGround] = useState("#958c7a");
   const [field, setField] = useState<Field>(defaultField);
   const [settings, setSettings] = useState<SurfaceSettings>({
-    relief: 0.82, scale: 4, light: { direction: 270, diffusion: 0.22, intensity: 1 },
+    relief: 0.82, scale: defaultMaterialScale, light: { direction: 270, diffusion: 0.22, intensity: 1 },
   });
   const selected = compositions.find(item => item.id === gradient);
-  const sample = { gradient: selected?.id ?? (gradient === "solid" ? { ground, layers: [] } : field), pattern, material, ...settings };
+  const sample = { gradient: selected?.id ?? (gradient === "solid" ? { ground, layers: [] } : field), pattern, material, invert, ...settings };
   const fieldLabel = selected?.title ?? (gradient === "solid" ? "Solid ground" : "Custom field");
   const caption = [fieldLabel, pattern !== "none" && patternOptions.find(p => p.value === pattern)?.label, title(material)].filter(Boolean).join(" · ");
   return (
@@ -72,8 +90,11 @@ export function MaterialSurfacePage() {
               })), { value: "solid", label: "Solid ground" }, { value: "custom", label: "Custom field" }]} />
             {gradient === "solid" && <ColorPicker label="Ground colour" hexLabel="Ground hex" invalidMessage="Enter a six-digit hex colour." value={ground} onChange={setGround} />}
             {gradient === "custom" && <RecipeEditor label="Gradient field (JSON)" initial={field} parse={readField} onApply={setField} />}
-            <RadioGroup name="surface-pattern" label="Pattern" value={pattern} options={patternOptions}
+            <RadioGroup name="surface-pattern" label="Pattern" value={pattern} options={patternOptions.map(option => ({
+                value: option.value, label: <><PatternSample pattern={option.value as PatternId | "none"} invert={invert} />{option.label}</>,
+              }))}
               onChange={value => setPattern(value as PatternId | "none")} />
+            <Checkbox label="Invert · white ink and relief" checked={invert} onCheckedChange={setInvert} />
             <RadioGroup name="surface-finish" label="Material" value={material}
               onChange={value => setMaterial(value as Surface)}
               options={materials.map(value => ({
@@ -88,8 +109,9 @@ export function MaterialSurfacePage() {
         { name: "gradient", type: "GradientId | Field", description: "Use a named Light Atlas composition or a field with its own ground, layers and geometry." },
         { name: "pattern", type: "Pattern", description: "Named gradients are smooth by default. Choose a print screen, a mosaic, a custom pattern recipe or none. An explicit pattern replaces any decoration in a supplied field." },
         { name: "material", type: "Surface", defaultValue: "neutral", description: "Apply one of nine finishes. Neutral displays the underlying field." },
+        { name: "invert", type: "boolean", defaultValue: "false", description: "Print marks in white and pick out the material relief with light. The gradient and content retain their colours." },
         { name: "light", type: "direction, diffusion, intensity", defaultValue: "315°, 0.6, 1", description: "Direction runs clockwise from the top. Diffusion and intensity range from 0 to 1." },
-        { name: "relief, scale", type: "number", defaultValue: "0.5, 12", description: "Set relief from 0 to 1 and material scale from 1 to 32." },
+        { name: "relief, scale", type: "number", defaultValue: "0.5, 32", description: "Set relief from 0 to 1 and material scale from 1 to 32." },
         { name: "children", type: "ReactNode", description: "Place ordinary content above the decorative plane." },
         { name: "className, style, …", type: "HTMLAttributes<HTMLDivElement>", description: "Size the surface and pass ordinary div attributes to its container." },
       ]} />

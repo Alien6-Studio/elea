@@ -79,7 +79,7 @@ function highlightSpread(rgb: Float32Array, source: PhotoRaster, threshold: numb
   return light;
 }
 
-type Transform = (r: number, g: number, b: number, p: number, out: Float64Array) => void;
+type Transform = (r: number, g: number, b: number, p: number, out: Float64Array, weight: number) => void;
 function lutTransform(op: Extract<Operation, { kind: "lut" }>): Transform {
   const n = op.size;
   return (r, g, b, _, out) => {
@@ -95,6 +95,30 @@ function lutTransform(op: Extract<Operation, { kind: "lut" }>): Transform {
       const row = (dy: number, dz: number) => lerp(at(0, dy, dz, c), at(1, dy, dz, c), x - i);
       out[c] = lerp(lerp(row(0, 0), row(1, 0), y - j), lerp(row(0, 1), row(1, 1), y - j), z - k);
     }
+  };
+}
+/** Inverse radial mapping inscribed in the source frame. Keep the image silhouette;
+ * interpolate the incoming colours in linear light using their original coverage. */
+function wideAngle(amount: number, rgb: Float32Array, source: PhotoRaster): Transform {
+  const { width, height, data } = source;
+  const cx = (width - 1) / 2, cy = (height - 1) / 2;
+  const radiusSquared = cx * cx + cy * cy || 1;
+  const input = rgb.slice();
+  return (r, g, b, p, out, weight) => {
+    const dx = p % width - cx, dy = Math.floor(p / width) - cy;
+    const gain = 1 - 0.48 * amount * weight * (1 - (dx * dx + dy * dy) / radiusSquared);
+    const x = cx + gain * dx, y = cy + gain * dy;
+    const left = Math.floor(x), top = Math.floor(y);
+    out.fill(0);
+    let coverage = 0;
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+      const n = Math.min(top + j, height - 1) * width + Math.min(left + i, width - 1);
+      const weight = (i ? x - left : 1 - (x - left)) * (j ? y - top : 1 - (y - top)) * data[4 * n + 3]!;
+      coverage += weight;
+      for (let c = 0; c < 3; c++) out[c] = out[c]! + weight * lookup(decode, input[3 * n + c]!);
+    }
+    if (!coverage) { out.set([r, g, b]); return; }
+    for (let c = 0; c < 3; c++) out[c] = lookup(encode, out[c]! / coverage);
   };
 }
 function transform(op: Operation, rgb: Float32Array, source: PhotoRaster): Transform {
@@ -151,11 +175,13 @@ function transform(op: Operation, rgb: Float32Array, source: PhotoRaster): Trans
         o[2] = lookup(encode, lookup(decode, b) + light * 0.035);
       };
     }
+    case "wide-angle":
+      return wideAngle(op.amount, rgb, source);
     case "lut":
       return lutTransform(op);
   }
 }
-function applyOperation(op: Operation, rgb: Float32Array, source: PhotoRaster) {
+function applyOperation(op: Operation, rgb: Float32Array, source: PhotoRaster, strength: number) {
   const pixels = source.width * source.height;
   const out = new Float64Array(3);
   const apply = transform(op, rgb, source);
@@ -168,9 +194,12 @@ function applyOperation(op: Operation, rgb: Float32Array, source: PhotoRaster) {
     const mask = op.mask
       ? clamp((Y(lookup(decode, a), lookup(decode, b), lookup(decode, c)) - op.mask[0]) / (op.mask[1] - op.mask[0]))
       : 1;
-    apply(a, b, c, p, out);
+    const weight = mask * strength;
+    if (!weight) continue;
+    apply(a, b, c, p, out, weight);
+    const mix = op.kind === "wide-angle" ? 1 : weight;
     for (let channel = 0; channel < 3; channel++)
-      rgb[i + channel] = lerp(rgb[i + channel]!, clamp(out[channel]!), mask);
+      rgb[i + channel] = lerp(rgb[i + channel]!, clamp(out[channel]!), mix);
   }
 }
 
@@ -182,13 +211,17 @@ export function renderPhoto(source: PhotoRaster, recipe: PhotoRecipe): PhotoRast
   const pixels = source.width * source.height,
     rgb = new Float32Array(pixels * 3);
   for (let p = 0; p < pixels; p++) for (let c = 0; c < 3; c++) rgb[3 * p + c] = source.data[4 * p + c]! / 255;
-  for (const op of r.operations) applyOperation(op, rgb, source);
+  // Optical stacks move sample coordinates at partial strength. Crossfading two
+  // differently positioned frames would give windows and faces a double edge.
+  const optical = r.operations.some(op => op.kind === "wide-angle" && op.amount > 0);
+  for (const op of r.operations) applyOperation(op, rgb, source, optical ? r.intensity : 1);
+  const outputMix = optical ? 1 : r.intensity;
   for (let p = 0; p < pixels; p++) {
     if (!source.data[4 * p + 3]) continue;
     const d = r.dither ? r.intensity * noise(p, 0x71bc) : 0;
     for (let c = 0; c < 3; c++) {
       const i = p * 4 + c;
-      result.data[i] = Math.round(lerp(source.data[i]!, rgb[p * 3 + c]! * 255, r.intensity) + d);
+      result.data[i] = Math.round(lerp(source.data[i]!, rgb[p * 3 + c]! * 255, outputMix) + d);
     }
   }
   return result;

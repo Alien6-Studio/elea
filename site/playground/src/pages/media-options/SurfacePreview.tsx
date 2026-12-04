@@ -6,7 +6,7 @@ import "@alien6-studio/elea-tokens/visuals.css";
 import "./lit-surface.css";
 
 export type SurfaceSettings = Pick<SurfaceRecipe, "light" | "relief" | "scale">;
-export type SurfaceSample = Required<Pick<MaterialSurfaceProps, "gradient" | "material" | "pattern">> & SurfaceSettings;
+export type SurfaceSample = Required<Pick<MaterialSurfaceProps, "gradient" | "material" | "pattern" | "invert">> & SurfaceSettings;
 
 export function SurfacePreview({ sample, caption, onChange }: Readonly<{
   sample: SurfaceSample;

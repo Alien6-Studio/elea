@@ -59,4 +59,6 @@ A collection item exposes its public ID, family, title, intended use, smooth gra
 
 For solid fields and eligible opaque linear-light gradients, analytical bounds cover the declared rectangle. For layered fields, mesh, print screens and other nonlinear cases, a sampled pass covers the visited grid points. A failed sample identifies a real sub-threshold point. The default grid has 33 × 33 points.
 
+The current print screens use `material.drawing: 2`. Numerals are drawn from ten custom outlines in groups of three. Engraving pairs a main stroke with a finer cut, woven alternates over and under, and the dot screen changes dot diameter over the plate. The gallery shows a detail of each drawing. Earlier recipes without a drawing number keep their original marks. Pass `withPattern(field, "numerals", true)` to print the same drawing with white ink. A mosaic changes where the field is sampled and has no ink of its own.
+
 `toDTCG` writes standard gradient stops and colour vertices. The versioned group extension `com.alien6.elea.chromatic-fields` records geometry, interpolation, layer order, mosaics and ink. Save the frame, gamut method and dither choice alongside the group for pixel-identical replay. Consumers that only understand standard tokens can read the ramps. [Research and numerical comparisons](research/light-and-chromatic-fields.md)

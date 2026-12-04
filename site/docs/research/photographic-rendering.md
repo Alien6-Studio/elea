@@ -8,7 +8,7 @@ stylesheet: photography
 
 <!-- elea-photo:comparison -->
 
-**Which parts of a direction survive the change from an illuminated street to a face, a metal lens, a forest floor or a building?** Holding the photographs fixed lets the same editorial choice meet very different distributions of light. The [Photographic Atlas](photographic-rendering/atlas.md) contains five untreated references and sixty calculated prints. Each print opens its own source and treatment in the [laboratory](photographic-rendering/laboratory.md).
+**Which parts of a direction survive the change from an illuminated street to a face, a metal lens, a forest floor or a building?** Holding the photographs fixed lets the same editorial choice meet very different distributions of light. The [Photographic Atlas](photographic-rendering/atlas.md) contains five untreated references and 75 calculated prints. Each print opens its own source and treatment in the [laboratory](photographic-rendering/laboratory.md).
 
 ## Where does the print begin?
 
@@ -28,6 +28,8 @@ Grain creates a visible variation at a chosen strength. Dither is smaller and ap
 
 The halation study measures luminance above a threshold, spreads this bright component into nearby pixels and adds more red than green or blue. A local change of hue cannot spill across the edge of a lamp. The size of this spatial operation follows the shorter side of the frame. The separable box kernel leaves a squarer footprint than a lens point-spread function. It is an economical graphic approximation. A measured optical simulation would also require the lens, emulsion layers and spectral response.
 
+A change of viewpoint and a change of print solve different photographic problems. The wide-angle study fixes the centre of the developed photograph, expands the surrounding image and resamples toward its corners. Straight architectural lines reveal the bend more readily than foliage. The available field of view is limited to the captured frame. The cross-processed study instead shifts shadow and highlight colour in opposite directions and lets the corners darken. [OpenCV camera and distortion models](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html)
+
 ## Reading the same five prints
 
 In the encoded neutral luminance scale, the untreated medians are 100 for the building, 58 for the forest, 132 for the portrait, 247 for the product and 67 for the night street. A median describes half the pixel coverage. It cannot say whether a face or a lens engraving survived.
@@ -38,6 +40,9 @@ In the encoded neutral luminance scale, the untreated medians are 100 for the bu
 | Soft proof | 114 | 82 | 138 | 219 | 89 |
 | Chalk bypass | 89 | 34 | 142 | 254 | 40 |
 | Blue watch | 82 | 46 | 105 | 217 | 55 |
+| Lomo | 87 | 32 | 120 | 213 | 47 |
+| Wide angle | 89 | 44 | 125 | 237 | 80 |
+| Redscale | 92 | 58 | 127 | 225 | 65 |
 
 In *Silver gelatin* the windows remain separated from the wall while the forest loses separation under the boulder. The pale field around the product occupies most pixels, so its median conceals what happens around the red lens ring. *Blue watch* darkens the median of every subject. The orange suit and the road lamps still give the luminance mask different material to work on. *Lamp edge* pushes the product median to 255. That result limits its use for light-background catalogues. Inspecting the background and the fine edge of the product separately is more informative than treating a family name as a quality score.
 
@@ -52,13 +57,13 @@ In *Silver gelatin* the windows remain separated from the wall while the forest 
 
 A display-P3 photograph is converted by the decoder to sRGB for this calculation. Each stage limits output to the display gamut. A previously clipped colour cannot be recovered by applying a later inverse grade. Fractional alpha stays attached to its source pixel, and fully transparent colour cannot seed a halo. The PNG export is a new image. Local-file previews read only within the browser. [CSS Color 4](https://www.w3.org/TR/css-color-4/) · [Filter Effects](https://www.w3.org/TR/filter-effects-1/) · [HTML Canvas](https://html.spec.whatwg.org/multipage/canvas.html) · [WebGL 2](https://registry.khronos.org/webgl/specs/latest/2.0/)
 
-A separate test multiplied three opaque encoded greys (32, 128 and 240) by 0.75. CSS brightness, an SVG component-transfer filter explicitly set to sRGB, and the reference renderer all yielded bytes 24, 96 and 180 in Chromium, Firefox and WebKit. A high-precision WebGL 2 shader returned the same bytes in Chromium and WebKit. The headless Firefox container supplied no WebGL 2 context. The three greys check the brightness path only. The sixty photographic stacks use the CPU renderer.
+A separate test multiplied three opaque encoded greys (32, 128 and 240) by 0.75. CSS brightness, an SVG component-transfer filter explicitly set to sRGB, and the reference renderer all yielded bytes 24, 96 and 180 in Chromium, Firefox and WebKit. A high-precision WebGL 2 shader returned the same bytes in Chromium and WebKit. The headless Firefox container supplied no WebGL 2 context. The three greys check the brightness path only. The photographic stacks use the CPU renderer.
 
 ## Timing and repeatability
 
-The reference run decoded each source once, saved each version 1 recipe to JSON and replayed it four times. All 60 output digests matched the decoded lossless WebP prints. All twelve prints differed on each subject. On the 720 × 481 night frame using Node 24.22.3 on macOS arm64, median CPU times after the first run were 28.3 ms for *Silver gelatin*, 28.5 ms for *Lamp edge* and 45.9 ms for the *Register print* cube. These timings include allocation and final quantization. They exclude decoding, image compression and presentation to the screen.
+The initial twelve-treatment reference run decoded each source once, saved each version 1 recipe to JSON and replayed it four times. All 60 output digests matched the decoded lossless WebP prints. All twelve prints differed on each subject. On the 720 × 481 night frame using Node 24.22.3 on macOS arm64, median CPU times after the first run were 28.3 ms for *Silver gelatin*, 28.5 ms for *Lamp edge* and 45.9 ms for the *Register print* cube. These timings include allocation and final quantization. They exclude decoding, image compression and presentation to the screen.
 
-All sixty decoded browser canvases matched the atlas RGBA digests in Chromium, Firefox and WebKit on the bundled opaque sRGB PNGs. A separate local-file test compared the exported PNG at 99% intensity and the bypassed portrait with independent reference bytes. These observations cover the tested inputs. ICC conversions, translucent hidden RGB and browser resampling remain decode-dependent.
+With Lomo, Wide angle and Redscale included, all 75 decoded browser canvases matched the atlas RGBA digests in Chromium, Firefox and WebKit on the bundled opaque sRGB PNGs. A separate local-file test compared the exported PNG at 99% intensity and the bypassed portrait with independent reference bytes. These observations cover the tested inputs. ICC conversions, translucent hidden RGB and browser resampling remain decode-dependent.
 
 ## Consequences for an image API
 

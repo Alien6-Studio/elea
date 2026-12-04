@@ -22,7 +22,7 @@ import {
   type Workspace,
 } from "./src/pages/materials/workspace.js";
 
-const key = "elea-material-studio-v2";
+const key = "elea-material-studio-v3";
 const names = ["A", "B"] as const;
 const option = (value: string, label: string) => ({ value, label });
 const title = (name: string) => name[0]!.toUpperCase() + name.slice(1);
@@ -30,7 +30,7 @@ function start() {
   const edition = new URLSearchParams(location.search).get("edition");
   if (!edition) {
     try {
-      const saved = localStorage.getItem(key) ?? localStorage.getItem("elea-material-studio-v1");
+      const saved = localStorage.getItem(key) ?? localStorage.getItem("elea-material-studio-v2") ?? localStorage.getItem("elea-material-studio-v1");
       if (saved) return readWorkspace(JSON.parse(saved));
     } catch {
       /* Start from the edition when browser storage is unavailable. */
@@ -97,7 +97,7 @@ function Studio() {
       }
     } catch {
       if (request === fileSequence.current)
-        setNotice("Could not open this pair. Choose a version 1 or 2 studio JSON under 500 KB.");
+        setNotice("Could not open this pair. Choose a version 1, 2 or 3 studio JSON under 500 KB.");
     }
   }
   return (
@@ -179,6 +179,8 @@ function Studio() {
               options={Object.keys(surfaces).map((k) => option(k, title(k)))}
               onChange={(v) => changeSurface({ material: v as Surface })}
             />
+            <Checkbox label="Invert · white ink and relief" checked={surface.invert ?? false}
+              onCheckedChange={invert => changeSurface({ invert })} />
             <StudioSelect
               label="Photographic print"
               value={c.print?.id ?? ""}

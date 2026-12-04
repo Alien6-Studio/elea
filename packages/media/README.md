@@ -86,7 +86,7 @@ image can keep its own recipe.
 
 ## Photographic rendering
 
-Import `renderPhoto`, `parseRecipe`, `histogram` and `resolveTreatment` from `@alien6-studio/elea-media/photographic`. The reference renderer accepts straight RGBA8 sRGB and returns a fresh buffer. Version 1 recipes record enablement, intensity, ordered operations and final dither. Save these alongside the original file and crop recipe. The optional `/photographic/collection` entry contains twelve treatments. `/photographic/canvas` reads and exports a browser frame and `/photographic/image` supplies the opt-in React preview. The default media entry does not import these modules. See the [API guide](../../site/docs/photographic-api.md).
+Import `renderPhoto`, `parseRecipe`, `histogram` and `resolveTreatment` from `@alien6-studio/elea-media/photographic`. The reference renderer accepts straight RGBA8 sRGB and returns a fresh buffer. Version 1 recipes record enablement, intensity, ordered operations and final dither. Save these alongside the original file and crop recipe. The optional `/photographic/collection` entry contains fifteen treatments, including Lomo, Wide angle and Redscale. `/photographic/canvas` reads and exports a browser frame and `/photographic/image` supplies the opt-in React preview. The default media entry does not import these modules. See the [API guide](../../site/docs/photographic-api.md).
 
 ### Named photographic treatments and materials
 

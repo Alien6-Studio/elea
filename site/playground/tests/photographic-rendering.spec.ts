@@ -18,11 +18,11 @@ test("the public study and script-free atlas lead to the matching prints and ima
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   await page.goto(root);
   await page.getByRole("link", { name: "Photographic Atlas", exact: true }).first().click();
-  await expect(page.locator(".pr-strip")).toHaveCount(13);
-  await expect(page.locator(".pr-strip img")).toHaveCount(65);
+  await expect(page.locator(".pr-strip")).toHaveCount(1 + treatments.length);
+  await expect(page.locator(".pr-strip img")).toHaveCount(5 * (1 + treatments.length));
   await expect(page.locator(".pr-strip a[href^='https:']")).toHaveCount(5);
-  await expect(page.locator(".pr-details pre")).toHaveCount(12);
-  await expect(page.locator(".pr-strip .pr-plot")).toHaveCount(60);
+  await expect(page.locator(".pr-details pre")).toHaveCount(treatments.length);
+  await expect(page.locator(".pr-strip .pr-plot")).toHaveCount(5 * treatments.length);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.locator("#blue-watch a[aria-label='Blue watch on Night scene']").click();
   await expect(page).toHaveURL(/subject=night&treatment=blue-watch/);
@@ -87,7 +87,7 @@ test("a local photo changes on screen, can be bypassed and exports exactly the r
 });
 
 for (const subject of ["architecture", "nature", "portrait", "product", "night"]) {
-  test("all twelve laboratory renders reproduce the atlas for " + subject, async ({ page, request }) => {
+  test("all laboratory renders reproduce the atlas for " + subject, async ({ page, request }) => {
     test.setTimeout(90_000);
     const measures = await (await request.get("/assets/photo-proofs/measurements.json")).json();
     await page.goto(root + "laboratory/?subject=" + subject + "&treatment=" + treatments[0]!.id);

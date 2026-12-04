@@ -36,7 +36,7 @@ export function PhotoAtlas({ editions }: Readonly<{ editions: Record<string, Pho
       <h1 data-elea-type="display">Photographic Atlas</h1>
       <Comparison />
       <details className="pr-index">
-        <summary>Browse the twelve treatments</summary>
+        <summary>Browse the {treatments.length} treatments</summary>
         <nav className="pr-links" aria-label="Photographic treatments">
           {treatments.map((t) => (
             <a href={"#" + t.id} key={t.id}>
@@ -65,7 +65,7 @@ export function PhotoAtlas({ editions }: Readonly<{ editions: Record<string, Pho
         </div>
       </section>
       <p className="pr-credit">
-        The references are oriented sRGB reductions of the linked photographs. The sixty prints apply ELEA recipes to
+        The references are oriented sRGB reductions of the linked photographs. The {photographs.length * treatments.length} prints apply ELEA recipes to
         those same pixels. <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 dedication</a>.
       </p>
       {treatments.map((t) => {

@@ -85,8 +85,8 @@ for (const [pkg, budget] of Object.entries(BUDGETS)) {
     const materials = files(join("packages", pkg, "dist/src/materials"));
     checkBudget("tokens/materials", materials, 3_000);
     const fields = files(join("packages", pkg, "dist/src/fields"));
-    // The field API includes independent pattern selection. The optional collection contains 36 compositions.
-    checkBudget("tokens/fields", fields.filter(file => basename(file) !== "collection.js"), 9_250);
+    // The field API includes the two screen drawings and tabular numeral outlines. The optional collection contains 36 compositions.
+    checkBudget("tokens/fields", fields.filter(file => basename(file) !== "collection.js"), 11_450);
     checkBudget("tokens/fields/collection", [join("packages", pkg, "dist/src/fields/collection.js")], 5_650);
     checkBudget(pkg, paths.filter(file => !visuals.includes(file) && !materials.includes(file) && !fields.includes(file) && basename(file) !== "qualification.js" && !referencePaletteFiles.has(basename(file))), budget);
     checkBudget("tokens/qualification", [join("packages", pkg, "dist/src/qualification.js")], 950);
@@ -96,7 +96,8 @@ for (const [pkg, budget] of Object.entries(BUDGETS)) {
     const surface = paths.filter(file => basename(file) === "material-surface.js");
     checkBudget("media/material-surface", surface, 1_500);
     const photography = files(join("packages", pkg, "dist/photographic"));
-    checkBudget("media/photographic", photography, 7_150);
+    // Includes coverage-weighted lens resampling, page directions and the 15 recipes.
+    checkBudget("media/photographic", photography, 8_300);
     checkBudget(pkg, paths.filter(file => !surface.includes(file) && !photography.includes(file) && !cropAdjustmentFiles.has(basename(file))), budget);
     checkBudget("media/crop-adjustments", paths.filter(file => cropAdjustmentFiles.has(basename(file))), 5_900);
   } else {

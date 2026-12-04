@@ -85,7 +85,7 @@ export function LiveBoard({ c, slot }: Readonly<{ c: Composition; slot: "A" | "B
     c.enabled && JSON.stringify([c.field, c.pattern, c.surface]) === JSON.stringify([preset.field, preset.pattern, preset.surface])
       ? "/assets/material-planes/" + c.edition + ".png"
       : undefined;
-  const effective = useMemo(() => effectiveField(c), [field, c.pattern, c.edition, c.enabled]);
+  const effective = useMemo(() => effectiveField(c), [field, c.pattern, c.surface.invert, c.edition, c.enabled]);
   const base = useMemo(
     () => (!staticPlane && c.enabled ? basePlane(effective) : null),
     [staticPlane, effective, c.enabled],

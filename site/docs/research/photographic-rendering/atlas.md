@@ -1,6 +1,6 @@
 ---
 title: Photographic Atlas
-description: Five reference photographs developed with twelve repeatable recipes.
+description: Five reference photographs developed with fifteen repeatable recipes.
 field_edition: photographic
 stylesheet: photography
 ---
