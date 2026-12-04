@@ -1,1 +1,0 @@
-import{c as e}from"./collection-C-82RFYy.js";import{r as t}from"./print-DX-NxHd5.js";function n(e){return e in t?t[e]:`Mosaic · `+e.slice(7)}var r=[{value:`none`,label:`None`},...e.map(e=>({value:e,label:n(e)}))];function i(e){return[e.material&&t[e.material.kind],e.mosaic&&`Mosaic · `+e.mosaic.shape].filter(Boolean).join(` + `)}export{i as n,r as t};

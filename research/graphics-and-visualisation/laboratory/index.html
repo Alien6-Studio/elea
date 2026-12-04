@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en" data-elea-theme="site" data-elea-layout="spatial" data-elea-width="content">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare editions, investigate synthetic data and export independent graphics.">
+  <link rel="canonical" href="https://elea.alien6.com/research/graphics-and-visualisation/laboratory/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/elea-mark.svg">
+  <title>Graphics Studio · Elea</title>
+  
+  <script src="../../../assets/site-theme.js"></script>
+  
+    <link rel="stylesheet" href="../../../assets/elea.css">
+  
+    <link rel="stylesheet" href="../../../assets/type-roles.css">
+  
+    <link rel="stylesheet" href="../../../assets/editions.css">
+  
+    <link rel="stylesheet" href="../../../assets/site-profile.css">
+  
+    <link rel="stylesheet" href="../../../assets/elea-viewer.css">
+  
+    <link rel="stylesheet" href="../../../assets/elea-ui.css">
+  
+    <link rel="stylesheet" href="../../../assets/elea-layout.css">
+  
+    <link rel="stylesheet" href="../../../assets/brand.css">
+  
+    <link rel="stylesheet" href="../../../assets/site-search.css">
+  
+    <link rel="stylesheet" href="../../../assets/site.css">
+  
+    <link rel="stylesheet" href="../../../assets/research.css">
+  
+  
+  
+  <link rel="stylesheet" href="../../../assets/graphics-studio.css">
+</head>
+
+
+<body>
+  
+    <a class="site__skip" href="#main">Skip to content</a><header class="site__masthead"><div class="frame grid site__masthead-inner"><div class="site__brand col-md-2"><a class="site__wordmark" href="/" aria-label="Elea">elea</a></div><div class="start-md-3 site__bar"><div id="site-search"><div role="search" aria-label="Site" class="site-search"><div class="elea-search-autocomplete"><div class="elea-search-field elea-search-field--clearable"><svg class="elea-search-field__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><input aria-keyshortcuts="Control+k Meta+k" id="elea-site-query" role="combobox" aria-autocomplete="list" autoComplete="off" aria-expanded="false" type="search" aria-label="Search the site" placeholder="Search" class="elea-ui-input elea-ui-input--md" value=""/></div></div><kbd aria-hidden="true" class="site-search__shortcut">Ctrl K</kbd></div></div><a class="site-repo" href="https://github.com/Alien6-Studio/elea" aria-label="Alien6-Studio/elea on GitHub, Latest release v0.1.9, 1 star, 0 forks"><svg class="site-repo__glyph" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7m12 5v-3.4c0-1 .1-1.5-.5-2.1 3.1-.4 6.4-1.6 6.4-7a5.4 5.4 0 0 0-1.5-3.8 5 5 0 0 0-.1-3.8s-1.2-.4-3.9 1.5a13.2 13.2 0 0 0-7 0C5.7.8 4.5 1.2 4.5 1.2a5 5 0 0 0-.1 3.8 5.4 5.4 0 0 0-1.5 3.8c0 5.4 3.3 6.6 6.4 7-.5.5-.7 1.1-.7 2.1v3.4"></path></svg><span class="site-repo__copy" aria-hidden="true"><span class="site-repo__name">Alien6-Studio/<wbr/>elea</span><span class="site-repo__facts"><span class="site-repo__fact"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M8.5 2H14v5.5l-6.3 6.3a1 1 0 0 1-1.4 0L2.2 9.7a1 1 0 0 1 0-1.4Z"></path><circle cx="11.5" cy="4.5" r=".65" fill="currentColor" stroke="none"></circle></svg>v0.1.9</span><span class="site-repo__fact"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.5l-3.8 2.1.7-4.3-3.1-3 4.3-.6Z"></path></svg>1</span><span class="site-repo__fact"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><circle cx="4" cy="3" r="1.6"></circle><circle cx="12" cy="3" r="1.6"></circle><circle cx="8" cy="13" r="1.6"></circle><path d="M4 4.6v1.5c0 2 4 1.5 4 4v1.3m4-6.8v1.5c0 2-4 1.5-4 4"></path></svg>0</span></span></span></a><div class="site__tools"><div id="site-profile-picker" hidden=""><div class="elea-ui-select elea-ui-select--sm site-profile-select"><button type="button" id="site-profile" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="site-profile-listbox" aria-label="Site theme"><span class="elea-ui-select__value"><span class="site-profile-option"><span class="site-profile-option__swatches" aria-hidden="true"><span style="background-color:#edbb28"></span><span style="background-color:#232321"></span><span style="background-color:#739397"></span></span><span>Ponctuation</span></span></span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><button data-site-theme-toggle="" data-testid="theme-toggle" class="elea-button elea-button--ghost elea-button--sm site__theme-toggle" type="button"><span class="elea-button__label"><span class="site__theme-when-light"><span class="site__visually-hidden">Switch to the dark theme</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg></span><span class="site__theme-when-dark"><span class="site__visually-hidden">Switch to the light theme</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"></path></svg></span></span></button></div></div><div id="site-navigation" class="start-md-3 site__navigation" data-section="research"><nav aria-label="Main" class="elea-navbar site__masthead-links" data-collapse="auto" data-submenu-layout="list"><div class="elea-navbar__bar"><button type="button" class="elea-navbar__toggle" hidden="" aria-controls="_R_e_" aria-expanded="false"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>Menu</button><div id="_R_e_" class="elea-navbar__panel"><ul class="elea-navigation-list"><li><a href="/getting-started/" class="elea-navigation-list__link"><span>Docs</span></a></li><li><a href="/playground/#/ui" class="elea-navigation-list__link"><span>Components</span></a></li><li><a href="/typography/" class="elea-navigation-list__link"><span>Typography</span></a></li><li><a href="/playground/#/colours" class="elea-navigation-list__link"><span>Colours</span></a></li><li><a href="/playground/#/theme" class="elea-navigation-list__link"><span>Theme studio</span></a></li><li><a href="/playground/#/playground" class="elea-navigation-list__link"><span>Editorial workspace</span></a></li><li><a href="/research/" class="elea-navigation-list__link" aria-current="true"><span>Research</span></a></li></ul></div></div></nav></div></div></header>
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+      
+      
+    
+      
+      
+        <div class="docs-guidebar docs-guidebar--study">
+          <div class="frame grid docs-guidebar__inner">
+            <span class="elea-grid__rail col-md-2 docs-guidebar__label">Graphics &amp; Visualisation</span>
+            <nav class="start-md-3 docs-guidebar__links" aria-label="Graphics &amp; Visualisation">
+              <a href="../">Study</a>
+              
+                <a href="../atlas/">Graphics Atlas</a>
+              
+                <a href="./" aria-current="page">Graphics Studio</a>
+              
+            </nav>
+          </div>
+        </div>
+      
+    
+  
+  
+    <main id="main" class="frame research-lab" tabindex="-1">
+      <nav aria-label="Breadcrumb" class="elea-breadcrumb docs-trail"><ol class="elea-breadcrumb__list" id="_R_0_"><li><a href="/research/" class="elea-breadcrumb__entry elea-breadcrumb__link">Research</a><span aria-hidden="true" class="elea-breadcrumb__separator">/</span></li><li><a href="/research/graphics-and-visualisation/" class="elea-breadcrumb__entry elea-breadcrumb__link">Graphics &amp; Visualisation</a><span aria-hidden="true" class="elea-breadcrumb__separator">/</span></li><li><span class="elea-breadcrumb__entry" aria-current="page">Laboratory</span></li></ol></nav>
+      <div id="research-lab" data-view="laboratory"><article class="r7-studio"><header class="r7-head"><h1 data-elea-type="display">Graphics Studio</h1><a href="/research/graphics-and-visualisation/atlas/">Graphics Atlas</a></header><div class="r7-preview"><section aria-label="Editorial"><figure class="elea-graphic" style="margin:0;min-width:0"><div class="elea-graphic-drawing"><svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400" role="img" aria-labelledby="g_R_1a_-title g_R_1a_-desc" style="max-width:100%;height:auto;font-family:&quot;ELEA Sans&quot;, system-ui, sans-serif;font-variant-numeric:tabular-nums"><title id="g_R_1a_-title">The tidal envelope</title><desc id="g_R_1a_-desc">Synthetic · Tidal stations. </desc><defs><clipPath id="g_R_1a_-plot"><rect x="0" y="0" width="760" height="390"/></clipPath></defs><rect width="100%" height="100%" fill="var(--elea-color-surface-default, #ffffff)"/><text x="54" y="17" fill="var(--elea-color-text-default, #151515)" font-size="11" text-anchor="start">Water height (m)</text><path d="M54,30L730,30" fill="none" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.65"/><text x="54" y="47" fill="var(--elea-color-text-default, #151515)" font-size="15" text-anchor="start">Outer harbour</text><text x="730" y="46" fill="var(--elea-color-text-default, #151515)" font-size="10" text-anchor="end">49 / 49 readings</text><text x="47" y="148.664" fill="var(--elea-color-text-default, #151515)" font-size="10" text-anchor="end">1</text><path d="M54,145.664L59,145.664" fill="none" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.55"/><text x="47" y="104.612" fill="var(--elea-color-text-default, #151515)" font-size="10" text-anchor="end">2</text><path d="M54,101.612L59,101.612" fill="none" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.55"/><path d="M54,187.5L730,187.5" fill="none" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.65"/><text x="54" y="204.5" fill="var(--elea-color-text-default, #151515)" font-size="15" text-anchor="start">Inner basin</text><text x="730" y="203.5" fill="var(--elea-color-text-default, #151515)" font-size="10" text-anchor="end">45 / 49 readings</text><text x="47" y="306.164" fill="var(--elea-color-text-default, #151515)" font-size="10" text-anchor="end">1</text><path d="M54,303.164L59,303.164" fill="none" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.55"/><text x="47" y="262.112" fill="var(--elea-color-text-default, #151515)" font-size="10" text-anchor="end">2</text><path d="M54,259.112L59,259.112" fill="none" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.55"/><path d="M54,345L730,345" fill="none" stroke="var(--elea-color-text-default, #151515)" stroke-width="0.8"/><path d="M57,345L57,349" fill="none" stroke="var(--elea-color-text-default, #151515)" stroke-width="1"/><text x="57" y="361" fill="var(--elea-color-text-default, #151515)" font-size="11" text-anchor="start">0</text><path d="M196.583,345L196.583,349" fill="none" stroke="var(--elea-color-text-default, #151515)" stroke-width="1"/><text x="196.583" y="361" fill="var(--elea-color-text-default, #151515)" font-size="11" text-anchor="middle">5</text><path d="M336.167,345L336.167,349" fill="none" stroke="var(--elea-color-text-default, #151515)" stroke-width="1"/><text x="336.167" y="361" fill="var(--elea-color-text-default, #151515)" font-size="11" text-anchor="middle">10</text><path d="M475.75,345L475.75,349" fill="none" stroke="var(--elea-color-text-default, #151515)" stroke-width="1"/><text x="475.75" y="361" fill="var(--elea-color-text-default, #151515)" font-size="11" text-anchor="middle">15</text><path d="M615.333,345L615.333,349" fill="none" stroke="var(--elea-color-text-default, #151515)" stroke-width="1"/><text x="615.333" y="361" fill="var(--elea-color-text-default, #151515)" font-size="11" text-anchor="middle">20</text><path d="M727,345L727,349" fill="none" stroke="var(--elea-color-text-default, #151515)" stroke-width="1"/><text x="727" y="361" fill="var(--elea-color-text-default, #151515)" font-size="11" text-anchor="end">24</text><text x="730" y="383" fill="var(--elea-color-text-default, #151515)" font-size="11" text-anchor="end">Elapsed time (h)</text><g clip-path="url(#g_R_1a_-plot)"><svg x="54" y="55" width="676" height="124.5" viewBox="54 55 676 124.5" overflow="hidden" aria-hidden="true"><path d="M57,133.329L70.958,128.043L84.917,124.519L98.875,121.435L112.833,117.911L126.792,112.625L140.75,106.017L154.708,97.206L168.667,87.515L182.625,78.704L196.583,72.537L210.542,70.335L224.5,73.418L238.458,81.788L252.417,94.563L266.375,109.981L280.333,125.84L294.292,140.377L308.25,150.069L322.208,155.355L336.167,156.236L350.125,152.712L364.083,146.545L378.042,139.496L392,133.329L405.958,128.043L419.917,124.519L433.875,121.435L447.833,117.911L461.792,112.625L475.75,106.017L489.708,97.206L503.667,87.515L517.625,78.704L531.583,72.537L545.542,70.335L559.5,73.418L573.458,81.788L587.417,94.563L601.375,109.981L615.333,125.84L629.292,140.377L643.25,150.069L657.208,155.355L671.167,156.236L685.125,152.712L699.083,146.545L713.042,139.496L727,133.329L727,157.998L713.042,164.165L699.083,170.333L685.125,174.738L671.167,176.5L657.208,173.857L643.25,165.928L629.292,153.593L615.333,137.294L601.375,119.673L587.417,102.493L573.458,88.836L559.5,80.467L545.542,77.383L531.583,80.467L517.625,88.396L503.667,98.968L489.708,110.422L475.75,121.875L461.792,131.126L447.833,138.175L433.875,143.461L419.917,148.307L405.958,152.712L392,157.998L378.042,164.165L364.083,170.333L350.125,174.738L336.167,176.5L322.208,173.857L308.25,165.928L294.292,153.593L280.333,137.294L266.375,119.673L252.417,102.493L238.458,88.836L224.5,80.467L210.542,77.383L196.583,80.467L182.625,88.396L168.667,98.968L154.708,110.422L140.75,121.875L126.792,131.126L112.833,138.175L98.875,143.461L84.917,148.307L70.958,152.712L57,157.998Z" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="none" stroke-width="1" opacity="0.19"/><path d="M57,145.664L70.958,140.377L84.917,136.413L98.875,132.448L112.833,128.043L126.792,121.875L140.75,113.946L154.708,103.814L168.667,93.242L182.625,83.55L196.583,76.502L210.542,73.859L224.5,76.942L238.458,85.312L252.417,98.528L266.375,114.827L280.333,131.567L294.292,146.985L308.25,157.998L322.208,164.606L336.167,166.368L350.125,163.725L364.083,158.439L378.042,151.831L392,145.664L405.958,140.377L419.917,136.413L433.875,132.448L447.833,128.043L461.792,121.875L475.75,113.946L489.708,103.814L503.667,93.242L517.625,83.55L531.583,76.502L545.542,73.859L559.5,76.942L573.458,85.312L587.417,98.528L601.375,114.827L615.333,131.567L629.292,146.985L643.25,157.998L657.208,164.606L671.167,166.368L685.125,163.725L699.083,158.439L713.042,151.831L727,145.664" fill="none" stroke="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke-width="1.55"/><circle cx="57" cy="145.664" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="70.958" cy="140.377" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="84.917" cy="136.413" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="98.875" cy="132.448" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="112.833" cy="128.043" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="126.792" cy="121.875" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="140.75" cy="113.946" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="154.708" cy="103.814" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="168.667" cy="93.242" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="182.625" cy="83.55" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="196.583" cy="76.502" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="210.542" cy="73.859" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="224.5" cy="76.942" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="238.458" cy="85.312" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="252.417" cy="98.528" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="266.375" cy="114.827" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="280.333" cy="131.567" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="294.292" cy="146.985" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="308.25" cy="157.998" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="322.208" cy="164.606" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="336.167" cy="166.368" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="350.125" cy="163.725" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="364.083" cy="158.439" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="378.042" cy="151.831" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="392" cy="145.664" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="405.958" cy="140.377" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="419.917" cy="136.413" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="433.875" cy="132.448" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="447.833" cy="128.043" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="461.792" cy="121.875" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="475.75" cy="113.946" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="489.708" cy="103.814" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="503.667" cy="93.242" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="517.625" cy="83.55" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="531.583" cy="76.502" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="545.542" cy="73.859" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="559.5" cy="76.942" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="573.458" cy="85.312" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="587.417" cy="98.528" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="601.375" cy="114.827" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="615.333" cy="131.567" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="629.292" cy="146.985" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="643.25" cy="157.998" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="657.208" cy="164.606" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="671.167" cy="166.368" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="685.125" cy="163.725" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="699.083" cy="158.439" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="713.042" cy="151.831" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="727" cy="145.664" r="2.2" fill="light-dark(var(--elea-color-action-primary, #edbb28), var(--elea-color-action-primary-ink, #edbb28))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/></svg><svg x="54" y="212.5" width="676" height="124.5" viewBox="54 212.5 676 124.5" overflow="hidden" aria-hidden="true"><path d="M57,298.318L70.958,293.913L84.917,287.745L98.875,282.459L112.833,278.054L126.792,274.53L140.75,272.327L154.708,268.803L168.667,263.957L182.625,257.349L196.583,248.099L210.542,237.967L224.5,227.835L238.458,219.905L252.417,215.5L266.375,216.381L280.333,222.989L294.292,234.442L308.25,248.98L322.208,264.838L322.208,284.221L308.25,266.6L294.292,249.42L280.333,235.323L266.375,226.954L252.417,224.31L238.458,227.835L224.5,234.883L210.542,245.015L196.583,256.028L182.625,266.16L168.667,274.53L154.708,281.138L140.75,286.424L126.792,291.27L112.833,297.437L98.875,303.604L84.917,310.652L70.958,317.701L57,322.987Z" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="none" stroke-width="1" opacity="0.19"/><path d="M392,298.318L405.958,293.913L419.917,287.745L433.875,282.459L447.833,278.054L461.792,274.53L475.75,272.327L489.708,268.803L503.667,263.957L517.625,257.349L531.583,248.099L545.542,237.967L559.5,227.835L573.458,219.905L587.417,215.5L601.375,216.381L615.333,222.989L629.292,234.442L643.25,248.98L657.208,264.838L671.167,279.375L685.125,290.829L699.083,297.877L713.042,300.08L727,298.318L727,322.987L713.042,324.749L699.083,321.665L685.125,313.736L671.167,300.52L657.208,284.221L643.25,266.6L629.292,249.42L615.333,235.323L601.375,226.954L587.417,224.31L573.458,227.835L559.5,234.883L545.542,245.015L531.583,256.028L517.625,266.16L503.667,274.53L489.708,281.138L475.75,286.424L461.792,291.27L447.833,297.437L433.875,303.604L419.917,310.652L405.958,317.701L392,322.987Z" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="none" stroke-width="1" opacity="0.19"/><path d="M57,310.652L70.958,305.807L84.917,299.199L98.875,293.032L112.833,287.745L126.792,282.9L140.75,279.375L154.708,274.97L168.667,269.243L182.625,261.755L196.583,252.063L210.542,241.491L224.5,231.359L238.458,223.87L252.417,219.905L266.375,221.667L280.333,229.156L294.292,241.931L308.25,257.79L322.208,274.53" fill="none" stroke="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke-width="1.55"/><path d="M392,310.652L405.958,305.807L419.917,299.199L433.875,293.032L447.833,287.745L461.792,282.9L475.75,279.375L489.708,274.97L503.667,269.243L517.625,261.755L531.583,252.063L545.542,241.491L559.5,231.359L573.458,223.87L587.417,219.905L601.375,221.667L615.333,229.156L629.292,241.931L643.25,257.79L657.208,274.53L671.167,289.948L685.125,302.283L699.083,309.771L713.042,312.414L727,310.652" fill="none" stroke="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke-width="1.55"/><circle cx="57" cy="310.652" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="70.958" cy="305.807" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="84.917" cy="299.199" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="98.875" cy="293.032" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="112.833" cy="287.745" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="126.792" cy="282.9" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="140.75" cy="279.375" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="154.708" cy="274.97" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="168.667" cy="269.243" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="182.625" cy="261.755" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="196.583" cy="252.063" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="210.542" cy="241.491" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="224.5" cy="231.359" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="238.458" cy="223.87" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="252.417" cy="219.905" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="266.375" cy="221.667" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="280.333" cy="229.156" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="294.292" cy="241.931" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="308.25" cy="257.79" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="322.208" cy="274.53" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><path d="M336.167,332L336.167,336" fill="none" stroke="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke-width="1.3"/><path d="M350.125,332L350.125,336" fill="none" stroke="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke-width="1.3"/><path d="M364.083,332L364.083,336" fill="none" stroke="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke-width="1.3"/><path d="M378.042,332L378.042,336" fill="none" stroke="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke-width="1.3"/><circle cx="392" cy="310.652" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="405.958" cy="305.807" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="419.917" cy="299.199" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="433.875" cy="293.032" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="447.833" cy="287.745" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="461.792" cy="282.9" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="475.75" cy="279.375" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="489.708" cy="274.97" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="503.667" cy="269.243" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="517.625" cy="261.755" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="531.583" cy="252.063" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="545.542" cy="241.491" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="559.5" cy="231.359" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="573.458" cy="223.87" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="587.417" cy="219.905" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="601.375" cy="221.667" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="615.333" cy="229.156" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="629.292" cy="241.931" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="643.25" cy="257.79" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="657.208" cy="274.53" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="671.167" cy="289.948" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="685.125" cy="302.283" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="699.083" cy="309.771" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="713.042" cy="312.414" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/><circle cx="727" cy="310.652" r="2.2" fill="light-dark(var(--elea-color-action-secondary, #232321), var(--elea-color-action-secondary-ink, #a0a0a0))" stroke="var(--elea-color-border-strong, #606060)" stroke-width="0.7"/></svg></g></svg></div><figcaption><strong>The tidal envelope</strong><span> · Synthetic · Tidal stations</span></figcaption><details class="elea-graphic-values"><summary>Values (98)</summary><div style="overflow-x:auto"><table><caption>The tidal envelope</caption><thead><tr><th scope="col">Series</th><th scope="col">Elapsed time (h)</th><th scope="col">Water height (m)</th><th scope="col">Lower</th><th scope="col">Upper</th></tr></thead><tbody><tr><td>Outer harbour</td><td>0</td><td>1</td><td>0.72</td><td>1.28</td></tr><tr><td>Outer harbour</td><td>0.5</td><td>1.12</td><td>0.84</td><td>1.4</td></tr><tr><td>Outer harbour</td><td>1</td><td>1.21</td><td>0.94</td><td>1.48</td></tr><tr><td>Outer harbour</td><td>1.5</td><td>1.3</td><td>1.05</td><td>1.55</td></tr><tr><td>Outer harbour</td><td>2</td><td>1.4</td><td>1.17</td><td>1.63</td></tr><tr><td>Outer harbour</td><td>2.5</td><td>1.54</td><td>1.33</td><td>1.75</td></tr><tr><td>Outer harbour</td><td>3</td><td>1.72</td><td>1.54</td><td>1.9</td></tr><tr><td>Outer harbour</td><td>3.5</td><td>1.95</td><td>1.8</td><td>2.1</td></tr><tr><td>Outer harbour</td><td>4</td><td>2.19</td><td>2.06</td><td>2.32</td></tr><tr><td>Outer harbour</td><td>4.5</td><td>2.41</td><td>2.3</td><td>2.52</td></tr><tr><td>Outer harbour</td><td>5</td><td>2.57</td><td>2.48</td><td>2.66</td></tr><tr><td>Outer harbour</td><td>5.5</td><td>2.63</td><td>2.55</td><td>2.71</td></tr><tr><td>Outer harbour</td><td>6</td><td>2.56</td><td>2.48</td><td>2.64</td></tr><tr><td>Outer harbour</td><td>6.5</td><td>2.37</td><td>2.29</td><td>2.45</td></tr><tr><td>Outer harbour</td><td>7</td><td>2.07</td><td>1.98</td><td>2.16</td></tr><tr><td>Outer harbour</td><td>7.5</td><td>1.7</td><td>1.59</td><td>1.81</td></tr><tr><td>Outer harbour</td><td>8</td><td>1.32</td><td>1.19</td><td>1.45</td></tr><tr><td>Outer harbour</td><td>8.5</td><td>0.97</td><td>0.82</td><td>1.12</td></tr><tr><td>Outer harbour</td><td>9</td><td>0.72</td><td>0.54</td><td>0.9</td></tr><tr><td>Outer harbour</td><td>9.5</td><td>0.57</td><td>0.36</td><td>0.78</td></tr><tr><td>Outer harbour</td><td>10</td><td>0.53</td><td>0.3</td><td>0.76</td></tr><tr><td>Outer harbour</td><td>10.5</td><td>0.59</td><td>0.34</td><td>0.84</td></tr><tr><td>Outer harbour</td><td>11</td><td>0.71</td><td>0.44</td><td>0.98</td></tr><tr><td>Outer harbour</td><td>11.5</td><td>0.86</td><td>0.58</td><td>1.14</td></tr><tr><td>Outer harbour</td><td>12</td><td>1</td><td>0.72</td><td>1.28</td></tr><tr><td>Outer harbour</td><td>12.5</td><td>1.12</td><td>0.84</td><td>1.4</td></tr><tr><td>Outer harbour</td><td>13</td><td>1.21</td><td>0.94</td><td>1.48</td></tr><tr><td>Outer harbour</td><td>13.5</td><td>1.3</td><td>1.05</td><td>1.55</td></tr><tr><td>Outer harbour</td><td>14</td><td>1.4</td><td>1.17</td><td>1.63</td></tr><tr><td>Outer harbour</td><td>14.5</td><td>1.54</td><td>1.33</td><td>1.75</td></tr><tr><td>Outer harbour</td><td>15</td><td>1.72</td><td>1.54</td><td>1.9</td></tr><tr><td>Outer harbour</td><td>15.5</td><td>1.95</td><td>1.8</td><td>2.1</td></tr><tr><td>Outer harbour</td><td>16</td><td>2.19</td><td>2.06</td><td>2.32</td></tr><tr><td>Outer harbour</td><td>16.5</td><td>2.41</td><td>2.3</td><td>2.52</td></tr><tr><td>Outer harbour</td><td>17</td><td>2.57</td><td>2.48</td><td>2.66</td></tr><tr><td>Outer harbour</td><td>17.5</td><td>2.63</td><td>2.55</td><td>2.71</td></tr><tr><td>Outer harbour</td><td>18</td><td>2.56</td><td>2.48</td><td>2.64</td></tr><tr><td>Outer harbour</td><td>18.5</td><td>2.37</td><td>2.29</td><td>2.45</td></tr><tr><td>Outer harbour</td><td>19</td><td>2.07</td><td>1.98</td><td>2.16</td></tr><tr><td>Outer harbour</td><td>19.5</td><td>1.7</td><td>1.59</td><td>1.81</td></tr><tr><td>Outer harbour</td><td>20</td><td>1.32</td><td>1.19</td><td>1.45</td></tr><tr><td>Outer harbour</td><td>20.5</td><td>0.97</td><td>0.82</td><td>1.12</td></tr><tr><td>Outer harbour</td><td>21</td><td>0.72</td><td>0.54</td><td>0.9</td></tr><tr><td>Outer harbour</td><td>21.5</td><td>0.57</td><td>0.36</td><td>0.78</td></tr><tr><td>Outer harbour</td><td>22</td><td>0.53</td><td>0.3</td><td>0.76</td></tr><tr><td>Outer harbour</td><td>22.5</td><td>0.59</td><td>0.34</td><td>0.84</td></tr><tr><td>Outer harbour</td><td>23</td><td>0.71</td><td>0.44</td><td>0.98</td></tr><tr><td>Outer harbour</td><td>23.5</td><td>0.86</td><td>0.58</td><td>1.14</td></tr><tr><td>Outer harbour</td><td>24</td><td>1</td><td>0.72</td><td>1.28</td></tr><tr><td>Inner basin</td><td>0</td><td>0.83</td><td>0.55</td><td>1.11</td></tr></tbody></table></div><details><summary>Read remaining values (48)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">Series  ·  Elapsed time (h)  ·  Water height (m)  ·  Lower  ·  Upper
+Inner basin  ·  0.5  ·  0.94  ·  0.67  ·  1.21
+Inner basin  ·  1  ·  1.09  ·  0.83  ·  1.35
+Inner basin  ·  1.5  ·  1.23  ·  0.99  ·  1.47
+Inner basin  ·  2  ·  1.35  ·  1.13  ·  1.57
+Inner basin  ·  2.5  ·  1.46  ·  1.27  ·  1.65
+Inner basin  ·  3  ·  1.54  ·  1.38  ·  1.7
+Inner basin  ·  3.5  ·  1.64  ·  1.5  ·  1.78
+Inner basin  ·  4  ·  1.77  ·  1.65  ·  1.89
+Inner basin  ·  4.5  ·  1.94  ·  1.84  ·  2.04
+Inner basin  ·  5  ·  2.16  ·  2.07  ·  2.25
+Inner basin  ·  5.5  ·  2.4  ·  2.32  ·  2.48
+Inner basin  ·  6  ·  2.63  ·  2.55  ·  2.71
+Inner basin  ·  6.5  ·  2.8  ·  2.71  ·  2.89
+Inner basin  ·  7  ·  2.89  ·  2.79  ·  2.99
+Inner basin  ·  7.5  ·  2.85  ·  2.73  ·  2.97
+Inner basin  ·  8  ·  2.68  ·  2.54  ·  2.82
+Inner basin  ·  8.5  ·  2.39  ·  2.22  ·  2.56
+Inner basin  ·  9  ·  2.03  ·  1.83  ·  2.23
+Inner basin  ·  9.5  ·  1.65  ·  1.43  ·  1.87
+Inner basin  ·  10  ·  Missing  ·  Missing  ·  Missing
+Inner basin  ·  10.5  ·  Missing  ·  Missing  ·  Missing
+Inner basin  ·  11  ·  Missing  ·  Missing  ·  Missing
+Inner basin  ·  11.5  ·  Missing  ·  Missing  ·  Missing
+Inner basin  ·  12  ·  0.83  ·  0.55  ·  1.11
+Inner basin  ·  12.5  ·  0.94  ·  0.67  ·  1.21
+Inner basin  ·  13  ·  1.09  ·  0.83  ·  1.35
+Inner basin  ·  13.5  ·  1.23  ·  0.99  ·  1.47
+Inner basin  ·  14  ·  1.35  ·  1.13  ·  1.57
+Inner basin  ·  14.5  ·  1.46  ·  1.27  ·  1.65
+Inner basin  ·  15  ·  1.54  ·  1.38  ·  1.7
+Inner basin  ·  15.5  ·  1.64  ·  1.5  ·  1.78
+Inner basin  ·  16  ·  1.77  ·  1.65  ·  1.89
+Inner basin  ·  16.5  ·  1.94  ·  1.84  ·  2.04
+Inner basin  ·  17  ·  2.16  ·  2.07  ·  2.25
+Inner basin  ·  17.5  ·  2.4  ·  2.32  ·  2.48
+Inner basin  ·  18  ·  2.63  ·  2.55  ·  2.71
+Inner basin  ·  18.5  ·  2.8  ·  2.71  ·  2.89
+Inner basin  ·  19  ·  2.89  ·  2.79  ·  2.99
+Inner basin  ·  19.5  ·  2.85  ·  2.73  ·  2.97
+Inner basin  ·  20  ·  2.68  ·  2.54  ·  2.82
+Inner basin  ·  20.5  ·  2.39  ·  2.22  ·  2.56
+Inner basin  ·  21  ·  2.03  ·  1.83  ·  2.23
+Inner basin  ·  21.5  ·  1.65  ·  1.43  ·  1.87
+Inner basin  ·  22  ·  1.3  ·  1.06  ·  1.54
+Inner basin  ·  22.5  ·  1.02  ·  0.76  ·  1.28
+Inner basin  ·  23  ·  0.85  ·  0.58  ·  1.12
+Inner basin  ·  23.5  ·  0.79  ·  0.51  ·  1.07
+Inner basin  ·  24  ·  0.83  ·  0.55  ·  1.11</pre></details></details></figure></section></div><noscript><p>Enable JavaScript to change the figure or export a recipe.</p></noscript><div class="r7-controls"><label><span>Specimen</span><div class="elea-ui-select elea-ui-select--md"><button type="button" id="_R_8c_" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="_R_8c_-listbox" aria-label="Specimen"><span class="elea-ui-select__value">The tidal envelope</span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></label><div class="r7-choice"><label for="_R_k_">Expression</label><div class="elea-ui-select elea-ui-select--md"><button type="button" id="_R_k_" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="_R_k_-listbox" aria-label="Expression"><span class="elea-ui-select__value">Editorial</span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><div class="r7-choice"><label for="_R_s_">Paper</label><div class="elea-ui-select elea-ui-select--md"><button type="button" id="_R_s_" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="_R_s_-listbox" aria-label="Paper"><span class="elea-ui-select__value">Page</span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><label class="elea-checkbox"><input type="checkbox" class="elea-checkbox__input"/><span class="elea-checkbox__box" aria-hidden="true"></span><span class="elea-checkbox__text"><span class="elea-checkbox__label">Compare expressions</span></span></label><div class="r7-choice"><label for="_R_5c_">Dataset</label><div class="elea-ui-select elea-ui-select--md"><button type="button" id="_R_5c_" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="_R_5c_-listbox" aria-label="Dataset"><span class="elea-ui-select__value">Tidal stations</span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><div class="r7-choice"><label for="_R_9c_">Mark</label><div class="elea-ui-select elea-ui-select--md"><button type="button" id="_R_9c_" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="_R_9c_-listbox" aria-label="Mark"><span class="elea-ui-select__value">band</span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><div class="r7-choice"><label for="_R_dc_">Band layout</label><div class="elea-ui-select elea-ui-select--md"><button type="button" id="_R_dc_" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="_R_dc_-listbox" aria-label="Band layout"><span class="elea-ui-select__value">Matched strips</span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><div class="r7-choice"><label for="_R_tc_">Horizontal scale</label><div class="elea-ui-select elea-ui-select--md"><button type="button" id="_R_tc_" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="_R_tc_-listbox" aria-label="Horizontal scale"><span class="elea-ui-select__value">linear</span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><div class="r7-choice"><label for="_R_11c_">Value scale</label><div class="elea-ui-select elea-ui-select--md"><button type="button" id="_R_11c_" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="_R_11c_-listbox" aria-label="Value scale"><span class="elea-ui-select__value">linear</span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><div class="r7-choice"><label for="_R_15c_">Horizontal window</label><div class="elea-ui-select elea-ui-select--md"><button type="button" id="_R_15c_" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="_R_15c_-listbox" aria-label="Horizontal window"><span class="elea-ui-select__value">Full domain</span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><fieldset><legend>Visible series</legend><label class="elea-checkbox"><input type="checkbox" class="elea-checkbox__input" checked=""/><span class="elea-checkbox__box" aria-hidden="true"></span><span class="elea-checkbox__text"><span class="elea-checkbox__label">Outer harbour</span></span></label><label class="elea-checkbox"><input type="checkbox" class="elea-checkbox__input" checked=""/><span class="elea-checkbox__box" aria-hidden="true"></span><span class="elea-checkbox__text"><span class="elea-checkbox__label">Inner basin</span></span></label></fieldset><fieldset class="r7-notes"><legend>Annotations</legend><div class="r7-choice"><label for="_R_5dc_">Annotation series</label><div class="elea-ui-select elea-ui-select--md"><button type="button" id="_R_5dc_" class="elea-ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="_R_5dc_-listbox" aria-label="Annotation series"><span class="elea-ui-select__value">Outer harbour</span><span class="elea-ui-select__chevron"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div><div class="elea-slider elea-slider--md"><div class="elea-slider__header"><label for="_R_7dc_" class="elea-slider__label">Observation number</label><span class="elea-slider__value" aria-hidden="true">1</span></div><input id="_R_7dc_" type="range" min="1" max="49" step="1" class="elea-slider__input" style="--elea-slider-fill:0%" value="1"/></div><p>0 · 1 Water height (m)</p><label>Annotation text<input maxLength="120" class="elea-ui-input elea-ui-input--md" value=""/></label><button class="elea-button elea-button--outline elea-button--md" type="button"><span class="elea-button__label">Add annotation</span></button></fieldset><div class="elea-slider elea-slider--md"><div class="elea-slider__header"><label for="_R_1s_" class="elea-slider__label">Drawing width</label><span class="elea-slider__value" aria-hidden="true">760</span></div><input id="_R_1s_" type="range" min="280" max="1600" step="10" class="elea-slider__input" style="--elea-slider-fill:36.36363636363637%" value="760"/></div><div class="elea-slider elea-slider--md"><div class="elea-slider__header"><label for="_R_24_" class="elea-slider__label">Drawing height</label><span class="elea-slider__value" aria-hidden="true">390</span></div><input id="_R_24_" type="range" min="200" max="900" step="10" class="elea-slider__input" style="--elea-slider-fill:27.142857142857142%" value="390"/></div></div><div class="r7-actions"><button class="elea-button elea-button--primary elea-button--md" type="button"><span class="elea-button__label">Export SVG</span></button><button class="elea-button elea-button--outline elea-button--md" type="button"><span class="elea-button__label">Save JSON</span></button><button class="elea-button elea-button--outline elea-button--md" type="button"><span class="elea-button__label">Open JSON</span></button><input hidden="" type="file" accept=".json,application/json"/><output aria-live="polite"></output></div><details><summary>React code · Uncertainty band</summary><pre><code>import { GraphicFigure } from &quot;@alien6-studio/elea-graphics/react&quot;;
+import type { Graphic } from &quot;@alien6-studio/elea-graphics&quot;;
+
+const graphic = {
+  &quot;version&quot;: 1,
+  &quot;kind&quot;: &quot;band&quot;,
+  &quot;title&quot;: &quot;The tidal envelope&quot;,
+  &quot;source&quot;: &quot;Synthetic · Tidal stations&quot;,
+  &quot;expression&quot;: &quot;Editorial&quot;,
+  &quot;series&quot;: [
+    {
+      &quot;name&quot;: &quot;Outer harbour&quot;,
+      &quot;values&quot;: [
+        {
+          &quot;x&quot;: 0,
+          &quot;y&quot;: 1,
+          &quot;low&quot;: 0.72,
+          &quot;high&quot;: 1.28
+        },
+        {
+          &quot;x&quot;: 0.5,
+          &quot;y&quot;: 1.12,
+          &quot;low&quot;: 0.84,
+          &quot;high&quot;: 1.4
+        },
+        {
+          &quot;x&quot;: 1,
+          &quot;y&quot;: 1.21,
+          &quot;low&quot;: 0.94,
+          &quot;high&quot;: 1.48
+        },
+        {
+          &quot;x&quot;: 1.5,
+          &quot;y&quot;: 1.3,
+          &quot;low&quot;: 1.05,
+          &quot;high&quot;: 1.55
+        },
+        {
+          &quot;x&quot;: 2,
+          &quot;y&quot;: 1.4,
+          &quot;low&quot;: 1.17,
+          &quot;high&quot;: 1.63
+        },
+        {
+          &quot;x&quot;: 2.5,
+          &quot;y&quot;: 1.54,
+          &quot;low&quot;: 1.33,
+          &quot;high&quot;: 1.75
+        },
+        {
+          &quot;x&quot;: 3,
+          &quot;y&quot;: 1.72,
+          &quot;low&quot;: 1.54,
+          &quot;high&quot;: 1.9
+        },
+        {
+          &quot;x&quot;: 3.5,
+          &quot;y&quot;: 1.95,
+          &quot;low&quot;: 1.8,
+          &quot;high&quot;: 2.1
+        },
+        {
+          &quot;x&quot;: 4,
+          &quot;y&quot;: 2.19,
+          &quot;low&quot;: 2.06,
+          &quot;high&quot;: 2.32
+        },
+        {
+          &quot;x&quot;: 4.5,
+          &quot;y&quot;: 2.41,
+          &quot;low&quot;: 2.3,
+          &quot;high&quot;: 2.52
+        },
+        {
+          &quot;x&quot;: 5,
+          &quot;y&quot;: 2.57,
+          &quot;low&quot;: 2.48,
+          &quot;high&quot;: 2.66
+        },
+        {
+          &quot;x&quot;: 5.5,
+          &quot;y&quot;: 2.63,
+          &quot;low&quot;: 2.55,
+          &quot;high&quot;: 2.71
+        },
+        {
+          &quot;x&quot;: 6,
+          &quot;y&quot;: 2.56,
+          &quot;low&quot;: 2.48,
+          &quot;high&quot;: 2.64
+        },
+        {
+          &quot;x&quot;: 6.5,
+          &quot;y&quot;: 2.37,
+          &quot;low&quot;: 2.29,
+          &quot;high&quot;: 2.45
+        },
+        {
+          &quot;x&quot;: 7,
+          &quot;y&quot;: 2.07,
+          &quot;low&quot;: 1.98,
+          &quot;high&quot;: 2.16
+        },
+        {
+          &quot;x&quot;: 7.5,
+          &quot;y&quot;: 1.7,
+          &quot;low&quot;: 1.59,
+          &quot;high&quot;: 1.81
+        },
+        {
+          &quot;x&quot;: 8,
+          &quot;y&quot;: 1.32,
+          &quot;low&quot;: 1.19,
+          &quot;high&quot;: 1.45
+        },
+        {
+          &quot;x&quot;: 8.5,
+          &quot;y&quot;: 0.97,
+          &quot;low&quot;: 0.82,
+          &quot;high&quot;: 1.12
+        },
+        {
+          &quot;x&quot;: 9,
+          &quot;y&quot;: 0.72,
+          &quot;low&quot;: 0.54,
+          &quot;high&quot;: 0.9
+        },
+        {
+          &quot;x&quot;: 9.5,
+          &quot;y&quot;: 0.57,
+          &quot;low&quot;: 0.36,
+          &quot;high&quot;: 0.78
+        },
+        {
+          &quot;x&quot;: 10,
+          &quot;y&quot;: 0.53,
+          &quot;low&quot;: 0.3,
+          &quot;high&quot;: 0.76
+        },
+        {
+          &quot;x&quot;: 10.5,
+          &quot;y&quot;: 0.59,
+          &quot;low&quot;: 0.34,
+          &quot;high&quot;: 0.84
+        },
+        {
+          &quot;x&quot;: 11,
+          &quot;y&quot;: 0.71,
+          &quot;low&quot;: 0.44,
+          &quot;high&quot;: 0.98
+        },
+        {
+          &quot;x&quot;: 11.5,
+          &quot;y&quot;: 0.86,
+          &quot;low&quot;: 0.58,
+          &quot;high&quot;: 1.14
+        },
+        {
+          &quot;x&quot;: 12,
+          &quot;y&quot;: 1,
+          &quot;low&quot;: 0.72,
+          &quot;high&quot;: 1.28
+        },
+        {
+          &quot;x&quot;: 12.5,
+          &quot;y&quot;: 1.12,
+          &quot;low&quot;: 0.84,
+          &quot;high&quot;: 1.4
+        },
+        {
+          &quot;x&quot;: 13,
+          &quot;y&quot;: 1.21,
+          &quot;low&quot;: 0.94,
+          &quot;high&quot;: 1.48
+        },
+        {
+          &quot;x&quot;: 13.5,
+          &quot;y&quot;: 1.3,
+          &quot;low&quot;: 1.05,
+          &quot;high&quot;: 1.55
+        },
+        {
+          &quot;x&quot;: 14,
+          &quot;y&quot;: 1.4,
+          &quot;low&quot;: 1.17,
+          &quot;high&quot;: 1.63
+        },
+        {
+          &quot;x&quot;: 14.5,
+          &quot;y&quot;: 1.54,
+          &quot;low&quot;: 1.33,
+          &quot;high&quot;: 1.75
+        },
+        {
+          &quot;x&quot;: 15,
+          &quot;y&quot;: 1.72,
+          &quot;low&quot;: 1.54,
+          &quot;high&quot;: 1.9
+        },
+        {
+          &quot;x&quot;: 15.5,
+          &quot;y&quot;: 1.95,
+          &quot;low&quot;: 1.8,
+          &quot;high&quot;: 2.1
+        },
+        {
+          &quot;x&quot;: 16,
+          &quot;y&quot;: 2.19,
+          &quot;low&quot;: 2.06,
+          &quot;high&quot;: 2.32
+        },
+        {
+          &quot;x&quot;: 16.5,
+          &quot;y&quot;: 2.41,
+          &quot;low&quot;: 2.3,
+          &quot;high&quot;: 2.52
+        },
+        {
+          &quot;x&quot;: 17,
+          &quot;y&quot;: 2.57,
+          &quot;low&quot;: 2.48,
+          &quot;high&quot;: 2.66
+        },
+        {
+          &quot;x&quot;: 17.5,
+          &quot;y&quot;: 2.63,
+          &quot;low&quot;: 2.55,
+          &quot;high&quot;: 2.71
+        },
+        {
+          &quot;x&quot;: 18,
+          &quot;y&quot;: 2.56,
+          &quot;low&quot;: 2.48,
+          &quot;high&quot;: 2.64
+        },
+        {
+          &quot;x&quot;: 18.5,
+          &quot;y&quot;: 2.37,
+          &quot;low&quot;: 2.29,
+          &quot;high&quot;: 2.45
+        },
+        {
+          &quot;x&quot;: 19,
+          &quot;y&quot;: 2.07,
+          &quot;low&quot;: 1.98,
+          &quot;high&quot;: 2.16
+        },
+        {
+          &quot;x&quot;: 19.5,
+          &quot;y&quot;: 1.7,
+          &quot;low&quot;: 1.59,
+          &quot;high&quot;: 1.81
+        },
+        {
+          &quot;x&quot;: 20,
+          &quot;y&quot;: 1.32,
+          &quot;low&quot;: 1.19,
+          &quot;high&quot;: 1.45
+        },
+        {
+          &quot;x&quot;: 20.5,
+          &quot;y&quot;: 0.97,
+          &quot;low&quot;: 0.82,
+          &quot;high&quot;: 1.12
+        },
+        {
+          &quot;x&quot;: 21,
+          &quot;y&quot;: 0.72,
+          &quot;low&quot;: 0.54,
+          &quot;high&quot;: 0.9
+        },
+        {
+          &quot;x&quot;: 21.5,
+          &quot;y&quot;: 0.57,
+          &quot;low&quot;: 0.36,
+          &quot;high&quot;: 0.78
+        },
+        {
+          &quot;x&quot;: 22,
+          &quot;y&quot;: 0.53,
+          &quot;low&quot;: 0.3,
+          &quot;high&quot;: 0.76
+        },
+        {
+          &quot;x&quot;: 22.5,
+          &quot;y&quot;: 0.59,
+          &quot;low&quot;: 0.34,
+          &quot;high&quot;: 0.84
+        },
+        {
+          &quot;x&quot;: 23,
+          &quot;y&quot;: 0.71,
+          &quot;low&quot;: 0.44,
+          &quot;high&quot;: 0.98
+        },
+        {
+          &quot;x&quot;: 23.5,
+          &quot;y&quot;: 0.86,
+          &quot;low&quot;: 0.58,
+          &quot;high&quot;: 1.14
+        },
+        {
+          &quot;x&quot;: 24,
+          &quot;y&quot;: 1,
+          &quot;low&quot;: 0.72,
+          &quot;high&quot;: 1.28
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;Inner basin&quot;,
+      &quot;values&quot;: [
+        {
+          &quot;x&quot;: 0,
+          &quot;y&quot;: 0.83,
+          &quot;low&quot;: 0.55,
+          &quot;high&quot;: 1.11
+        },
+        {
+          &quot;x&quot;: 0.5,
+          &quot;y&quot;: 0.94,
+          &quot;low&quot;: 0.67,
+          &quot;high&quot;: 1.21
+        },
+        {
+          &quot;x&quot;: 1,
+          &quot;y&quot;: 1.09,
+          &quot;low&quot;: 0.83,
+          &quot;high&quot;: 1.35
+        },
+        {
+          &quot;x&quot;: 1.5,
+          &quot;y&quot;: 1.23,
+          &quot;low&quot;: 0.99,
+          &quot;high&quot;: 1.47
+        },
+        {
+          &quot;x&quot;: 2,
+          &quot;y&quot;: 1.35,
+          &quot;low&quot;: 1.13,
+          &quot;high&quot;: 1.57
+        },
+        {
+          &quot;x&quot;: 2.5,
+          &quot;y&quot;: 1.46,
+          &quot;low&quot;: 1.27,
+          &quot;high&quot;: 1.65
+        },
+        {
+          &quot;x&quot;: 3,
+          &quot;y&quot;: 1.54,
+          &quot;low&quot;: 1.38,
+          &quot;high&quot;: 1.7
+        },
+        {
+          &quot;x&quot;: 3.5,
+          &quot;y&quot;: 1.64,
+          &quot;low&quot;: 1.5,
+          &quot;high&quot;: 1.78
+        },
+        {
+          &quot;x&quot;: 4,
+          &quot;y&quot;: 1.77,
+          &quot;low&quot;: 1.65,
+          &quot;high&quot;: 1.89
+        },
+        {
+          &quot;x&quot;: 4.5,
+          &quot;y&quot;: 1.94,
+          &quot;low&quot;: 1.84,
+          &quot;high&quot;: 2.04
+        },
+        {
+          &quot;x&quot;: 5,
+          &quot;y&quot;: 2.16,
+          &quot;low&quot;: 2.07,
+          &quot;high&quot;: 2.25
+        },
+        {
+          &quot;x&quot;: 5.5,
+          &quot;y&quot;: 2.4,
+          &quot;low&quot;: 2.32,
+          &quot;high&quot;: 2.48
+        },
+        {
+          &quot;x&quot;: 6,
+          &quot;y&quot;: 2.63,
+          &quot;low&quot;: 2.55,
+          &quot;high&quot;: 2.71
+        },
+        {
+          &quot;x&quot;: 6.5,
+          &quot;y&quot;: 2.8,
+          &quot;low&quot;: 2.71,
+          &quot;high&quot;: 2.89
+        },
+        {
+          &quot;x&quot;: 7,
+          &quot;y&quot;: 2.89,
+          &quot;low&quot;: 2.79,
+          &quot;high&quot;: 2.99
+        },
+        {
+          &quot;x&quot;: 7.5,
+          &quot;y&quot;: 2.85,
+          &quot;low&quot;: 2.73,
+          &quot;high&quot;: 2.97
+        },
+        {
+          &quot;x&quot;: 8,
+          &quot;y&quot;: 2.68,
+          &quot;low&quot;: 2.54,
+          &quot;high&quot;: 2.82
+        },
+        {
+          &quot;x&quot;: 8.5,
+          &quot;y&quot;: 2.39,
+          &quot;low&quot;: 2.22,
+          &quot;high&quot;: 2.56
+        },
+        {
+          &quot;x&quot;: 9,
+          &quot;y&quot;: 2.03,
+          &quot;low&quot;: 1.83,
+          &quot;high&quot;: 2.23
+        },
+        {
+          &quot;x&quot;: 9.5,
+          &quot;y&quot;: 1.65,
+          &quot;low&quot;: 1.43,
+          &quot;high&quot;: 1.87
+        },
+        {
+          &quot;x&quot;: 10,
+          &quot;y&quot;: null
+        },
+        {
+          &quot;x&quot;: 10.5,
+          &quot;y&quot;: null
+        },
+        {
+          &quot;x&quot;: 11,
+          &quot;y&quot;: null
+        },
+        {
+          &quot;x&quot;: 11.5,
+          &quot;y&quot;: null
+        },
+        {
+          &quot;x&quot;: 12,
+          &quot;y&quot;: 0.83,
+          &quot;low&quot;: 0.55,
+          &quot;high&quot;: 1.11
+        },
+        {
+          &quot;x&quot;: 12.5,
+          &quot;y&quot;: 0.94,
+          &quot;low&quot;: 0.67,
+          &quot;high&quot;: 1.21
+        },
+        {
+          &quot;x&quot;: 13,
+          &quot;y&quot;: 1.09,
+          &quot;low&quot;: 0.83,
+          &quot;high&quot;: 1.35
+        },
+        {
+          &quot;x&quot;: 13.5,
+          &quot;y&quot;: 1.23,
+          &quot;low&quot;: 0.99,
+          &quot;high&quot;: 1.47
+        },
+        {
+          &quot;x&quot;: 14,
+          &quot;y&quot;: 1.35,
+          &quot;low&quot;: 1.13,
+          &quot;high&quot;: 1.57
+        },
+        {
+          &quot;x&quot;: 14.5,
+          &quot;y&quot;: 1.46,
+          &quot;low&quot;: 1.27,
+          &quot;high&quot;: 1.65
+        },
+        {
+          &quot;x&quot;: 15,
+          &quot;y&quot;: 1.54,
+          &quot;low&quot;: 1.38,
+          &quot;high&quot;: 1.7
+        },
+        {
+          &quot;x&quot;: 15.5,
+          &quot;y&quot;: 1.64,
+          &quot;low&quot;: 1.5,
+          &quot;high&quot;: 1.78
+        },
+        {
+          &quot;x&quot;: 16,
+          &quot;y&quot;: 1.77,
+          &quot;low&quot;: 1.65,
+          &quot;high&quot;: 1.89
+        },
+        {
+          &quot;x&quot;: 16.5,
+          &quot;y&quot;: 1.94,
+          &quot;low&quot;: 1.84,
+          &quot;high&quot;: 2.04
+        },
+        {
+          &quot;x&quot;: 17,
+          &quot;y&quot;: 2.16,
+          &quot;low&quot;: 2.07,
+          &quot;high&quot;: 2.25
+        },
+        {
+          &quot;x&quot;: 17.5,
+          &quot;y&quot;: 2.4,
+          &quot;low&quot;: 2.32,
+          &quot;high&quot;: 2.48
+        },
+        {
+          &quot;x&quot;: 18,
+          &quot;y&quot;: 2.63,
+          &quot;low&quot;: 2.55,
+          &quot;high&quot;: 2.71
+        },
+        {
+          &quot;x&quot;: 18.5,
+          &quot;y&quot;: 2.8,
+          &quot;low&quot;: 2.71,
+          &quot;high&quot;: 2.89
+        },
+        {
+          &quot;x&quot;: 19,
+          &quot;y&quot;: 2.89,
+          &quot;low&quot;: 2.79,
+          &quot;high&quot;: 2.99
+        },
+        {
+          &quot;x&quot;: 19.5,
+          &quot;y&quot;: 2.85,
+          &quot;low&quot;: 2.73,
+          &quot;high&quot;: 2.97
+        },
+        {
+          &quot;x&quot;: 20,
+          &quot;y&quot;: 2.68,
+          &quot;low&quot;: 2.54,
+          &quot;high&quot;: 2.82
+        },
+        {
+          &quot;x&quot;: 20.5,
+          &quot;y&quot;: 2.39,
+          &quot;low&quot;: 2.22,
+          &quot;high&quot;: 2.56
+        },
+        {
+          &quot;x&quot;: 21,
+          &quot;y&quot;: 2.03,
+          &quot;low&quot;: 1.83,
+          &quot;high&quot;: 2.23
+        },
+        {
+          &quot;x&quot;: 21.5,
+          &quot;y&quot;: 1.65,
+          &quot;low&quot;: 1.43,
+          &quot;high&quot;: 1.87
+        },
+        {
+          &quot;x&quot;: 22,
+          &quot;y&quot;: 1.3,
+          &quot;low&quot;: 1.06,
+          &quot;high&quot;: 1.54
+        },
+        {
+          &quot;x&quot;: 22.5,
+          &quot;y&quot;: 1.02,
+          &quot;low&quot;: 0.76,
+          &quot;high&quot;: 1.28
+        },
+        {
+          &quot;x&quot;: 23,
+          &quot;y&quot;: 0.85,
+          &quot;low&quot;: 0.58,
+          &quot;high&quot;: 1.12
+        },
+        {
+          &quot;x&quot;: 23.5,
+          &quot;y&quot;: 0.79,
+          &quot;low&quot;: 0.51,
+          &quot;high&quot;: 1.07
+        },
+        {
+          &quot;x&quot;: 24,
+          &quot;y&quot;: 0.83,
+          &quot;low&quot;: 0.55,
+          &quot;high&quot;: 1.11
+        }
+      ]
+    }
+  ],
+  &quot;bandLayout&quot;: &quot;strips&quot;,
+  &quot;height&quot;: 390,
+  &quot;unit&quot;: &quot;Water height (m)&quot;,
+  &quot;xLabel&quot;: &quot;Elapsed time (h)&quot;,
+  &quot;width&quot;: 760
+} satisfies Graphic;
+
+export default function Figure() {
+  return &lt;GraphicFigure spec={graphic} /&gt;;
+}
+</code></pre><button class="elea-button elea-button--outline elea-button--md" type="button"><span class="elea-button__label">Download React code</span></button></details></article></div>
+    </main>
+    <script type="module" src="../../../playground/graphics-studio.js"></script>
+  
+  
+  <footer role="contentinfo" class="elea-footer site-footer"><div class="elea-footer__main"><div class="elea-footer__brand"><a class="site__wordmark" href="/" aria-label="Elea">elea</a><p>Open-source React components for products built around rich content.</p></div><div class="elea-footer__groups"><nav aria-label="Explore Elea"><p class="elea-footer__label">Explore Elea</p><ul><li><a href="/getting-started/">Docs</a></li><li><a href="/playground/#/ui">Components</a></li><li><a href="/typography/">Typography</a></li><li><a href="/playground/#/colours">Colours</a></li><li><a href="/playground/#/theme">Theme studio</a></li><li><a href="/playground/#/playground">Editorial workspace</a></li><li><a href="/research/">Research</a></li></ul></nav><nav aria-label="Project"><p class="elea-footer__label">Project</p><ul><li><a href="/versions/">Versions and changes</a></li><li><a href="https://github.com/Alien6-Studio/elea">Source on GitHub</a></li><li><a href="https://github.com/Alien6-Studio/elea/blob/main/LICENSE">Apache 2.0 license</a></li></ul></nav></div></div><div class="elea-footer__end"><a class="site-footer__signature" href="https://alien6.com"><span>Built by</span><img src="/assets/alien6.png" width="92" height="41" alt="Alien6" loading="lazy"/></a></div></footer>
+  <script type="module" src="../../../playground/site-profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+.r7-atlas,
+.r7-studio {
+  padding-block: var(--elea-space-6, 1.5rem) 4rem;
+}
+.r7-atlas h1,
+.r7-studio h1 {
+  margin: 0 0 0.45em;
+}
+.r7-atlas h2,
+.r7-studio h2 {
+  margin: 1.6em 0 0.65em;
+}
+.r7-atlas .r7-lead {
+  border-block: 1px solid var(--elea-color-border-default);
+  padding-block: 1rem 1.3rem;
+}
+.r7-lead > div:first-child {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.5rem 1rem;
+  margin-bottom:1rem;
+}
+.r7-atlas .r7-lead h2 {
+  margin:0;
+  font-size:clamp(1.7rem,3vw,2.5rem);
+}
+.r7-lead > p { max-width:76ch; margin:.6rem 0 0; }
+.r7-plate p {max-width:45ch;}
+.r7-grid,
+.r7-controls,
+.r7-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem var(--elea-layout-gutter);
+}
+.r7-plate {
+  min-width: 0;
+  border-top: 1px solid currentColor;
+  padding-top: 0.7rem;
+}
+.r7-plate header,
+.r7-head,
+.r7-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.r7-plate header h3 {
+  margin: 0.3rem 0 0.7rem;
+  font-size: 1.3rem;
+}
+.r7-plate header span,
+.elea-graphic figcaption,
+.elea-graphic-values,
+.r7-plate p {
+  font-size: 0.875rem;
+}
+.elea-graphic-drawing {
+  line-height: 0;
+}
+.elea-graphic-drawing svg {
+  display: block;
+  width: 100%;
+}
+.elea-graphic figcaption {
+  padding-block: 0.65rem 0.25rem;
+}
+.elea-graphic-values {
+  margin-block: 0.4rem;
+}
+.elea-graphic-values summary,
+.r7-studio summary {
+  cursor: pointer;
+}
+.elea-graphic-values table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  margin-block: 0.75rem;
+}
+.elea-graphic-values th,
+.elea-graphic-values td {
+  text-align: start;
+  padding: 0.25rem 0.4rem;
+  border-block-end: 1px solid var(--elea-color-border-default);
+}
+.r7-studio .r7-preview,
+.r7-comparison {
+  border-block: 1px solid var(--elea-color-border-default);
+  padding-block: 1rem;
+}
+.r7-preview {
+  margin-inline: auto;
+}
+.r7-comparison {
+  row-gap: 1rem;
+}
+.r7-comparison h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+.r7-controls {
+  margin-block: 1.5rem;
+  row-gap: 1rem;
+  align-items: start;
+}
+.r7-choice > label,
+.r7-controls label > span:first-child {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.r7-controls fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.r7-actions {
+  justify-content: start;
+  padding-block: 0.5rem 1.5rem;
+}
+.r7-studio pre {
+  overflow: auto;
+  max-height: 24rem;
+}
+@media (min-width: 48rem) {
+  .r7-grid, .r7-controls, .r7-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 72rem) {
+  .r7-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .r7-comparison { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .r7-preview { inline-size: calc((100% + var(--elea-layout-gutter)) * 10 / 12 - var(--elea-layout-gutter)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .r7-controls :focus-visible {
+    transition: outline-color calc(var(--elea-motion-intent-select, 100ms) * var(--elea-motion, 1))
+      var(--elea-motion-easing-standard, ease);
+  }
+}
+.r7-notes { display: grid; gap: .55rem; }
+.r7-notes p, .r7-notes ul { margin-block: 0; }
+.r7-notes button { justify-self: start; }
