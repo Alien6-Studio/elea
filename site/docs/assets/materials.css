@@ -315,11 +315,14 @@
   max-width: 65ch;
 }
 .ml-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
+  column-gap: var(--elea-layout-gutter);
   margin: 0 0 var(--elea-space-4);
 }
 .ml-toolbar .elea-field {
-  min-width: 11rem;
+  min-width: 0;
 }
 .ml-settings {
   border-top: 1px solid var(--elea-color-border-default);
@@ -404,17 +407,14 @@
   margin-top: 0.7rem;
 }
 @media (min-width: 1000px) {
-  .ml-workbench {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(17rem, 26%);
-    gap: var(--elea-space-5);
-    align-items: start;
-  }
+  .ml-workbench { align-items: start; }
   .ml-workbench .ml-previews {
+    grid-column: 1 / -4;
     position: sticky;
     top: var(--elea-space-3);
   }
   .ml-workbench .ml-controls {
+    grid-column: -4 / -1;
     border: 0;
     border-left: 1px solid var(--elea-color-border-default);
     margin: 0;
@@ -432,3 +432,11 @@
   }
 }
 .ml-studio output {display:block;margin-block:.6em}
+
+@media (min-width: 36rem) {
+  .ml-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 62.5rem) {
+  .ml-toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.ml-toolbar > :is(button, label) { justify-self: start; }

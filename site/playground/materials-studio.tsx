@@ -132,8 +132,8 @@ function Studio() {
           Copy {names[workspace.active]} to {names[other]}
         </Button>
       </div>
-      <div className="ml-workbench">
-        <div id="ml-proof" className="ml-previews" data-compare={workspace.compare}>
+      <div className="grid ml-workbench">
+        <div id="ml-proof" className="ml-previews start-1" data-compare={workspace.compare}>
           {names.map(
             (slotName, i) =>
               (workspace.compare || i === workspace.active) && (
@@ -144,7 +144,7 @@ function Studio() {
               ),
           )}
         </div>
-        <section className="ml-settings ml-controls" aria-label="Composition settings">
+        <section className="ml-settings ml-controls start-1" aria-label="Composition settings">
           <div className="ml-settings-title">
             <h2 data-elea-type="section">Composition {names[workspace.active]}</h2>
             <Checkbox
