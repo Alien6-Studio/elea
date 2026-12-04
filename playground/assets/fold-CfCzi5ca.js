@@ -1,0 +1,1 @@
+function e(e){return e.normalize(`NFD`).replaceAll(/\p{M}/gu,``).toLowerCase()}export{e as t};

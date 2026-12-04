@@ -1,1 +1,0 @@
-import{n as e,t}from"./jsx-runtime-B52ECO0f.js";var n=t(),r=e(),i=(0,r.createContext)(void 0);function a({render:e,children:t}){return(0,n.jsx)(i.Provider,{value:e,children:t})}function o(e){let t=(0,r.useContext)(i);return e??t}export{o as n,a as t};

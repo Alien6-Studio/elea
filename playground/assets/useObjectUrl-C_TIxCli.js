@@ -1,0 +1,1 @@
+import{t as e}from"./react-dUUHd22H.js";var t=e();function n(e){let[n,r]=(0,t.useState)(null);return(0,t.useEffect)(()=>{if(!e||typeof URL.createObjectURL!=`function`){r(null);return}let t=URL.createObjectURL(e);return r(t),()=>URL.revokeObjectURL(t)},[e]),n}export{n as t};
