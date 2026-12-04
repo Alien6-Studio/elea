@@ -133,3 +133,23 @@ test("a filter's clear button stays keyboard reachable in a native modal dialog"
   await filter.getByRole("option", { name: "News" }).click();
   await expect(button).toHaveAccessibleName(/Desk.*News/);
 });
+
+test("a trigger-width checklist follows the field as it resizes and wraps whole sentences", async ({ page }) => {
+  const button = page.getByRole("combobox", { name: "Delivery notices" });
+  await button.click();
+  const list = page.getByRole("listbox", { name: "Delivery notices" });
+  for (const width of [180, 236]) {
+    await button.evaluate((node, px) => { node.style.width = px + "px"; }, width);
+    await expect.poll(async () => Math.abs((await list.boundingBox())!.width - (await button.boundingBox())!.width)).toBeLessThan(1);
+    const label = list.getByRole("option").nth(1).locator(".elea-ui-select__label");
+    expect(await label.evaluate(node => {
+      const text = document.createRange();
+      text.selectNodeContents(node);
+      return text.getClientRects().length;
+    })).toBeGreaterThan(1);
+    expect(await list.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  }
+  await button.press("Home");
+  await button.press("Space");
+  await expect(list.getByRole("option", { name: "Unselect all" })).toHaveAttribute("aria-selected", "true");
+});

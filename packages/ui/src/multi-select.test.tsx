@@ -275,3 +275,23 @@ test("plain tag entry keeps native text keys and exposes only committed values t
   fireEvent.blur(field);
   assert.deepEqual(submitted(), []);
 });
+
+test("accent folding covers option labels, values and free tags without changing their spelling", () => {
+  render(<Example creatable commitOnBlur options={[{ label: "États-Unis", value: "US" }, { label: "Exit", value: "Évacuation" }]}
+    value={["Café"]} labels={{ ...labels, create: text => "Add " + text }} />);
+  type("etats");
+  assert.ok(option("États-Unis"));
+  type("ETATS-UNIS");
+  assert.equal(screen.queryByRole("option", { name: "Add ETATS-UNIS" }), null);
+  key("Enter");
+  type("evacuation");
+  assert.ok(option("Exit"));
+  assert.equal(screen.queryByRole("option", { name: "Add evacuation" }), null);
+  key("Enter");
+  type("cafe\u0301");
+  fireEvent.blur(input(), { relatedTarget: button("Save") });
+  assert.deepEqual(submitted(), ["Café", "US", "Évacuation"]);
+  type("Mélèze");
+  key("Enter");
+  assert.deepEqual(submitted(), ["Café", "US", "Évacuation", "Mélèze"]);
+});

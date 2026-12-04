@@ -4,6 +4,8 @@ import { afterEach, test } from "node:test";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import axe from "axe-core";
+import { LabelsProvider } from "./LabelsProvider.js";
+import { fr } from "./labels.js";
 import { DataTable, csvFormat, parseCsv, serializeCsv, type DataFormat, type DataTableColumn, type DataTableLabels, type DataTableProps } from "./DataTable.js";
 
 afterEach(cleanup);
@@ -310,4 +312,109 @@ test("the tools have no accessibility violations", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Add filter" }));
   const result = await axe.run(container);
   assert.deepEqual(result.violations.map((violation) => violation.id), []);
+});
+
+const archiveOptions = (values: string[]) => values.map(value => ({ value, label: value }));
+const archive = [
+  { title: "Coast", tags: ["Maps", "Water"], published: 2020, collected: 2025 },
+  { title: "Quarry", tags: ["Maps", "Stone"], published: 2022, collected: 2023 },
+  { title: "Atlas", tags: ["Water"], published: 2021, collected: 2023 },
+  { title: "Untitled", tags: [], published: null, collected: null },
+];
+type ArchiveRow = (typeof archive)[number];
+const archiveColumns: DataTableColumn<ArchiveRow>[] = [
+  { id: "title", header: "Record", value: row => row.title, rowHeader: true },
+  { id: "tags", header: "Subject", sortable: true, value: row => row.tags.join(", "),
+    columnFilter: { options: [...archiveOptions(["Water", "Stone", "Maps"]), { value: "private", label: "Private", disabled: true }], value: row => row.tags } },
+  { id: "dates", header: "Dates", value: row => row.published, facts: [
+    { id: "published", header: "Published", value: row => row.published, sortable: true, columnFilter: { options: archiveOptions(["2020", "2021", "2022"]) } },
+    { id: "collected", header: "Collected", value: row => row.collected, sortable: true, columnFilter: { options: archiveOptions(["2023", "2025"]) } },
+  ] },
+];
+function Register(props: Partial<DataTableProps<ArchiveRow>> = {}) {
+  return <DataTable label="Register" columns={archiveColumns} rows={archive} rowId={row => row.title} labels={labels} {...props} />;
+}
+const funnel = (name: string) => screen.getByRole("combobox", { name });
+const tick = (name: string) => fireEvent.click(screen.getByRole("option", { name }));
+
+test("column checklists match any tag, intersect fields and clear only their own restriction", () => {
+  render(<Register defaultColumnFilters={{ collected: ["2023"] }} />);
+  assert.deepEqual(clients(), ["Quarry", "Atlas"]);
+  const subject = funnel("Filter Subject");
+  fireEvent.click(subject);
+  tick("Water");
+  assert.deepEqual(clients(), ["Atlas"]);
+  assert.equal(subject, funnel("Filter Subject, 1 selected"));
+  assert.equal(subject.dataset.active, "true");
+  tick("Stone");
+  assert.deepEqual(clients(), ["Quarry", "Atlas"]);
+  tick("Select all");
+  assert.equal(subject, funnel("Filter Subject, 3 selected"));
+  assert.equal(screen.getByRole("option", { name: "Private" }).getAttribute("aria-selected"), "false");
+  tick("Unselect all");
+  assert.deepEqual(clients(), ["Quarry", "Atlas"]);
+  tick("Stone");
+  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+  assert.equal(subject.dataset.active, undefined);
+  fireEvent.click(funnel("Filter Collected, 1 selected"));
+  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+  assert.deepEqual(clients(), archive.map(row => row.title));
+});
+
+test("one physical column can sort by either fact and independently filter each fact", () => {
+  render(<Register />);
+  const collected = screen.getByRole("button", { name: "Collected" });
+  const published = screen.getByRole("button", { name: "Published" });
+  assert.equal(collected.closest("th"), published.closest("th"));
+  assert.equal(collected.closest("th")?.querySelector("button button"), null);
+  fireEvent.click(published);
+  assert.deepEqual(clients(), ["Coast", "Atlas", "Quarry", "Untitled"]);
+  fireEvent.click(collected);
+  assert.deepEqual(clients(), ["Quarry", "Atlas", "Coast", "Untitled"]);
+  fireEvent.click(collected);
+  assert.equal(collected.closest("th")?.getAttribute("aria-sort"), "descending");
+  assert.equal(published.getAttribute("aria-pressed"), "false");
+  fireEvent.click(funnel("Filter Published"));
+  tick("2021");
+  fireEvent.keyDown(funnel("Filter Published, 1 selected"), { key: "Escape" });
+  fireEvent.click(funnel("Filter Collected"));
+  tick("2025");
+  assert.deepEqual(clients(), []);
+  tick("2023");
+  assert.deepEqual(clients(), ["Atlas"]);
+  assert.equal(collected.closest("th")?.getAttribute("aria-sort"), "descending");
+});
+
+test("server-side changes report a keyed selection, reset the page and wait for the host's data", () => {
+  const changes: unknown[] = [];
+  const pages: number[] = [];
+  const sorts: unknown[] = [];
+  const props = { columnFilters: { published: ["2021"] }, serverSide: true, page: 2, pageSize: 1, rowCount: 90, rows: [archive[0]!],
+    onPageChange: (page: number) => pages.push(page), onColumnFiltersChange: (next: unknown) => changes.push(next), onSortChange: (next: unknown) => sorts.push(next) };
+  const rendered = render(<Register {...props} />);
+  const subject = funnel("Filter Subject");
+  fireEvent.click(subject);
+  tick("Water");
+  assert.deepEqual(changes, [{ published: ["2021"], tags: ["Water"] }]);
+  assert.deepEqual(pages, [1]);
+  assert.deepEqual(clients(), ["Coast"]);
+  assert.equal(subject, funnel("Filter Subject"));
+  rendered.rerender(<Register {...props} columnFilters={{ published: ["2021"], tags: ["Water"] }} />);
+  assert.equal(subject, funnel("Filter Subject, 1 selected"));
+  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+  assert.deepEqual(changes.at(-1), { published: ["2021"] });
+  fireEvent.click(screen.getByRole("button", { name: "Collected" }));
+  assert.deepEqual(sorts, [{ column: "collected", direction: "ascending" }]);
+  assert.deepEqual(clients(), ["Coast"]);
+});
+
+test("an open header filter has translated actions and a stable column name", async () => {
+  const { container } = render(<LabelsProvider labels={fr}><Register defaultColumnFilters={{ tags: ["Maps"] }} /></LabelsProvider>);
+  const subject = screen.getByRole("columnheader", { name: "Subject" });
+  fireEvent.click(within(subject).getByRole("combobox", { name: "Filtrer Subject, sélection : 1" }));
+  tick("Tout sélectionner");
+  assert.equal(subject, screen.getByRole("columnheader", { name: "Subject" }));
+  assert.ok(screen.getByRole("option", { name: "Tout désélectionner" }));
+  assert.ok(screen.getByRole("button", { name: "Effacer" }));
+  assert.deepEqual((await axe.run(container)).violations.map(item => item.id), []);
 });

@@ -1,0 +1,16 @@
+.elea-table-column-filter.elea-ui-select--filter .elea-ui-select__trigger {
+  min-inline-size: var(--elea-space-8);
+  min-block-size: var(--elea-space-8);
+  padding: var(--elea-space-1);
+  justify-content: center;
+  gap: var(--elea-space-1);
+  border-color: transparent;
+  background: transparent;
+  color: var(--elea-color-text-muted);
+  box-shadow: none;
+}
+.elea-table-column-filter.elea-ui-select--filter .elea-ui-select__trigger[data-active] {
+  background: var(--elea-color-action-primary-container);
+  color: var(--elea-color-action-primary-on-container);
+}
+.elea-table-column-filter .elea-ui-select__list { text-align: start; white-space: normal; font-weight: var(--elea-font-weight-regular); }

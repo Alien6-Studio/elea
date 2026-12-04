@@ -1,6 +1,6 @@
 {
   "name": "@alien6-studio/observe",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Semantic interaction events with an opt-in local collector",
   "type": "module",
   "sideEffects": false,

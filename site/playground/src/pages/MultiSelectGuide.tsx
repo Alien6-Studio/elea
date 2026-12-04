@@ -22,7 +22,7 @@ const publications = [
 export function MultiSelectPage() {
   return <>
     <h1>MultiSelect</h1>
-    <p className="lead">Search a list and keep several choices as removable tags.</p>
+    <p className="lead">Search a list and keep several choices as removable tags. Search and duplicate checks ignore case and accents.</p>
     <Demo title="Distribution territories" description="Add territories individually or select a region in one action. Each selected territory contributes one value to the form." code={territorySource}>
       <div className="catalog-card-demo"><TerritoryPicker /></div>
     </Demo>

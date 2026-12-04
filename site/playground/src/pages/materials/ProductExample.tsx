@@ -17,6 +17,12 @@ function imageCode(c: Composition) {
   };
 }
 
+function patternProp(pattern: Composition["pattern"]) {
+  if (pattern === "none") return "";
+  const value = JSON.stringify(pattern);
+  return typeof pattern === "string" ? ` pattern=${value}` : ` pattern={${value}}`;
+}
+
 function surfaceCode(c: Composition) {
   const field = effectiveField(c);
   const catalogField = c.field && getComposition(c.field.id);
@@ -32,8 +38,7 @@ function surfaceCode(c: Composition) {
   };
   const ground = c.field?.recipe ?? { ground: field.ground, layers: [] };
   const gradient = named ? JSON.stringify(catalogField.id) : `{${JSON.stringify(ground)}}`;
-  const pattern = c.pattern === "none" ? "" : typeof c.pattern === "string"
-    ? ` pattern=${JSON.stringify(c.pattern)}` : ` pattern={${JSON.stringify(c.pattern)}}`;
+  const pattern = patternProp(c.pattern);
   return {
     entry: 'import { MaterialSurface } from "@alien6-studio/elea-media/material-surface";',
     open: `<MaterialSurface gradient=${gradient}${pattern}${c.surface.invert ? " invert" : ""} material="${material}"\n      relief={${relief}} scale={${scale}} light={${JSON.stringify(light)}}>`,

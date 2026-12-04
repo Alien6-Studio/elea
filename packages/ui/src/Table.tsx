@@ -66,20 +66,27 @@ export interface TableHeaderCellProps extends Omit<ThHTMLAttributes<HTMLTableCel
   /** How this column is sorted; with `onSort` the heading becomes a button. */
   sort?: TableSort | undefined;
   onSort?: (() => void) | undefined;
+  /** Header controls, rendered beside the sort button. */
+  actions?: ReactNode;
   className?: string | undefined;
   children?: ReactNode;
 }
 
-/** A column heading, or a row heading with `scope="row"`. */
-export function TableHeaderCell({ align = "start", sort, onSort, scope = "col", className, children, ...rest }: Readonly<TableHeaderCellProps>) {
+export function TableSortButton({ sort = "none", onSort, children, pressed }: Readonly<Pick<TableHeaderCellProps, "sort" | "onSort" | "children"> & { pressed?: boolean }>) {
   return (
-    <th scope={scope} aria-sort={onSort ? sort ?? "none" : sort} {...rest} className={cx(align !== "start" && `elea-table__cell--${align}`, className) || undefined}>
-      {onSort ? (
-        <button type="button" className="elea-table__sort" onClick={onSort}>
-          {children}
-          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 11l6-6 6 6" /></svg>
-        </button>
-      ) : children}
+    <button type="button" className="elea-table__sort" data-sort={sort} aria-pressed={pressed} onClick={onSort}>
+      {children}
+      <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 11l6-6 6 6" /></svg>
+    </button>
+  );
+}
+
+/** A column heading, or a row heading with `scope="row"`. */
+export function TableHeaderCell({ align = "start", sort, onSort, actions, scope = "col", className, children, ...rest }: Readonly<TableHeaderCellProps>) {
+  const title = onSort ? <TableSortButton sort={sort} onSort={onSort}>{children}</TableSortButton> : children;
+  return (
+    <th scope={scope} aria-label={actions != null && typeof children === "string" ? children : undefined} aria-sort={onSort ? sort ?? "none" : sort} {...rest} className={cx(align !== "start" && `elea-table__cell--${align}`, className) || undefined}>
+      {actions == null ? title : <div className="elea-table__heading">{title}{actions}</div>}
     </th>
   );
 }

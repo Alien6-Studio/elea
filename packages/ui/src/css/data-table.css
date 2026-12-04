@@ -23,3 +23,5 @@
 .elea-data-table tbody tr.elea-data-table__detail, .elea-data-table tbody tr.elea-data-table__detail:hover { background: var(--elea-color-surface-subtle); color: var(--elea-color-text-default); }
 .elea-data-table__detail > td { padding: var(--elea-space-4); }
 @media (prefers-reduced-motion: reduce) { .elea-data-table__toggle svg { transition: none; } }
+
+.elea-data-table__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--elea-space-1) var(--elea-space-4); margin-block-start: var(--elea-space-1); }

@@ -56,7 +56,7 @@ export function ComboboxPage() {
   return (
     <>
       <h1>Combobox</h1>
-      <p className="lead">Filter a list by typing, then choose a match. The form stores the selected option’s value.</p>
+      <p className="lead">Filter a list by typing, with or without accents, then choose a match. The form stores the selected option’s value.</p>
       <Demo title="Choose a collection" description="Try “glacier” to find the current and archived collections." code={collectionPicker}>
         <div className="catalog-card-demo">
           <Field label="Collection">{control => <Combobox {...control} label="Collection" name="collection"

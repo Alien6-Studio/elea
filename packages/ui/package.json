@@ -1,6 +1,6 @@
 {
   "name": "@alien6-studio/elea-ui",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Elea UI primitives for React: buttons, fields, cards, tables, alerts, toasts, dialogs, sheets, popovers, menus, tabs and more, styled with Elea tokens only",
   "type": "module",
   "sideEffects": [
@@ -61,6 +61,7 @@
     "./css/color-picker.css": "./dist/css/color-picker.css",
     "./css/combobox.css": "./dist/css/combobox.css",
     "./css/data-table.css": "./dist/css/data-table.css",
+    "./css/number-input.css": "./dist/css/number-input.css",
     "./css/date-field.css": "./dist/css/date-field.css",
     "./css/dialog.css": "./dist/css/dialog.css",
     "./css/time-field.css": "./dist/css/time-field.css",
@@ -92,6 +93,7 @@
     "./css/skeleton.css": "./dist/css/skeleton.css",
     "./css/slider.css": "./dist/css/slider.css",
     "./css/stepper.css": "./dist/css/stepper.css",
+    "./css/table-column-filter.css": "./dist/css/table-column-filter.css",
     "./css/table.css": "./dist/css/table.css",
     "./css/tabs.css": "./dist/css/tabs.css",
     "./css/toast.css": "./dist/css/toast.css",
@@ -105,7 +107,7 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@alien6-studio/elea-tokens": "^0.1.8"
+    "@alien6-studio/elea-tokens": "^0.1.9"
   },
   "peerDependencies": {
     "libphonenumber-js": "^1.13.17",

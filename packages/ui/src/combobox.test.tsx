@@ -161,3 +161,15 @@ test("server markup includes the committed label and Field help and error associ
   assert.equal(fragment.content.querySelector('[role="listbox"]'), null);
   assert.equal(fragment.content.querySelector<HTMLInputElement>('input[name="zone"]')?.value, "a");
 });
+
+test("accent-free and decomposed queries select the original option value", () => {
+  const chosen: string[] = [];
+  render(<Combobox {...props} options={[{ value: "US", label: "États-Unis" }, { value: "evac", label: "Évacuation" }]}
+    onChange={value => chosen.push(value)} />);
+  for (const [query, label] of [["ETATS", "États-Unis"], ["e\u0301vacuation", "Évacuation"]]) {
+    fireEvent.change(field(), { target: { value: query } });
+    assert.equal(screen.getByRole("option").textContent, label);
+    fireEvent.keyDown(field(), { key: "Enter" });
+  }
+  assert.deepEqual(chosen, ["US", "evac"]);
+});

@@ -203,14 +203,23 @@ function applyOperation(op: Operation, rgb: Float32Array, source: PhotoRaster, s
   }
 }
 
+function readColourChannels(source: PhotoRaster): Float32Array {
+  const rgb = new Float32Array(source.width * source.height * 3);
+  for (let pixel = 0; pixel < source.width * source.height; pixel++) {
+    for (let channel = 0; channel < 3; channel++) {
+      rgb[pixel * 3 + channel] = source.data[pixel * 4 + channel]! / 255;
+    }
+  }
+  return rgb;
+}
+
 export function renderPhoto(source: PhotoRaster, recipe: PhotoRecipe): PhotoRaster {
   sourceSize(source);
   const r = parseRecipe(recipe);
   const result = { width: source.width, height: source.height, data: new Uint8ClampedArray(source.data) };
   if (!r.enabled || !r.intensity || (!r.operations.length && !r.dither)) return result;
-  const pixels = source.width * source.height,
-    rgb = new Float32Array(pixels * 3);
-  for (let p = 0; p < pixels; p++) for (let c = 0; c < 3; c++) rgb[3 * p + c] = source.data[4 * p + c]! / 255;
+  const pixels = source.width * source.height;
+  const rgb = readColourChannels(source);
   // Optical stacks move sample coordinates at partial strength. Crossfading two
   // differently positioned frames would give windows and faces a double edge.
   const optical = r.operations.some(op => op.kind === "wide-angle" && op.amount > 0);

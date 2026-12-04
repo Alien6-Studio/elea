@@ -11,11 +11,18 @@ export interface UiLabels {
   pagination: PaginationLabels;
   multiSelect: MultiSelectLabels;
   select: SelectLabels;
+  tableColumnFilter?: { trigger: (heading: string, count: number) => string };
   dateField: DateFieldLabels;
   timeField: TimeFieldLabels;
   calendar: { previousMonth: string; nextMonth: string };
   phoneInput: PhoneInputLabels;
 }
+
+export const englishSelectLabels = { clear: "Clear", selectAll: "Select all", unselectAll: "Unselect all" };
+
+export const englishColumnFilterLabels = {
+  trigger: (heading: string, count: number) => count ? `Filter ${heading}, ${count} selected` : `Filter ${heading}`,
+};
 
 export const en: Required<UiLabels> = {
   breadcrumb: { label: "Breadcrumb", overflowLabel: "Earlier pages" },
@@ -26,7 +33,8 @@ export const en: Required<UiLabels> = {
     create: (value) => `Add “${value}”`,
     selectGroup: (group) => `Select all in ${group}`,
   },
-  select: { clear: "Clear" },
+  select: englishSelectLabels,
+  tableColumnFilter: englishColumnFilterLabels,
   dateField: { day: "Day", month: "Month", year: "Year", openCalendar: "Open calendar", previousMonth: "Previous month", nextMonth: "Next month" },
   timeField: { hour: "Hour", minute: "Minute", period: "AM or PM", am: "AM", pm: "PM" },
   calendar: { previousMonth: "Previous month", nextMonth: "Next month" },
@@ -42,7 +50,8 @@ export const fr: Required<UiLabels> = {
     create: (value) => `Ajouter « ${value} »`,
     selectGroup: (group) => `Tout sélectionner dans ${group}`,
   },
-  select: { clear: "Effacer" },
+  tableColumnFilter: { trigger: (heading, count) => count ? `Filtrer ${heading}, sélection : ${count}` : `Filtrer ${heading}` },
+  select: { clear: "Effacer", selectAll: "Tout sélectionner", unselectAll: "Tout désélectionner" },
   dateField: { day: "Jour", month: "Mois", year: "Année", openCalendar: "Ouvrir le calendrier", previousMonth: "Mois précédent", nextMonth: "Mois suivant" },
   timeField: { hour: "Heure", minute: "Minute", period: "Matin ou après-midi", am: "AM", pm: "PM" },
   calendar: { previousMonth: "Mois précédent", nextMonth: "Mois suivant" },

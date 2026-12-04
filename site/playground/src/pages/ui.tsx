@@ -46,6 +46,8 @@ import daysSelectSource from "../examples/select/DaysSelect.tsx?raw";
 import fieldTypeSelectSource from "../examples/select/FieldTypeSelect.tsx?raw";
 import { FieldTypeSelect } from "../examples/select/FieldTypeSelect.js";
 import proofQueueSource from "../examples/select/ProofQueue.tsx?raw";
+import { DeliveryNotices } from "../examples/select/DeliveryNotices.js";
+import deliverySource from "../examples/select/DeliveryNotices.tsx?raw";
 import { ProofQueue } from "../examples/select/ProofQueue.js";
 import editorialFiltersSource from "../examples/select/EditorialFilters.tsx?raw";
 import { EditorialFilters } from "../examples/select/EditorialFilters.js";
@@ -499,6 +501,9 @@ export function SelectPage() {
       <Demo title="Groups" description="Options that share a group are listed together under a heading. The arrow keys skip the headings and a screen reader announces each group." code={fieldTypeSelectSource}>
         <FieldTypeSelect />
       </Demo>
+      <Demo title="Match the field width" description="The long labels wrap inside the width of the field. The first row toggles every enabled notice." code={deliverySource}>
+        <DeliveryNotices />
+      </Demo>
       <Demo title="In a scrolling table" description="Change the status in the row, or open the proof sheet to edit it in a dialog." code={proofQueueSource}>
         <ProofQueue />
       </Demo>
@@ -521,6 +526,8 @@ export function SelectPage() {
         { name: "options", type: "{ value, label, disabled?, group? }[]", description: "The choices; labels can be any content. Options with the same group are listed together under a heading." },
         { name: "value, onChange", type: "string | null, (value) => void", description: "Controlled value; with multiple, a string array both ways." },
         { name: "multiple", type: "boolean", defaultValue: "false", description: "A checklist: the list stays open, each option toggles." },
+        { name: "listWidth", type: '"content" | "trigger"', defaultValue: "content", description: "The floating list can grow to fit labels or follow the trigger width as it resizes." },
+        { name: "selectAll", type: "boolean", defaultValue: "false", description: "In a multiple Select, the first row selects or unselects all enabled options. Its labels come from LabelsProvider or labels.selectAll and labels.unselectAll." },
         { name: "summary", type: "(values) => ReactNode", description: "What the trigger shows for several values; labels joined by default, the count in a filter." },
         { name: "presentation", type: "\"field\" | \"filter\"", defaultValue: "\"field\"", description: "A filter draws a quiet trigger: the label, then the chosen value or count. The list offers a clear action once something is chosen; a single filter needs onClear for it." },
         { name: "onClear, labels", type: "() => void, { clear: string }", description: "The host empties a single filter; the clear action reads its text from labels or the LabelsProvider." },

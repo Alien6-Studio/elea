@@ -4,6 +4,8 @@ import {
   ToastProvider, useToast, type TableSort, type ToastPosition,
 } from "@alien6-studio/elea-ui";
 import { Demo, PropsTable } from "../components/Demo.js";
+import { FilteredEditions } from "../examples/table/FilteredEditions.js";
+import filteredSource from "../examples/table/FilteredEditions.tsx?raw";
 import { ArticleDetails } from "../examples/table/ArticleDetails.js";
 import articleDetails from "../examples/table/ArticleDetails.tsx?raw";
 import sortableArticles from "../examples/table/SortableArticles.tsx?raw";
@@ -144,6 +146,9 @@ export function TablePage() {
           </TableBody>
         </Table>
       </Demo>
+      <Demo title="Header actions" description="Sort by status or open the funnel beside it. Ticking a value updates the rows immediately." code={filteredSource}>
+        <div className="catalog-fill"><FilteredEditions /></div>
+      </Demo>
       <Demo title="Row detail" description="A row opens a region under it, the width of the table: here the form that edits the row. Opening moves nothing; closing hands the focus back to the toggle." code={articleDetails}>
         <div className="catalog-fill"><ArticleDetails /></div>
       </Demo>
@@ -157,6 +162,8 @@ export function TablePage() {
         { name: "TableRow expanded, detail", type: "boolean, ReactNode", description: "Draws the detail in one cell spanning every column, under the row, while expanded. Without a state of its own: the host keeps which rows are open." },
         { name: "TableRowToggle label, onToggle", type: "string, () => void", description: "The button that opens the detail, put in a cell of the row. It states aria-expanded and aria-controls; closing the detail returns the focus to it when the detail held it." },
         { name: "TableHeaderCell sort, onSort", type: '"ascending" | "descending" | "none", () => void', description: "With onSort the heading becomes a button and the column states its direction." },
+        { name: "TableHeaderCell actions", type: "ReactNode", description: "Renders independent controls beside the heading and its sort button." },
+        { name: "TableColumnFilter label, options, value, onChange", type: "string, SelectOption[], string[], (keys) => void", description: "A funnel opening a multiple-choice checklist. The accessible name and visible count reflect the selection. The host applies the filter to its rows." },
         { name: "TableHeaderCell scope", type: '"col" | "row"', defaultValue: '"col"', description: "Use row for the cell that names a row." },
         { name: "align, TableCell numeric", type: '"start" | "center" | "end", boolean', description: "Alignment of a cell; numeric aligns figures to the end." },
       ]} />

@@ -17,8 +17,8 @@ export function LabelsProvider({ labels, children }: Readonly<LabelsProviderProp
 }
 
 /** The labels of one component: the provider's, overridden by those given to the component. */
-export function useLabels<K extends keyof UiLabels>(component: K, given?: Partial<UiLabels[K]> | undefined): NonNullable<UiLabels[K]> {
+export function useLabels<K extends keyof UiLabels>(component: K, given?: Partial<UiLabels[K]> | undefined, defaults?: UiLabels[K]): NonNullable<UiLabels[K]> {
   const provided = useContext(LabelsContext)?.[component];
-  if (!provided && !given) throw new Error(`The labels of ${component} are missing: pass \`labels\` or wrap the application in <LabelsProvider>.`);
-  return { ...provided, ...given } as NonNullable<UiLabels[K]>;
+  if (!provided && !given && !defaults) throw new Error(`The labels of ${component} are missing: pass \`labels\` or wrap the application in <LabelsProvider>.`);
+  return { ...defaults, ...provided, ...given } as NonNullable<UiLabels[K]>;
 }

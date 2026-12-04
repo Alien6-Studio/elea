@@ -2,12 +2,15 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { cx } from "./cx.js";
+import { englishSelectLabels } from "./labels.js";
 import { useLabels } from "./LabelsProvider.js";
 import { alignPanel, showInTopLayer } from "./panelPosition.js";
 
 export interface SelectLabels {
   /** The action that empties a filter. */
   clear: string;
+  selectAll?: string | undefined;
+  unselectAll?: string | undefined;
 }
 
 export interface SelectOption {
@@ -30,14 +33,18 @@ interface SelectBaseProps {
    * It takes its colours from the surface around it, and the list offers a clear action once something is chosen.
    */
   presentation?: "field" | "filter" | undefined;
-  /** Defaults to the `LabelsProvider` set; read only by the clear action of a filter. */
-  labels?: SelectLabels | undefined;
+  /** Size the floating list to its content (default) or to the trigger. */
+  listWidth?: "content" | "trigger" | undefined;
+  /** Override action labels from the LabelsProvider. */
+  labels?: Partial<SelectLabels> | undefined;
   disabled?: boolean | undefined;
   invalid?: boolean | undefined;
   /** Hidden inputs carry the value in a form. */
   name?: string | undefined;
   id?: string | undefined;
   className?: string | undefined;
+  /** Replace the visible trigger contents. Supply label or labelledBy for its accessible name. */
+  triggerContent?: ReactNode;
   /** Attributes passed to the trigger, for test hooks and the like. */
   triggerProps?: Record<string, unknown> | undefined;
 }
@@ -53,6 +60,8 @@ export interface SingleSelectProps extends SelectBaseProps {
 export interface MultipleSelectProps extends SelectBaseProps {
   /** A checklist: several values at once, each option shown with a check. */
   multiple: true;
+  /** Offer a first row that toggles every enabled option. */
+  selectAll?: boolean | undefined;
   value: readonly string[];
   onChange: (values: string[]) => void;
   /** What the trigger shows for a set of values; defaults to the labels joined, or to the count in a filter. */
@@ -70,11 +79,17 @@ const valuesOf = (props: SelectProps): readonly string[] => {
 };
 
 /** Lists the options of a group together, in the order the groups first appear; ungrouped ones form a run of their own. */
-function sections(options: readonly SelectOption[]) {
+function sections(options: readonly SelectOption[], first?: SelectOption) {
   const groups = new Map<string | undefined, SelectOption[]>();
-  for (const option of options) groups.set(option.group, [...(groups.get(option.group) ?? []), option]);
+  for (const option of options) {
+    const group = groups.get(option.group);
+    if (group) group.push(option);
+    else groups.set(option.group, [option]);
+  }
+  const runs = [...groups];
+  if (first) runs.unshift([undefined, [first]]);
   let index = 0;
-  return Array.from(groups, ([group, members]) => ({ group, members: members.map((option) => ({ option, index: index++ })) }));
+  return runs.map(([group, members]) => ({ group, members: members.map(option => ({ option, index: index++ })) }));
 }
 
 const firstEnabled = (options: readonly SelectOption[]) => options.findIndex((option) => !option.disabled);
@@ -83,6 +98,12 @@ function nextEnabled(options: readonly SelectOption[], active: number, step: num
   const indices = options.map((option, index) => (option.disabled ? -1 : index)).filter((index) => index >= 0);
   if (indices.length === 0) return active;
   return indices[(indices.indexOf(active) + step + indices.length) % indices.length] as number;
+}
+
+function openingRow(rows: readonly SelectOption[], selectedValues: readonly string[], bulk: boolean) {
+  if (bulk) return firstEnabled(rows);
+  const selected = rows.findIndex(option => !option.disabled && selectedValues.includes(option.value));
+  return selected < 0 ? firstEnabled(rows) : selected;
 }
 
 function clippingAncestors(button: HTMLElement, doc: Document, view: Window): Element[] {
@@ -119,7 +140,10 @@ function watchAnchoredList(button: HTMLElement | null, list: HTMLElement | null,
       bottom = Math.min(bottom, edge + boundary.clientHeight);
     }
     const rect = button.getBoundingClientRect();
-    if (!boundaries) list.style.minWidth = `${Math.min(rect.width, Math.max(0, view.innerWidth - 2 * gap))}px`;
+    if (!boundaries) {
+      list.style.minWidth = `${Math.min(rect.width, Math.max(0, view.innerWidth - 2 * gap))}px`;
+      list.style.setProperty("--elea-select-trigger-width", list.style.minWidth);
+    }
     const above = rect.top - top - 2 * gap;
     const below = bottom - rect.bottom - 2 * gap;
     const upward = below < Math.min(maxHeight, list.scrollHeight + list.offsetHeight - list.clientHeight) && above > below;
@@ -154,8 +178,12 @@ function watchAnchoredList(button: HTMLElement | null, list: HTMLElement | null,
   };
 }
 
-function pickOption(props: SelectProps, option: SelectOption, done: () => void) {
+function pickOption(props: SelectProps, option: SelectOption, bulk: ReturnType<typeof bulkSelection>, done: () => void) {
   if (props.disabled || option.disabled) return;
+  if (option === bulk?.option) {
+    bulk.toggle();
+    return;
+  }
   if (props.multiple) {
     props.onChange(props.value.includes(option.value) ? props.value.filter((value) => value !== option.value) : [...props.value, option.value]);
     return;
@@ -191,6 +219,7 @@ function scrollTo(list: HTMLElement, option: HTMLElement) {
 
 interface ListControl {
   props: SelectProps;
+  rows: readonly SelectOption[];
   open: boolean;
   active: number;
   typed: RefObject<{ text: string; at: number }>;
@@ -202,9 +231,9 @@ interface ListControl {
   pick: (option: SelectOption) => void;
 }
 
-function keyActions({ props, open, active, keepOnTab, setOpen, setActive, openList, pick }: ListControl): Record<string, () => boolean> {
+function keyActions({ rows, open, active, keepOnTab, setOpen, setActive, openList, pick }: ListControl): Record<string, () => boolean> {
   const step = (by: number) => () => {
-    if (open) setActive(nextEnabled(props.options, active, by));
+    if (open) setActive(nextEnabled(rows, active, by));
     else openList();
     return true;
   };
@@ -213,7 +242,7 @@ function keyActions({ props, open, active, keepOnTab, setOpen, setActive, openLi
     return open;
   };
   const choose = () => {
-    const option = props.options[active];
+    const option = rows[active];
     if (!open) openList();
     else if (option) pick(option);
     return true;
@@ -221,8 +250,8 @@ function keyActions({ props, open, active, keepOnTab, setOpen, setActive, openLi
   return {
     ArrowDown: step(1),
     ArrowUp: step(-1),
-    Home: whenOpen(() => setActive(firstEnabled(props.options))),
-    End: whenOpen(() => setActive(props.options.length - 1 - [...props.options].reverse().findIndex((option) => !option.disabled))),
+    Home: whenOpen(() => setActive(firstEnabled(rows))),
+    End: whenOpen(() => setActive(rows.length - 1 - [...rows].reverse().findIndex((option) => !option.disabled))),
     Enter: choose,
     " ": choose,
     Escape: whenOpen(() => setOpen(false)),
@@ -233,15 +262,15 @@ function keyActions({ props, open, active, keepOnTab, setOpen, setActive, openLi
   };
 }
 
-function typeAhead(event: KeyboardEvent, { props, open, typed, setActive }: ListControl) {
+function typeAhead(event: KeyboardEvent, { props, rows, open, typed, setActive }: ListControl) {
   if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
   const now = Date.now();
   typed.current = { text: now - typed.current.at < 600 ? typed.current.text + event.key : event.key, at: now };
   const needle = typed.current.text.toLowerCase();
-  const index = props.options.findIndex((option) => !option.disabled && textOf(option.label).toLowerCase().startsWith(needle));
+  const index = rows.findIndex((option) => !option.disabled && textOf(option.label).toLowerCase().startsWith(needle));
   if (index === -1) return;
   if (open) setActive(index);
-  else if (!props.multiple) props.onChange((props.options[index] as SelectOption).value);
+  else if (!props.multiple) props.onChange((rows[index] as SelectOption).value);
 }
 
 function handleKey(event: KeyboardEvent, control: ListControl) {
@@ -331,10 +360,31 @@ function revealActive(list: HTMLElement | null, rowId: string) {
   scrollTo(list, heading ? row.previousElementSibling as HTMLElement : row);
 }
 
-function ClearAction({ labels, onClear, onEscape, onLeave }: Readonly<{ labels: SelectLabels | undefined; onClear: () => void; onEscape: () => void; onLeave: () => void }>) {
-  const { clear } = useLabels("select", labels);
+function ClearAction({ clear, onClear, onEscape, onLeave }: Readonly<{ clear: string; onClear: () => void; onEscape: () => void; onLeave: () => void }>) {
   return <button type="button" className="elea-ui-select__clear" onMouseDown={event => event.preventDefault()} onClick={onClear}
     onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); onEscape(); } }} onBlur={event => { if (!event.currentTarget.closest(".elea-ui-select")?.contains(event.relatedTarget)) onLeave(); }}>{clear}</button>;
+}
+
+function triggerName(props: SelectProps, labelId: string, valueId: string, chosen: ReactNode) {
+  if (props.presentation === "filter" && props.triggerContent == null && !props.labelledBy) {
+    // Include the visible count or value in the filter's accessible name.
+    return { "aria-labelledby": chosen == null ? labelId : `${labelId} ${valueId}` };
+  }
+  return { "aria-label": props.label, "aria-labelledby": props.labelledBy };
+}
+
+function bulkSelection(props: SelectProps, labels: SelectLabels) {
+  if (!props.multiple || !props.selectAll) return undefined;
+  const enabled = new Set(props.options.filter(option => !option.disabled).map(option => option.value));
+  const selected = new Set(props.value);
+  const all = enabled.size > 0 && [...enabled].every(value => selected.has(value));
+  const action = all ? "unselectAll" : "selectAll";
+  const option: SelectOption = { value: "", label: labels[action] ?? englishSelectLabels[action], disabled: enabled.size === 0 };
+  const toggle = () => {
+    const next = all ? props.value.filter(value => !enabled.has(value)) : [...new Set([...props.value, ...enabled])];
+    props.onChange(next);
+  };
+  return { option, all, toggle };
 }
 
 /**
@@ -342,10 +392,12 @@ function ClearAction({ labels, onClear, onEscape, onLeave }: Readonly<{ labels: 
  * and a checklist when `multiple`. Arrows move, Enter and Space pick, Escape closes, typing
  * jumps to the matching option; the trigger keeps the focus.
  */
-export function Select(given: Readonly<SelectProps>) {
-  const parts = sections(given.options);
-  const props = { ...given, options: parts.flatMap((part) => part.members.map((member) => member.option)) } as SelectProps;
-  const { options, label, labelledBy, placeholder, size = "md", disabled = false, invalid = false, name, id: givenId, className, triggerProps, presentation = "field" } = props;
+export function Select(props: Readonly<SelectProps>) {
+  const { label, labelledBy, placeholder, size = "md", disabled = false, invalid = false, name, id: givenId, className, triggerProps, presentation = "field" } = props;
+  const labels = useLabels("select", props.labels, englishSelectLabels);
+  const bulk = bulkSelection(props, labels);
+  const parts = sections(props.options, bulk?.option);
+  const rows = parts.flatMap(part => part.members.map(member => member.option));
   const filter = presentation === "filter";
   const generated = useId();
   const id = givenId ?? generated;
@@ -354,7 +406,7 @@ export function Select(given: Readonly<SelectProps>) {
   const listRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const selectedValues = valuesOf(props);
-  const [active, setActive] = useState(() => Math.max(0, options.findIndex((option) => selectedValues.includes(option.value))));
+  const [active, setActive] = useState(0);
   const typed = useRef({ text: "", at: 0 });
 
   useListFit(open, disabled, setOpen, triggerRef, listRef);
@@ -362,53 +414,49 @@ export function Select(given: Readonly<SelectProps>) {
 
   const openList = () => {
     if (disabled) return;
-    const selected = options.findIndex((option) => selectedValues.includes(option.value));
-    setActive(selected >= 0 ? selected : firstEnabled(options));
+    setActive(openingRow(rows, selectedValues, Boolean(bulk)));
     setOpen(true);
   };
 
-  const pick = (option: SelectOption) => pickOption(props, option, () => {
-    setOpen(false);
-    triggerRef.current?.focus();
-  });
-
-  const clear = () => {
-    emptyOf(props);
+  const closeList = () => {
     setOpen(false);
     triggerRef.current?.focus();
   };
-  const clearable = filter && canEmpty(props);
-  const control = { props, open, active, typed, keepOnTab: clearable, setOpen, setActive, openList, pick };
+  const pick = (option: SelectOption) => pickOption(props, option, bulk, closeList);
 
-  const selectedOptions = options.filter((option) => selectedValues.includes(option.value));
+  const clear = () => {
+    emptyOf(props);
+    closeList();
+  };
+  const clearable = filter && canEmpty(props);
+  const control = { props, rows, open, active, typed, keepOnTab: clearable, setOpen, setActive, openList, pick };
+
+  const selectedOptions = rows.filter(option => option !== bulk?.option && selectedValues.includes(option.value));
   const chosen = filter ? filterOf(props, selectedOptions) : null;
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
-  // A filter is named by what it shows, so a screen reader hears the label and then the value.
-  const ownName = filter && !labelledBy;
-  const names = [labelId, chosen == null ? "" : valueId].join(" ").trim();
-
   const choicesProps = { id: listId, "aria-label": label, "aria-labelledby": labelledBy, multiple: props.multiple };
   const items = <>
         {parts.map(({ group, members }) => {
-          const rows = members.map(({ option, index }) => <ChoiceRow key={option.value} id={`${id}-option-${index}`}
-            active={index === active} selected={selectedValues.includes(option.value)} disabled={option.disabled}
+          const membersRows = members.map(({ option, index }) => <ChoiceRow key={option.value} id={`${id}-option-${index}`}
+            active={index === active} selected={option === bulk?.option ? bulk.all : selectedValues.includes(option.value)} disabled={option.disabled}
             multiple={props.multiple} onActivate={() => setActive(index)} onPick={() => pick(option)}>
             {option.label}
           </ChoiceRow>);
-          if (group === undefined) return rows;
+          if (group === undefined) return membersRows;
           const headingId = `${id}-group-${members[0]?.index}`;
           return <div key={headingId} role="group" aria-labelledby={headingId}>
             <div id={headingId} className="elea-ui-select__heading">{group}</div>
-            {rows}
+            {membersRows}
           </div>;
         })}
   </>;
-  const choices = <ChoiceList {...choicesProps}>{items}</ChoiceList>;
   const listClass = "elea-ui-select__list elea-ui-select__list--floating";
-  const list = <ChoiceList {...choicesProps} listRef={listRef} className={listClass}>{items}</ChoiceList>;
-  const clearAction = clearable && <ClearAction labels={props.labels} onClear={clear}
-    onEscape={() => { setOpen(false); triggerRef.current?.focus(); }} onLeave={() => setOpen(false)} />;
+  const listStyle = props.listWidth === "trigger" ? { width: "var(--elea-select-trigger-width)" } : undefined;
+  const floating = { className: listClass, style: listStyle };
+  const list = <ChoiceList {...choicesProps} {...(filter ? {} : { ...floating, listRef })}>{items}</ChoiceList>;
+  const clearAction = clearable && <ClearAction clear={labels.clear} onClear={clear}
+    onEscape={closeList} onLeave={() => setOpen(false)} />;
 
   return (
     <div className={cx("elea-ui-select", `elea-ui-select--${size}`, filter && "elea-ui-select--filter", open && "elea-ui-select--open", className)}>
@@ -421,20 +469,19 @@ export function Select(given: Readonly<SelectProps>) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={ownName ? undefined : label}
-        aria-labelledby={ownName ? names : labelledBy}
+        {...triggerName(props, labelId, valueId, chosen)}
         aria-invalid={invalid || undefined}
-        aria-activedescendant={open && options[active] ? `${id}-option-${active}` : undefined}
+        aria-activedescendant={open && rows[active] ? `${id}-option-${active}` : undefined}
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={(event) => handleKey(event, control)}
         {...triggerProps}
       >
-        <TriggerValue filter={filter} ids={[labelId, valueId]} label={label ?? placeholder} chosen={chosen}
+        {props.triggerContent ?? <><TriggerValue filter={filter} ids={[labelId, valueId]} label={label ?? placeholder} chosen={chosen}
           shown={shownOf(props, selectedOptions, placeholder)} empty={selectedOptions.length === 0} />
-        <span className="elea-ui-select__chevron"><ChevronIcon /></span>
+        <span className="elea-ui-select__chevron"><ChevronIcon /></span></>}
       </button>
-      {open && (filter ? <div ref={listRef} className={listClass}>{choices}{clearAction}</div> : list)}
+      {open && (filter ? <div ref={listRef} {...floating}>{list}{clearAction}</div> : list)}
       {name && selectedValues.map((value) => <input key={value} type="hidden" name={name} value={value} disabled={disabled} />)}
     </div>
   );

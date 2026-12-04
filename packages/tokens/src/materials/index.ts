@@ -128,9 +128,7 @@ const slopes: Record<Exclude<Surface, "neutral">, Slope> = {
   carbon: (u, v) => [0.52 * wave(u + v) * wave((v - u) * 0.5), 0.4 * wave(v - u) * wave((v + u) * 0.5)],
 };
 const decoded = Array.from({ length: 256 }, (_, i) => toLinear("srgb", [i / 255, 0, 0])[0]);
-/** A grazing directional source and a fixed viewer above the plane. Azimuth is clockwise from up. */
-export function renderSurface(source: SurfaceRaster, settings: SurfaceRecipe): SurfaceRaster {
-  const { width, height, data } = source;
+function validateRaster({ width, height, data }: SurfaceRaster) {
   if (
     !Number.isInteger(width) ||
     !Number.isInteger(height) ||
@@ -141,10 +139,25 @@ export function renderSurface(source: SurfaceRaster, settings: SurfaceRecipe): S
     data.length !== width * height * 4
   )
     throw new RangeError("Invalid RGBA8 plane");
-  const { material, relief, scale, light, invert } = parseSurface(settings);
-  const out = new Uint8ClampedArray(data);
-  const result = { width, height, data: out };
-  if (material === "neutral" || relief === 0 || light.intensity === 0) return result;
+}
+
+/** A grazing directional source and a fixed viewer above the plane. Azimuth is clockwise from up. */
+export function renderSurface(source: SurfaceRaster, settings: SurfaceRecipe): SurfaceRaster {
+  validateRaster(source);
+  const recipe = parseSurface(settings);
+  const { material } = recipe;
+  const result = { width: source.width, height: source.height, data: new Uint8ClampedArray(source.data) };
+  if (material !== "neutral" && recipe.relief > 0 && recipe.light.intensity > 0) {
+    applyLighting(result, material, recipe);
+  }
+  return result;
+}
+
+function applyLighting(
+  { width, height, data }: SurfaceRaster,
+  material: Exclude<Surface, "neutral">,
+  { relief, scale, light, invert }: SurfaceRecipe,
+) {
   const angle = ((light.direction % 360) * Math.PI) / 180,
     dx = Math.sin(angle),
     dy = -Math.cos(angle);
@@ -152,29 +165,29 @@ export function renderSurface(source: SurfaceRaster, settings: SurfaceRecipe): S
     gloss = surfaces[material].gloss;
   const response = slopes[material],
     short = Math.min(width, height);
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
-      const i = 4 * (y * width + x);
-      if (data[i + 3] === 0) continue;
-      const nx = (x + 0.5) / width - 0.5,
-        ny = (y + 0.5) / height - 0.5;
-      const [sx, sy] = response(((x + 0.5) * scale) / short, ((y + 0.5) * scale) / short);
-      const facing = (sx * dx + sy * dy) / Math.hypot(sx, sy, 1);
-      const position = nx * dx + ny * dy;
-      const modulation = relief * light.intensity * spread * (0.6 * facing + 0.55 * position);
-      // White relief deposits light in the recesses of the same drawing.
-      const deposit = invert ? Math.max(0, -modulation) : 0;
-      const gain = invert ? 1 - deposit : 1 + modulation;
-      const lobe = clamp(0.5 + position * 0.8 + 0.44 * facing);
-      const shine = relief * light.intensity * gloss * (0.018 * light.diffusion + spread * lobe ** (2 + 6 * spread));
-      const split = material === "prism" ? facing * spread * 0.75 : 0;
-      const rgb: Triple = [
-        decoded[data[i]!]! * gain + deposit + shine * (1 + split),
-        decoded[data[i + 1]!]! * gain + deposit + shine,
-        decoded[data[i + 2]!]! * gain + deposit + shine * (1 - split),
-      ];
-      const encoded = fromLinear("srgb", rgb);
-      for (let c = 0; c < 3; c++) out[i + c] = 255 * clamp(encoded[c]!);
-    }
-  return result;
+  for (let pixel = 0; pixel < width * height; pixel++) {
+    const i = 4 * pixel;
+    const x = pixel % width;
+    const y = Math.floor(pixel / width);
+    if (data[i + 3] === 0) continue;
+    const nx = (x + 0.5) / width - 0.5,
+      ny = (y + 0.5) / height - 0.5;
+    const [sx, sy] = response(((x + 0.5) * scale) / short, ((y + 0.5) * scale) / short);
+    const facing = (sx * dx + sy * dy) / Math.hypot(sx, sy, 1);
+    const position = nx * dx + ny * dy;
+    const modulation = relief * light.intensity * spread * (0.6 * facing + 0.55 * position);
+    // White relief deposits light in the recesses of the same drawing.
+    const deposit = invert ? Math.max(0, -modulation) : 0;
+    const gain = invert ? 1 - deposit : 1 + modulation;
+    const lobe = clamp(0.5 + position * 0.8 + 0.44 * facing);
+    const shine = relief * light.intensity * gloss * (0.018 * light.diffusion + spread * lobe ** (2 + 6 * spread));
+    const split = material === "prism" ? facing * spread * 0.75 : 0;
+    const rgb: Triple = [
+      decoded[data[i]!]! * gain + deposit + shine * (1 + split),
+      decoded[data[i + 1]!]! * gain + deposit + shine,
+      decoded[data[i + 2]!]! * gain + deposit + shine * (1 - split),
+    ];
+    const encoded = fromLinear("srgb", rgb);
+    for (let c = 0; c < 3; c++) data[i + c] = 255 * clamp(encoded[c]!);
+  }
 }

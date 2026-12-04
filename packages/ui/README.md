@@ -200,7 +200,24 @@ Supply four CSS lengths in clockwise order, starting at the top left. The
 </section>
 ```
 
+## Decimal quantities
+
+Use `NumberInput` inside a `Field`. The suffix names the unit for sighted and screen reader users. An empty field returns `null`. Incomplete or out-of-range text also returns `null` and stays editable. A nonempty invalid draft prevents native form submission. An ungrouped comma or dot is accepted, and a valid entry takes the locale’s display format on blur. The named form value uses a dot and omits the unit. Import `@alien6-studio/elea-ui/css/number-input.css` when loading component sheets individually.
+
+```tsx
+const [rate, setRate] = useState<number | null>(12.5);
+
+<Field label="Discount">{control =>
+  <NumberInput {...control} unit="%" name="discount" locale="fr-FR"
+    value={rate} onChange={setRate} min={0} max={100} />
+}</Field>
+```
+
 ## Searchable selections and dates
+
+A floating `Select` grows to its content by default. Use `listWidth="trigger"` to match the current field width and wrap long labels. On a multiple select, `selectAll` adds a keyboard-accessible first row that toggles the enabled options. Previously selected disabled values are preserved. Customize `select.selectAll` and `select.unselectAll` in the label set.
+
+`Combobox` and `MultiSelect` fold case and accents for searching. Creating a tag checks both existing labels and values with that same comparison. Display labels and submitted option values retain their original spelling.
 
 Use `MultiSelect` for several values from a searchable list. Store its `value` as a string array and update it from `onChange`. Supply `labels.empty` and `labels.remove(label)`. Set `creatable` to accept free tags and `max` to cap the selection. Give options a `group` and supply `labels.selectGroup(group)` to enable bulk selection. Customize a row through `renderOption(option, { selected, disabled })`.
 
@@ -933,6 +950,29 @@ compact switch, and `pagination` page controls once `pageSize` is set
 of search, filters or sort returns to page 1. With `serverSide` the table
 shows the `rows` it is given, counts `rowCount` and leaves sorting, filtering
 and slicing to the host, which listens to the change callbacks.
+
+Add `columnFilter: { options: [{ value: "paid", label: "Paid" }] }` to a
+column for a checklist beside its heading. Option keys are strings. By
+default the checklist matches the column's plain value. Set
+`columnFilter.value: row => row.tags` to match any checked tag. Active
+checklists combine with each other, the search and the filter panel.
+Selecting all enabled options restricts the field to those values.
+Clearing a checklist removes the restriction, including for missing values.
+
+For a cell containing two dates, supply a `facts` array on the column.
+Each fact takes `{ id, header, value, sortable, columnFilter }`. Give every
+column and fact a unique id. A fact can sort by a full date and filter by
+year through a separate `columnFilter.value` accessor. The parent column's
+value still supplies the export. One sort key is active at a time.
+
+`columnFilters` and `onColumnFiltersChange` control a record of checked
+string keys, indexed by column or fact id. Use `defaultColumnFilters` for an
+initial selection. With `serverSide`, send that record, `sort.column` and
+`sort.direction` with the page request, and supply options from the full
+dataset. In a composed table, use
+`<TableHeaderCell onSort={sort} actions={<TableColumnFilter label="Status" options={options} value={keys} onChange={setKeys} />}>Status</TableHeaderCell>`.
+The UI entry exports both parts. When importing individual sheets, load
+`css/table.css` and `css/table-column-filter.css`.
 
 Each entry of `formats` adds an export button. A file holds the selected
 rows, or every filtered row when none is selected, in the order shown and

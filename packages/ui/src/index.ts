@@ -16,6 +16,7 @@ export { Carousel, type CarouselGap, type CarouselNavigation, type CarouselProps
 export { ColorPicker, type ColorPickerProps } from "./ColorPicker.js";
 export { Combobox, type ComboboxOption, type ComboboxProps } from "./Combobox.js";
 export { MultiSelect, type MultiSelectOption, type MultiSelectProps, type MultiSelectLabels } from "./MultiSelect.js";
+export { NumberInput, type NumberInputProps } from "./NumberInput.js";
 export { DateField, type DateFieldProps, type DateFieldLabels } from "./DateField.js";
 export { TimeField, joinDateTime, splitDateTime, type TimeFieldProps, type TimeFieldLabels } from "./TimeField.js";
 export { Checkbox, Toggle, type CheckboxProps, type ToggleProps } from "./Checkbox.js";
@@ -46,6 +47,7 @@ export { CodeBlock, type CodeBlockCopyLabels, type CodeBlockProps } from "./Code
 export { Progress, type ProgressProps } from "./Progress.js";
 export { SaveStatus, type SaveState, type SaveStatusProps } from "./SaveStatus.js";
 export { Table, TableBody, TableCaption, TableCell, TableFoot, TableHead, TableHeaderCell, TableRow, TableSkeleton, type TableCellProps, type TableHeaderCellProps, type TablePartProps, type TableProps, type TableRowProps, type TableSkeletonProps, type TableSort } from "./Table.js";
+export { TableColumnFilter, type TableColumnFilterProps } from "./TableColumnFilter.js";
 export { TableRowToggle, type TableRowToggleProps } from "./TableRowDetail.js";
 export { Accordion, type AccordionItem, type AccordionProps } from "./Accordion.js";
 export { Slider, type SliderProps } from "./Slider.js";

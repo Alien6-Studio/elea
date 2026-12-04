@@ -170,11 +170,6 @@
 .catalog-empty { text-align: center; padding: 2rem 1rem; border: 1px dashed var(--elea-color-border-default); border-radius: var(--elea-shape-surface, var(--elea-radius-lg)); }
 .catalog-empty h2, .catalog-empty p { margin: 0 0 .8rem; }
 .catalog-index__toggle.elea-button { display: none; }
-@media (min-width: 48rem) {
-  .grid.catalog-layout { grid-template-columns: minmax(13rem, 2fr) minmax(0, 10fr); }
-  .catalog-layout > .catalog-index { grid-column: 1; }
-  .catalog-layout > .catalog-guide { grid-column: 2; }
-}
 .catalog-contents { margin-block: 0 1rem; font-size: var(--elea-font-size-sm); }
 .catalog-contents summary { width: fit-content; cursor: pointer; color: var(--elea-color-text-muted); }
 .catalog-contents nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .35rem 1rem; padding-block: .75rem; }

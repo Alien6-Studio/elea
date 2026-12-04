@@ -25,6 +25,8 @@ export const componentGuides = [
     summary: "Choose one or several values from a compact list." },
   { slug: "calendar", name: "Calendar", category: "Forms",
     summary: "Choose a date in a monthly calendar with optional booking limits." },
+  { slug: "number-input", name: "NumberInput", category: "Forms",
+    summary: "Enter a percentage or a decimal quantity with a unit and optional limits." },
   { slug: "date-field", name: "DateField", category: "Forms",
     summary: "Type a date in local order or choose one from the calendar." },
   { slug: "time-field", name: "TimeField", category: "Forms",

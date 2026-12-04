@@ -75,3 +75,58 @@ test("a single filter offers the clear action when the host handles it, and pass
   fireEvent.click(screen.getByRole("button", { name: "Effacer" }));
   assert.ok(cleared);
 });
+
+test("the first row toggles only enabled choices across groups and never enters form data", async () => {
+  const values = [
+    { value: "news", label: "News", group: "Desk" },
+    { value: "lock", label: "Locked", group: "Desk", disabled: true },
+    { value: "", label: "Unassigned", group: "Other" },
+    { value: "draft", label: "Draft", group: "Other" },
+  ];
+  function BulkFilter() {
+    const [value, onChange] = useState(["lock", "retired", "news"]);
+    return <form aria-label="Queue"><LabelsProvider labels={fr}>
+      <Select multiple selectAll presentation="filter" label="Status" name="status" options={values}
+        value={value} onChange={onChange} labels={{ unselectAll: "Retirer les choix actifs" }} />
+    </LabelsProvider></form>;
+  }
+  const { container } = render(<BulkFilter />);
+  const submitted = () => new window.FormData(screen.getByRole<HTMLFormElement>("form")).getAll("status");
+  const press = (key: string) => fireEvent.keyDown(trigger(), { key });
+  const active = () => document.getElementById(trigger().getAttribute("aria-activedescendant")!);
+  trigger().focus();
+  press("ArrowDown");
+  assert.equal(active(), screen.getAllByRole("option")[0]);
+  assert.equal(active()?.textContent, "Tout sélectionner");
+  press(" ");
+  assert.deepEqual(submitted(), ["lock", "retired", "news", "", "draft"]);
+  assert.equal(active()?.textContent, "Retirer les choix actifs");
+  press("End");
+  assert.equal(active()?.textContent, "Draft");
+  press("Home");
+  press("Enter");
+  assert.deepEqual(submitted(), ["lock", "retired"]);
+  fireEvent.click(screen.getByRole("option", { name: "Unassigned" }));
+  assert.deepEqual(submitted(), ["lock", "retired", ""]);
+  fireEvent.click(screen.getByRole("option", { name: "Tout sélectionner" }));
+  assert.deepEqual(submitted(), ["lock", "retired", "", "news", "draft"]);
+  assert.equal(document.activeElement, trigger());
+  assert.equal((await axe.run(container)).violations.length, 0);
+});
+
+test("bulk selection is opt-in and unavailable when every choice is disabled", () => {
+  const config = { multiple: true as const, label: "Desks", value: [], options: [{ value: "one", label: "One", disabled: true }],
+    onChange: () => assert.fail("Disabled choices cannot change") };
+  const { rerender } = render(<Select {...config} />);
+  fireEvent.click(trigger());
+  assert.equal(screen.queryByRole("option", { name: "Select all" }), null);
+  rerender(<Select {...config} selectAll />);
+  const bulk = screen.getByRole("option", { name: "Select all" });
+  assert.equal(bulk.getAttribute("aria-disabled"), "true");
+  fireEvent.click(bulk);
+  fireEvent.keyDown(trigger(), { key: "Home" });
+  fireEvent.keyDown(trigger(), { key: "Enter" });
+  rerender(<Select {...config} selectAll options={[]} />);
+  assert.equal(screen.getAllByRole("option").length, 1);
+  assert.equal(bulk.getAttribute("aria-disabled"), "true");
+});

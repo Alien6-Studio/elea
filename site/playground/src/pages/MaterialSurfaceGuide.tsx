@@ -39,7 +39,7 @@ function PatternSample({ pattern, invert }: Readonly<{ pattern: PatternId | "non
     pixels.data.set(rasterize(field, canvas));
     context.putImageData(pixels, 0, 0);
   }, [pattern, invert]);
-  return <canvas aria-hidden="true" ref={ref} className="media-options__sample" width={160} height={48} />;
+  return <span aria-hidden="true"><canvas ref={ref} className="media-options__sample" width={160} height={48} /></span>;
 }
 
 function FinishSample({ material }: Readonly<{ material: Surface }>) {
@@ -54,11 +54,11 @@ function FinishSample({ material }: Readonly<{ material: Surface }>) {
     frame.data.set(result.data);
     context.putImageData(frame, 0, 0);
   }, [material]);
-  return <canvas aria-hidden="true" ref={canvas} className="media-options__sample" width={144} height={48} />;
+  return <span aria-hidden="true"><canvas ref={canvas} className="media-options__sample" width={144} height={48} /></span>;
 }
 
 export function MaterialSurfacePage() {
-  const preview = useRef<HTMLDivElement>(null);
+  const preview = useRef<HTMLElement>(null);
   const [gradient, setGradient] = useState("heat-shelf");
   const [pattern, setPattern] = useState<PatternId | "none">("none");
   const [invert, setInvert] = useState(false);
@@ -78,10 +78,10 @@ export function MaterialSurfacePage() {
       <p className="lead">Start with a smooth gradient or a solid colour. Choose a print pattern and a material finish independently.</p>
       <Demo title="Gradients, materials and light" id="directional-light" code={surfaceCode(sample)} files={[{ name: "lit-surface.css", code: css, language: "css" }]}>
         <div className="media-options">
-          <div className="media-options__edition" ref={preview} tabIndex={-1} role="region" aria-label="Surface preview">
+          <section className="media-options__edition" ref={preview} tabIndex={-1} aria-label="Surface preview">
             <SurfacePreview sample={sample} onChange={setSettings}
               caption={caption} />
-          </div>
+          </section>
           <div className="media-options__choices">
             <RadioGroup name="surface-gradient" label="Gradient" value={gradient} onChange={setGradient}
               options={[...compositions.map(item => ({

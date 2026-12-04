@@ -99,6 +99,7 @@ const recipes = {
   select: field,
   calendar: block("Hold the month grid at its expected size while the calendar data loads.", 120),
   "date-field": field,
+  "number-input": field,
   "time-field": field,
   "multi-select": field,
   combobox: field,

@@ -38,6 +38,11 @@ function start() {
   }
   return newWorkspace(edition);
 }
+function selectedPattern(pattern: Composition["pattern"], edition: Composition["pattern"]) {
+  if (typeof pattern === "string") return pattern;
+  return JSON.stringify(pattern) === JSON.stringify(edition) ? "edition" : "saved";
+}
+
 function Studio() {
   const [workspace, setWorkspace] = useState(start),
     [notice, setNotice] = useState("");
@@ -51,8 +56,7 @@ function Studio() {
   const tokens = surfaceTokens(c),
     description = surfaces[surface.material];
   const editionPattern = editions[c.edition].pattern;
-  const patternChoice = typeof c.pattern === "string" ? c.pattern
-    : JSON.stringify(c.pattern) === JSON.stringify(editionPattern) ? "edition" : "saved";
+  const patternChoice = selectedPattern(c.pattern, editionPattern);
   const studioPatterns = [...patternOptions, option("edition", "Edition · " + savedPatternLabel(editionPattern))];
   if (patternChoice === "saved" && typeof c.pattern === "object") {
     studioPatterns.push(option("saved", "Saved · " + savedPatternLabel(c.pattern)));

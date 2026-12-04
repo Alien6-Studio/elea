@@ -1,0 +1,9 @@
+.elea-number-input {
+  display: inline-flex;
+  gap: var(--elea-space-2);
+  align-items: baseline;
+  min-inline-size: 0;
+  color: var(--elea-color-text-default);
+  font-family: var(--elea-font-family-sans);
+}
+.elea-number-input > .elea-ui-input { min-inline-size: 0; }

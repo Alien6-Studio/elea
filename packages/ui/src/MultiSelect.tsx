@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type AriaAttributes, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Badge } from "./Badge.js";
 import { ignoresKey, type ComboboxOption } from "./Combobox.js";
+import { fold } from "./fold.js";
 import { cx } from "./cx.js";
 import { useLabels } from "./LabelsProvider.js";
 import { ChoiceList, ChoiceRow, reveal, watchList } from "./Select.js";
@@ -90,9 +91,9 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
   const choices = selectableOptions(options, selected);
   const entries = Array.from(choices.values());
   const text = query.trim();
-  const needle = text.toLowerCase();
-  const matches = entries.filter(option => option.label.toLowerCase().includes(needle) || option.value.toLowerCase() === needle);
-  const canCreate = acceptsTags && text && !entries.some(option => [option.label, option.value].some(part => part.toLowerCase() === needle));
+  const needle = fold(text);
+  const matches = entries.filter(option => fold(option.label).includes(needle) || fold(option.value) === needle);
+  const canCreate = acceptsTags && needle && !entries.some(option => [option.label, option.value].some(part => fold(part) === needle));
   const creation: MultiSelectOption | undefined = canCreate ? { value: text, label: labels.create?.(text) ?? text } : undefined;
   const groups = groupedOptions(matches);
   const visible = Array.from(groups.values()).flat();

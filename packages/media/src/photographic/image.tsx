@@ -61,6 +61,12 @@ function RasterPreview({
   return <img {...attributes} ref={ref} alt={alt} src={url ?? src} onLoad={() => setLoaded(true)} />;
 }
 
+function treatmentRecipe(id: TreatmentId): PhotoRecipe {
+  const match = treatments.find((item) => item.id === id);
+  if (!match) throw new RangeError("Unknown photographic treatment");
+  return match.recipe;
+}
+
 export function PhotographicImage({ recipe: localRecipe, treatment: localTreatment, intensity: localIntensity, ...image }: Readonly<PhotographicImageProps>) {
   const page = useContext(PageDirection);
   const inherit = localRecipe === undefined && localTreatment === undefined;
@@ -68,8 +74,7 @@ export function PhotographicImage({ recipe: localRecipe, treatment: localTreatme
   const intensity = localIntensity ?? (inherit ? page.intensity : undefined);
   if (custom && treatment) throw new TypeError("Choose a treatment or a recipe");
   if (treatment === "original") return <img {...image} alt={image.alt} />;
-  const source = treatment === undefined ? custom : treatments.find((item) => item.id === treatment)?.recipe;
-  if (treatment !== undefined && !source) throw new RangeError("Unknown photographic treatment");
+  const source = treatment === undefined ? custom : treatmentRecipe(treatment);
   const recipe = source && intensity !== undefined ? { ...source, intensity } : source;
   const filter = recipe ? cssPhotoFilter(recipe) : "none";
   if (recipe && filter === null)

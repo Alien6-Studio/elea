@@ -121,6 +121,7 @@ main .elea-content { max-width: none; overflow-wrap: normal; }
 .docs-code-copy { position: absolute; inset-block-start: var(--elea-space-2); inset-inline-end: var(--elea-space-2); }
 .docs-code-copy .elea-button { color: var(--elea-color-neutral-100); }
 .docs-code-copy .elea-button:hover { background: var(--elea-color-neutral-800); }
+.docs-pager .elea-pagination__list { flex-wrap: wrap; justify-content: center; }
 .docs-pager { justify-content: center; margin-block-start: var(--elea-space-10); padding-block-start: var(--elea-space-5); border-block-start: 1px solid var(--elea-color-border-default); }
 
 .typography-page {

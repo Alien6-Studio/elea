@@ -146,7 +146,8 @@ function checkTailwindHost(consumer) {
 const VITE = "8.3.8";
 // Includes the clipboard HTML parser, document length checks, the block and mark allow-lists and link editing.
 // Preview, Markdown and crop controls load on demand.
-const EDITOR_FIRST_LOAD = 65_200;
+// The toolbar shares Select's floating-width and bulk-selection implementation.
+const EDITOR_FIRST_LOAD = 65_500;
 
 /**
  * Vite must emit the UI stylesheet and its fonts at the host's base URL. The editor's first load is
@@ -253,7 +254,7 @@ import { createBrowserCollector } from "@alien6-studio/observe/browser";
 import { defineExperiment, ExperimentProvider, resolveExperiment, useExperiment } from "@alien6-studio/elea-ui/experiments";
 import { createCodeSignalResolver } from "@alien6-studio/elea-ui/experiments/code-signal";
 import { ibanFormat, paymentCardFormat, sirenFormat, siretFormat } from "@alien6-studio/elea-ui/formats";
-import { Banner, Breadcrumb, Button, Calendar, CardNumberInput, Carousel, CodeBlock, ColorPicker, Combobox, DateField, Dialog, Footer, Hero, IbanInput, Input, MultiSelect, Navbar, ResponsiveImage, SearchAutocomplete, SearchField, Sidebar, SirenInput, SiretInput, Stepper, Textarea, StepperPanel, StepperSkeleton } from "@alien6-studio/elea-ui";
+import { Banner, Breadcrumb, Button, Calendar, CardNumberInput, Carousel, CodeBlock, ColorPicker, Combobox, DateField, Dialog, Footer, Hero, IbanInput, Input, MultiSelect, NumberInput, Navbar, ResponsiveImage, SearchAutocomplete, SearchField, Sidebar, SirenInput, SiretInput, Stepper, Textarea, StepperPanel, StepperSkeleton } from "@alien6-studio/elea-ui";
 import { JSDOM } from "jsdom";
 
 const require = createRequire(import.meta.url);
@@ -352,6 +353,8 @@ const trail = renderToString(React.createElement(Breadcrumb, { label: "Location"
 assert.ok(trail.includes('aria-current="page"') && trail.includes('href="/"'), trail);
 const regions = renderToString(React.createElement(MultiSelect, { label: "Regions", labels: { empty: "No matches", remove: label => "Remove " + label }, options: [{ value: "eu", label: "Europe" }], value: ["eu"], onChange() {} }));
 assert.ok(regions.includes('role="combobox"') && regions.includes("Remove Europe"), regions);
+const rate = renderToString(React.createElement(NumberInput, { name: "rate", unit: "%", locale: "fr-FR", value: 12.5, onChange() {} }));
+assert.ok(rate.includes('value="12,5"') && rate.includes('value="12.5"'), rate);
 const dateField = renderToString(React.createElement(DateField, { name: "day", label: "Publication", labels: { day: "Day", month: "Month", year: "Year", openCalendar: "Choose date", previousMonth: "Previous", nextMonth: "Next" }, locale: "en-GB", value: "2028-02-29", onChange() {} }));
 assert.ok(dateField.includes('value="2028-02-29"') && dateField.includes("Choose date"), dateField);
 for (const [Component, format, raw, expected, sizes] of [

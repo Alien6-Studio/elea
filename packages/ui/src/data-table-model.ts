@@ -1,3 +1,4 @@
+import { fold } from "./fold.js";
 import type { DataValue } from "./csv.js";
 
 export type DataTableOperator =
@@ -32,11 +33,6 @@ export function isActive(filter: DataTableFilter): boolean {
 export function plain(value: DataValue): string {
   if (value === null || value === undefined) return "";
   return value instanceof Date ? value.toISOString() : String(value);
-}
-
-/** Lower case without accents, so that "ete" finds "Été". */
-export function fold(text: string): string {
-  return text.normalize("NFD").replaceAll(/\p{M}/gu, "").toLowerCase();
 }
 
 export function matchesSearch(values: readonly DataValue[], query: string): boolean {

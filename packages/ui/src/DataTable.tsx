@@ -10,16 +10,16 @@ import type { DataFormat, DataValue } from "./csv.js";
 import { ColumnPanel, FilterPanel, type DataTableColumnLabels, type DataTableFilterLabels } from "./DataTableControls.js";
 import { isActive, matchesFilter, matchesSearch, type DataTableFilter } from "./data-table-model.js";
 
+import { columnPredicates, DataTableHeading, type DataTableColumnFilters, type DataTableFact } from "./data-table-headings.js";
+
+export type { DataTableColumnFilter, DataTableColumnFilters, DataTableFact } from "./data-table-headings.js";
 export { operatorsOf, type DataTableFilter, type DataTableOperator } from "./data-table-model.js";
 export type { DataTableColumnLabels, DataTableFilterLabels } from "./DataTableControls.js";
 export { csvFormat, parseCsv, serializeCsv, type CsvDelimiter, type CsvOptions, type DataFormat, type DataSheet, type DataValue } from "./csv.js";
 
-export interface DataTableColumn<Row> {
-  id: string;
-  /** Heading of the column, on screen and in an exported file. */
-  header: string;
-  /** The plain value the column sorts and exports. */
-  value: (row: Row) => DataValue;
+export interface DataTableColumn<Row> extends DataTableFact<Row> {
+  /** Independent sort and checklist controls within this column heading. */
+  facts?: readonly DataTableFact<Row>[] | undefined;
   /** What the cell shows; the value as text by default. */
   cell?: ((row: Row) => ReactNode) | undefined;
   align?: "start" | "center" | "end" | undefined;
@@ -27,8 +27,6 @@ export interface DataTableColumn<Row> {
   numeric?: boolean | undefined;
   /** Whether the filter panel offers this column; true by default. */
   filterable?: boolean | undefined;
-  /** The heading becomes a button that sorts the rows by this column. */
-  sortable?: boolean | undefined;
   /** This column names the row: its cell is the row heading, and the row controls are named after it. */
   rowHeader?: boolean | undefined;
 }
@@ -78,6 +76,10 @@ export interface DataTableProps<Row> extends Pick<TableProps, "density" | "hover
   filters?: readonly DataTableFilter[] | undefined;
   defaultFilters?: readonly DataTableFilter[] | undefined;
   onFiltersChange?: ((filters: DataTableFilter[]) => void) | undefined;
+  /** Checked option keys by column or fact id. An empty set leaves that field unrestricted. */
+  columnFilters?: DataTableColumnFilters | undefined;
+  defaultColumnFilters?: DataTableColumnFilters | undefined;
+  onColumnFiltersChange?: ((filters: DataTableColumnFilters) => void) | undefined;
   /** The identifiers of the hidden columns when the host holds them. */
   hidden?: readonly string[] | undefined;
   defaultHidden?: readonly string[] | undefined;
@@ -129,7 +131,7 @@ function compare(a: DataValue, b: DataValue): number {
 }
 
 /** The rows in the order of a column; rows without a value come last in both directions. */
-function sortRows<Row>(rows: readonly Row[], column: DataTableColumn<Row> | undefined, direction: DataTableSort["direction"] | undefined): readonly Row[] {
+function sortRows<Row>(rows: readonly Row[], column: DataTableFact<Row> | undefined, direction: DataTableSort["direction"] | undefined): readonly Row[] {
   if (!column) return rows;
   return [...rows].sort((first, second) => {
     const a = column.value(first) ?? null;
@@ -164,6 +166,7 @@ function download(content: BlobPart, format: DataFormat, fileName: string) {
 export function DataTable<Row>({
   label, columns, rows, rowId, labels, sort, defaultSort, onSortChange, selectable = false, selection, defaultSelection, onSelectionChange,
   search, defaultSearch, onSearchChange, filters, defaultFilters, onFiltersChange, hidden, defaultHidden, onHiddenChange,
+  columnFilters, defaultColumnFilters, onColumnFiltersChange,
   pageSize: sizeProp, defaultPageSize, pageSizes, onPageSizeChange, page: pageProp, defaultPage, onPageChange, serverSide = false, rowCount, onDensityChange,
   detail, formats = NONE, fileName = "export", empty, density, hoverable, stickyHeader, className,
 }: Readonly<DataTableProps<Row>>) {
@@ -172,6 +175,10 @@ export function DataTable<Row>({
   const [selected = NONE, setSelected] = useControlled<readonly string[]>(selection, defaultSelection, onSelectionChange && ((next) => onSelectionChange([...next])));
   const [query = "", setQuery] = useControlled(search, defaultSearch, onSearchChange);
   const [conditions = NONE, setConditions] = useControlled<readonly DataTableFilter[]>(filters, defaultFilters, onFiltersChange && ((next) => onFiltersChange([...next])));
+  const [checked, setChecked] = useControlled(columnFilters, defaultColumnFilters, onColumnFiltersChange);
+  const selectedKeys = useMemo(() => new Map(Object.entries(checked ?? {})), [checked]);
+  const fields = useMemo(() => columns.flatMap(column => [column, ...(column.facts ?? [])]), [columns]);
+  const predicates = useMemo(() => columnPredicates(fields, selectedKeys), [fields, selectedKeys]);
   const [off = NONE, setOff] = useControlled<readonly string[]>(hidden, defaultHidden, onHiddenChange && ((next) => onHiddenChange([...next])));
   const [size, setSize] = useControlled(sizeProp, defaultPageSize, onPageSizeChange);
   const [current = 1, setCurrent] = useControlled(pageProp, defaultPage, onPageChange);
@@ -183,9 +190,9 @@ export function DataTable<Row>({
   const controls = useMemo(() => columns.filter((column) => column.filterable !== false).map((column) => ({ id: column.id, header: column.header, numeric: column.numeric === true })), [columns]);
   const sorted = useMemo(() => {
     if (serverSide) return rows;
-    const kept = rows.filter((row) => keeps(row, shownColumns, columns, query, active));
-    return sortRows(kept, columns.find((column) => column.id === order?.column), order?.direction);
-  }, [serverSide, rows, shownColumns, query, active, columns, order]);
+    const kept = rows.filter((row) => predicates.every(matches => matches(row)) && keeps(row, shownColumns, columns, query, active));
+    return sortRows(kept, fields.find((column) => column.id === order?.column), order?.direction);
+  }, [serverSide, rows, shownColumns, query, active, columns, order, fields, predicates]);
   const total = serverSide ? (rowCount ?? rows.length) : sorted.length;
   const paged = size !== undefined && size > 0;
   const pageCount = paged ? Math.max(1, Math.ceil(total / size)) : 1;
@@ -199,9 +206,17 @@ export function DataTable<Row>({
 
   // A change of what the rows are brings the reader back to the first page.
   const restart = () => { if (page !== 1 || current !== 1) setCurrent(1); };
-  const sortBy = (column: DataTableColumn<Row>) => {
-    const direction = order?.column === column.id ? order.direction : undefined;
-    return { sort: direction ?? "none" as const, onSort: () => { setOrder({ column: column.id, direction: direction === "ascending" ? "descending" : "ascending" }); restart(); } };
+  const sortBy = (key: string) => {
+    const descending = order?.column === key && order.direction === "ascending";
+    setOrder({ column: key, direction: descending ? "descending" : "ascending" });
+    restart();
+  };
+  const filterBy = (key: string, values: readonly string[]) => {
+    const next = new Map(selectedKeys);
+    if (values.length) next.set(key, values);
+    else next.delete(key);
+    setChecked(Object.fromEntries(next));
+    restart();
   };
   const selectAll = (checked: boolean) => setSelected(checked ? [...selected, ...shown.filter((key) => !selected.includes(key))] : selected.filter((key) => !shown.includes(key)));
   const exportTo = async (format: DataFormat) => {
@@ -245,7 +260,7 @@ export function DataTable<Row>({
             )}
             {detail && <TableCell className="elea-data-table__control" />}
             {shownColumns.map((column) => (
-              <TableHeaderCell key={column.id} align={column.align ?? (column.numeric ? "end" : "start")} {...(column.sortable ? sortBy(column) : {})}>{column.header}</TableHeaderCell>
+              <DataTableHeading key={column.id} column={column} order={order} selected={selectedKeys} onSort={sortBy} onFilter={filterBy} />
             ))}
           </TableRow>
         </TableHead>

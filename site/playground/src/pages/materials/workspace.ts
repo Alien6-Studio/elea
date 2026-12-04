@@ -64,6 +64,22 @@ export function newWorkspace(id: string | null): Workspace {
     compare: false,
   };
 }
+function validateField(field: NonNullable<Composition["field"]>) {
+  const layers = field.recipe.layers;
+  if (
+    !Array.isArray(layers) ||
+    layers.length > 16 ||
+    layers.some((l: Layer) =>
+      l.kind === "mesh"
+        ? l.rows.length > 32 || l.rows.some((r) => r.length > 32)
+        : !["linear", "conic", "radial"].includes(l.kind) || l.stops.length > 64,
+    )
+  )
+    throw new RangeError("Unsupported field extent");
+  if (!getComposition(field.id)) throw new TypeError("Unknown field reference");
+  compileField(field.recipe, { width: 1, height: 1 })(0.5, 0.5);
+}
+
 function parseComposition(value: Composition, version: number): Composition {
   if (
     !value ||
@@ -73,21 +89,7 @@ function parseComposition(value: Composition, version: number): Composition {
     typeof value.enabled !== "boolean"
   )
     throw new TypeError("Invalid composition");
-  if (value.field !== null) {
-    const layers = value.field.recipe.layers;
-    if (
-      !Array.isArray(layers) ||
-      layers.length > 16 ||
-      layers.some((l: Layer) =>
-        l.kind === "mesh"
-          ? l.rows.length > 32 || l.rows.some((r) => r.length > 32)
-          : !["linear", "conic", "radial"].includes(l.kind) || l.stops.length > 64,
-      )
-    )
-      throw new RangeError("Unsupported field extent");
-    if (!getComposition(value.field.id)) throw new TypeError("Unknown field reference");
-    compileField(value.field.recipe, { width: 1, height: 1 })(0.5, 0.5);
-  }
+  if (value.field !== null) validateField(value.field);
   if (value.print !== null) {
     const printId = value.print.id;
     if (!treatments.some((t) => t.id === printId)) throw new TypeError("Unknown print reference");

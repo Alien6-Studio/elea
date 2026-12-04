@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type AriaAttributes, type KeyboardEvent } from "react";
+import { fold } from "./fold.js";
 import { cx } from "./cx.js";
 import { Input } from "./Field.js";
 import { reveal, watchList } from "./Select.js";
@@ -51,8 +52,8 @@ export function Combobox({ value, onChange, options, label, emptyMessage, placeh
   const [search, setSearch] = useState<Search | null>(null);
   const expanded = search !== null && !disabled;
   const selected = options.find(option => option.value === value);
-  const needle = search?.query?.toLowerCase() ?? "";
-  const matches = needle ? options.filter(option => option.label.toLowerCase().includes(needle)) : options;
+  const needle = fold(search?.query ?? "");
+  const matches = needle ? options.filter(option => fold(option.label).includes(needle)) : options;
   const enabled = matches.filter(option => !option.disabled);
   const active = enabled.find(option => option.value === search?.activeValue) ?? enabled[0];
   const index = active ? matches.indexOf(active) : -1;

@@ -23,7 +23,7 @@ const defaultRecipe: PhotoRecipe = {
 };
 
 export function PhotographicImagePage() {
-  const preview = useRef<HTMLDivElement>(null);
+  const preview = useRef<HTMLElement>(null);
   const [page, setPage] = useState(false);
   const [edition, setEdition] = useState("prussian-wash");
   const [strength, setStrength] = useState(100);
@@ -43,11 +43,11 @@ export function PhotographicImagePage() {
       <p className="lead">Choose a print to see its effect on one photograph and copy the settings into your project.</p>
       <Demo title="Photographic treatments" id="cyanotype-print" code={printCode(sample, page)} files={page ? [{ name: "facade-print.css", code: pageCss, language: "css" }] : []}>
         <div className="media-options">
-          <div className="media-options__edition" ref={preview} tabIndex={-1} role="region" aria-label="Photographic preview">
+          <section className="media-options__edition" ref={preview} tabIndex={-1} aria-label="Photographic preview">
             <PrintPreview page={page} {...sample} />
             <p><strong>{treatment?.title ?? (custom ? "Custom recipe" : "Original")}</strong>{treatment && " · " + treatment.note}</p>
             <p className="media-options__credit">{photo.title} · {photo.credit} · <a href={photo.source}>{photo.rights}</a></p>
-          </div>
+          </section>
           <div className="media-options__choices">
             <Checkbox label="Preview as a page composition" checked={page} onCheckedChange={setPage} />
             <RadioGroup name="photo-treatment" label="Print" value={edition} onChange={setEdition}

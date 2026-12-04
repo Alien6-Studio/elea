@@ -24,8 +24,8 @@
 .elea-table__sort svg { flex: none; opacity: 0; transition: rotate var(--elea-motion-duration-slow) var(--elea-motion-bounce, var(--elea-motion-easing-standard)), opacity var(--elea-motion-duration-fast); }
 .elea-table__sort:is(:hover, :focus-visible) svg { opacity: 0.5; }
 .elea-table th[aria-sort]:not([aria-sort="none"]) { color: var(--elea-color-text-default); }
-.elea-table th[aria-sort]:not([aria-sort="none"]) svg { opacity: 1; }
-.elea-table th[aria-sort="descending"] svg { rotate: 180deg; }
+.elea-table__sort:not([data-sort="none"]) svg { opacity: 1; }
+.elea-table__sort[data-sort="descending"] svg { rotate: 180deg; }
 .elea-table__cell--end .elea-table__sort { flex-direction: row-reverse; }
 @media (prefers-reduced-motion: reduce) { .elea-table__sort svg, .elea-table tbody tr { transition: none; } }
 /* An expandable row: the toggle turns a quarter when its detail is open, and the detail sits under the row on a quieter surface. */
@@ -37,3 +37,5 @@
 .elea-table__toggle:dir(rtl) svg { scale: -1 1; }
 .elea-table tbody tr.elea-table__detail, .elea-table tbody tr.elea-table__detail:hover { background: var(--elea-color-surface-subtle); color: var(--elea-color-text-default); }
 @media (prefers-reduced-motion: reduce) { .elea-table__toggle svg { transition: none; } }
+
+.elea-table__heading { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--elea-space-2); }

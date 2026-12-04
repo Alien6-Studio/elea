@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.9 - 2026-12-04
+
+Upgrade the ELEA packages used by your application together.
+
+- Build chromatic fields with 36 named compositions, independent gradient and pattern controls, and optional material finishes. The Light Atlas and Materials & Light Studio expose these settings in working examples. [Gradients API](https://elea.alien6.com/gradients/)
+- Apply 15 photographic treatments with adjustable intensity, masks and saved recipes. A page can set a photographic direction and each image can override it. The original photograph stays available. [Photographic API](https://elea.alien6.com/photographic-api/)
+
+- A `DataTable` column can offer a checklist through `columnFilter`. The funnel shows the selected count. Use `facts` for several independently sortable and filterable values in one heading. Hosts can control the selection with `columnFilters` and `onColumnFiltersChange`, including with `serverSide`. Composed tables can place `TableColumnFilter` in the `actions` slot of `TableHeaderCell`.
+- Set `listWidth="trigger"` on `Select` to wrap long options at the field width. Since 0.1.8 the list floats in a fixed position, so a host rule of `width: 100%` on the floating list refers to its viewport-sized containing block. Replace that override with the prop. The default `"content"` lets the list grow to fit its options.
+- A multiple `Select` accepts `selectAll`. Its first row toggles all enabled options, including across groups. English and French labels ship in `LabelsProvider`.
+- `Combobox` and `MultiSelect` match text regardless of case and accents. Creating a tag uses the same comparison and preserves the spelling entered.
+- `NumberInput` edits a controlled `number | null` with a visible unit, locale-aware decimals and optional inclusive bounds. With `unit="%"`, 12.5 means 12.5 percent.
+
 ## 0.1.8 - 2026-12-03
 
 In host applications, a long navigation trail could push a page heading below the fold, and a scrolling table could hide an option in its last row. In a tag field, moving straight to Save could drop the final entry.

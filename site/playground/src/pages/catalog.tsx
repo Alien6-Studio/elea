@@ -1,6 +1,6 @@
 import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { brandPalettes } from "@alien6-studio/elea-tokens/brand";
-import { Accordion, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, CodeBlock, ColorPicker, Combobox, DateField, TimeField, MultiSelect, Card, CardHeader, CardImage, CardTitle, Checkbox, Field, Hero, Input, Pagination, Progress, RadioGroup, SaveStatus, SearchField, Select, Separator, Sidebar, Skeleton, Slider, Stepper, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, Toggle } from "@alien6-studio/elea-ui";
+import { Accordion, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, CodeBlock, ColorPicker, Combobox, DateField, NumberInput, TimeField, MultiSelect, Card, CardHeader, CardImage, CardTitle, Checkbox, Field, Hero, Input, Pagination, Progress, RadioGroup, SaveStatus, SearchField, Select, Separator, Sidebar, Skeleton, Slider, Stepper, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, Toggle } from "@alien6-studio/elea-ui";
 import { PhotographicImage } from "@alien6-studio/elea-media/photographic/image";
 import { MaterialSurface } from "@alien6-studio/elea-media/material-surface";
 import facade from "../../../docs/assets/photographs/architecture.png";
@@ -21,6 +21,7 @@ import { StepperPage } from "./stepper.js";
 import { ContentComparisonPage, SaveStatusPage } from "./RevisionGuides.js";
 import { BreadcrumbPage } from "./BreadcrumbGuide.js";
 import { DataTablePage } from "./DataTableGuide.js";
+import { NumberInputPage } from "./NumberInputGuide.js";
 import { DateFieldPage } from "./DateFieldGuide.js";
 import { BannerPage } from "./BannerGuide.js";
 import { CodeBlockPage } from "./CodeBlockGuide.js";
@@ -75,6 +76,11 @@ const examples: Record<GuideSlug, Presentation> = {
     page: CalendarPage,
     interaction: <>Arrow keys move by day or week. <kbd>Page Up</kbd> and <kbd>Page Down</kbd> change the month. Press <kbd>Enter</kbd> or <kbd>Space</kbd> to select the focused date.</>,
     preview: <Calendar className="gallery__calendar" label="Publication date" labels={monthLabels} locale="en-GB" value="2028-02-29" onChange={() => {}} />,
+  },
+  "number-input": {
+    page: NumberInputPage,
+    interaction: <>Type the quantity, then press <kbd>Tab</kbd> to display a valid number in the selected locale.</>,
+    preview: <Field label="Print allowance">{control => <NumberInput {...control} unit="%" locale="fr" value={12.5} onChange={() => {}} readOnly />}</Field>,
   },
   "date-field": {
     page: DateFieldPage,
@@ -392,7 +398,7 @@ function ComponentGuide({ entry, brand, motionSwitch, section }: Readonly<{ entr
   }, [section, sections]);
   return (
     <div className="grid catalog-layout">
-      <aside className="elea-grid__rail col-md-2 catalog-index">
+      <aside className={`elea-grid__rail catalog-index ${entry.category === "Media" ? "col-md-3" : "col-md-2"}`}>
         <Button className="catalog-index__toggle" variant="outline" size="sm" aria-expanded={indexOpen}
           aria-controls="guide-component-index" onClick={() => setIndexOpen(open => !open)}>Browse components</Button>
         <Sidebar id="guide-component-index" label="Component index" current={entry.slug}
@@ -405,7 +411,7 @@ function ComponentGuide({ entry, brand, motionSwitch, section }: Readonly<{ entr
             })),
           }))} />
       </aside>
-      <article ref={article} className="start-md-3 catalog-guide">
+      <article ref={article} className={`catalog-guide ${entry.category === "Media" ? "start-md-4" : "start-md-3"}`}>
         <div className="catalog-guide__bar">
           <Breadcrumb label="Breadcrumb" overflowLabel="Earlier pages" items={[
             { id: "ui", label: "Components", href: brandRoute("ui", brand) },
