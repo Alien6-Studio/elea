@@ -1,0 +1,161 @@
+@layer elea.tokens, elea.base, elea.components;
+@layer elea.components {
+.ex-plate {
+  --plate-paper: var(--art-paper, #f4eddd);
+  --plate-ink: var(--art-ink, #171c20);
+  --plate-accent: var(--art-accent, #ae3823);
+  --plate-cool: var(--art-secondary, #375e74);
+  position: relative;
+  isolation: isolate;
+  inline-size: 100%;
+  min-inline-size: 0;
+  aspect-ratio: var(--exhibition-plate-aspect, 1.45);
+  overflow: hidden;
+  margin: 0;
+  background: var(--plate-paper);
+  color: var(--plate-ink);
+}
+
+.ex-plate > div,
+.ex-plate__field { position: absolute; }
+.ex-plate__field { inset: 0; pointer-events: none; }
+.ex-plate__photograph { overflow: hidden; background: var(--plate-cool); }
+.ex-plate .ex-plate__photograph img,
+.ex-plate .ex-plate__strip img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.ex-plate[data-aperture="arch"] .ex-plate__photograph { border-radius: 48% 48% 0 0 / 30% 30% 0 0; }
+.ex-plate[data-aperture="disc"] .ex-plate__photograph { clip-path: ellipse(50% 50%); }
+.ex-plate__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The disk and its elliptical projection share one point of tangency with the floor. */
+.ex-plate[data-plate="bauhaus"] { background: color-mix(in srgb, var(--plate-paper) 83%, var(--plate-accent)); }
+.ex-plate[data-plate="bauhaus"] .ex-plate__plane {
+  inset: 61% 0 0;
+  background: color-mix(in srgb, var(--plate-paper) 70%, var(--plate-cool));
+}
+.ex-plate[data-plate="bauhaus"] .ex-plate__shadow {
+  left: 18%; bottom: 10%; width: 116%; height: 34%; border-radius: 50%;
+  transform: rotate(12deg);
+  background: var(--plate-ink);
+}
+.ex-plate[data-plate="bauhaus"] .ex-plate__volume,
+.ex-plate[data-plate="bauhaus"] .ex-plate__rim {
+  top: 10%; left: 13%; width: 51%; height: 78%; border-radius: 50%;
+  transform: rotate(-18deg); overflow: hidden;
+}
+.ex-plate[data-plate="bauhaus"] .ex-plate__rim { translate: 2.4% 2.5%; background: var(--plate-ink); }
+.ex-plate[data-plate="bauhaus"] .ex-plate__volume {
+  background: linear-gradient(110deg,
+    color-mix(in srgb, var(--plate-accent) 53%, var(--plate-paper)),
+    var(--plate-accent) 48%, color-mix(in srgb, var(--plate-ink) 55%, var(--plate-accent)) 94%);
+}
+.ex-plate[data-plate="bauhaus"] .ex-plate__volume .ex-plate__field { opacity: .44; mix-blend-mode: soft-light; }
+.ex-plate[data-plate="bauhaus"] .ex-plate__photograph {
+  right: 6%; top: -4%; width: 25%; height: 66%; background: var(--plate-cool);
+}
+.ex-plate[data-plate="bauhaus"] .ex-plate__photograph img { object-position: 72% 45%; }
+.ex-plate[data-plate="bauhaus"] .ex-plate__datum { width: 19%; height: .45%; left: 3%; bottom: 10%; background: var(--plate-accent); }
+.ex-plate[data-plate="bauhaus"][data-exploration="study"] .ex-plate__plane { inset: 0 39% 0 0; background: var(--plate-cool); }
+.ex-plate[data-plate="bauhaus"][data-exploration="study"] .ex-plate__volume,
+.ex-plate[data-plate="bauhaus"][data-exploration="study"] .ex-plate__rim { top: -35%; left: 34%; width: 86%; height: 124%; transform: rotate(-34deg); }
+.ex-plate[data-plate="bauhaus"][data-exploration="study"] .ex-plate__shadow { left: 26%; bottom: -7%; width: 77%; height: 50%; transform: rotate(-22deg); }
+.ex-plate[data-plate="bauhaus"][data-exploration="study"] .ex-plate__photograph { left: 4%; top: 24%; width: 24%; height: 80%; }
+.ex-plate[data-plate="bauhaus"][data-exploration="study"] .ex-plate__photograph img { object-position: 25% 80%; }
+.ex-plate[data-plate="bauhaus"][data-exploration="study"] .ex-plate__datum { left: 58%; bottom: 9%; width: 35%; background: var(--plate-paper); }
+
+/* The black fold and façade share the horizontal registration of two separate printing plates. */
+.ex-plate[data-plate="swiss"] { color: var(--plate-paper); background: var(--plate-accent); }
+.ex-plate[data-plate="swiss"] .ex-plate__projection { overflow: hidden; inset: 4% 22% 12% -2%; }
+.ex-plate[data-plate="swiss"] .ex-plate__projection svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.ex-plate[data-plate="swiss"] .ex-plate__projection .ex-plate__field { mix-blend-mode: multiply; opacity: .22; }
+.ex-plate[data-plate="swiss"] .ex-plate__photograph { inset: 25% 0 12% 76%; background: var(--plate-paper); }
+.ex-plate[data-plate="swiss"] .ex-plate__photograph img { object-position: 23% 60%; }
+.ex-plate[data-plate="swiss"] .ex-plate__rail { left: 76%; top: 4%; height: 14%; width: 24%; background: var(--plate-ink); }
+.ex-plate[data-plate="swiss"] .ex-plate__datum { left: 4%; right: 4%; height: 1px; bottom: 9%; background: currentColor; }
+.ex-plate[data-plate="swiss"][data-exploration="study"] { color: var(--plate-ink); background: var(--plate-paper); }
+.ex-plate[data-plate="swiss"][data-exploration="study"] .ex-plate__projection { inset: -5% -5% 34% 30%; transform: rotate(-10deg); }
+.ex-plate[data-plate="swiss"][data-exploration="study"] .ex-plate__photograph { inset: 68% 0 0; }
+.ex-plate[data-plate="swiss"][data-exploration="study"] .ex-plate__photograph img { object-position: 60% 83%; }
+.ex-plate[data-plate="swiss"][data-exploration="study"] .ex-plate__rail { left: 0; top: 0; width: 18%; height: 68%; background: var(--plate-accent); }
+.ex-plate[data-plate="swiss"][data-exploration="study"] .ex-plate__datum { left: 19%; top: 0; bottom: auto; height: 64%; width: 1px; }
+
+/* The main enlargement and the continuous contact strip retain the edges of the sheet. */
+.ex-plate[data-plate="photographic"] { background: var(--plate-ink); }
+.ex-plate[data-plate="photographic"] .ex-plate__photograph { inset: 0 0 19%; background: var(--plate-cool); }
+.ex-plate[data-plate="photographic"] .ex-plate__photograph img { object-position: 55% 41%; transform: scale(1.19); }
+.ex-plate[data-plate="photographic"] .ex-plate__strip {
+  display: grid; grid-template-columns: 1fr 1.75fr .8fr; gap: 1.1%;
+  left: 3%; right: 19%; top: 85%; bottom: 3%;
+}
+.ex-plate__strip > div { overflow: hidden; background: color-mix(in srgb, var(--plate-ink) 61%, var(--plate-paper)); }
+.ex-plate__strip [data-crop="near"] img { transform: scale(1.85); object-position: 15% 23%; }
+.ex-plate__strip [data-crop="middle"] img { transform: scale(1.25); object-position: 50% 57%; }
+.ex-plate__strip [data-crop="far"] img { transform: scale(1.5); object-position: 88% 81%; }
+.ex-plate[data-plate="photographic"] .ex-plate__film-edge { top: 85%; bottom: 3%; left: 84%; width: 13%; }
+.ex-plate[data-plate="photographic"][data-exploration="study"] .ex-plate__photograph { inset: 2% 25% 2% 0; }
+.ex-plate[data-plate="photographic"][data-exploration="study"] .ex-plate__photograph img { object-position: 36% 58%; transform: scale(1.38); }
+.ex-plate[data-plate="photographic"][data-exploration="study"] .ex-plate__strip { inset: 14% 2% 10% 78%; grid-template-columns: 1fr; grid-template-rows: 1fr 1.5fr .8fr; gap: 3%; }
+.ex-plate[data-plate="photographic"][data-exploration="study"] .ex-plate__film-edge { inset: 92% 2% 2% 78%; width: auto; }
+
+/* Independent planar returns frame the opening. The base geometry also draws with effects off. */
+.ex-plate[data-plate="light-space"] {
+  --chamber-wall: color-mix(in srgb, var(--plate-paper) 71%, var(--plate-cool));
+  --chamber-return: color-mix(in srgb, var(--plate-ink) 45%, var(--plate-cool));
+  --chamber-floor: color-mix(in srgb, var(--plate-paper) 65%, var(--plate-accent));
+  background: var(--chamber-wall);
+}
+.ex-plate[data-plate="light-space"] .ex-plate__far-wall { inset: 0; background: linear-gradient(97deg, var(--chamber-wall) 15%, var(--plate-paper)); }
+.ex-plate[data-plate="light-space"] .ex-plate__return { inset: 0; clip-path: polygon(0 0,18% 10%,18% 73%,0 100%); background: linear-gradient(100deg,var(--chamber-return),var(--chamber-wall)); }
+.ex-plate[data-plate="light-space"] .ex-plate__floor { inset: 0; clip-path: polygon(0 100%,18% 73%,100% 73%,100% 100%); background: linear-gradient(180deg,var(--chamber-wall) 55%,var(--chamber-floor)); }
+.ex-plate[data-plate="light-space"] .ex-plate__portal {
+  inset: 18% 15% 37% 27%; overflow: hidden;
+  background: linear-gradient(177deg,var(--plate-cool),var(--chamber-wall) 65%,var(--plate-paper));
+}
+.ex-plate[data-plate="light-space"] .ex-plate__portal .ex-plate__field { opacity: .9; }
+.ex-plate[data-plate="light-space"][data-aperture="disc"] .ex-plate__portal { clip-path: ellipse(50% 50%); }
+.ex-plate[data-plate="light-space"][data-aperture="arch"] .ex-plate__portal { border-radius: 50% 50% 0 0 / 62% 62% 0 0; }
+.ex-plate[data-plate="light-space"] .ex-plate__photograph {
+  inset: 0; border-radius: 0; clip-path: polygon(0 0,11% 6%,11% 83%,0 100%);
+  opacity: .56; mix-blend-mode: multiply; background: var(--chamber-wall);
+}
+.ex-plate[data-plate="light-space"] .ex-plate__photograph img { object-position: 20% 54%; }
+.ex-plate[data-plate="light-space"] .ex-plate__sill {
+  inset: 73% 2% 0 12%; clip-path: polygon(25% 0,74% 0,100% 100%,0 100%);
+  background: linear-gradient(170deg, color-mix(in srgb,var(--plate-paper) 73%,transparent), transparent);
+}
+.ex-plate[data-plate="light-space"][data-exploration="study"] .ex-plate__far-wall { background: linear-gradient(96deg,var(--chamber-return),var(--plate-cool)); }
+.ex-plate[data-plate="light-space"][data-exploration="study"] .ex-plate__portal { inset: -2% 32% 18% 42%; transform: skewY(-9deg); }
+.ex-plate[data-plate="light-space"][data-exploration="study"] .ex-plate__return { clip-path: polygon(69% 0,100% 0,100% 100%,69% 76%); background: var(--chamber-wall); }
+.ex-plate[data-plate="light-space"][data-exploration="study"] .ex-plate__floor { clip-path: polygon(0 88%,69% 76%,100% 100%,0 100%); }
+.ex-plate[data-plate="light-space"][data-exploration="study"] .ex-plate__sill { inset: 75% 11% 0 15%; clip-path: polygon(37% 20%,67% 0,100% 100%,0 100%); }
+.ex-plate[data-plate="light-space"][data-exploration="study"] .ex-plate__photograph { clip-path: polygon(93% 0,100% 0,100% 100%,93% 94%); }
+
+.ex-plate[data-plate="light-space"][data-effects="true"] .ex-plate__portal::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #0002, transparent 4%, transparent 98%, #fff3);
+  pointer-events: none;
+}
+.ex-plate[data-effects="false"] .ex-plate__volume { background: var(--plate-accent); }
+.ex-plate[data-effects="false"] .ex-plate__far-wall { background: var(--chamber-wall); }
+.ex-plate[data-effects="false"] .ex-plate__floor { background: var(--chamber-floor); }
+.ex-plate[data-effects="false"] .ex-plate__return { background: var(--chamber-return); }
+.ex-plate[data-effects="false"] .ex-plate__portal { background: var(--plate-paper); }
+.ex-plate[data-effects="false"] .ex-plate__sill { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ex-plate[data-motion="true"]:hover .ex-plate__volume { animation: ex-turn 3.2s ease-in-out; }
+  .ex-plate[data-motion="true"]:hover .ex-plate__projection svg { animation: ex-register 2.8s ease-in-out; }
+  .ex-plate[data-motion="true"]:hover .ex-plate__portal .ex-plate__field,
+  .ex-plate[data-motion="true"]:hover .ex-plate__film-edge .ex-plate__field { animation: ex-exposure 3.6s ease-in-out; }
+}
+@keyframes ex-turn { 50% { translate: 1.5% -1.5%; } }
+@keyframes ex-register { 50% { translate: 1.5% 0; } }
+@keyframes ex-exposure { 50% { opacity: .72; } }
+}

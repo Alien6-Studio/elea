@@ -1,0 +1,187 @@
+body.ex-document {
+  margin: 0;
+  background: #f8f6ed;
+}
+
+.exhibition { container-name: exhibition-sheet; }
+.art-print-description { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Within this exhibition the three original prints can be compared edge to edge. */
+.exhibition .art-print img { object-position: 50% 32%; }
+.exhibition .art-print figcaption { display: grid; gap: .45rem; }
+.exhibition .art-print figcaption a { max-width: 39ch; text-decoration-thickness: 1px; }
+.exhibition .art-masthead { padding-block: .9rem; }
+.exhibition [data-profile="bauhaus"].art-hero { padding-inline-end: 0; border: 0; }
+.exhibition [data-plate="bauhaus"] { --exhibition-plate-aspect: 1.22; background: var(--art-paper); }
+.exhibition [data-plate="bauhaus"] .ex-plate__plane {
+  inset: 3% 2% 2% 6%;
+  background: var(--art-ink);
+  clip-path: polygon(34% 0, 100% 0, 65% 100%, 0 100%);
+}
+.exhibition [data-plate="bauhaus"] .ex-plate__shadow {
+  inset: 0; width: auto; height: auto; border-radius: 0; transform: none;
+  background: var(--art-accent); clip-path: polygon(75% 0,100% 0,100% 100%,40% 100%);
+}
+.exhibition [data-plate="bauhaus"] .ex-plate__photograph {
+  inset: 6% 14% 6% 23%; width: auto; height: auto; transform: rotate(12deg);
+}
+.exhibition [data-plate="bauhaus"] .ex-plate__photograph img {
+  transform: rotate(-12deg) scale(1.3); object-position: 38% 38%;
+}
+.exhibition [data-plate="bauhaus"] .ex-plate__volume,
+.exhibition [data-plate="bauhaus"] .ex-plate__rim {
+  z-index: 1; inset: auto auto -17% -8%; width: 76%; height: auto; aspect-ratio: 1;
+  transform: none; background: var(--art-accent);
+}
+.exhibition [data-plate="bauhaus"] .ex-plate__rim { display: none; }
+.exhibition [data-plate="bauhaus"] .ex-plate__volume .ex-plate__field { opacity: .2; }
+.exhibition [data-plate="bauhaus"] .ex-plate__datum {
+  z-index: 2; left: 0; bottom: 11%; width: 83%; height: 1%; transform: rotate(-16deg);
+  transform-origin: left center; background: var(--art-ink);
+}
+.exhibition [data-plate="bauhaus"][data-exploration="study"] .ex-plate__volume { left: 62%; bottom: -7%; }
+.exhibition [data-plate="bauhaus"][data-exploration="study"] .ex-plate__photograph { inset: -5% 29% 14% 8%; }
+.exhibition[data-profile="bauhaus"] .art-dateline { border-top: 5px solid; padding-top: .6em; width: fit-content; }
+.exhibition[data-profile="bauhaus"] .art-prints [data-elea-region="second"] { align-self: end; }
+.exhibition[data-profile="bauhaus"] .art-prints [data-elea-region="third"] { align-self: center; }
+
+/* A Swiss concert programme in two registers. The fan and its linear study share 19 samples. */
+.art-score {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: .6rem; align-items: end;
+}
+.art-score-field { position: relative; overflow: hidden; background: var(--art-accent); }
+.art-score .art-score-stock { position: absolute; inset: 0; opacity: .14; }
+.art-score-bars { position: relative; display: block; width: 100%; height: auto; fill: var(--art-paper); }
+.art-score > img { display: block; width: 100%; aspect-ratio: .59; object-fit: cover; }
+.art-score[data-aperture="arch"] > img { border-radius: 50% 50% 0 0; }
+.art-score[data-aperture="disc"] > img { clip-path: ellipse(50% 50%); }
+.art-score[data-images="false"] { grid-template-columns: 1fr; }
+.art-score figcaption { grid-column: 1 / -1; font-variant-numeric: tabular-nums; text-align: end; }
+.art-score[data-exploration="study"] { grid-template-columns: 2fr 1fr; }
+.exhibition[data-profile="swiss"] .art-prints img { aspect-ratio: .86; }
+.exhibition[data-profile="swiss"] .art-print figcaption { border-top: 1px solid; margin-top: .45rem; }
+.exhibition[data-profile="swiss"] .art-opening-copy {
+  display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); align-items: end;
+  column-gap: var(--art-gap); border-top: .5rem solid;
+}
+.exhibition[data-profile="swiss"] .art-opening-copy h1 { grid-column: 1; grid-row: 2; font-size: clamp(2.6rem,9cqi,9rem); }
+.exhibition[data-profile="swiss"] .art-opening-copy .art-dateline { grid-column: 1/-1; margin: .45rem 0 1.1rem !important; }
+.exhibition[data-profile="swiss"] .art-opening-copy .art-lead { margin: 0; max-width: 24ch; }
+.exhibition[data-profile="swiss"] .art-opening-copy h1 span { display: block; }
+.exhibition[data-profile="swiss"] .art-opening-copy h1 span:first-child { font-size: .42em; letter-spacing: -.05em; }
+/* A two-page darkroom mount. Keep the whole upright print, including its paper edges. */
+.exhibition[data-profile="photographic"] .art-masthead { border-color: color-mix(in srgb,var(--art-paper) 40%,transparent); }
+.exhibition [data-profile="photographic"].art-hero { padding: clamp(1.4rem,3cqi,3rem) var(--ex-gutter); }
+.exhibition [data-profile="photographic"].art-hero [data-elea-region="copy"] { position: static; width: auto; padding: 0; align-self: end; }
+.exhibition [data-plate="photographic"] { --exhibition-plate-aspect: 1.16; }
+.exhibition [data-plate="photographic"] .ex-plate__photograph { inset: 0 21% 0 0; background: transparent; }
+.exhibition [data-plate="photographic"] .ex-plate__photograph img { object-fit: contain; transform: none; object-position: right center; }
+.exhibition [data-plate="photographic"] .ex-plate__strip { inset: 10% 1% 10% 82%; display: grid;
+  grid-template: repeat(3,1fr) / 1fr; gap: 5%; }
+.exhibition [data-plate="photographic"] .ex-plate__film-edge { inset: 95% 1% 4% 82%; width: auto; }
+.exhibition [data-plate="photographic"][data-exploration="study"] .ex-plate__photograph { inset: 0 0 25%; }
+.exhibition [data-plate="photographic"][data-exploration="study"] .ex-plate__strip { inset: 79% 0 0; grid-template: 1fr / repeat(3,1fr); }
+.exhibition [data-plate="photographic"][data-exploration="study"] .ex-plate__film-edge { inset: 76% 0 23%; }
+.exhibition[data-profile="photographic"] .art-opening-copy h1 { font-weight: 400; line-height: .96; letter-spacing: -.055em; }
+.exhibition[data-profile="photographic"] .art-print img { aspect-ratio: .8; object-fit: contain; }
+.exhibition[data-profile="photographic"] .art-prints [data-elea-region="first"] img { aspect-ratio: .8; }
+@container exhibition-sheet (min-width: 48rem) {
+  .exhibition [data-profile="photographic"][data-exploration="edition"].art-hero [data-elea-spatial-grid] {
+    grid-template-columns: minmax(0, var(--cover-copy)) minmax(0, var(--cover-plate)); gap: var(--art-gap);
+  }
+  .exhibition [data-profile="photographic"][data-exploration="edition"].art-hero [data-elea-region] { grid-column: auto; }
+  .exhibition[data-profile="photographic"] .art-opening-copy h1 { font-size: clamp(3rem, 19cqi, 8rem); max-width: 100%; }
+}
+
+/* A single vertical cut holds the light. The shadow of the city dissolves into the left wall. */
+.exhibition [data-profile="light-space"].art-hero {
+  padding: clamp(2rem,4cqi,4rem) var(--ex-gutter);
+  background: var(--art-ink); color: var(--art-paper);
+}
+.exhibition [data-profile="light-space"].art-hero .art-opening-copy {
+  display: grid; justify-items: start; text-align: start;
+}
+.exhibition [data-profile="light-space"].art-hero .art-dateline { margin-bottom: .7rem !important; }
+.exhibition [data-profile="light-space"].art-hero .art-lead { margin: 1rem 0 0; max-width: 48ch; }
+.exhibition [data-plate="light-space"] {
+  --exhibition-plate-aspect: 2.7;
+  --deep-wall: color-mix(in oklab,var(--art-secondary) 46%,var(--art-ink));
+  --lit-wall: color-mix(in oklab,var(--art-accent) 48%,var(--art-paper));
+  background: var(--deep-wall);
+}
+.exhibition [data-plate="light-space"] .ex-plate__far-wall {
+  background: linear-gradient(107deg,var(--art-ink) 4%,var(--deep-wall) 45%,var(--lit-wall) 74%,var(--art-paper) 75%,var(--deep-wall) 80%,var(--art-ink));
+}
+.exhibition [data-plate="light-space"] .ex-plate__return,
+.exhibition [data-plate="light-space"] .ex-plate__sill { display: none; }
+.exhibition [data-plate="light-space"] .ex-plate__portal {
+  inset: -3% 24% 18% 74%; transform: skew(-9deg);
+  background: var(--art-paper); box-shadow: 0 0 3cqi var(--lit-wall);
+}
+.exhibition [data-plate="light-space"] .ex-plate__portal .ex-plate__field { opacity: .72; }
+.exhibition [data-plate="light-space"] .ex-plate__photograph {
+  inset: 0 38% 0 0; clip-path: none; opacity: .64; mix-blend-mode: luminosity;
+  mask-image: linear-gradient(90deg, transparent, black 24%, black 47%, transparent 98%);
+}
+.exhibition [data-plate="light-space"] .ex-plate__photograph img { object-position: 50% 32%; }
+.exhibition [data-plate="light-space"] .ex-plate__floor {
+  clip-path: polygon(0 100%,74% 77%,100% 80%,100% 100%);
+  background: linear-gradient(94deg,var(--deep-wall) 4%,var(--lit-wall) 72%,var(--art-paper) 75%,var(--art-ink) 95%);
+}
+.exhibition [data-plate="light-space"][data-exploration="study"] .ex-plate__portal { inset: 12% 9% 62% 35%; transform: none; }
+.exhibition [data-plate="light-space"][data-exploration="study"] .ex-plate__far-wall {
+  background: linear-gradient(176deg,var(--art-ink),var(--deep-wall) 16%,var(--lit-wall) 37%,var(--deep-wall) 53%,var(--art-ink) 90%);
+}
+.exhibition [data-plate="light-space"][data-effects="false"] .ex-plate__far-wall { background: var(--deep-wall); }
+.exhibition [data-plate="light-space"][data-effects="false"] .ex-plate__portal { box-shadow: none; }
+.exhibition [data-plate="light-space"][data-effects="false"] .ex-plate__floor { background: var(--lit-wall); }
+@container exhibition-sheet (max-width: 40rem) {
+  .exhibition [data-plate="light-space"] { --exhibition-plate-aspect: 1.35; }
+  .exhibition [data-profile="bauhaus"].art-hero { padding-inline: var(--ex-gutter); }
+  .exhibition .art-score { gap: .4rem; }
+}
+
+
+/* Splice the type into the same diagonal used to cut the photographic plate. */
+.exhibition[data-profile="bauhaus"] .art-opening-copy h1 span { display: block; }
+.exhibition[data-profile="bauhaus"] .art-opening-copy h1 span:first-child { font-size: .48em; letter-spacing: -.055em; }
+.exhibition[data-profile="bauhaus"] .art-opening-copy h1 span:last-child { color: var(--art-accent); }
+.exhibition[data-profile="photographic"] .art-opening-copy h1 span { display: block; }
+.exhibition[data-profile="photographic"] .art-opening-copy h1 span:first-child {
+  font-size: .34em; line-height: 1.5; letter-spacing: .05em; font-style: italic;
+}
+@container exhibition-sheet (min-width: 48rem) {
+  .exhibition [data-profile="bauhaus"].art-hero [data-elea-region="copy"] { align-self: center; }
+  .exhibition [data-profile="bauhaus"].art-hero .art-opening-copy h1 { font-size: clamp(3rem, 23cqi, 10.8rem); }
+  .exhibition [data-profile="bauhaus"].art-hero .art-dateline { margin-bottom: clamp(1.5rem,5cqi,4rem) !important; }
+  .exhibition [data-profile="swiss"][data-exploration="edition"].art-hero [data-elea-spatial-grid] {
+    grid-template-columns: minmax(0, var(--cover-copy)) minmax(0, var(--cover-plate));
+    gap: clamp(.8rem,2cqi,2rem); align-items: stretch;
+  }
+  .exhibition [data-profile="swiss"][data-exploration="edition"].art-hero [data-elea-region] { grid-column: auto; }
+  .exhibition [data-profile="swiss"].art-hero .art-opening-copy { display: block; }
+  .exhibition [data-profile="swiss"].art-hero .art-opening-copy h1 { font-size: clamp(3rem,19cqi,8rem); }
+  .exhibition [data-profile="swiss"].art-hero .art-lead { margin-top: 1.5rem; }
+  .exhibition [data-profile="light-space"][data-exploration="edition"].art-hero {
+    position: relative; isolation: isolate; min-height: clamp(30rem,62cqi,50rem);
+    display: grid; align-content: end;
+  }
+  .exhibition [data-profile="light-space"][data-exploration="edition"].art-hero [data-elea-region="plate"] {
+    position: absolute; z-index: -1; inset: 0;
+  }
+  .exhibition [data-profile="light-space"][data-exploration="edition"] .ex-plate {
+    aspect-ratio: auto; height: clamp(30rem,62cqi,50rem);
+  }
+  .exhibition [data-profile="light-space"][data-exploration="edition"].art-hero [data-elea-region="copy"] {
+    width: min(37rem, 61%); padding: 1rem 1.5rem 1rem 0;
+    background: var(--art-ink); box-shadow: -7rem 0 var(--art-ink);
+  }
+  .exhibition [data-profile="light-space"][data-exploration="edition"] .art-opening-copy h1 {
+    font-size: clamp(3rem,15cqi,6.5rem); max-width: 100%;
+  }
+}
+@container exhibition-sheet (max-width: 40rem) {
+  .exhibition[data-profile="swiss"] .art-opening-copy .art-lead { font-size: .95rem; }
+  .exhibition[data-profile="swiss"] .art-opening-copy h1 { font-size: clamp(2.25rem,11cqi,4rem); }
+}

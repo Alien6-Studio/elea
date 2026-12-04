@@ -1,0 +1,28 @@
+.artwork-studio { padding-block: var(--elea-space-6) var(--elea-space-12); }
+.artwork-studio header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--elea-space-4); }
+.artwork-studio h1 { font-size:clamp(2rem,4vw,4rem); margin:0; }
+.artwork-bar,.artwork-controls { margin-block:var(--elea-space-4); align-items:end; }
+.artwork-bar .elea-ui-select { min-inline-size:0; inline-size:100%; }
+.artwork-proof { display:grid; gap:var(--elea-space-3); }
+.artwork-proof figure { margin:0; min-width:0; }
+.artwork-proof img { display:block; width:100%; max-height:72vh; object-fit:contain; object-position:left; }
+.artwork-proof--pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+:is(.artwork-controls,.artwork-bar,.artwork-adjustments) > :not(legend) { grid-column:auto / span 4; min-inline-size:0; }
+.artwork-bar > button { justify-self:start; }
+.artwork-controls label,.artwork-bar label:has(input[type=file]) {display:grid;gap:.4em;}
+.artwork-studio summary {cursor:pointer;font-weight:600;}
+.artwork-studio pre {white-space:pre-wrap;overflow-wrap:anywhere;}
+.artwork-studio output:empty { margin:0; }
+@media(max-width:40rem){.artwork-proof--pair {grid-template-columns:1fr;}.artwork-bar>* {max-width:100%;}}
+.artwork-option { display:grid; gap:var(--elea-space-1); }
+.artwork-option label { font-size:var(--elea-font-size-sm); }
+.artwork-bar:has(.artwork-option) { align-items:end; }
+
+.artwork-adjustments {border:0; border-top:1px solid var(--elea-color-border-default); padding:var(--elea-space-3) 0; margin-inline:0; align-items:center; min-inline-size:0;}
+.artwork-adjustments legend {font-weight:600; padding-inline-end:var(--elea-space-3);}
+.artwork-focal-picker {position:relative; border:0; padding:0; overflow:hidden; background:transparent; cursor:crosshair; touch-action:none; line-height:0;}
+.artwork-focal-picker img {display:block;width:100%;height:auto;}
+.artwork-focal-picker span {position:absolute;width:1em;height:1em;border:2px solid white;box-shadow:0 0 0 2px black;border-radius:100%;transform:translate(-50%,-50%);pointer-events:none;}
+.artwork-reference {max-width:70ch;}
+
+.artwork-crop-window {position:absolute;box-sizing:border-box;border:1px solid white;box-shadow:0 0 0 100vmax #0008;pointer-events:none;}
