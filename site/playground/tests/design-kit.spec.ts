@@ -30,7 +30,14 @@ with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as kit:
                  "site/playground/src/examples/icons.tsx",
                  "site/playground/src/examples/button/ButtonSizes.tsx",
                  "site/playground/src/examples/button/LoadingButton.tsx",
-                 "site/playground/src/examples/field/InputSizes.tsx"]:
+                 "site/playground/src/examples/field/InputSizes.tsx",
+                 "site/playground/src/examples/dialog/PublishArticle.tsx",
+                 "site/playground/src/examples/select/PublicationLanguage.tsx",
+                 "site/playground/src/examples/table/WeeklyWords.tsx",
+                 "site/playground/src/components/PhaseReading.tsx",
+                 "site/docs/assets/masterpieces/phase-cycle.mp4", "site/docs/assets/masterpieces/phase-rest.webp",
+                 "packages/ui/dist/Editorial.js", "packages/ui/dist/css/editorial.css",
+                 "packages/tokens/dist/editorial.css", "packages/tokens/dist/fonts/SourceSerif4-LICENSE.txt"]:
         assert kit.read("elea-design-system/" + path)
     sys.stdout.buffer.write(kit.read("elea-design-system/SOURCE.json"))
 `;

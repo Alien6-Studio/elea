@@ -16,6 +16,7 @@
   },
   "files": [
     "dist",
+    "editorial-navigation.css",
     "README.md",
     "LICENSE"
   ],
@@ -39,6 +40,10 @@
     "./observe": { "types": "./dist/observe.d.ts", "import": "./dist/observe.js", "default": "./dist/observe.js" },
     "./spatial": { "types": "./dist/spatial/index.d.ts", "import": "./dist/spatial/index.js", "default": "./dist/spatial/index.js" },
     "./spatial/browser": { "types": "./dist/spatial/browser.d.ts", "import": "./dist/spatial/browser.js", "default": "./dist/spatial/browser.js" },
+    "./editorial": { "types": "./dist/Editorial.d.ts", "import": "./dist/Editorial.js", "default": "./dist/Editorial.js" },
+    "./editorial/ambient": { "types": "./dist/editorial/ambient.d.ts", "import": "./dist/editorial/ambient.js", "default": "./dist/editorial/ambient.js" },
+    "./css/editorial.css": "./dist/css/editorial.css",
+    "./editorial-navigation.css": "./editorial-navigation.css",
     "./motion": { "types": "./dist/motion/kinematics.d.ts", "import": "./dist/motion/kinematics.js", "default": "./dist/motion/kinematics.js" },
     "./experiments": { "types": "./dist/experiments/index.d.ts", "import": "./dist/experiments/index.js", "default": "./dist/experiments/index.js" },
     "./experiments/code-signal": { "types": "./dist/experiments/code-signal.d.ts", "browser": null, "import": "./dist/experiments/code-signal.js", "default": "./dist/experiments/code-signal.js" },
@@ -108,7 +113,7 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@alien6-studio/elea-tokens": "^0.1.9"
+    "@alien6-studio/elea-tokens": "^0.1.10"
   },
   "peerDependencies": {
     "libphonenumber-js": "^1.13.17",

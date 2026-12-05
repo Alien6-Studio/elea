@@ -8,7 +8,7 @@
       "200": { "$type": "color", "$value": "#dde3ec" },
       "300": { "$type": "color", "$value": "#c5cedb" },
       "400": { "$type": "color", "$value": "#94a0b3" },
-      "500": { "$type": "color", "$value": "#67748a" },
+      "500": { "$type": "color", "$value": "#59677b" },
       "600": { "$type": "color", "$value": "#4b576b" },
       "700": { "$type": "color", "$value": "#384255" },
       "800": { "$type": "color", "$value": "#232b3a" },
@@ -115,7 +115,7 @@
     },
     "border": {
       "default": { "$type": "color", "$value": "{color.neutral.200}" },
-      "strong": { "$type": "color", "$value": "{color.neutral.300}" },
+      "strong": { "$type": "color", "$value": "{color.neutral.500}" },
       "accent": { "$type": "color", "$value": "{color.secondary.500}" }
     },
     "focus": { "$type": "color", "$value": "{color.primary.500}" }

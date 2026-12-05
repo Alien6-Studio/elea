@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Compose with Aperture, Impressions and Resonance through the public editorial UI API. Six semantic sections share fluid display type, a self-hosted serif, framed media and reduced-motion-aware cues. The Research study uses the same API for its four-second phase film. [Editorial API](https://elea.alien6.com/visual-utilities/#compose-with-a-studio-edition)
+
+- The default field border, secondary help text and disc button keyboard focus meet their contrast thresholds on the default, subtle and muted surfaces in both appearances. The design kit includes the Dialog, Select and Table examples used for interactive previews.
+
 - Table headings and long cell values wrap to their container by default. Documentation tables follow the reading column. On narrow screens, multi-column records show each value with its column heading.
 
 - A semantic region can carry a stack of decorative layers with `data-elea-composition` and `data-elea-layers` in the UI layout stylesheet. The editorial example combines a lit paper surface, a treated photograph and a switchable vector overprint. [Creative foundations](https://elea.alien6.com/visual-utilities/#compose-an-editorial-spread)

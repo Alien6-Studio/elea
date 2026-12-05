@@ -15,6 +15,8 @@ import { sitePath } from "../src/links.js";
 import { tokens } from "@alien6-studio/elea-tokens";
 import { compileSpatial } from "@alien6-studio/elea-ui/spatial";
 import proof from "../../docs/examples/spatial-proof.json" with { type: "json" };
+import { PhaseFilm } from "../src/components/PhaseReading.js";
+import { EditorialPage, EditorialSection } from "@alien6-studio/elea-ui/editorial";
 import { BetweenWindows } from "../src/components/BetweenWindows.js";
 import { VisualUtilities } from "../src/components/VisualUtilities.js";
 import { ProofSheet } from "../src/spatial/ProofSheet.js";
@@ -177,6 +179,14 @@ function render(page: string): string {
   const resolveComment = (comment: string): BlockLike => {
     const [kind = "", name = ""] = comment.split(":");
     if (kind === "site-html") return { type: "site-html", data: { html: lifted.html[Number(name)]! } };
+    if (comment === "elea-edition:phase") {
+      const film = renderToStaticMarkup(<EditorialPage edition="resonance" aria-label="One cycle on film"><EditorialSection kind="case-study">
+        <PhaseFilm assets={sitePath + "assets/masterpieces"} />
+        <div data-elea-cue="pin"><p data-elea-type="annotation">One cycle · four seconds</p><h3 data-elea-type="chapter-title">Which way?</h3>
+          <p>Watch the gap between the two outer threads. At a quarter turn it is opening. At three quarters it is closing.</p></div>
+      </EditorialSection></EditorialPage>);
+      return { type: "site-html", data: { html: film + `<script type="module">import { observeAmbientFilm } from "${sitePath}assets/ambient-film.js"; for (const film of document.querySelectorAll("video[data-elea-ambient]")) observeAmbientFilm(film);</script>` } };
+    }
     if (comment === "elea-visual:spread") {
       return { type: "site-html", data: { html: renderToString(<BetweenWindows />) } };
     }

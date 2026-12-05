@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PhaseReading } from "../src/components/PhaseReading";
+
+test("the public editorial API composes all six sections across widths and editions", async ({ page }) => {
+  await page.goto("/research/studio-editions/");
+  const base = new URL("/assets/", page.url()).href;
+  for (const [width, edition] of [[320, "aperture"], [960, "impressions"], [1920, "resonance"]] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    const main = renderToStaticMarkup(createElement(PhaseReading, { assets: base + "masterpieces", edition }));
+    const sheets = ["elea.css", "type-roles.css", "editorial-type.css", "elea-ui.css"];
+    await page.setContent(sheets.map(s => '<link rel="stylesheet" href="' + base + s + '">').join("")
+      + '<style>body{margin:0}</style>' + main);
+    const masthead = page.getByRole("heading", { name: "One turn." });
+    await expect(masthead).toHaveCSS("font-size", Math.min(240, Math.max(48, width / 8)) + "px");
+    await expect(page.locator("[data-elea-section]")).toHaveCount(6);
+    await expect(page.locator("[data-elea-section=opening]")).toHaveCSS("min-block-size", "800px");
+    expect(await page.locator("body").evaluate(el => el.scrollWidth)).toBe(width);
+    if (edition === "impressions") {
+      await page.evaluate(() => document.fonts.ready);
+      expect(await masthead.evaluate(el => getComputedStyle(el).fontFamily)).toContain("Source Serif 4");
+      expect(await page.evaluate(() => document.fonts.check('48px "Source Serif 4"'))).toBe(true);
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator("[data-elea-cue=parallax]")).toHaveCSS("animation-name", "none");
+    await expect(page.locator("[data-elea-cue=pin]")).toHaveCSS("position", "static");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    if (width >= 960) await expect(page.locator("[data-elea-cue=pin]")).toHaveCSS("position", "sticky");
+  }
+});
+
+test("Research serves the film and preserves its poster under reduced motion", async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/research/studio-editions/");
+  const video = page.locator("video[data-elea-ambient]");
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).toHaveAttribute("controls", "");
+  expect(await video.evaluate((el: HTMLVideoElement) => el.paused && el.currentTime === 0)).toBe(true);
+  for (const attr of ["poster", "src"]) {
+    const url = await video.getAttribute(attr);
+    expect((await request.get(new URL(url!, page.url()).href)).ok()).toBe(true);
+  }
+  await expect(page.getByRole("heading", { name: "Which way?" })).toBeVisible();
+});

@@ -4,7 +4,7 @@ const existingSite = process.env.ELEA_TEST_URL;
 const visualTests = "**/visual.spec.ts";
 const criticalFlows = [
   "**/banner-code-block.spec.ts", "**/graphics-product.spec.ts",
-  "**/breadcrumb.spec.ts",
+  "**/breadcrumb.spec.ts", "**/editorial.spec.ts",
   "**/select-position.spec.ts", "**/column-filters.spec.ts",
   "**/loading-guides.spec.ts",
   "**/stepper.spec.ts", "**/date-field.spec.ts", "**/multi-select.spec.ts", "**/number-input.spec.ts",

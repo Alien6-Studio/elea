@@ -12,6 +12,7 @@ import dark from "../tokens/elea.dark.tokens.json" with { type: "json" };
 // Emits the runtime stylesheet and the Tailwind theme next to the compiled package
 const dist = join(dirname(dirname(fileURLToPath(import.meta.url))), "dist");
 mkdirSync(dist, { recursive: true });
+cpSync(new URL("../editorial.css", import.meta.url), join(dist, "editorial.css"));
 cpSync(new URL("../fonts/", import.meta.url), join(dist, "fonts"), { recursive: true });
 // Keep action roles live in CSS. Non-CSS consumers receive the same DTCG aliases as resolved colours.
 function actionAliases(set: typeof tokens, actions: Record<string, { $value: string }>, isDark: boolean) {

@@ -2,6 +2,8 @@
 
 Design tokens for ELEA, available as CSS, JavaScript and DTCG 2025.10 interchange files.
 
+Import `@alien6-studio/elea-tokens/editorial.css` for the fluid `masthead` and `chapter-title` type roles and self-hosted Source Serif 4. The upright and italic Latin variable fonts come from Fontsource 5.3.1. Their licence is included in `dist/fonts/SourceSerif4-LICENSE.txt`. [Source Serif project](https://github.com/adobe-fonts/source-serif)
+
 The JavaScript entry points are ES modules. For Jest with `next/jest`, add `@alien6-studio/elea-tokens` to `transpilePackages` when testing a JavaScript import such as `@alien6-studio/elea-tokens/brand`.
 
 ## What you get

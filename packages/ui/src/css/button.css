@@ -167,7 +167,6 @@
 }
 .elea-button--disc.elea-button--md { --_elea-button-height: var(--elea-control-height, calc(2.75rem + var(--elea-density-control-offset, 0px))); }
 .elea-button--disc:enabled:is(:hover, :focus-visible) { background: var(--elea-color-neutral-200); }
-.elea-button--disc:focus-visible { outline: var(--elea-control-focus-outline, 2px solid var(--elea-color-neutral-600)); }
 .elea-button--disc:disabled { opacity: 1; color: var(--elea-color-neutral-500); }
 .elea-button--disc .elea-button__icon { font-size: 1.125rem; }
 .elea-button__icon { display: inline-flex; font-size: 1.1em; }

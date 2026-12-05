@@ -77,6 +77,12 @@ steps:
       - site/docs/assets/elea-mark.svg
       - site/playground/src/examples/button/
       - site/playground/src/examples/field/
+      - site/playground/src/examples/dialog/PublishArticle.tsx
+      - site/playground/src/examples/select/PublicationLanguage.tsx
+      - site/playground/src/examples/table/WeeklyWords.tsx
+      - site/playground/src/components/PhaseReading.tsx
+      - site/playground/scripts/masterpieces/phase-film.mjs
+      - site/docs/assets/masterpieces/
       - site/playground/src/examples/icons.tsx
       - docs/
       - LICENSE

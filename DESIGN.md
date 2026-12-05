@@ -13,6 +13,25 @@ Use the semantic surface, text, border, accent and focus roles from ELEA. The ba
 
 Use the actual React controls for actions, fields, dialogs and data tables. The host chooses the stylesheets. The UI bundle includes tokens and component CSS. [Button variants](site/playground/src/examples/button/ButtonVariants.tsx) and [field validation](site/playground/src/examples/field/ValidatedField.tsx) show the props and behaviour in context. The component source, public exports and theme integration are in [ELEA UI](packages/ui).
 
+When importing the kit into a design tool, build interactive previews from these examples. Use the supplied component styles for field borders, help text and keyboard focus. Check them on the default, subtle and muted surfaces in both appearances.
+
+| Component | Working preview | What to check in the design tool |
+| --- | --- | --- |
+| Dialog | [Publish an article](site/playground/src/examples/dialog/PublishArticle.tsx) | Open the dialog from its button, tab through the summary and notification controls, then press Escape. Focus returns to the opener. |
+| Select | [Publication language](site/playground/src/examples/select/PublicationLanguage.tsx) | Open the labelled field with the keyboard. Select Español past the disabled Deutsch option. The selected value replaces the placeholder and clears the required-field error. |
+| Table | [Weekly word count](site/playground/src/examples/table/WeeklyWords.tsx) | Keep the caption, row headings, selected article and numeric alignment. The footer totals the three counts to 4,205 words. Check the same table in a narrow container. |
+
+## Compose an editorial site
+
+Choose one named edition for the story. Aperture follows light from an obstacle to its receiving surface. Impressions follows one documentary detail across a cut. Resonance follows a parameter through time and keeps a still record of its cycle. The [editorial API](site/docs/visual-utilities.md#compose-with-a-studio-edition) supplies each edition’s paper, inks, type, texture, spacing and timing. Change those values locally when the subject calls for it.
+
+Start with the [six-section React example](site/playground/src/components/PhaseReading.tsx) and its [film and poster](site/docs/assets/masterpieces). Its `assets` prop points to the directory you serve those files from. Choose sections to match the material, including a full-height opening, chapter, gallery, case study, quotation and credits. Import the UI bundle, the token typography sheet and the editorial type sheet. Set `data-elea-type="masthead"` for a fluid title up to 240 px. Pair it with a short annotation. The supplied Source Serif 4 includes real italics.
+
+1. Write down what the reader should notice at the opening and recognise at the close. Choose one dominant image or operation per screen. Leave enough unprinted space for its contour to read.
+2. Work out the still composition first. Compare two crops of the same source. Keep a recognisable detail through the phone crop, and keep credits, captions and actions in semantic HTML.
+3. Give motion a subject and an endpoint. Reveal an incision, register two photographic plates, or advance through a measured phase. Pin a short observation beside a changing plate only while they belong together. Keep the final reading meaningful with reduced motion.
+4. Inspect the complete page at phone and desktop width, with keyboard focus and the film paused. Compare the work against the [Aperture](site/docs/assets/masterpieces/aperture-1440.webp), [Impressions](site/docs/assets/masterpieces/impressions-1440.webp) and [Resonance](site/docs/assets/masterpieces/resonance-1440.webp) proofs. A passing build verifies delivery. Ask the art director which composition to retain.
+
 ## What transfers from Research
 
 | Design decision | Working reference | Use in a product |

@@ -99,7 +99,7 @@
       },
       "strong": {
         "$type": "color",
-        "$value": "{color.neutral.700}"
+        "$value": "{color.neutral.400}"
       },
       "accent": {
         "$type": "color",

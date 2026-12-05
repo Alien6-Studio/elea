@@ -12,6 +12,8 @@ import { Button, Field, Input, Dialog } from "@alien6-studio/elea-ui";
 import "@alien6-studio/elea-ui/bundle.css";
 ```
 
+For an editorial site, import `EditorialPage`, `EditorialSection` and `EditorialFilm` from `@alien6-studio/elea-ui/editorial`. The [editorial guide](https://elea.alien6.com/visual-utilities/#compose-with-a-studio-edition) covers all six sections, edition tokens and motion cues. The [Research study](https://elea.alien6.com/research/studio-editions/#two-instants-with-one-shape) uses the same components.
+
 > **Required with Tailwind v4.** State the order of the layers once, before every import, Elea's
 > included:
 >

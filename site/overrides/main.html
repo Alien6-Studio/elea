@@ -27,6 +27,10 @@
   {% if page.meta.creative_studio %}
     <link rel="stylesheet" href="{{ 'assets/laboratory-layout.css' | url }}">
   {% endif %}
+  {% if page.file.src_uri == 'research/studio-editions.md' or page.meta.edition in ['impressions', 'aperture', 'resonance'] %}
+    <link rel="stylesheet" href="{{ 'assets/editorial-type.css' | url }}">
+    <link rel="stylesheet" href="{{ 'assets/editorial-navigation.css' | url }}">
+  {% endif %}
   {% if page_styles %}<link rel="stylesheet" href="{{ ('assets/' ~ page_styles ~ '.css') | url }}">{% endif %}
 </head>
 {% set typography_page = page.file.src_uri == 'typography.md' %}
@@ -94,7 +98,7 @@
     </main>
     <script type="module" src="{{ ('playground/' ~ page.meta.lab ~ '.js') | url }}"></script>
   {% elif page.meta.field_edition %}
-    <main id="main" class="elea-frame lf-edition{% if page.meta.edition %} edition {{ page.meta.edition | e }}{% endif %}" tabindex="-1">{{ page.content }}</main>
+    <main id="main" class="elea-frame lf-edition{% if page.meta.edition %} edition {{ page.meta.edition | e }}{% endif %}"{% if page.meta.edition in ['impressions', 'aperture', 'resonance'] %} data-elea-edition="{{ page.meta.edition | e }}"{% endif %} tabindex="-1">{{ page.content }}</main>
     {% if page.meta.edition and page.meta.edition != "collection" %}<script type="module" src="{{ ('assets/masterpieces/' ~ page.meta.edition ~ '.mjs') | url }}"></script>{% endif %}
 
   {% elif not page.is_homepage and not typography_page %}

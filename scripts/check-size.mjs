@@ -50,6 +50,7 @@ const cropAdjustmentFiles = new Set(["AdjustableCrop.js", "CropFormatControls.js
 // Alert reads host colours per tone, Dialog adds two sizes and a scrolling body, Menu adds link items and a header, Stepper adds drawing options and badge tones.
 // Breadcrumb includes container-based folding, current-label clamping and decorative icons.
 const UI_BUDGETS = {
+  editorial: 3_100,
   context: 175,
   breadcrumb: 2_300, labels: 1_475, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 6_150, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
   "card-network": 325, "identifier-input": 5_000, layout: 2_275, "layout-bare": 2_575, phone: 175, "phone-input": 3_600,
@@ -83,6 +84,8 @@ function checkBudget(name, paths, budget) {
 for (const [pkg, budget] of Object.entries(BUDGETS)) {
   const paths = files(join("packages", pkg, "dist"));
   if (pkg === "tokens") {
+    const editorialType = join("packages", pkg, "dist/editorial.css");
+    checkBudget("tokens/editorial type", [editorialType], 650);
     const visuals = files(join("packages", pkg, "dist/visuals"));
     for (const sheet of visuals) checkBudget("tokens/" + basename(sheet), [sheet], 2_000);
     const tiles = readdirSync(join("packages", pkg, "dist/visuals/fields"));
@@ -93,7 +96,7 @@ for (const [pkg, budget] of Object.entries(BUDGETS)) {
     // The field API includes the two screen drawings and tabular numeral outlines. The optional collection contains 36 compositions.
     checkBudget("tokens/fields", fields.filter(file => basename(file) !== "collection.js"), 11_450);
     checkBudget("tokens/fields/collection", [join("packages", pkg, "dist/src/fields/collection.js")], 5_650);
-    checkBudget(pkg, paths.filter(file => !visuals.includes(file) && !materials.includes(file) && !fields.includes(file) && basename(file) !== "qualification.js" && !referencePaletteFiles.has(basename(file))), budget);
+    checkBudget(pkg, paths.filter(file => file !== editorialType && !visuals.includes(file) && !materials.includes(file) && !fields.includes(file) && basename(file) !== "qualification.js" && !referencePaletteFiles.has(basename(file))), budget);
     checkBudget("tokens/qualification", [join("packages", pkg, "dist/src/qualification.js")], 950);
     checkBudget("tokens/typography", [join("packages", pkg, "typography.css")], 500);
     checkBudget("tokens/palette", paths.filter(file => referencePaletteFiles.has(basename(file))), referencePaletteBudget);
@@ -123,6 +126,7 @@ const parts = new Map();
 for (const name of readdirSync(ui)) if (name.endsWith(".js")) parts.set(kebab(name.slice(0, -3)), [join(ui, name)]);
 parts.set("experiments", files(join(ui, "experiments")));
 for (const name of readdirSync(join(ui, "css"))) parts.set(name.slice(0, -4), [...(parts.get(name.slice(0, -4)) ?? []), join(ui, "css", name)]);
+parts.set("editorial", [...(parts.get("editorial") ?? []), ...files(join(ui, "editorial")), join("packages/ui/editorial-navigation.css")]);
 let total = 0;
 for (const [part, paths] of [...parts].sort()) {
   const size = paths.reduce((sum, path) => sum + gzip(path), 0);

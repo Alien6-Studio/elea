@@ -1,5 +1,8 @@
 /.build/
 /docs/assets/editions.css
+/docs/assets/editorial-type.css
+/docs/assets/editorial-navigation.css
+/docs/assets/ambient-film.js
 /docs/assets/type-roles.css
 /docs/assets/site-profile.css
 /docs/assets/home-specimens.css

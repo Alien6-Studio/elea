@@ -1,0 +1,110 @@
+/* Named defaults come from the three Studio works. All roles inherit locally. */
+[data-elea-edition="aperture"] {
+  --elea-edition-paper: #0a1012;
+  --elea-edition-ink: #ecece0;
+  --elea-edition-accent: #ffd58a;
+  --elea-edition-face: var(--elea-font-family-sans);
+  --elea-edition-weight: 580;
+  --elea-edition-space: clamp(2.5rem, 8cqi, 9rem);
+  --elea-edition-grain: linear-gradient(104deg, transparent 40%, #ffd58a18 53%, transparent 64%);
+  --elea-edition-duration: 950ms;
+}
+[data-elea-edition="impressions"] {
+  --elea-edition-paper: #f0eadc;
+  --elea-edition-ink: #222638;
+  --elea-edition-accent: #a53c27;
+  --elea-edition-face: var(--elea-editorial-serif, Georgia, serif);
+  --elea-edition-weight: 400;
+  --elea-edition-space: clamp(2rem, 5cqi, 6rem);
+  --elea-edition-grain: repeating-linear-gradient(24deg, transparent 0 3px, #292a4b22 3px 4px);
+  --elea-edition-duration: 650ms;
+}
+[data-elea-edition="resonance"] {
+  --elea-edition-paper: #181523;
+  --elea-edition-ink: #f2ecf6;
+  --elea-edition-accent: #d6ff82;
+  --elea-edition-face: var(--elea-font-family-sans);
+  --elea-edition-weight: 460;
+  --elea-edition-space: clamp(2rem, 6cqi, 7.5rem);
+  --elea-edition-grain: repeating-linear-gradient(90deg, transparent 0 11px, #d6ff8218 11px 12px);
+  --elea-edition-duration: 480ms;
+}
+[data-elea-edition] {
+  container: elea-edition / inline-size;
+  color: var(--elea-edition-ink);
+  background: var(--elea-edition-paper);
+}
+[data-elea-section] {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--elea-edition-space, 3rem) clamp(1rem, 4cqi, 5rem);
+  overflow-wrap: anywhere;
+}
+[data-elea-section="opening"] {
+  display: grid;
+  align-content: space-between;
+  min-block-size: 100svh;
+}
+[data-elea-section="gallery"], [data-elea-section="case-study"], [data-elea-section="credits"] {
+  display: grid;
+  align-items: start;
+  gap: clamp(1rem, 3cqi, 3rem);
+}
+[data-elea-section] > * { min-inline-size: 0; }
+[data-elea-section] :where(figure, blockquote) { margin: 0; }
+[data-elea-section="quote"] blockquote {
+  font: 400 clamp(1.75rem, 4.5cqi, 5.5rem)/1.08 var(--elea-editorial-serif, Georgia, serif);
+  max-inline-size: 24ch;
+}
+[data-elea-section="chapter"] p { max-inline-size: 58ch; }
+[data-elea-section="credits"] { border-block-start: 1px solid currentColor; }
+@container elea-edition (min-width: 46rem) {
+  [data-elea-section="gallery"] { grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+  [data-elea-section="case-study"] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  [data-elea-section="credits"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+[data-elea-media="frame"] { position: relative; overflow: clip; }
+[data-elea-media="frame"] > :is(img, picture, video), [data-elea-media="frame"] > picture > img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: var(--elea-media-ratio, 16 / 9);
+  object-fit: cover;
+  object-position: var(--elea-media-focal-point, 50% 50%);
+  filter: var(--elea-media-grade, none);
+}
+[data-elea-media="frame"][data-elea-grain]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--elea-edition-grain);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-elea-cue="sequence"] > * {
+    animation: elea-editorial-enter var(--elea-edition-duration, 600ms) ease-out backwards;
+    animation-delay: calc(var(--elea-entry-index, 0) * 90ms);
+  }
+  [data-elea-cue="sequence"] > :nth-child(2) { --elea-entry-index: 1; }
+  [data-elea-cue="sequence"] > :nth-child(3) { --elea-entry-index: 2; }
+  @keyframes elea-editorial-enter { from { opacity: .35; translate: 0 .45rem; } }
+  @supports (animation-timeline: view()) {
+    [data-elea-cue="reveal"], [data-elea-cue="parallax"] {
+      animation: elea-editorial-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    [data-elea-cue="parallax"] {
+      animation-name: elea-editorial-depth;
+      animation-range: cover;
+    }
+    @keyframes elea-editorial-depth { from { transform: scale(1.13) translateY(-4%); } to { transform: scale(1.13) translateY(4%); } }
+  }
+  @media (min-height: 32rem) {
+    @container elea-edition (min-width: 46rem) {
+      [data-elea-cue="pin"] { position: sticky; inset-block-start: 1rem; align-self: start; }
+    }
+  }
+}
+[data-elea-section="gallery"] img { display: block; inline-size: 100%; block-size: auto; }
+[data-elea-edition] :where(a) { color: inherit; text-underline-offset: .15em; }
+[data-elea-edition] :where(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }

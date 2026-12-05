@@ -1,6 +1,6 @@
 {
   "name": "@alien6-studio/elea-tokens",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Elea design tokens: DTCG 2025.10 exports, CSS custom properties, Tailwind v3 preset and v4 theme, shadcn/ui aliases and TypeScript constants",
   "type": "module",
   "sideEffects": [
@@ -57,6 +57,10 @@
       "import": "./dist/src/qualification.js",
       "default": "./dist/src/qualification.js"
     },
+    "./editorial.css": "./dist/editorial.css",
+    "./fonts/source-serif-4-latin-standard-normal.woff2": "./dist/fonts/source-serif-4-latin-standard-normal.woff2",
+    "./fonts/source-serif-4-latin-standard-italic.woff2": "./dist/fonts/source-serif-4-latin-standard-italic.woff2",
+    "./fonts/SourceSerif4-LICENSE.txt": "./dist/fonts/SourceSerif4-LICENSE.txt",
     "./typography.css": "./typography.css",
     "./palette.css": "./dist/palette.css",
     "./elea.css": "./dist/elea.css",

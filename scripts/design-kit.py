@@ -20,6 +20,14 @@ REFERENCES = [
     "site/playground/src/examples/button/LoadingButton.tsx",
     "site/playground/src/examples/field/InputSizes.tsx", "docs/examples/graphics/ScientificPublication.tsx",
     "site/playground/src/examples/button/ButtonVariants.tsx", "site/playground/src/examples/field/ValidatedField.tsx",
+    "site/playground/src/examples/dialog/PublishArticle.tsx", "site/playground/src/examples/select/PublicationLanguage.tsx",
+    "site/playground/src/examples/table/WeeklyWords.tsx", "site/playground/src/components/PhaseReading.tsx",
+    "site/playground/scripts/masterpieces/phase-film.mjs",
+    "site/docs/assets/masterpieces/orbits.mjs", "site/docs/assets/masterpieces/phase-cycle.mp4",
+    "site/docs/assets/masterpieces/phase-rest.webp", "site/docs/assets/masterpieces/phase-film.webp",
+    "site/docs/assets/masterpieces/first-separation.webp", "site/docs/assets/masterpieces/phase-score.webp",
+    "site/docs/assets/masterpieces/aperture-390.webp", "site/docs/assets/masterpieces/aperture-1440.webp",
+    "site/docs/assets/masterpieces/resonance-390.webp", "site/docs/assets/masterpieces/resonance-1440.webp",
 ]
 
 

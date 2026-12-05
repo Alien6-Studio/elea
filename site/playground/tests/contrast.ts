@@ -1,7 +1,11 @@
 import type { Locator } from "@playwright/test";
 
-export async function textContrast(locator: Locator): Promise<number> {
-  return locator.evaluate((element) => {
+export function textContrast(locator: Locator): Promise<number> {
+  return paintedContrast(locator, "color");
+}
+
+export async function paintedContrast(locator: Locator, property: "color" | "outlineColor" | "borderTopColor"): Promise<number> {
+  return locator.evaluate((element, property) => {
     // Draw the CSS colors on one pixel to resolve transparent and color-mix backgrounds.
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
@@ -21,7 +25,9 @@ export async function textContrast(locator: Locator): Promise<number> {
       return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     };
     const layers = [];
-    for (let node: Element | null = element; node; node = node.parentElement) {
+    // The test controls have an opaque fill and a ring outside their border.
+    // Compare the border and the offset ring to the surrounding surface.
+    for (let node: Element | null = property === "color" ? element : element.parentElement; node; node = node.parentElement) {
       layers.unshift(getComputedStyle(node));
     }
     draw("#ffffff");
@@ -30,8 +36,8 @@ export async function textContrast(locator: Locator): Promise<number> {
       draw(layer.backgroundColor);
     }
     const background = luminance();
-    draw(getComputedStyle(element).color);
-    const text = luminance();
-    return (Math.max(background, text) + 0.05) / (Math.min(background, text) + 0.05);
-  });
+    draw(getComputedStyle(element)[property]);
+    const foreground = luminance();
+    return (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05);
+  }, property);
 }

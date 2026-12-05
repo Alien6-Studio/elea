@@ -142,3 +142,37 @@ For a Tailwind v4 project, import the utility definitions in your Tailwind entry
 For Tailwind v3, add `require("@alien6-studio/elea-tokens/tailwind-visuals")` to the `plugins` array. Both compilers embed only the requested field images into their output CSS. Products with a policy restricting data images can use the plain stylesheet and same-origin assets.
 
 Use complete class names in source or register the complete candidates with Tailwind's `@source inline()` when the product chooses them from stored data. The plain stylesheet includes the full catalogue for runtime class selection. [Tailwind custom utilities](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities)
+
+## Compose with a Studio edition
+
+The three Studio works supply editable defaults for an application. An EditorialPage opens in Impressions unless the host selects Aperture or Resonance. Import the public styles once. The typographic roles scale against the width of the composition. At a 1,440 px container the masthead is 180 px, and at 1,920 px it reaches 240 px. An annotation keeps its own reading size. Source Serif 4 includes upright and italic Latin variable fonts, distributed under the SIL Open Font License.
+
+```tsx
+import "@alien6-studio/elea-ui/bundle.css";
+import "@alien6-studio/elea-tokens/typography.css";
+import "@alien6-studio/elea-tokens/editorial.css";
+import { EditorialPage, EditorialSection } from "@alien6-studio/elea-ui/editorial";
+
+export function FlightRecord() {
+  return <EditorialPage edition="impressions">
+    <EditorialSection kind="opening" data-elea-cue="sequence">
+      <p data-elea-type="annotation">Discovery · Flight record</p>
+      <h1 data-elea-type="masthead">At the controls.</h1>
+    </EditorialSection>
+  </EditorialPage>;
+}
+```
+
+| Edition | Paper, ink and material | Rhythm |
+| --- | --- | --- |
+| Aperture | Carbon, pale lettering and a warm oblique light field | Broad intervals and a slow reveal along the light path |
+| Impressions | Uncoated paper, blue-black ink, vermilion and an angled print screen | Source Serif 4, close cuts and short registration movements |
+| Resonance | Violet-black ground, lime accents and a ruled score | ELEA Sans, a regular interval and a short phase shift |
+
+**Sections.** Use `opening` for a full-height first reading, `chapter` for a passage, `gallery` for related plates, `case-study` for a figure with a reading cue, `quote` for a sourced quotation, and `credits` for the close. Choose the ones your story needs. Each renders semantic HTML. For plain HTML apply `data-elea-edition` to an ancestor and `data-elea-section` to the corresponding header, section or footer. Override the local `--elea-edition-paper`, `-ink`, `-accent`, `-face`, `-space`, `-grain` and `-duration` properties using their full `--elea-edition-` prefix.
+
+**Motion.** Apply `data-elea-cue="sequence"` to a group of entering elements, `reveal` to a plate, `parallax` to a decorative image inside its clipped frame, and `pin` to a short companion note inside a taller section. The latter follows normal scrolling on narrow or short screens. Scroll-linked cues use CSS view timelines where supported. Add `@alien6-studio/elea-ui/editorial-navigation.css` to both same-origin documents for native cross-document transitions. With reduced motion or unsupported animation features, contents retain their static reading order.
+
+**Photography and film.** Wrap a picture or video in `data-elea-media="frame"`. Set `--elea-media-ratio` and `--elea-media-focal-point` on that frame. For a reversible colour grade on moving footage, set `--elea-media-grade: saturate(.8) contrast(1.05)`. Use a portrait source in a native `picture` when cropping changes the subject. Apply a treatment from the [photographic API](photographic-api.md) to the image and add `data-elea-grain` to a frame for the edition's overlay. Keep captions and controls clear of the overlay. `EditorialFilm` takes a labelled, muted native video with a required poster and playback controls. The optional `ambient` prop plays it once when half the frame enters view. Reduced motion keeps the poster until the reader chooses Play.
+
+The [Research film](research/studio-editions.md#two-instants-with-one-shape) and the [complete React example](https://github.com/Alien6-Studio/elea/blob/main/site/playground/src/components/PhaseReading.tsx) use the same public components. The downloadable design kit includes the example, both typefaces, the film and its source drawing.

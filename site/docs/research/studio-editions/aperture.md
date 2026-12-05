@@ -5,12 +5,12 @@ field_edition: studio
 stylesheet: masterpieces/editions
 edition: aperture
 ---
-<section class="ap-front" data-elea-composition data-expose aria-labelledby="ap-name">
-  <div data-elea-layers aria-hidden="true"><img src="../../../assets/masterpieces/chamber.webp" alt="" class="ap-object" fetchpriority="high"><div class="ap-shutter"></div><div class="ap-veil"></div></div>
+<section class="ap-front" data-elea-section="opening" data-elea-composition data-expose aria-labelledby="ap-name">
+  <div data-elea-layers aria-hidden="true"><img src="../../../assets/masterpieces/chamber.webp" alt="" class="ap-object" data-elea-cue="parallax" fetchpriority="high"><div class="ap-shutter"></div><div class="ap-veil"></div></div>
   <div class="ap-title"><p class="eyebrow">Torsion / Optical chamber</p><h1 id="ap-name">Aperture.</h1><p class="site__visually-hidden">A floor-level view into seven dark metal frames. A band of amber light crosses the passage and grazes the ribbed floor.</p></div>
   <div class="ap-baseline"><p>Enter at floor level.<br>The light passes overhead.</p><a class="eyebrow" href="#incident">Through the chamber ↓</a></div>
 </section>
-<section class="incidence gutter" id="incident">
+<section class="incidence gutter" data-elea-section="case-study" id="incident">
   <div class="ap-intro"><p class="eyebrow">Incident light</p><h2>The edge catches it first.</h2><p>The front lip picks up a cold line. Copper gathers on the inner bevel. Follow that line into the opening and it disappears behind the next frame, only to emerge on the far edge.</p></div>
   <figure class="section-drawing" data-expose><div class="ap-section-plate"><img src="../../../assets/masterpieces/optical-section.svg" alt="Axonometric engraving of the seven twisted frames crossed by the axis of the light."></div><figcaption class="eyebrow">Axonometric section / seven frames</figcaption></figure>
 </section>
@@ -25,7 +25,7 @@ edition: aperture
     <figure><img id="exposure-image" src="../../../assets/masterpieces/exposure-0.webp" width="660" height="420" alt="Seven overlapping silhouettes with a bright opening where all seven coincide"><figcaption>Transmitted light · screen</figcaption></figure>
   </div>
 </section>
-<section class="ap-out gutter">
+<section class="ap-out gutter" data-elea-section="credits">
   <div class="print-note"><p class="eyebrow">Receiver / Contact print</p><h2>Light, left behind.</h2><p>The sheet travels under the beam as the light turns. Each aperture exposes the paper for a little longer at its centre. Thirty-three impressions accumulate in the dark seam.</p></div>
   <figure data-expose><div class="ap-paper"><img src="../../../assets/masterpieces/receiver-print.webp" width="1460" height="610" alt="Overlapping impressions pass across a pale sheet and leave a dense blue-black seam in the middle."></div><figcaption><span>−24°</span><span>Travel of the sheet</span><span>+24°</span></figcaption></figure>
 </section>

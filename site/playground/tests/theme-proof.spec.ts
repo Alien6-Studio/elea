@@ -1,13 +1,52 @@
 import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { expect, test, type Locator } from "@playwright/test";
+import { createRequire } from "node:module";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IconButton } from "@alien6-studio/elea-ui";
+import { ValidatedField } from "../src/examples/field/ValidatedField";
 import { studioTheme } from "../src/pages/brandTheme";
-import { textContrast } from "./contrast";
+import { paintedContrast, textContrast } from "./contrast";
 
 const packageVersions = Object.fromEntries(["ui", "tokens"].map(name => {
   const manifest = new URL(import.meta.resolve(`@alien6-studio/elea-${name}/package.json`));
   return [name, JSON.parse(readFileSync(manifest, "utf8")).version as string];
 }));
+
+for (const appearance of ["light", "dark"] as const) {
+  test(`unbranded control contrast in ${appearance}`, async ({ page, browserName }, testInfo) => {
+    const resolve = createRequire(import.meta.url).resolve;
+    const css = ["@alien6-studio/elea-tokens/elea.css", "@alien6-studio/elea-ui/styles.css"]
+      .map(sheet => readFileSync(resolve(sheet), "utf8")).join("\n");
+    const controls = renderToStaticMarkup(createElement("main", null,
+      createElement(IconButton, { label: "Preview", variant: "disc", children: "↗" }), createElement(ValidatedField)));
+    await page.setContent(`<html data-theme="${appearance}"><head><style>${css}</style></head><body>${controls}</body></html>`);
+    const field = page.getByRole("textbox", { name: /Email/ });
+    const help = page.getByText("We never share it");
+    const button = page.getByRole("button", { name: "Preview" });
+    await page.keyboard.press(browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab");
+    await expect(button).toBeFocused();
+    await expect(button).toHaveCSS("outline-style", "solid");
+    await expect(button).toHaveCSS("outline-offset", "2px");
+    await expect(field).toHaveCSS("border-top-style", "solid");
+    await expect(field).toHaveCSS("border-top-width", "1px");
+    const readings = [];
+    for (const surface of ["default", "subtle", "muted"]) {
+      await page.locator("main").evaluate((region, name) => {
+        region.style.backgroundColor = `var(--elea-color-surface-${name})`;
+      }, surface);
+      const border = await paintedContrast(field, "borderTopColor");
+      const text = await textContrast(help);
+      const focus = await paintedContrast(button, "outlineColor");
+      readings.push({ surface, border, text, focus });
+      expect.soft(border, surface + " field border").toBeGreaterThanOrEqual(3);
+      expect.soft(text, surface + " field help").toBeGreaterThanOrEqual(4.5);
+      expect.soft(focus, surface + " disc focus").toBeGreaterThanOrEqual(3);
+    }
+    await testInfo.attach("default-control-contrast", { body: JSON.stringify(readings), contentType: "application/json" });
+  });
+}
 
 async function readButton(button: Locator, tone: string, state: "rest" | "hover" | "pressed", appearance: string) {
   const colours = await button.evaluate(async element => {

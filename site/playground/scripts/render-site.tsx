@@ -16,6 +16,9 @@ mkdirSync(new URL("fonts/", assets), { recursive: true });
 
 const styles = [
   ["@alien6-studio/elea-tokens/elea.css", "elea.css"],
+  ["@alien6-studio/elea-tokens/editorial.css", "editorial-type.css"],
+  ["@alien6-studio/elea-ui/editorial-navigation.css", "editorial-navigation.css"],
+  ["@alien6-studio/elea-ui/editorial/ambient", "ambient-film.js"],
   ["@alien6-studio/elea-tokens/typography.css", "type-roles.css"],
   ["@alien6-studio/elea-tokens/editions.css", "editions.css"],
   ["@alien6-studio/elea-ui/styles.css", "elea-ui.css"],
@@ -32,7 +35,8 @@ const profileStyles = [
 ];
 writeFileSync(new URL("site-profile.css", assets), profileStyles.join("\n"));
 
-for (const file of ["elea-sans.css", "ELEASans-Variable.woff2", "ELEASans-Italic-Variable.woff2"]) {
+for (const file of ["elea-sans.css", "ELEASans-Variable.woff2", "ELEASans-Italic-Variable.woff2",
+  "source-serif-4-latin-standard-normal.woff2", "source-serif-4-latin-standard-italic.woff2", "SourceSerif4-LICENSE.txt"]) {
   const source = import.meta.resolve(`@alien6-studio/elea-tokens/fonts/${file}`);
   copyFileSync(new URL(source), new URL(`fonts/${file}`, assets));
 }
