@@ -932,6 +932,7 @@
 .elea-data-table__values { display: grid; gap: var(--elea-space-2); margin: 0; }
 .elea-data-table__values dt { font-size: var(--elea-font-size-sm); color: var(--elea-color-text-muted); }
 .elea-data-table__values dd { margin: 0; overflow-wrap: anywhere; }
+.elea-data-table__values dd[data-numeric] { white-space: nowrap; overflow-x: auto; }
 .elea-data-table[data-presentation="folded"] tbody :is(td, th) { overflow-wrap: anywhere; }
 
 .elea-date-field { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
@@ -2752,6 +2753,7 @@ summary.elea-sidebar__label:focus-visible {
 .elea-table--sticky thead > tr > :is(th, td) { position: sticky; inset-block-start: 0; z-index: 1; box-shadow: inset 0 -1px var(--elea-color-border-default); }
 .elea-table .elea-table__cell--center { text-align: center; }
 .elea-table .elea-table__cell--end { text-align: end; }
+.elea-table [data-numeric] { white-space: nowrap; overflow-wrap: normal; }
 .elea-table__caption { padding-block-end: var(--elea-space-2); color: var(--elea-color-text-muted); text-align: start; caption-side: top; }
 /* A sortable heading is a button; its arrow shows on hover and stays for the sorted column, turning with the direction. */
 .elea-table__sort { display: inline-flex; align-items: center; gap: var(--elea-space-1); margin: calc(var(--elea-space-1) * -1); padding: var(--elea-space-1); border: 0; border-radius: var(--elea-radius-sm); background: transparent; color: inherit; font: inherit; cursor: pointer; }

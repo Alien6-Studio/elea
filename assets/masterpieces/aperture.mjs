@@ -1,5 +1,6 @@
 import { projection } from "./optics.mjs";
 import { exposePlates } from "./exposure.mjs";
+import { bindReaderRange, studioOperations } from "./reader.js";
 const slider = document.querySelector("#incidence");
 const output = document.querySelector('output[for="incidence"]');
 const lip = document.getElementById("lip-image");
@@ -25,8 +26,7 @@ slider.addEventListener("edition:light", ({ detail }) => {
   slider.value = detail.angle;
   light();
 });
-slider.addEventListener("input", light);
-light();
+bindReaderRange(slider, studioOperations.aperture, light);
 slider.closest(".control").hidden = false;
 
 exposePlates();

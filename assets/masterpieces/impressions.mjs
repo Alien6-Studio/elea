@@ -1,10 +1,8 @@
 import { exposePlates } from "./exposure.mjs";
+import { bindReaderToggle, studioOperations } from "./reader.js";
 const lift = document.getElementById("lift");
 const proof = document.querySelector(".proof-window");
 lift.hidden = false;
-lift.addEventListener("click", () => {
-  const lifted = proof.classList.toggle("lifted");
-  lift.setAttribute("aria-pressed", String(lifted));
-});
+bindReaderToggle(lift, studioOperations.impressions.initial, lifted => proof.classList.toggle("lifted", lifted));
 
 exposePlates();
