@@ -34,6 +34,20 @@ steps:
       - site/docs/research/computational-architecture/
       - site/docs/research/spatial-engine-qualification.md
       - site/docs/spatial-engine.md
+      - site/docs/research/studio-editions.md
+      - site/docs/research/studio-editions/
+      - site/docs/assets/masterpieces/
+      - site/playground/scripts/masterpieces/
+      - site/overrides/main.html
+      - site/docs/visual-utilities.md
+      - site/docs/assets/visual-utilities.css
+      - site/docs/assets/site.css
+      - site/playground/tests/content-viewer.spec.ts
+      - site/playground/src/components/BetweenWindows.tsx
+      - site/playground/src/components/VisualUtilities.tsx
+      - site/playground/visual-utilities.tsx
+      - site/playground/scripts/render-docs.tsx
+      - site/playground/tests/visual-utilities.spec.ts
       - site/docs/examples/spatial-proof.json
       - site/docs/assets/spatial-studio.css
       - site/playground/src/spatial-studio/

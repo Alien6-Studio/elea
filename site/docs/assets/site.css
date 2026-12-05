@@ -81,7 +81,31 @@ main .elea-content { max-width: none; overflow-wrap: normal; }
 @media (min-width: 72rem) {
   /* The prose measure of the grid, which reads the direct children of the article */
   .docs-article { --docs-prose-measure: calc((100% + var(--elea-layout-gutter)) * 8 / 10 - var(--elea-layout-gutter)); }
-  .docs-article .elea-block:not(.elea-block--table) { max-inline-size: var(--docs-prose-measure); }
+  .docs-article .elea-block { max-inline-size: var(--docs-prose-measure); }
+}
+/* Text-heavy Markdown tables carry their column names into the narrow reading column. */
+.docs-records { container: docs-records / inline-size; }
+@container docs-records (max-width: 32rem) {
+  .docs-records :is(table, tbody, tr, td) { display: block; }
+  .docs-records thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .docs-records tbody > tr {
+    padding-block: var(--elea-space-3);
+    border-block-start: 1px solid var(--elea-color-border-default);
+  }
+  .docs-records td { padding: var(--elea-space-1) 0; border: 0; }
+  .docs-records td::before {
+    content: attr(data-column) / "";
+    display: block;
+    font-size: var(--elea-font-size-xs);
+    font-weight: var(--elea-font-weight-semibold);
+    color: var(--elea-color-text-muted);
+  }
 }
 .docs-article .elea-paragraph { color: var(--elea-color-text-muted); }
 .docs-article .elea-heading--3 { font-size: 1.17em; }

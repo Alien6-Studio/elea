@@ -4,7 +4,9 @@
     <article id="{{ study.slug }}" class="elea-col-md-4 elea-col-lg-6 research-entry">
       <a class="research-open" href="{{ root | url }}">
         <div class="research-figure" data-study="{{ study.slug }}" aria-hidden="true">
-          {% if study.slug == 'graphics-and-visualisation' %}
+          {% if study.slug == 'studio-editions' %}
+            <img src="{{ 'assets/masterpieces/chamber.webp' | url }}" alt="">
+          {% elif study.slug == 'graphics-and-visualisation' %}
             {{ page.meta.graphics_preview | safe }}
           {% elif study.slug == 'materials-and-light' %}
             <img src="{{ 'assets/material-planes/register.png' | url }}" width="256" height="256" alt="">

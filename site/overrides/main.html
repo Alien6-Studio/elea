@@ -87,7 +87,8 @@
     </main>
     <script type="module" src="{{ ('playground/' ~ page.meta.lab ~ '.js') | url }}"></script>
   {% elif page.meta.field_edition %}
-    <main id="main" class="elea-frame lf-edition" tabindex="-1">{{ page.content }}</main>
+    <main id="main" class="elea-frame lf-edition{% if page.meta.edition %} edition {{ page.meta.edition | e }}{% endif %}" tabindex="-1">{{ page.content }}</main>
+    {% if page.meta.edition and page.meta.edition != "collection" %}<script type="module" src="{{ ('assets/masterpieces/' ~ page.meta.edition ~ '.mjs') | url }}"></script>{% endif %}
 
   {% elif not page.is_homepage and not typography_page %}
     <main id="main" class="frame grid docs-layout" tabindex="-1">

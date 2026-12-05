@@ -23,11 +23,17 @@ test("the guides link to the previous and the next one", async ({ page }) => {
   await expect(page).toHaveURL(/\/graphics-api\/$/);
   await pager.getByRole("link", { name: "Gradients API" }).click();
   await expect(page).toHaveURL(/\/gradients\/$/);
+  const visualGuide = page.getByRole("navigation", { name: "Documentation", exact: true })
+    .getByRole("link", { name: "Visual utilities", exact: true });
+  await visualGuide.click();
+  await expect(page).toHaveURL(/\/visual-utilities\/$/);
+  await expect(visualGuide).toHaveAttribute("aria-current", "page");
+  await expect(pager.getByRole("link").first()).toHaveAccessibleName("Gradients API");
   await pager.getByRole("link", { name: "Photographic API" }).click();
   await expect(page).toHaveURL(/\/photographic-api\/$/);
-  await pager.getByRole("link", { name: "Guide 7", exact: true }).click();
+  await pager.getByRole("link", { name: "Guide 8", exact: true }).click();
   await expect(page).toHaveURL(/\/spatial-engine\/$/);
-  await pager.getByRole("link", { name: "Guide 9", exact: true }).click();
+  await pager.getByRole("link", { name: "Guide 10", exact: true }).click();
   await expect(page).toHaveURL(/\/versions\/$/);
 });
 

@@ -1,6 +1,3 @@
-.docs-article .elea-block--table { max-inline-size: var(--docs-prose-measure, 100%); }
-.docs-article .elea-table thead th { white-space: normal; }
-
 .arch-lab { padding-block: var(--site-page-inset); }
 .arch-lab header p, .arch-lab section > p { max-inline-size: 65ch; line-height: 1.55; }
 .arch-demo { margin: var(--elea-space-6) 0; padding-block: var(--elea-space-5); border-block: 1px solid var(--elea-color-border-default); }

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
 import { createDocument, RICH_HTML_POLICY } from "@alien6-studio/elea-content";
+import { Table } from "@alien6-studio/elea-ui";
 import { ContentView } from "@alien6-studio/elea-content-viewer/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -41,3 +42,18 @@ for (const [type, data] of [["HTML string", table], ["raw block", raw]] as const
     expect(overflow.scroll).toBeGreaterThan(0);
   });
 }
+
+test("the standalone UI table wraps its headings and identifiers in a narrow host", async ({ page }) => {
+  const sheets = await Promise.all(["@alien6-studio/elea-tokens/elea.css", "@alien6-studio/elea-ui/css/table.css"]
+    .map(entry => readFile(resolve(entry), "utf8")));
+  const identifier = "2026-".repeat(4) + "A".repeat(80);
+  const html = renderToStaticMarkup(createElement(Table, { label: "Registered works" },
+    createElement("thead", null, createElement("tr", null,
+      createElement("th", null, "Registered work identifier"), createElement("th", null, "Current publication status"))),
+    createElement("tbody", null, createElement("tr", null, createElement("td", null, identifier), createElement("td", null, "Available")))));
+  await page.setContent('<style>' + sheets.join("\n") + '</style><article style="display:grid;width:245px">' + html + '</article>');
+  const table = page.getByRole("table");
+  const width = await table.evaluate(el => el.getBoundingClientRect().width);
+  expect(width).toBe(245);
+  expect(await table.getByRole("cell", { name: identifier }).evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});

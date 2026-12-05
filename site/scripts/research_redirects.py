@@ -29,3 +29,9 @@ def on_post_build(*, config):
     redirect(architecture / "studio", "../laboratory/", "Laboratory", "Open the laboratory")
     fields = site / "research/light-and-chromatic-fields"
     redirect(fields / "review", "../atlas/#selected-plates", "Light Atlas", "Open the twelve selected plates")
+    for slug in ("", "aperture", "impressions", "resonance"):
+        target = ("../../" if slug else "../") + "research/studio-editions/"
+        if slug:
+            target += slug + "/"
+        redirect(site / "masterpieces" / slug, target, slug.title() or "Studio editions",
+                 "Open " + (slug.title() or "Studio editions"))

@@ -12,6 +12,10 @@ node_modules/
 .venv/
 __pycache__/
 /AGENTS.md
+.agents/
+agents/
+.skills/
+skills/
 
 /.attest/
 /.trunk/

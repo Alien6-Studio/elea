@@ -55,3 +55,23 @@
   /* Prose on ten columns: its text keeps eight, a plate takes all ten */
   .elea-grid__prose > :where(:not(.elea-grid__plate)) { max-inline-size: calc((100% + var(--elea-layout-gutter)) * 8 / 10 - var(--elea-layout-gutter)); }
 }
+
+/* Keep the foreground in flow. Only the decorative stack clips and blends its children. */
+:where([data-elea-composition]) {
+  position: relative;
+  isolation: isolate;
+}
+:where([data-elea-composition] > [data-elea-layers]) {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+:where([data-elea-composition] > [data-elea-layers] > *) {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+}

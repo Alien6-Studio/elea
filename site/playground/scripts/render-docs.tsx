@@ -6,7 +6,7 @@ import { createInlineGraphic, exportSceneSVG } from "@alien6-studio/elea-graphic
 import { plates as graphicsPlates } from "../src/graphics/specimens.js";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { posix } from "node:path";
-import { createElement, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { htmlToText, markdownToBlocks, type BlockLike } from "@alien6-studio/elea-content";
 import { ContentView, type BlockRendererProps } from "@alien6-studio/elea-content-viewer";
@@ -15,6 +15,7 @@ import { sitePath } from "../src/links.js";
 import { tokens } from "@alien6-studio/elea-tokens";
 import { compileSpatial } from "@alien6-studio/elea-ui/spatial";
 import proof from "../../docs/examples/spatial-proof.json" with { type: "json" };
+import { BetweenWindows } from "../src/components/BetweenWindows.js";
 import { VisualUtilities } from "../src/components/VisualUtilities.js";
 import { ProofSheet } from "../src/spatial/ProofSheet.js";
 import { LayoutComparison } from "../src/architecture/LayoutComparison.js";
@@ -164,6 +165,9 @@ function render(page: string): string {
   const resolveComment = (comment: string): BlockLike => {
     const [kind = "", name = ""] = comment.split(":");
     if (kind === "site-html") return { type: "site-html", data: { html: lifted.html[Number(name)]! } };
+    if (kind === "elea-visual" && name === "spread") {
+      return { type: "site-html", data: { html: renderToString(<BetweenWindows />) } };
+    }
     if (kind === "elea-visual" && name === "utilities") {
       const html = `<div id="visual-utilities-example">${renderToString(<VisualUtilities />)}</div>`
         + `<script type="module" src="${sitePath}playground/visual-utilities.js"></script>`;
@@ -203,12 +207,18 @@ function render(page: string): string {
     table: ({ block, context }: Readonly<BlockRendererProps>) => {
       const [headings = [], ...rows] = block.data.content as string[][];
       const cell = (html: string) => ({ dangerouslySetInnerHTML: { __html: context.sanitizer.sanitize(html) } });
-      // Rows and cells are positional children: a table has no identity to key them by
-      const line = (Cell: typeof TableCell | typeof TableHeaderCell, cells: string[]) => createElement(TableRow, null, ...cells.map(html => createElement(Cell, cell(html))));
+      const labels = headings.map(heading => htmlToText(heading));
+      const labelledRows = labels.length >= 3 && labels.every(Boolean) && rows.every(row => row.length === labels.length);
       return (
-        <Table label={headings.map(heading => htmlToText(heading)).filter(Boolean).join(", ")}>
-          <TableHead>{line(TableHeaderCell, headings)}</TableHead>
-          {createElement(TableBody, null, ...rows.map(row => line(TableCell, row)))}
+        <Table label={labels.filter(Boolean).join(", ")} className={labelledRows ? "docs-records" : undefined} role="table">
+          <TableHead role="rowgroup">
+            <TableRow role="row">{headings.map((html, col) =>
+              <TableHeaderCell key={col} role="columnheader" {...cell(html)} />)}</TableRow>
+          </TableHead>
+          <TableBody role="rowgroup">{rows.map((row, i) =>
+            <TableRow key={i} role="row">{row.map((html, col) =>
+              <TableCell key={col} role="cell" data-column={labelledRows ? labels[col] : undefined} {...cell(html)} />)}
+            </TableRow>)}</TableBody>
         </Table>
       );
     },

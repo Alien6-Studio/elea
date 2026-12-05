@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Table headings and long cell values wrap to their container by default. Documentation tables follow the reading column. On narrow screens, multi-column records show each value with its column heading.
+
+- A semantic region can carry a stack of decorative layers with `data-elea-composition` and `data-elea-layers` in the UI layout stylesheet. The editorial example combines a lit paper surface, a treated photograph and a switchable vector overprint. [Creative foundations](https://elea.alien6.com/visual-utilities/#compose-an-editorial-spread)
+
 - An opt-in `DataTable.responsive` layout folds columns by priority into row details and turns rows into labelled cards below a container breakpoint. Sorts, checklists, selection and custom cells are available at narrow widths.
 - `DataTable` accepts column widths and `tableMinWidth`, and holds automatic widths while a heading checklist is open. Use `showSortIndicators` on either table component, `statusVisibility="sr-only"` for the live count and `labels.footerSummary` for a total without pagination. Heading checklists preserve option casing and spacing. Style the full heading band with `.elea-table > table > thead > tr > *`.
 

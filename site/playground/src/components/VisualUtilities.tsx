@@ -25,3 +25,14 @@ export function VisualUtilities() {
     </figure>
   );
 }
+
+// This is the only part of the spread that needs client rendering after the first paint.
+export function WindowPrint() {
+  return (
+    <MaterialSurface className="window-stock" gradient="red-earth" material="paper"
+      light={{ direction: 105, diffusion: 0.65 }}>
+      <PhotographicImage src={sourceURL(photo.id)} alt="" treatment="silver-gelatin"
+        intensity={0.85} className="window-photo" />
+    </MaterialSurface>
+  );
+}

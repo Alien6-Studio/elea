@@ -1,10 +1,54 @@
 ---
 title: Visual utilities
 description: Use named ELEA gradients, masks, photographic treatments and lit materials in a product.
-stylesheet: visuals/visuals
+stylesheet: visual-utilities
 ---
 
 # Visual utilities
+
+## Compose an editorial spread
+
+<!-- elea-visual:spread -->
+
+The reading column and the print share a row when their container reaches 35 rem. At smaller widths the print follows the text. Switch off the overprint to see the same silver-gelatin photograph on lit paper. The cut of warm ink and the orbital lines change independently of the caption and control.
+
+Import `@alien6-studio/elea-ui/css/layout.css` for the layer layout. Add `@alien6-studio/elea-tokens/visuals.css` when you use named field or mask classes. This HTML pattern also works without React.
+
+```html
+<section data-elea-composition aria-labelledby="edition-title">
+  <div data-elea-layers aria-hidden="true" inert>
+    <div class="gradient-red-earth"></div>
+    <img class="mask-fade-left" src="/photos/facade.jpg" alt=""
+         style="width: 100%; height: 100%; object-fit: cover">
+  </div>
+  <h2 id="edition-title">Hong Kong façades</h2>
+  <a href="/photographs/">Browse the photographs</a>
+</section>
+```
+
+The region takes its height from the foreground. Give a purely visual region its own size or aspect ratio. Its direct layer wrapper fills that box and clips artwork at the edges. Each child occupies the same grid cell, painted in source order. Apply masks, blend modes and transforms to individual children. Give text and controls a legible surface across all states.
+
+Keep decorative children out of the tab order. Place meaningful descriptions, credits and actions in the foreground. In a Spatial grid, put the layer wrapper inside a region or alongside the grid. The grid's direct children are the registered regions.
+
+Explore complete compositions in the [Studio editions](research/studio-editions.md).
+
+## Creative foundations inventory
+
+| Capability | Available in this version | Composition and limits |
+| --- | --- | --- |
+| Geometry | [Geometry study](research/geometry-of-interfaces.md), Graphics coordinates and transforms | Use public polar, Cartesian and affine helpers to position marks. Optical contour and corner audits belong to the research site. |
+| Typography | Token stylesheet `typography.css`, optional ELEA Sans | Display, reading and annotation roles style ordinary headings, paragraphs and captions. The author supplies the heading levels and reading order. |
+| Spatial Engine | UI `/spatial` and `/spatial/browser` | Compile region sizes into container queries and inspect their boxes in the browser. The inspector expects direct children in semantic order in a horizontal grid. |
+| Graphics | [Graphics API](graphics-api.md) and its React adapter | Compose orbital, harmonic, contour or vector paths with photo and ink. Use the accessible figure and data table for a graphic that communicates values. |
+| Artworks | The current workspace has no Artworks package or Artistic Profiles. | Field recipes handle layers of colour. The UI layout stylesheet places independent HTML, SVG and media elements in a region. Neither requires a profile. |
+| Motion | UI `/motion`, motion tokens and stylesheet | Use a Bézier curve or spring for a layer transition. The host chooses the trigger and honours reduced motion. |
+| Gradients | Tokens `/fields`, `/fields/collection` and `visuals.css` | Combine linear, radial, conic and mesh fields with patterns. Named CSS utilities stretch a 256 px tile. Rasterize at the target size for geometry that depends on the frame. |
+| Photographic Rendering | Media `/photographic` and `/photographic/image` | Treat each image independently. Simple recipes use CSS, other recipes in the image adapter require readable pixels. The original source is available during server rendering and if processing fails. |
+| Materials & Light | Tokens `/materials`, media `/material-surface` | Light a gradient under a masked photo. The live surface limits its canvas to 320,000 pixels and 960 px on its longest side. |
+| Visual Hierarchy | [Visual Hierarchy study](research/visual-hierarchy.md), UI `/measurement` | The laboratory measures alignment, occupied space and local contrast. The public plot presents supplied measurements. Reading order and artistic judgment remain editorial decisions. |
+| Observe | [Observe](observe.md) and its motion collectors | Record registered interactions or transitions under an explicit collection grant, in bounded local memory. Rendering the spread requires no collection. |
+
+## Compare the photographic layers
 
 <!-- elea-visual:utilities -->
 

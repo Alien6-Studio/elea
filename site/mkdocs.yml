@@ -66,6 +66,13 @@ extra:
       parts:
         - { title: Graphics Atlas, slug: atlas }
         - { title: Graphics Studio, slug: laboratory }
+    - title: Studio editions
+      slug: studio-editions
+      summary: What survives a change of light, print scale or phase? Three experiments follow one visual cue through an edition.
+      parts:
+        - { title: Aperture, slug: aperture }
+        - { title: Impressions, slug: impressions }
+        - { title: Resonance, slug: resonance }
 theme:
   name: null
   custom_dir: overrides
@@ -87,6 +94,7 @@ nav:
   - UI integration: components.md
   - Graphics API: graphics-api.md
   - Gradients API: gradients.md
+  - Visual utilities: visual-utilities.md
   - Photographic API: photographic-api.md
   - Spatial engine: spatial-engine.md
   - Observe: observe.md
@@ -94,7 +102,6 @@ nav:
 exclude_docs: |
   node_modules/
 not_in_nav: |
-  /visual-utilities.md
   /typography.md
   /research/
 extra_css:

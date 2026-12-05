@@ -607,9 +607,10 @@ for text on the active fill and `--elea-stepper-track` for the upcoming line.
 - `Progress` for a measured value or, without `value`, an indeterminate wait, with a visible label
 - `SaveStatus` for where an automatic save stands: `state` is `idle`, `saving`, `saved` or `error`, the text is yours (`Saved at 12:12`), and `onRetry` with `retryLabel` adds a retry button after a failure. The text sits in a polite status region that stays mounted
   and value.
-- `Table` composed from `TableHead`, `TableBody`, `TableRow`, `TableHeaderCell` and `TableCell`, which
-  scrolls sideways inside its own region instead of widening the page: densities, striped and
-  hoverable rows, a sticky header, selected rows and sortable headings that state `aria-sort`.
+- `Table` wraps headings and cell text to fit its container by default, including long identifiers.
+  Explicit minimum widths and indivisible content scroll within the table region. Compose it from
+  `TableHead`, `TableBody`, `TableRow`, `TableHeaderCell` and `TableCell`. It supports densities,
+  striped and hoverable rows, a sticky header, selected rows and sortable headings with `aria-sort`.
   A `TableRow` given `expanded` and `detail` draws the detail under it, in one cell spanning
   every column; `TableRowToggle`, in a cell of that row, is the button that opens it and states
   `aria-expanded` and `aria-controls`. The host keeps which rows are open; closing a detail that
