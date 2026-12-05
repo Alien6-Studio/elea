@@ -40,6 +40,14 @@ jobs:
       - name: Record the checked-out revision
         run: echo "ELEA_SOURCE_REVISION=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - run: site/scripts/browser-check.sh
+      - name: Upload the tested ELEA design kit
+        if: hashFiles('site/docs/assets/design-system/manifest.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: elea-design-system-${{ env.ELEA_SOURCE_REVISION }}
+          path: site/.build/elea/assets/design-system/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() }}
         with:

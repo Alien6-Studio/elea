@@ -17,6 +17,7 @@ steps:
       cd "$build"
       npm ci
       npm run check -- --pack-destination artifacts
+      python3 scripts/design-kit.py --packages artifacts --output artifacts/design-system --revision "$revision"
       npm audit --audit-level=high
       node --version > artifacts/toolchain.txt
       cp -R artifacts/. "$evidence/"
@@ -51,7 +52,10 @@ steps:
       - site/docs/examples/spatial-proof.json
       - site/docs/assets/spatial-studio.css
       - site/playground/src/spatial-studio/
+      - site/playground/creative-studio.tsx
       - site/playground/spatial-studio.tsx
+      - site/scripts/elea_content.py
+      - site/playground/tests/edition-studio.spec.ts
       - site/playground/tests/spatial-studio.spec.ts
       - site/docs/assets/spatial-engine.css
       - site/playground/src/spatial/
@@ -67,6 +71,12 @@ steps:
       - tsconfig.base.json
       - README.md
       - CHANGELOG.md
+      - DESIGN.md
+      - site/docs/research/
+      - site/docs/graphics-api.md
+      - site/docs/assets/elea-mark.svg
+      - site/playground/src/examples/button/
+      - site/playground/src/examples/field/
       - docs/
       - LICENSE
       - CONTRIBUTING.md

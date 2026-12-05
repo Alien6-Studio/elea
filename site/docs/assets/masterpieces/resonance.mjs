@@ -9,12 +9,13 @@ const toggle = controls.querySelector("button");
 const track = document.querySelector(".phase-track");
 const ctx = canvas.getContext("2d");
 if (ctx) {
+  let filaments = 83, degreesPerSecond = 22, winding = 0;
   let phase = Number(slider.value),
     request = 0,
     last = 0;
   function paint() {
     const rect = plate.getBoundingClientRect();
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const scale = Math.min(globalThis.devicePixelRatio || 1, 2);
     const width = Math.max(1, Math.round(rect.width * scale));
     const height = Math.max(1, Math.round(rect.height * scale));
     if (canvas.width !== width || canvas.height !== height) {
@@ -24,8 +25,8 @@ if (ctx) {
     ctx.clearRect(0, 0, width, height);
     ctx.lineWidth = width / 950;
     trace(
-      0,
-      83,
+      winding,
+      filaments,
       0,
       (points, color) => {
         ctx.beginPath();
@@ -54,7 +55,7 @@ if (ctx) {
   }
   function frame(time) {
     if (!last || time - last >= 55) {
-      phase = (phase + Math.min(last ? time - last : 0, 120) * 0.022) % 360;
+      phase = (phase + Math.min(last ? time - last : 0, 120) * degreesPerSecond / 1000) % 360;
       last = time;
       paint();
     }
@@ -65,6 +66,20 @@ if (ctx) {
     plate.querySelector("img").style.opacity = "0";
     paint();
   }
+  canvas.addEventListener("edition:weave", ({ detail }) => {
+    stop();
+    winding = ["2 : 3", "3 : 5", "1 : 4"].indexOf(detail.winding);
+    filaments = detail.count;
+    degreesPerSecond = detail.speed;
+    phase = detail.phase;
+    if (filaments === 83 && phase === 90 && winding === 0) {
+      paint();
+      canvas.hidden = true;
+      plate.querySelector("img").style.removeProperty("opacity");
+    } else {
+      showCanvas();
+    }
+  });
   slider.addEventListener("input", () => {
     stop();
     phase = Number(slider.value);
@@ -86,7 +101,7 @@ if (ctx) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
   });
-  window
+  globalThis
     .matchMedia("(prefers-reduced-motion: reduce)")
     .addEventListener("change", stop);
   controls.hidden = false;
@@ -96,7 +111,7 @@ exposePlates((plate, preference) => {
   const film = plate.querySelector(".live-threads");
   const dot = plate.querySelector(".return-dot circle");
   const paths = film?.querySelectorAll("path");
-  const upright = window.matchMedia("(max-width: 650px)");
+  const upright = globalThis.matchMedia("(max-width: 650px)");
   const duration = film ? 3400 : 2100;
   let start;
   function expose(time) {

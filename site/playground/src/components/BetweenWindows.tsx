@@ -34,8 +34,8 @@ export function BetweenWindows() {
               <span className="window-ink" />
               <svg className="window-lines" viewBox={[x, y, width, height].join(" ")}
                 fill="none" stroke="currentColor" focusable="false">
-                {screen.marks.map((mark, i) => mark.kind === "path" &&
-                  <path key={i} d={mark.d} strokeWidth={mark.weight} />)}
+                {screen.marks.map(mark => mark.kind === "path" &&
+                  <path key={mark.d} d={mark.d} strokeWidth={mark.weight} />)}
               </svg>
             </div>
             <label className="window-switch"><input type="checkbox" defaultChecked /> Show overprint</label>

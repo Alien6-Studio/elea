@@ -81,9 +81,18 @@ jobs:
               release = None
           packages = sorted(pathlib.Path('artifacts').glob('*.tgz'))
           assert packages, 'The qualified evidence holds no package archive'
+          design_dir = pathlib.Path('artifacts/design-system')
+          design_files = []
+          if pathlib.Path('scripts/design-kit.py').is_file():
+              manifest = design_dir / 'manifest.json'
+              kit = json.loads(manifest.read_text())
+              assert kit['revision'] == pathlib.Path('artifacts/source-revision.txt').read_text().strip()
+              archive = design_dir / 'elea-design-system.zip'
+              assert kit['sha256'] == {archive.name: hashlib.sha256(archive.read_bytes()).hexdigest()}
+              design_files = [archive, manifest]
           if release:
               assert not release['draft'] and not release['prerelease']
-              for package in packages:
+              for package in packages + design_files:
                   assets = [a for a in release['assets'] if a['name'] == package.name]
                   assert len(assets) == 1, f'{package.name} is missing from the public release'
                   asset = assets[0]
@@ -150,4 +159,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.version || github.ref_name }}
-        run: gh release create "$RELEASE_TAG" artifacts/*.tgz proof/receipt.yaml proof/verification.json proof/SHA256SUMS proof/*.pub qualification-evidence.tar.gz --verify-tag --title "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/elea-release.md"
+        run: |
+          design_assets=()
+          if [[ -f scripts/design-kit.py ]]; then
+            design_assets=(artifacts/design-system/elea-design-system.zip artifacts/design-system/manifest.json)
+          fi
+          gh release create "$RELEASE_TAG" artifacts/*.tgz "${design_assets[@]}" proof/receipt.yaml proof/verification.json proof/SHA256SUMS proof/*.pub qualification-evidence.tar.gz --verify-tag --title "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/elea-release.md"

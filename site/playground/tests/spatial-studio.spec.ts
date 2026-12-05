@@ -228,6 +228,7 @@ test("study cases are directly editable sheets with local changes and a fixed ca
   await expect(page.getByLabel("Min width (px)")).toHaveValue("300");
   await composition.click();
   await expect(page.getByRole("option")).toHaveCount(8);
+  for (const label of ["Impressions", "Aperture", "Resonance"]) await expect(page.getByRole("option", {name:label, exact:true})).toHaveCount(0);
   await composition.press("Escape");
   await page.reload();
   await expect(composition).toHaveText("Address form");

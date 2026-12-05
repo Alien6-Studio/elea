@@ -27,6 +27,7 @@
     "photographic-lab.tsx",
     "materials-studio.tsx",
     "graphics-studio.tsx",
+    "creative-studio.tsx",
     "spatial-studio.tsx",
     "spatial-example.ts",
     "vite.config.ts",

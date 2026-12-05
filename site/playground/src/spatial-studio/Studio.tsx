@@ -21,6 +21,10 @@ import { RegionEditor, RelationEditor, LayoutEditor } from "./Editors.js";
 import { StudioSelect } from "./Fields.js";
 import { StudyComparison } from "./StudyComparison.js";
 
+import { readEdition } from "./editions/document.js";
+import { saveDraft } from "./editions/drafts.js";
+import { creativeStudioPath } from "../links.js";
+
 const sheetFamilies = [...studyCases, ...families, "blank"] as const;
 
 function startingSheet(family: Workspace["family"], volume?: Volume, width?: number) {
@@ -152,8 +156,16 @@ export function Studio() {
                           f = el.files?.[0];
                         if (!f) return;
                         try {
+                          if (f.size > 96_000_000) throw new Error("Edition file is too large.");
+                          const data = JSON.parse(await f.text());
+                          if (data?.format === "elea.edition") {
+                            const { doc } = await readEdition(data);
+                            await saveDraft(doc);
+                            location.assign(creativeStudioPath + "?edition=" + doc.edition);
+                            return;
+                          }
                           if (f.size > 1000000) throw new Error("Choose a workspace smaller than 1 MB.");
-                          const next = readWorkspace(JSON.parse(await f.text()));
+                          const next = readWorkspace(data);
                           open(next);
                           setNotice("Workspace restored.");
                         } catch (ex) {
@@ -177,10 +189,7 @@ export function Studio() {
           id="studio-composition"
           value={workspace.family}
           onChange={changeFamily}
-          options={sheetFamilies.map((value) => ({
-            value,
-            label: workspaceName(value),
-          }))}
+          options={sheetFamilies.map(value => ({ value, label: workspaceName(value) }))}
         />
         {workspace.family !== "blank" && (
           <StudioSelect

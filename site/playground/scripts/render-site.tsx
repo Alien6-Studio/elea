@@ -55,6 +55,7 @@ for (const family of ["instrument-sans", "roboto"]) {
 
 writeFileSync(new URL("header-home.html", templates), renderToStaticMarkup(<SiteHeader />));
 writeFileSync(new URL("header-docs.html", templates), renderToStaticMarkup(<SiteHeader section="docs" />));
+writeFileSync(new URL("header-creative-studio.html", templates), renderToStaticMarkup(<SiteHeader section="creative-studio" />));
 writeFileSync(new URL("header-research.html", templates), renderToStaticMarkup(<SiteHeader section="research" />));
 writeFileSync(new URL("not-found.html", templates), renderToStaticMarkup(<NotFound />));
 writeFileSync(new URL("header-typography.html", templates), renderToStaticMarkup(<SiteHeader section="typography" />));

@@ -17,6 +17,7 @@
   "scripts": {
     "build:packages": "npm run build -w packages/tokens && npm run build -w packages/content && npm run build -w packages/content-viewer && npm run build -w packages/ui && npm run build -w packages/media && npm run build -w packages/content-editor && npm run build -w packages/observe && npm run build -w packages/graphics",
     "build": "npm run build:packages",
+    "design:kit": "npm run build:packages && python3 scripts/design-kit.py",
     "lint": "npm run lint -w packages/tokens && npm run lint -w packages/content && npm run lint -w packages/content-viewer && npm run lint -w packages/media && npm run lint -w packages/ui && npm run lint -w packages/content-editor && npm run lint -w packages/observe && npm run lint -w packages/graphics",
     "test": "node --import tsx --test 'packages/*/src/**/*.test.ts' 'packages/*/src/**/*.test.tsx' scripts/release-notes.test.mjs",
     "test:coverage": "c8 --check-coverage --lines 85 --statements 85 --functions 95 --branches 70 --exclude '**/dist/**' --exclude '**/*.test.*' --exclude '**/scripts/**' --exclude '**/src/test/**' --reporter=lcov --reporter=text npm test",
@@ -36,6 +37,7 @@
     "axe-core": "^4.14.1",
     "c8": "^12.0.0",
     "dompurify": "^3.5.0",
+    "esbuild": "0.28.2",
     "jsdom": "31.0.1",
     "libphonenumber-js": "1.13.17",
     "react": "^19.3.1",

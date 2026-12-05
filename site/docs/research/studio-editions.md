@@ -67,6 +67,14 @@ Aperture keeps the receiving screen because the reflected and transmitted light 
 
 A reader study would answer a different question. A reader could predict which side the beam reaches, locate the checklist in the archive, or identify the opening half of a cycle. Showing the companion cue on alternate trials and counterbalancing the order would let us compare accuracy on those tasks. No readers took part in the measurements above. The three compositions remain open to artistic review. For a related example of testing transitions with people, Heer and Robertson compared transitions in statistical graphics. [Heer and Robertson, 2007](https://idl.uw.edu/papers/animated-transitions)
 
+## Edit an edition
+
+Open [Creative Studio](studio-editions/studio.md) to edit Impressions, Aperture or Resonance. From a work, **Edit in Creative Studio** opens that edition directly. In Impressions, choose **Printing plates → Checklist cut** to change the ink, line frequency or closed cut contour. Both impressions of the hand use that plate. Replacing the flight-deck source also changes the cockpit proof. Use **Layers** for placement and overprinting, **Grid placement** for the overlap between Columbia and the free-flight window, and **Regions** for the order of the page and the proportions of paired regions.
+
+Aperture exposes the five measured light positions on the bench. Moving the receiver recalculates the projected intersection of the seven openings. Resonance exposes phase, winding ratio, filament count and cycle speed in its instrument. All three works share the controls for copy, images, layers and regions.
+
+The Studio keeps a draft for each edition in this browser. **Save edition** writes an editable JSON document with its changes and replacement photographs. **Open edition** restores it against the matching edition. **Export HTML** embeds the composition, typefaces, images and interactions in one file. Open that file directly or embed it in an application with an iframe.
+
 ## Reproduce the proofs
 
 From the repository root, with the site playground dependencies installed, run `node site/playground/scripts/masterpieces/study.mjs`. It regenerates the three figures and the complete readings from the production geometry, ink function and filament equation. The data include all 33 lamp positions, all four crop widths, the control prints and the four phase comparisons. [Download the measurements (JSON)](../assets/masterpieces/studio-measurements.json)

@@ -13,6 +13,7 @@
 /overrides/header-docs.html
 /overrides/header-typography.html
 /overrides/header-research.html
+/overrides/header-creative-studio.html
 /overrides/not-found.html
 /overrides/typography-cover.html
 /scripts/__pycache__/
@@ -27,3 +28,4 @@
 /playground/tests/fixtures/next/*.tsbuildinfo
 node_modules/
 .DS_Store
+/docs/assets/design-system/

@@ -153,6 +153,18 @@ writeFileSync(new URL("graphics-preview.svg", fragments), exportSceneSVG(createI
 await makePlanes();
 const photographicProofs = await makeProofs();
 
+// Markdown tables can contain identical headings or rows. Count repeated values
+// within their own list so independent insertions preserve the other keys.
+function keyed<T>(items: T[]) {
+  const repeats = new Map<string, number>();
+  return items.map(value => {
+    const id = JSON.stringify(value);
+    const count = repeats.get(id) ?? 0;
+    repeats.set(id, count + 1);
+    return { key: JSON.stringify([id, count]), value };
+  });
+}
+
 function render(page: string): string {
   if (page === "research/graphics-and-visualisation/atlas.md") return renderToStaticMarkup(<GraphicsAtlas />);
   if (page === "research/graphics-and-visualisation/laboratory.md") return renderToStaticMarkup(<GraphicsStudio />);
@@ -165,15 +177,15 @@ function render(page: string): string {
   const resolveComment = (comment: string): BlockLike => {
     const [kind = "", name = ""] = comment.split(":");
     if (kind === "site-html") return { type: "site-html", data: { html: lifted.html[Number(name)]! } };
-    if (kind === "elea-visual" && name === "spread") {
+    if (comment === "elea-visual:spread") {
       return { type: "site-html", data: { html: renderToString(<BetweenWindows />) } };
     }
-    if (kind === "elea-visual" && name === "utilities") {
+    if (comment === "elea-visual:utilities") {
       const html = `<div id="visual-utilities-example">${renderToString(<VisualUtilities />)}</div>`
         + `<script type="module" src="${sitePath}playground/visual-utilities.js"></script>`;
       return { type: "site-html", data: { html } };
     }
-    if (kind === "elea-spatial" && name === "proof") {
+    if (comment === "elea-spatial:proof") {
       const { css, model } = compileSpatial(proof, tokens);
       const html = `<style>${css}</style><div id="spatial-example">${renderToString(<ProofSheet model={model} />)}</div>`
         + `<script id="proof-model" type="application/json">${JSON.stringify(model)}</script>`
@@ -184,7 +196,7 @@ function render(page: string): string {
       if (name !== "hours" && name !== "form" && name !== "charts") throw new Error(`Unknown architecture plate ${name} in ${page}`);
       return { type: "site-html", data: { html: renderToStaticMarkup(<LayoutComparison plate={name} />) } };
     }
-    if (kind === "elea-hierarchy" && name === "gaps") {
+    if (comment === "elea-hierarchy:gaps") {
       return { type: "site-html", data: { html: renderToStaticMarkup(<GapStudyFigure />) } };
     }
     const family = studyFigures.get(kind);
@@ -212,12 +224,12 @@ function render(page: string): string {
       return (
         <Table label={labels.filter(Boolean).join(", ")} className={labelledRows ? "docs-records" : undefined} role="table">
           <TableHead role="rowgroup">
-            <TableRow role="row">{headings.map((html, col) =>
-              <TableHeaderCell key={col} role="columnheader" {...cell(html)} />)}</TableRow>
+            <TableRow role="row">{keyed(headings).map(({ key, value: html }) =>
+              <TableHeaderCell key={key} role="columnheader" {...cell(html)} />)}</TableRow>
           </TableHead>
-          <TableBody role="rowgroup">{rows.map((row, i) =>
-            <TableRow key={i} role="row">{row.map((html, col) =>
-              <TableCell key={col} role="cell" data-column={labelledRows ? labels[col] : undefined} {...cell(html)} />)}
+          <TableBody role="rowgroup">{keyed(rows).map(({ key: rowKey, value: row }) =>
+            <TableRow key={rowKey} role="row">{keyed(row).map(({ key, value: html }, col) =>
+              <TableCell key={key} role="cell" data-column={labelledRows ? labels[col] : undefined} {...cell(html)} />)}
             </TableRow>)}</TableBody>
         </Table>
       );

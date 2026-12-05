@@ -73,6 +73,7 @@ extra:
         - { title: Aperture, slug: aperture }
         - { title: Impressions, slug: impressions }
         - { title: Resonance, slug: resonance }
+        - { title: Creative Studio, slug: studio }
 theme:
   name: null
   custom_dir: overrides

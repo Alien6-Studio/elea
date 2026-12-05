@@ -334,6 +334,7 @@ for (const width of [1440, 320]) {
         { label: "Colours", heading: "Colours", url: /#\/colours$/ },
         { label: "Theme studio", heading: "Theme studio", url: /#\/theme\?scheme=ponctuation$/ },
         { label: "Editorial workspace", heading: "Editorial workspace", url: /#\/playground\?scheme=ponctuation$/ },
+        { label: "Creative Studio", heading: "Creative Studio", url: /\/research\/studio-editions\/studio\/$/ },
         { label: "Research", heading: "Research", url: /\/research\/$/ },
       ] as const;
       const labels = destinations.map(destination => destination.label);
@@ -355,9 +356,9 @@ for (const width of [1440, 320]) {
       }
 
       await page.goBack();
-      await expect(page).toHaveURL(/#\/playground\?scheme=ponctuation$/);
-      await expect(main.getByRole("heading", { name: "Editorial workspace", exact: true, level: 1 })).toBeVisible();
-      await expect(nav.locator("a[aria-current]")).toHaveText(["Editorial workspace"]);
+      await expect(page).toHaveURL(/\/research\/studio-editions\/studio\/$/);
+      await expect(main.getByRole("heading", { name: "Creative Studio", exact: true, level: 1 })).toBeVisible();
+      await expect(nav.locator("a[aria-current]")).toHaveText(["Creative Studio"]);
       await page.getByRole("contentinfo").getByRole("link", { name: "Elea", exact: true }).press("Enter");
       await expect(page).toHaveURL(/\/$/);
     });

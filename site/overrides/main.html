@@ -24,6 +24,9 @@
     <link rel="stylesheet" href="{{ 'assets/architecture-lab.css' | url }}">
     <link rel="stylesheet" href="{{ 'assets/laboratory-layout.css' | url }}">
   {% endif %}
+  {% if page.meta.creative_studio %}
+    <link rel="stylesheet" href="{{ 'assets/laboratory-layout.css' | url }}">
+  {% endif %}
   {% if page_styles %}<link rel="stylesheet" href="{{ ('assets/' ~ page_styles ~ '.css') | url }}">{% endif %}
 </head>
 {% set typography_page = page.file.src_uri == 'typography.md' %}
@@ -42,7 +45,7 @@
     </main>
     <script type="module" src="{{ 'playground/glyph-carousel.js' | url }}"></script>
   {% elif research_page %}
-    {% include "header-research.html" %}
+    {% if page.meta.creative_studio %}{% include "header-creative-studio.html" %}{% else %}{% include "header-research.html" %}{% endif %}
     {% for study in config.extra.research %}
       {% set root = 'research/' ~ study.slug %}
       {% if study.parts and (page.file.src_uri == root ~ '.md' or page.file.src_uri.startswith(root ~ '/')) %}
@@ -52,7 +55,8 @@
             <nav class="start-md-3 docs-guidebar__links" aria-label="{{ study.title | e }}">
               <a href="{{ (root ~ '/') | url }}"{% if page.file.src_uri == root ~ '.md' %} aria-current="page"{% endif %}>Study</a>
               {% for part in study.parts %}
-                <a href="{{ (root ~ '/' ~ part.slug ~ '/') | url }}"{% if page.file.src_uri == root ~ '/' ~ part.slug ~ '.md' %} aria-current="page"{% endif %}>{{ part.title | e }}</a>
+                {% set edit_edition = study.slug == 'studio-editions' and part.slug == 'studio' and page.meta.edition in ['impressions', 'aperture', 'resonance'] %}
+                <a href="{{ (root ~ '/' ~ part.slug ~ '/') | url }}{% if edit_edition %}?edition={{ page.meta.edition }}{% endif %}"{% if page.file.src_uri == root ~ '/' ~ part.slug ~ '.md' %} aria-current="page"{% endif %}>{% if edit_edition %}Edit in Creative Studio{% else %}{{ part.title | e }}{% endif %}</a>
               {% endfor %}
             </nav>
           </div>
@@ -77,6 +81,9 @@
       {{ page.content }}
       {% include "research-index.html" %}
     </main>
+  {% elif page.meta.creative_studio %}
+    <main id="main" tabindex="-1"><div id="creative-studio">{{ page.content }}</div></main>
+    <script type="module" src="{{ 'playground/creative-studio.js' | url }}"></script>
   {% elif page.meta.spatial_edition %}
     <main id="main" tabindex="-1">{{ page.content }}</main>
     {% if page.meta.spatial_edition == "studio" %}<script type="module" src="{{ 'playground/spatial-studio.js' | url }}"></script>{% endif %}

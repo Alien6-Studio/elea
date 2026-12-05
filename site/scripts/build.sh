@@ -15,6 +15,8 @@ trap 'rm -rf -- "$archive_dir"' EXIT
 npm --prefix "$source_root" run build:packages
 npm --prefix "$source_root" pack --workspace=packages --ignore-scripts --silent --pack-destination "$archive_dir"
 
+python3 "$source_root/scripts/design-kit.py" --packages "$archive_dir" --output "$site_root/docs/assets/design-system"
+
 npm --prefix "$playground" ci --no-audit --no-fund
 npm --prefix "$playground" install --no-save --ignore-scripts --no-audit --no-fund "$archive_dir"/*.tgz
 npm --prefix "$playground" run lint

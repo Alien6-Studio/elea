@@ -49,7 +49,7 @@ for (const engine of [chromium, webkit]) {
         assert.equal(await page.locator("header.site__masthead").count(), 1);
         assert.equal(await page.locator("footer.site-footer").count(), 1);
         const nav = page.getByRole("navigation", { name: "Studio editions", exact: true });
-        assert.deepEqual(await nav.getByRole("link").allTextContents(), ["Study", "Aperture", "Impressions", "Resonance"]);
+        assert.deepEqual(await nav.getByRole("link").allTextContents(), ["Study", "Aperture", "Impressions", "Resonance", name ? "Edit in Creative Studio" : "Creative Studio"]);
         assert.equal(await nav.locator('[aria-current="page"]').innerText(), name ? name[0].toUpperCase() + name.slice(1) : "Study");
         if (name && engine === chromium && width !== 320) {
           const screenshot = await page.screenshot({
@@ -207,7 +207,10 @@ for (const engine of [chromium, webkit]) {
     assert.equal(readingsByEdition.aperture.rows.length, 33);
     const tableCells = (table) => table.locator("tbody tr").evaluateAll(rows =>
       rows.map(row => Array.from(row.cells, cell => cell.textContent.trim())));
-    const angleLabel = (degrees) => degrees < 0 ? "−" + (-degrees) : degrees > 0 ? "+" + degrees : "0";
+    const angleLabel = (degrees) => {
+      if (degrees < 0) return "−" + (-degrees);
+      return degrees > 0 ? "+" + degrees : "0";
+    };
     assert.deepEqual(await tableCells(routes.getByRole("table").nth(0)),
       readingsByEdition.aperture.rows.filter(row => row.degrees % 12 === 0)
         .map(row => [angleLabel(row.degrees) + "°", row.areaPercent.toFixed(2) + "%", row.centroidX.toFixed(1) + " px"]));

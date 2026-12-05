@@ -42,6 +42,7 @@ export default defineConfig({
         "light-fields-lab": "light-fields-lab.tsx",
         "motion-lab": "motion-lab.js",
         "visual-hierarchy-lab": "visual-hierarchy-lab.tsx",
+        "creative-studio": "creative-studio.tsx",
         "spatial-studio": "spatial-studio.tsx",
         "spatial-example": "spatial-example.ts",
         "composition-lab": "composition-lab.js",

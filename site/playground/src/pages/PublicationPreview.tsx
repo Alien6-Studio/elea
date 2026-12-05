@@ -47,7 +47,7 @@ export function PublicationPreview() {
           <div className="studio-publication__actions">
             <Button type="submit">Apply to preview</Button>
             <Button type="reset" variant="secondary">Reset preview</Button>
-            <span role="status">{notice}</span>
+            <output>{notice}</output>
           </div>
         </form>
       </article>

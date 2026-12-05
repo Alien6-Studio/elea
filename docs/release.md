@@ -33,6 +33,8 @@ Open `artifacts/examples/theme-shapes/index.html` in a browser.
 A failed release is retried with the same tag. The workflow compares what is
 already published by integrity and keeps existing release notes and assets.
 
+Qualification builds `elea-design-system.zip` from the packed workspaces and [DESIGN.md](../DESIGN.md). The release includes the ZIP and its checksum manifest. To reproduce them locally, run `npm run design:kit`.
+
 ## Verify a published release
 
 The workflow tests the source and the packed archives, qualifies the archives

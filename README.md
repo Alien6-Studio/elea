@@ -7,6 +7,8 @@ It combines design tokens and React components with an EditorJS-compatible
 document model, a server-rendered viewer and a block editor. The host application
 supplies its own storage, media services, translations and theme.
 
+[Use ELEA with Claude or Codex](site/docs/getting-started.md#design-with-claude-or-codex).
+
 [![CI](https://github.com/Alien6-Studio/elea/actions/workflows/ci.yml/badge.svg)](https://github.com/Alien6-Studio/elea/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 

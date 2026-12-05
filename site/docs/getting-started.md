@@ -57,3 +57,12 @@ For an unpublished checkout, see the [repository instructions](https://github.co
 ## Graphics
 
 [Install the Graphics API and draw an interactive chart from business records](graphics-api.md).
+
+## Design with Claude or Codex
+
+[Download the ELEA design kit](assets/design-system/elea-design-system.zip). It includes the installable skill, public packages, light and dark tokens, fonts, Research studies and Impressions references for desktop and mobile.
+
+- **Claude Design.** Start a new design system with Claude, attach the ZIP and ask it to build ELEA from `SKILL.md`, the tokens and the component examples. In a new design, select **+ → Design system → ELEA**. To update it, attach the next kit to the same design system. [Claude setup guide](https://support.claude.com/en/articles/14604397-set-up-your-design-system-in-claude-design)
+- **Claude Code or Codex.** Extract the same ZIP into your project's `.claude/skills/` or `.agents/skills/`, respectively. Invoke `/elea-design-system` in Claude Code or `$elea-design-system` in Codex. To update, replace the extracted `elea-design-system` folder. Try asking for a tide chart with one missing reading and a keyboard-accessible button that reveals the measurements.
+
+The [manifest](assets/design-system/manifest.json) identifies the commit, package versions and ZIP checksum. For a development build, sign in to GitHub and download `elea-design-system-<commit>` from the [CI run](https://github.com/Alien6-Studio/elea/actions/workflows/ci.yml) within 30 days. Extract the GitHub download to get the kit and manifest. For a published version that includes the kit, both files are assets of its [GitHub Release](https://github.com/Alien6-Studio/elea/releases).

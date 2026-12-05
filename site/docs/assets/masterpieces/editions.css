@@ -144,8 +144,8 @@
   font-weight: 400;
 }
 .edition.resonance {
-  --ground: #211832;
-  --text: #f1eafa;
+  --ground: #181523;
+  --text: #f2ecf6;
   --acid: #d6ff82;
 }
 .edition .score,
@@ -153,7 +153,8 @@
   padding-block: clamp(3.3rem, 6cqi, 7rem);
 }
 .edition .score {
-  background: #302340;
+  background: #d8d1dd;
+  color: #292534;
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   align-items: center;
@@ -167,11 +168,12 @@
   margin: 0.16em 0;
 }
 .edition .score figure img {
+  mix-blend-mode: multiply;
   width: 100%;
 }
 .edition .score figcaption {
   padding-top: 0.7rem;
-  border-top: 1px solid #9885a8;
+  border-top: 1px solid #786b7e;
 }
 .edition .phase-section {
   display: grid;
@@ -210,6 +212,7 @@
   margin-bottom: 0;
 }
 .edition .re-end details {
+  margin-top: 1.2rem;
   border-block: 1px solid;
   padding-block: 0.7rem;
 }
@@ -423,10 +426,6 @@
 }
 
 /* One time exposure becomes a score. The read head shares the instrument's phase. */
-.edition.resonance {
-  --ground: #181523;
-  --text: #f2ecf6;
-}
 .edition .re-front {
   background: #181523;
   color: #e4eacf;
@@ -467,16 +466,6 @@
 .edition .re-foot a {
   font-size: 0.86rem;
   flex-shrink: 0;
-}
-.edition .score {
-  background: #d8d1dd;
-  color: #292534;
-}
-.edition .score figure img {
-  mix-blend-mode: multiply;
-}
-.edition .score figcaption {
-  border-color: #786b7e;
 }
 .edition .phase-track {
   position: relative;
@@ -739,7 +728,6 @@
 .edition .im-signoff { border-top: 1px solid var(--indigo); background: var(--indigo); color: var(--ground); }
 .edition .im-signoff h2 i { color: #ff9774; }
 .edition .im-signoff div > a, .edition .im-signoff p + p, .edition .re-end div > a { display: block; margin-top: 1rem; }
-.edition .re-end details { margin-top: 1.2rem; }
 @container studio (max-width: 45rem) {
   .edition .im-record, .edition .im-proof, .edition .im-signoff { grid-template-columns: 1fr; gap: 1.05rem; }
   .edition .im-mast .eyebrow { font-size: .64rem; }
