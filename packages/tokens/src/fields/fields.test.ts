@@ -7,6 +7,7 @@ import {
   cssBackground,
   encodeRGB,
   flatField,
+  paperAge,
   fromLinear,
   mapGamut,
   pixel,
@@ -379,4 +380,20 @@ test("a series never repeats a ground between neighbours and registers every cop
     () => series(palette, 4, { registration: { min: 0.05, max: 0.01 } }),
   ])
     assert.throws(bad, RangeError);
+});
+
+test("paperAge layers stains, folds and worn edges over the stock, and is deterministic", () => {
+  const field = paperAge("#eee3c8", { seed: 5, wear: 0.6, stains: 3, folds: 2 });
+  assert.equal(field.ground, "#eee3c8");
+  assert.equal(field.layers.length, 3 + 2 + 1);
+  assert.deepEqual(paperAge("#eee3c8", { seed: 5 }), paperAge("#eee3c8", { seed: 5 }));
+  assert.notDeepEqual(paperAge("#eee3c8", { seed: 5 }), paperAge("#eee3c8", { seed: 6 }));
+  assert.match(cssBackground(field), /radial-gradient/);
+  assert.equal(paperAge("#eee3c8", { wear: 0, stains: 0, folds: 0 }).layers.length, 1);
+  const clean = rasterize(paperAge("#eee3c8", { wear: 0 }), frame);
+  const worn = rasterize(paperAge("#eee3c8", { wear: 1 }), frame);
+  assert.notDeepEqual(clean, worn);
+  assert.throws(() => paperAge("#eee3c8", { wear: 2 }), RangeError);
+  assert.throws(() => paperAge("#eee3c8", { folds: 9 }), RangeError);
+  assert.throws(() => paperAge("#eee3c8", { tint: "brown" }), TypeError);
 });

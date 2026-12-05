@@ -136,6 +136,20 @@ The [Materials & Light Studio](research/materials-and-light/studio.md) generates
 </div>
 ```
 
+## Compose on a tilted axis
+
+Set `data-elea-axis` on a composition to give it one angle, `--elea-axis` (15° by default). Inside it, `data-elea-tilt` rotates a bar against the axis from its start edge (`data-elea-tilt="end"` mirrors it). `data-elea-cut="bottom" | "top" | "both"` cuts a band along the same diagonal and pads it by the depth the cut needs, so a bar and a band edge stay parallel at any width. The depth is `100cqi * tan(axis)`, measured on the axis container, so no viewport unit is involved.
+
+`data-elea-crop="arch"` rounds the top of a plate into a half-ellipse; `--elea-arch-rise` (40% by default) sets how much of the height it takes. In a `data-elea-layers` stack, `data-elea-bleed` sizes a figure to `--elea-fill` of the frame height (0.86 by default), anchors it at the end edge (`data-elea-bleed="start"` for the start) and moves it by `--elea-bleed-x` and `--elea-bleed-y` as fractions of its own size. The layer clip cuts what leaves the frame.
+
+```html
+<section data-elea-composition data-elea-axis style="--elea-axis: 18deg">
+  <div data-elea-layers><img data-elea-bleed style="--elea-fill: .9; --elea-bleed-x: .08" src="figure.png" alt=""></div>
+  <div data-elea-cut="bottom"><h1>Title</h1></div>
+  <p data-elea-tilt>Slogan</p>
+</section>
+```
+
 ## Use Tailwind variants
 
 For a Tailwind v4 project, import the utility definitions in your Tailwind entry stylesheet. This entry generates the classes found in your source, including responsive and interaction variants.

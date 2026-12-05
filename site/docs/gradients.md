@@ -68,3 +68,7 @@ The current print screens use `material.drawing: 2`. Numerals are drawn from ten
 ## A series of variants
 
 `series(palette, count, { columns, seed, blocks, registration })` returns `count` copies for one key image. Every copy has a `ground`, flat `blocks` that differ from it and from each other, and a `registration` offset in fractions of the shorter edge. The ground never equals the one to the left or above, with `columns` cells per row. Offsets follow golden-angle headings, so no two copies share one. The same arguments always give the same result. A palette needs at least three distinct colours and one more than `blocks`. Pass `registration` to the media `registration` operation, or to `copyStyle` from `@alien6-studio/elea-ui/editorial/series` for the variant grid described in [Visual utilities](visual-utilities.md).
+
+## Aged paper
+
+`paperAge(paper, { seed, wear, stains, folds, tint })` returns a field: the stock colour with soft radial stains, light and dark fold creases and darkened edges, all ordinary gradient layers. `wear` runs from 0 (clean stock) to 1, `stains` from 0 to 8, `folds` from 0 to 4. It needs no filter, so `cssBackground`, `rasterize` and the qualification tools handle it like any field. The same arguments always give the same sheet.
