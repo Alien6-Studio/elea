@@ -78,6 +78,42 @@
   min-block-size: 0;
 }
 
+/* One tilted axis for a composition. Rotated bars and band cuts read the same angle, so they stay parallel at any width. */
+:where([data-elea-axis]) {
+  --elea-axis: 15deg;
+  container-type: inline-size;
+}
+:where([data-elea-axis] [data-elea-tilt]) {
+  rotate: calc(-1 * var(--elea-axis));
+  transform-origin: left bottom;
+}
+:where([data-elea-axis] [data-elea-tilt="end"]) { transform-origin: right bottom; rotate: var(--elea-axis); }
+/* The diagonal rises by the container width times tan(axis); cqi keeps it exact without viewport units. */
+:where([data-elea-axis] [data-elea-cut]) {
+  --elea-cut-depth: calc(100cqi * tan(var(--elea-axis)));
+  padding-block: var(--elea-cut-depth);
+}
+:where([data-elea-axis] [data-elea-cut="bottom"]) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--elea-cut-depth)), 0 100%); }
+:where([data-elea-axis] [data-elea-cut="top"]) { clip-path: polygon(0 var(--elea-cut-depth), 100% 0, 100% 100%, 0 100%); }
+:where([data-elea-axis] [data-elea-cut="both"]) { clip-path: polygon(0 var(--elea-cut-depth), 100% 0, 100% calc(100% - var(--elea-cut-depth)), 0 100%); }
+
+/* Arch crop: a plate topped by a half-ellipse whose rise is a share of its height. */
+:where([data-elea-crop="arch"]) {
+  border-radius: 50% 50% 0 0 / var(--elea-arch-rise, 40%) var(--elea-arch-rise, 40%) 0 0;
+  overflow: clip;
+}
+
+/* A figure cropped by its frame: sized from the frame and pushed past an edge, so the layer clip does the cutting. */
+:where([data-elea-layers] > [data-elea-bleed]) {
+  block-size: calc(var(--elea-fill, 0.86) * 100%);
+  inline-size: auto;
+  max-inline-size: none;
+  align-self: end;
+  justify-self: end;
+  translate: calc(var(--elea-bleed-x, 0) * 100%) calc(var(--elea-bleed-y, 0) * 100%);
+}
+:where([data-elea-layers] > [data-elea-bleed="start"]) { justify-self: start; }
+
 @supports (width: round(down, 100%, 1rem)) {
   @scope ([data-elea-layout="spatial"]) to ([data-elea-layout="classic"] > *) {
     :is(:scope:is(.grid, .elea-grid), :is(.grid, .elea-grid)):not([data-elea-layout="classic"], [data-elea-spatial-grid]) {

@@ -11,9 +11,9 @@
     "@alien6-studio/observe": "0.1.9"
   },
   "repository": "https://github.com/Alien6-Studio/elea",
-  "revision": "68b5672cc1c9d8dbf0e79354bbfd1d996dad36c5",
+  "revision": "abb41f36cfd6d3dd414938156c4d1bd056530504",
   "sha256": {
-    "elea-design-system.zip": "82312d385b5f8814337f65d5bca01437f81581f35399a56cf86e05673e06ef86"
+    "elea-design-system.zip": "9af3e75ee11d2dd6a4b61f2fdc5136dff2d678853d41a4e0be0b2a755276b588"
   },
   "workingTreeModified": false
 }
