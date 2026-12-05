@@ -1,8 +1,9 @@
-import { reliefCoverage, reliefPlates, screenCoverage } from "../../../docs/assets/masterpieces/relief.mjs";
-export { reliefCoverage } from "../../../docs/assets/masterpieces/relief.mjs";
+import { reliefPlates } from "../../../docs/assets/masterpieces/relief.mjs";
+import { reliefCoverage, screenCoverage } from "../../../../packages/ui/instruments/ink.mjs";
+export { reliefCoverage };
 import sharp from "sharp";
 import { fileURLToPath } from "node:url";
-import { trace } from "../../../docs/assets/masterpieces/orbits.mjs";
+import { trace } from "../../../../packages/ui/instruments/orbits.mjs";
 import { writeFile } from "node:fs/promises";
 const dest = fileURLToPath(
   new URL("../../../docs/assets/masterpieces/", import.meta.url),

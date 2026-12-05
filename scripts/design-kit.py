@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # new research articles are picked up when they land in the source checkout.
 REFERENCES = [
     "LICENSE", "CHANGELOG.md", "site/docs/spatial-engine.md",
-    "site/docs/graphics-api.md", "site/docs/visual-utilities.md", "site/docs/assets/elea-mark.svg",
+    "site/docs/graphics-api.md", "site/docs/visual-utilities.md", "site/docs/photographic-api.md", "site/docs/assets/elea-mark.svg",
+    "site/docs/assets/masterpieces/chamber.webp", "site/docs/assets/masterpieces/cockpit.webp",
+    "site/docs/assets/photographs/portrait.png", "site/docs/assets/photographs/CREDITS.txt",
     "site/docs/assets/masterpieces/impressions-390.webp", "site/docs/assets/masterpieces/impressions-1440.webp",
     "site/playground/src/examples/icons.tsx", "site/playground/src/examples/button/ButtonSizes.tsx",
     "site/playground/src/examples/button/LoadingButton.tsx",
@@ -22,8 +24,9 @@ REFERENCES = [
     "site/playground/src/examples/button/ButtonVariants.tsx", "site/playground/src/examples/field/ValidatedField.tsx",
     "site/playground/src/examples/dialog/PublishArticle.tsx", "site/playground/src/examples/select/PublicationLanguage.tsx",
     "site/playground/src/examples/table/WeeklyWords.tsx", "site/playground/src/components/PhaseReading.tsx",
-    "site/playground/scripts/masterpieces/phase-film.mjs",
-    "site/docs/assets/masterpieces/orbits.mjs", "site/docs/assets/masterpieces/phase-cycle.mp4",
+    "site/playground/scripts/masterpieces/phase-film.mjs", "site/playground/scripts/masterpieces/make-plate.mjs",
+    "site/playground/src/components/Gathering.tsx", "site/playground/src/components/gathering.css",
+    "site/docs/assets/masterpieces/phase-cycle.mp4",
     "site/docs/assets/masterpieces/phase-rest.webp", "site/docs/assets/masterpieces/phase-film.webp",
     "site/docs/assets/masterpieces/first-separation.webp", "site/docs/assets/masterpieces/phase-score.webp",
     "site/docs/assets/masterpieces/aperture-390.webp", "site/docs/assets/masterpieces/aperture-1440.webp",
@@ -80,6 +83,9 @@ def package_files(directory, entries):
 def generate(directory, output, revision, modified):
     entries = {name: (ROOT / name).read_bytes() for name in REFERENCES}
     entries["SKILL.md"] = (ROOT / "DESIGN.md").read_bytes()
+    # Keep the original kit paths available to readers of older instrument recipes.
+    for instrument in ("orbits.mjs", "optics.mjs"):
+        entries["site/docs/assets/masterpieces/" + instrument] = (ROOT / "packages/ui/instruments" / instrument).read_bytes()
     for path in sorted((ROOT / "site/docs/research").rglob("*.md")):
         entries[path.relative_to(ROOT).as_posix()] = path.read_bytes()
     versions = package_files(directory, entries)

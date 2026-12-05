@@ -60,7 +60,7 @@ For an unpublished checkout, see the [repository instructions](https://github.co
 
 ## Design with Claude or Codex
 
-[Download the ELEA design kit](assets/design-system/elea-design-system.zip). It includes the installable skill, public packages, light and dark tokens, fonts, Research studies and Impressions references for desktop and mobile.
+[Download the ELEA design kit](assets/design-system/elea-design-system.zip). It includes the installable skill, public packages, light and dark tokens, fonts, the operations notebook, clean source images and working reader controls. [Make a plate](research/studio-editions/make-a-plate.md) walks through the instruments in the archive.
 
 - **Claude Design.** Start a new design system with Claude, attach the ZIP and ask it to build ELEA from `SKILL.md`, the tokens and the component examples. In a new design, select **+ → Design system → ELEA**. To update it, attach the next kit to the same design system. [Claude setup guide](https://support.claude.com/en/articles/14604397-set-up-your-design-system-in-claude-design)
 - **Claude Code or Codex.** Extract the same ZIP into your project's `.claude/skills/` or `.agents/skills/`, respectively. Invoke `/elea-design-system` in Claude Code or `$elea-design-system` in Codex. To update, replace the extracted `elea-design-system` folder. Try asking for a tide chart with one missing reading and a keyboard-accessible button that reveals the measurements.

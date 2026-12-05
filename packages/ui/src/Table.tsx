@@ -95,14 +95,14 @@ export function TableHeaderCell({ align = "start", sort, onSort, actions, scope 
 
 export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellElement>, "className" | "align"> {
   align?: "start" | "center" | "end" | undefined;
-  /** Figures align to the end, where their digits line up. */
+  /** Keep a formatted figure and its unit together and align it to the end. */
   numeric?: boolean | undefined;
   className?: string | undefined;
 }
 
 export function TableCell({ align, numeric = false, className, ...rest }: Readonly<TableCellProps>) {
   const side = align ?? (numeric ? "end" : "start");
-  return <td {...rest} className={cx(side !== "start" && `elea-table__cell--${side}`, className) || undefined} />;
+  return <td {...rest} data-numeric={numeric || typeof rest.children === "number" || undefined} className={cx(side !== "start" && `elea-table__cell--${side}`, className) || undefined} />;
 }
 
 export interface TableSkeletonProps extends Pick<TableProps, "density" | "striped" | "className"> {

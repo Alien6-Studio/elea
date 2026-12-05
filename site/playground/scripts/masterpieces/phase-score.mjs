@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { fileURLToPath } from "node:url";
-import { filmLoop, orbit } from "../../../docs/assets/masterpieces/orbits.mjs";
+import { filmLoop, orbit } from "../../../../packages/ui/instruments/orbits.mjs";
 
 // A synchronous reading of the same orbit as the instrument. Retiming each
 // filament by s/8 aligns its azimuth to the reference filament before sampling.

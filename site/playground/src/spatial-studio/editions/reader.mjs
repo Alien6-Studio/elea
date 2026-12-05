@@ -1,4 +1,4 @@
-import { reliefCoverage, screenCoverage } from "../../../../docs/assets/masterpieces/relief.mjs";
+import { reliefCoverage, screenCoverage } from "@alien6-studio/elea-ui/editorial/plates";
 const { groups, bindings, resources, backgrounds } = JSON.parse(
   document.getElementById("edition-model").textContent,
 );

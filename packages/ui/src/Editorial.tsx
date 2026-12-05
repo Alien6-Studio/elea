@@ -10,7 +10,7 @@ const sectionElements = {
 } as const;
 export type EditorialSectionKind = keyof typeof sectionElements;
 
-export function EditorialPage({ edition = "impressions", ...props }: HTMLAttributes<HTMLElement> & { edition?: StudioEdition }) {
+export function EditorialPage({ edition = "impressions", ...props }: HTMLAttributes<HTMLElement> & { edition?: string }) {
   return <article {...props} data-elea-edition={edition} />;
 }
 

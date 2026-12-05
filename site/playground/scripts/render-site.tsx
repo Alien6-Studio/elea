@@ -12,6 +12,7 @@ import { SiteHome, specimenLayout } from "./site-home.js";
 
 const assets = new URL("../../docs/assets/", import.meta.url);
 const templates = new URL("../../overrides/", import.meta.url);
+copyFileSync(new URL("../src/components/gathering.css", import.meta.url), new URL("gathering.css", assets));
 mkdirSync(new URL("fonts/", assets), { recursive: true });
 
 const styles = [
@@ -19,6 +20,7 @@ const styles = [
   ["@alien6-studio/elea-tokens/editorial.css", "editorial-type.css"],
   ["@alien6-studio/elea-ui/editorial-navigation.css", "editorial-navigation.css"],
   ["@alien6-studio/elea-ui/editorial/ambient", "ambient-film.js"],
+  ["@alien6-studio/elea-ui/editorial/reader", "masterpieces/reader.js"],
   ["@alien6-studio/elea-tokens/typography.css", "type-roles.css"],
   ["@alien6-studio/elea-tokens/editions.css", "editions.css"],
   ["@alien6-studio/elea-ui/styles.css", "elea-ui.css"],
@@ -27,6 +29,10 @@ const styles = [
 ] as const;
 for (const [specifier, target] of styles) {
   copyFileSync(new URL(import.meta.resolve(specifier)), new URL(target, assets));
+}
+for (const name of ["optics", "orbits"]) {
+  const instrument = new URL(name + ".mjs", import.meta.resolve("@alien6-studio/elea-ui/editorial/plates"));
+  copyFileSync(instrument, new URL("masterpieces/" + name + ".mjs", assets));
 }
 // The default scope also supplies a fallback for old or unavailable stored profiles.
 const profileStyles = [

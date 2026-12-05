@@ -1,5 +1,6 @@
 import { exposePlates } from "./exposure.mjs";
 import { filmLoop, trace } from "./orbits.mjs";
+import { bindReaderRange, studioOperations } from "./reader.js";
 const canvas = document.querySelector(".phase-plane canvas");
 const plate = canvas.parentElement;
 const controls = document.querySelector(".phase-control");
@@ -80,9 +81,10 @@ if (ctx) {
       showCanvas();
     }
   });
-  slider.addEventListener("input", () => {
+  bindReaderRange(slider, studioOperations.resonance, value => {
     stop();
-    phase = Number(slider.value);
+    if (canvas.hidden && value === phase) return;
+    phase = value;
     showCanvas();
   });
   toggle.addEventListener("click", () => {

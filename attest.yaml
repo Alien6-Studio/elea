@@ -81,6 +81,13 @@ steps:
       - site/playground/src/examples/select/PublicationLanguage.tsx
       - site/playground/src/examples/table/WeeklyWords.tsx
       - site/playground/src/components/PhaseReading.tsx
+      - site/playground/src/components/Gathering.tsx
+      - site/playground/src/components/gathering.css
+      - site/playground/gathering.tsx
+      - site/docs/photographic-api.md
+      - site/docs/assets/photographs/portrait.png
+      - site/docs/assets/photographs/CREDITS.txt
+      - site/playground/scripts/masterpieces/make-plate.mjs
       - site/playground/scripts/masterpieces/phase-film.mjs
       - site/docs/assets/masterpieces/
       - site/playground/src/examples/icons.tsx

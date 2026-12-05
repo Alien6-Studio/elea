@@ -16,6 +16,7 @@
   },
   "files": [
     "dist",
+    "instruments",
     "editorial-navigation.css",
     "README.md",
     "LICENSE"
@@ -42,6 +43,8 @@
     "./spatial/browser": { "types": "./dist/spatial/browser.d.ts", "import": "./dist/spatial/browser.js", "default": "./dist/spatial/browser.js" },
     "./editorial": { "types": "./dist/Editorial.d.ts", "import": "./dist/Editorial.js", "default": "./dist/Editorial.js" },
     "./editorial/ambient": { "types": "./dist/editorial/ambient.d.ts", "import": "./dist/editorial/ambient.js", "default": "./dist/editorial/ambient.js" },
+    "./editorial/reader": { "types": "./dist/editorial/reader.d.ts", "default": "./dist/editorial/reader.js" },
+    "./editorial/plates": { "types": "./instruments/plates.d.mts", "default": "./instruments/plates.mjs" },
     "./css/editorial.css": "./dist/css/editorial.css",
     "./editorial-navigation.css": "./editorial-navigation.css",
     "./motion": { "types": "./dist/motion/kinematics.d.ts", "import": "./dist/motion/kinematics.js", "default": "./dist/motion/kinematics.js" },

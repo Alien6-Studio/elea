@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { exposure } from "./aperture.mjs";
 import { reliefCoverage } from "./prints.mjs";
-import { trace } from "../../../docs/assets/masterpieces/orbits.mjs";
+import { trace } from "../../../../packages/ui/instruments/orbits.mjs";
 
 const assets = fileURLToPath(new URL("../../../docs/assets/masterpieces/", import.meta.url));
 

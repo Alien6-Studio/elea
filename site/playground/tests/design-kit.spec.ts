@@ -21,7 +21,7 @@ test("the Research guide distributes an installable ELEA skill for its source re
   if (process.env.ELEA_SOURCE_REVISION) expect(manifest.revision).toBe(process.env.ELEA_SOURCE_REVISION);
 
   const inspect = `
-import io, sys, zipfile
+import io, pathlib, subprocess, sys, tempfile, zipfile
 with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as kit:
     skill = kit.read("elea-design-system/SKILL.md").decode()
     assert skill.startswith("---\\nname: elea-design-system\\n")
@@ -35,10 +35,22 @@ with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as kit:
                  "site/playground/src/examples/select/PublicationLanguage.tsx",
                  "site/playground/src/examples/table/WeeklyWords.tsx",
                  "site/playground/src/components/PhaseReading.tsx",
+                 "site/playground/src/components/Gathering.tsx", "site/playground/src/components/gathering.css",
+                 "site/docs/research/studio-editions/make-a-plate.md", "site/docs/photographic-api.md",
+                 "site/docs/assets/masterpieces/chamber.webp", "site/docs/assets/masterpieces/cockpit.webp",
+                 "site/docs/assets/photographs/portrait.png", "site/docs/assets/photographs/CREDITS.txt",
+                 "packages/ui/dist/editorial/reader.js", "packages/ui/instruments/plates.mjs",
                  "site/docs/assets/masterpieces/phase-cycle.mp4", "site/docs/assets/masterpieces/phase-rest.webp",
                  "packages/ui/dist/Editorial.js", "packages/ui/dist/css/editorial.css",
                  "packages/tokens/dist/editorial.css", "packages/tokens/dist/fonts/SourceSerif4-LICENSE.txt"]:
         assert kit.read("elea-design-system/" + path)
+    with tempfile.TemporaryDirectory() as temp:
+        kit.extractall(temp)
+        root = pathlib.Path(temp, "elea-design-system")
+        tool = root / "site/playground/scripts/masterpieces/make-plate.mjs"
+        for args in [["light", "--angle=-24"], ["weave", "--threads=13", "--winding=1:4"]]:
+            plate = subprocess.check_output(["node", str(tool), *args], cwd=root)
+            assert plate.startswith(b"<svg") and plate.endswith(b"</svg>")
     sys.stdout.buffer.write(kit.read("elea-design-system/SOURCE.json"))
 `;
   const source = JSON.parse(execFileSync("python3", ["-c", inspect], { input: bytes }).toString());

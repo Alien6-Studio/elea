@@ -39,8 +39,8 @@ export function DataRow<Row>({ row, columns, folded, cards, labels, name, detail
         const content = cellValue(column, row);
         const align = column.align ?? (column.numeric ? "end" : "start");
         return column.rowHeader
-          ? <TableHeaderCell key={column.id} scope="row" align={align}>{content}</TableHeaderCell>
-          : <TableCell key={column.id} align={align}>{content}</TableCell>;
+          ? <TableHeaderCell key={column.id} scope="row" align={align} data-numeric={column.numeric || undefined}>{content}</TableHeaderCell>
+          : <TableCell key={column.id} align={align} numeric={column.numeric}>{content}</TableCell>;
       })}
     </TableRow>
     {expandable && open && <tr id={detailId} className="elea-data-table__detail">

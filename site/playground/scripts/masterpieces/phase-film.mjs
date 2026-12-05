@@ -1,20 +1,20 @@
-// Render the instrument's equation at 24 frames per second, including both closed endpoints.
+// Stream PNG frames with backpressure so a film can be encoded without staging images.
 import { once } from "node:events";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import sharp from "sharp";
-import { trace } from "../../../docs/assets/masterpieces/orbits.mjs";
+import { weavePlate } from "../../../../packages/ui/instruments/plates.mjs";
 
-const output = fileURLToPath(new URL("../../../docs/assets/masterpieces/", import.meta.url));
-for (let frame = 0; frame < 96; frame++) {
-  const spread = (1 - Math.cos(2 * Math.PI * frame / 95)) / 2;
-  const paths = [];
-  trace(0, 83, 0, (points, color) => {
-    const curve = points.map(([x, y]) => [(140 + 680 * x).toFixed(2), (25 + 490 * y).toFixed(2)].join(",")).join(" ");
-    paths.push('<polygon points="' + curve + '" stroke="' + color + '"/>');
-  }, 300, spread);
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540"><rect width="100%" height="100%" fill="#181523"/><g fill="none" stroke-width="1">' + paths.join("") + '</g></svg>';
-  const image = sharp(Buffer.from(svg));
-  if (frame === 47) await image.clone().webp({quality: 90}).toFile(join(output, "phase-rest.webp"));
+const { values } = parseArgs({ options: {
+  frames: { type: "string", default: "96" }, threads: { type: "string", default: "83" },
+  winding: { type: "string", default: "2:3" }, poster: { type: "string" },
+} });
+const frames = Number(values.frames);
+if (!Number.isInteger(frames) || frames < 2 || frames > 2400) throw new RangeError("Choose 2–2400 frames");
+const poster = values.poster ?? fileURLToPath(new URL("../../../docs/assets/masterpieces/phase-rest.webp", import.meta.url));
+for (let frame = 0; frame < frames; frame++) {
+  const phase = 360 * frame / (frames - 1);
+  const image = sharp(Buffer.from(weavePlate({ phase, winding: values.winding, threads: Number(values.threads) })));
+  if (frame === Math.floor((frames - 1) / 2)) await image.clone().webp({quality: 90}).toFile(poster);
   if (!process.stdout.write(await image.png().toBuffer())) await once(process.stdout, "drain");
 }

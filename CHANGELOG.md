@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Make light, weave and relief plates from public instruments, and connect a range, ink lever or step control to the drawing. The design kit includes the clean source images, the photographic guide and Gathering, a new bookbinding example with reproducible folios. Numeric table cells keep each figure together in narrow containers. [Operations notebook](https://elea.alien6.com/research/studio-editions/make-a-plate/)
+
 - Compose with Aperture, Impressions and Resonance through the public editorial UI API. Six semantic sections share fluid display type, a self-hosted serif, framed media and reduced-motion-aware cues. The Research study uses the same API for its four-second phase film. [Editorial API](https://elea.alien6.com/visual-utilities/#compose-with-a-studio-edition)
 
 - The default field border, secondary help text and disc button keyboard focus meet their contrast thresholds on the default, subtle and muted surfaces in both appearances. The design kit includes the Dialog, Select and Table examples used for interactive previews.

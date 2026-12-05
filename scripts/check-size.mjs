@@ -50,7 +50,7 @@ const cropAdjustmentFiles = new Set(["AdjustableCrop.js", "CropFormatControls.js
 // Alert reads host colours per tone, Dialog adds two sizes and a scrolling body, Menu adds link items and a header, Stepper adds drawing options and badge tones.
 // Breadcrumb includes container-based folding, current-label clamping and decorative icons.
 const UI_BUDGETS = {
-  editorial: 3_100,
+  editorial: 4_050, plates: 3_900,
   context: 175,
   breadcrumb: 2_300, labels: 1_475, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 6_150, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
   "card-network": 325, "identifier-input": 5_000, layout: 2_275, "layout-bare": 2_575, phone: 175, "phone-input": 3_600,
@@ -58,13 +58,13 @@ const UI_BUDGETS = {
   "number-input": 2_500, fold: 200,
   "code-block": 3_500,
   banner: 4_750,
-  calendar: 3_900, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 11_650, "data-table-headings": 1_100,
+  calendar: 3_900, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 11_700, "data-table-headings": 1_100,
   "data-table-responsive": 1_000, "data-table-row": 1_000, "data-table-widths": 1_350, "table-column-filter": 2_700, "data-table-controls": 2_000, "data-table-model": 1_000,
   accordion: 2_500, alert: 1_900, avatar: 1_500, badge: 1_125, button: 3_975, "button-effects": 1_500, card: 1_700, checkbox: 1_775, "confirm-field": 1_000, cx: 250,
   dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 875, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_750, observe: 600, "navigation-list": 1_975,
   "panel-position": 1_025, "responsive-image": 800, "search-autocomplete": 3_925,
   pagination: 2_375, popover: 4_300, progress: 1_500, "save-status": 1_550, "search-field": 2_750, sidebar: 2_000,
-  "radio-group": 1_750, select: 7_600, separator: 750, sheet: 1_775, skeleton: 2_100, scope: 900, "skeleton-region": 750, slider: 2_000, stepper: 6_700, table: 2_775, "table-row-detail": 1_050, tabs: 3_200, toast: 3_425, tooltip: 2_300,
+  "radio-group": 1_750, select: 7_600, separator: 750, sheet: 1_775, skeleton: 2_100, scope: 900, "skeleton-region": 750, slider: 2_000, stepper: 6_700, table: 2_825, "table-row-detail": 1_050, tabs: 3_200, toast: 3_425, tooltip: 2_300,
 };
 
 function files(dir) {
@@ -127,6 +127,8 @@ for (const name of readdirSync(ui)) if (name.endsWith(".js")) parts.set(kebab(na
 parts.set("experiments", files(join(ui, "experiments")));
 for (const name of readdirSync(join(ui, "css"))) parts.set(name.slice(0, -4), [...(parts.get(name.slice(0, -4)) ?? []), join(ui, "css", name)]);
 parts.set("editorial", [...(parts.get("editorial") ?? []), ...files(join(ui, "editorial")), join("packages/ui/editorial-navigation.css")]);
+const instruments = "packages/ui/instruments";
+parts.set("plates", readdirSync(instruments).filter(file => file.endsWith(".mjs")).map(file => join(instruments, file)));
 let total = 0;
 for (const [part, paths] of [...parts].sort()) {
   const size = paths.reduce((sum, path) => sum + gzip(path), 0);

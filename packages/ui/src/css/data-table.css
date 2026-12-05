@@ -40,4 +40,5 @@
 .elea-data-table__values { display: grid; gap: var(--elea-space-2); margin: 0; }
 .elea-data-table__values dt { font-size: var(--elea-font-size-sm); color: var(--elea-color-text-muted); }
 .elea-data-table__values dd { margin: 0; overflow-wrap: anywhere; }
+.elea-data-table__values dd[data-numeric] { white-space: nowrap; overflow-x: auto; }
 .elea-data-table[data-presentation="folded"] tbody :is(td, th) { overflow-wrap: anywhere; }

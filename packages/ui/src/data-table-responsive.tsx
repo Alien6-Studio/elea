@@ -45,6 +45,6 @@ export function cellValue<Row>(column: DataTableColumn<Row>, row: Row) {
 /** Keep custom cells (including actions) and their original column order in cards and details. */
 export function RowValues<Row>({ columns, row }: Readonly<{ columns: readonly DataTableColumn<Row>[]; row: Row }>) {
   return <dl className="elea-data-table__values">{columns.map(column => (
-    <div key={column.id}><dt>{column.header}</dt><dd>{cellValue(column, row)}</dd></div>
+    <div key={column.id}><dt>{column.header}</dt><dd data-numeric={column.numeric || undefined}>{cellValue(column, row)}</dd></div>
   ))}</dl>;
 }

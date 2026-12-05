@@ -1,0 +1,35 @@
+[data-elea-edition="gathering"] {
+  --elea-edition-paper: #f3eddf;
+  --elea-edition-ink: #282535;
+  --elea-edition-space: clamp(2rem, 6cqi, 6rem);
+  --elea-edition-face: var(--elea-editorial-serif, Georgia, serif);
+  font-family: var(--elea-font-family-sans, sans-serif);
+}
+[data-elea-edition="gathering"] :is(h1,h2,p,figure) { margin: 0; color: inherit; }
+[data-elea-edition="gathering"] :is(h1,h2) { font-family: var(--elea-edition-face); font-weight: 400; }
+[data-elea-edition="gathering"] svg { display: block; inline-size: 100%; block-size: auto; }
+[data-elea-edition="gathering"] .gathering-cover {
+  display: grid; align-content: center; gap: 0; background: #222454; color: #fff3da;
+  padding: clamp(2rem, 5cqi, 5rem); overflow: clip;
+}
+.gathering-cover h1 { font-size: clamp(3.2rem, 15cqi, 14rem); line-height: .96; letter-spacing: -.066em; }
+.gathering-cover h1 i { color: #ef906a; }
+.gathering-cover svg { justify-self: end; max-inline-size: 55rem; margin-block: -3cqi -2cqi; }
+.gathering-intro { max-inline-size: 24ch; font: italic clamp(1.4rem, 3cqi, 3.2rem)/1.13 var(--elea-edition-face); }
+.gathering-note, .gathering-bench figcaption { font-size: .88rem; line-height: 1.5; letter-spacing: .035em; }
+.gathering-bench h2, .gathering-close h2 { font-size: clamp(2.4rem, 5.2cqi, 5rem); line-height: 1; letter-spacing: -.045em; }
+.gathering-bench figure { align-self: center; }
+.gathering-bench figcaption { padding: .5rem 1rem; border-block-start: 1px solid; }
+.gathering-bench p, .gathering-close p { padding-block-start: 1rem; max-inline-size: 45ch; }
+.gathering-bench fieldset { display: flex; flex-wrap: wrap; gap: .45rem; border: 0; margin: 1rem 0 0; padding: 0; }
+.gathering-bench legend { padding: 0 0 .45rem; font-size: .88rem; }
+.gathering-bench button { border: 1px solid; padding: .55rem .85rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.gathering-bench button[aria-pressed="true"] { color: white; background: #323467; }
+.gathering-bench button:disabled { opacity: .5; cursor: default; }
+.gathering-bench button:focus-visible { outline: 3px solid #883820; outline-offset: 2px; }
+.gathering-close { background: #d3ddc2; }
+.gathering-close a { color: inherit; }
+@container elea-edition (max-width: 38rem) {
+  [data-elea-edition="gathering"] .gathering-cover { min-block-size: max(25rem, 72svh); align-content: space-between; padding: 1.5rem 1rem; }
+  .gathering-cover svg { inline-size: 112%; max-inline-size: none; justify-self: center; margin: 0; }
+}

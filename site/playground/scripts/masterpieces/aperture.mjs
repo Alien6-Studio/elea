@@ -1,4 +1,4 @@
-import { frameSurface, normalize, projection, rotate, tau } from "../../../docs/assets/masterpieces/optics.mjs";
+import { frameSurface, normalize, projection, rotate, tau } from "../../../../packages/ui/instruments/optics.mjs";
 // The three maquettes are swept metal sections. Each section carries the
 // reflection of the same three studio lights in its own surface normal.
 import sharp from "sharp";

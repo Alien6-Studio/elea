@@ -16,6 +16,7 @@ import { tokens } from "@alien6-studio/elea-tokens";
 import { compileSpatial } from "@alien6-studio/elea-ui/spatial";
 import proof from "../../docs/examples/spatial-proof.json" with { type: "json" };
 import { PhaseFilm } from "../src/components/PhaseReading.js";
+import { Gathering } from "../src/components/Gathering.js";
 import { EditorialPage, EditorialSection } from "@alien6-studio/elea-ui/editorial";
 import { BetweenWindows } from "../src/components/BetweenWindows.js";
 import { VisualUtilities } from "../src/components/VisualUtilities.js";
@@ -168,6 +169,7 @@ function keyed<T>(items: T[]) {
 }
 
 function render(page: string): string {
+  if (page === "research/studio-editions/gathering.md") return renderToString(<div id="gathering"><Gathering /></div>);
   if (page === "research/graphics-and-visualisation/atlas.md") return renderToStaticMarkup(<GraphicsAtlas />);
   if (page === "research/graphics-and-visualisation/laboratory.md") return renderToStaticMarkup(<GraphicsStudio />);
   if (page === "research/materials-and-light/plates.md") return renderToStaticMarkup(<Plates />);
