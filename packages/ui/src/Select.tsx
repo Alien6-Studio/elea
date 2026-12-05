@@ -141,6 +141,10 @@ function watchAnchoredList(button: HTMLElement | null, list: HTMLElement | null,
     }
     const rect = button.getBoundingClientRect();
     if (!boundaries) {
+      if (rect.top > bottom || rect.bottom < top || rect.left > view.innerWidth || rect.right < 0) {
+        setOpen(false);
+        return;
+      }
       list.style.minWidth = `${Math.min(rect.width, Math.max(0, view.innerWidth - 2 * gap))}px`;
       list.style.setProperty("--elea-select-trigger-width", list.style.minWidth);
     }

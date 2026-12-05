@@ -228,3 +228,13 @@ test("Escape closes the foremost modal alone, and a list open inside it first", 
   fireEvent.keyDown(select, { key: "Escape" });
   assert.deepEqual(closes, ["confirm", "sheet"]);
 });
+
+test("scroll dismisses a select whose trigger has left the viewport before observer delivery", () => {
+  render(<Select label="Status" options={[{ value: "draft", label: "Draft" }]} value="draft" onChange={() => {}} />);
+  const button = screen.getByRole("combobox");
+  fireEvent.click(button);
+  assert.ok(screen.getByRole("listbox"));
+  button.getBoundingClientRect = () => new window.DOMRect(30, window.innerHeight + 20, 130, 36);
+  fireEvent.scroll(window);
+  assert.ok(!screen.queryByRole("listbox"));
+});
