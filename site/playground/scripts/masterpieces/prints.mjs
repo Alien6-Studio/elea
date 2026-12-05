@@ -1,6 +1,6 @@
 import { reliefPlates } from "../../../docs/assets/masterpieces/relief.mjs";
 import { reliefCoverage, screenCoverage } from "../../../../packages/ui/instruments/ink.mjs";
-export { reliefCoverage };
+export { reliefCoverage } from "../../../../packages/ui/instruments/ink.mjs";
 import sharp from "sharp";
 import { fileURLToPath } from "node:url";
 import { trace } from "../../../../packages/ui/instruments/orbits.mjs";

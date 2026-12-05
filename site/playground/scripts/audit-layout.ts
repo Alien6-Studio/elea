@@ -76,7 +76,7 @@ export async function auditSite(page: Page, site: string) {
   }
   for (const { slug, name } of componentGuides) {
     await page.goto(`${site}/playground/#/ui/${slug}`);
-    await page.waitForFunction(([title]) => document.title.startsWith(title!) && document.querySelector(".demo__stage"), [name]);
+    await page.waitForFunction(([title]) => document.title.startsWith(title) && document.querySelector(".demo__stage"), [name]);
     await audit(`ui/${slug}`);
   }
 
