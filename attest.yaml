@@ -77,6 +77,7 @@ steps:
       - site/docs/assets/elea-mark.svg
       - site/playground/src/examples/button/
       - site/playground/src/examples/field/
+      - site/playground/src/examples/icons.tsx
       - docs/
       - LICENSE
       - CONTRIBUTING.md

@@ -27,6 +27,7 @@ with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as kit:
     assert skill.startswith("---\\nname: elea-design-system\\n")
     assert kit.read("elea-design-system/packages/ui/package.json")
     for path in ["CHANGELOG.md", "docs/examples/graphics/ScientificPublication.tsx",
+                 "site/playground/src/examples/icons.tsx",
                  "site/playground/src/examples/button/ButtonSizes.tsx",
                  "site/playground/src/examples/button/LoadingButton.tsx",
                  "site/playground/src/examples/field/InputSizes.tsx"]:

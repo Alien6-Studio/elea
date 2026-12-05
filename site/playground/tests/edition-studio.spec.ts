@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { readFile } from "node:fs/promises";
+import { text } from "node:stream/consumers";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import sharp from "sharp";
@@ -18,7 +18,7 @@ async function target(page: Page, category: string, label: string) {
 async function save(page: Page, name: string) {
   const downloaded = page.waitForEvent("download");
   await page.getByRole("button", { name, exact: true }).click();
-  return readFile((await (await downloaded).path())!, "utf8");
+  return text(await (await downloaded).createReadStream());
 }
 async function consumer(html: string) {
   const requests: string[] = [];

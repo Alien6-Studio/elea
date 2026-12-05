@@ -16,7 +16,8 @@ REFERENCES = [
     "LICENSE", "CHANGELOG.md", "site/docs/spatial-engine.md",
     "site/docs/graphics-api.md", "site/docs/visual-utilities.md", "site/docs/assets/elea-mark.svg",
     "site/docs/assets/masterpieces/impressions-390.webp", "site/docs/assets/masterpieces/impressions-1440.webp",
-    "site/playground/src/examples/button/ButtonSizes.tsx", "site/playground/src/examples/button/LoadingButton.tsx",
+    "site/playground/src/examples/icons.tsx", "site/playground/src/examples/button/ButtonSizes.tsx",
+    "site/playground/src/examples/button/LoadingButton.tsx",
     "site/playground/src/examples/field/InputSizes.tsx", "docs/examples/graphics/ScientificPublication.tsx",
     "site/playground/src/examples/button/ButtonVariants.tsx", "site/playground/src/examples/field/ValidatedField.tsx",
 ]
