@@ -12,7 +12,6 @@ import { SiteHome, specimenLayout } from "./site-home.js";
 
 const assets = new URL("../../docs/assets/", import.meta.url);
 const templates = new URL("../../overrides/", import.meta.url);
-copyFileSync(new URL("../src/components/gathering.css", import.meta.url), new URL("gathering.css", assets));
 mkdirSync(new URL("fonts/", assets), { recursive: true });
 
 const styles = [

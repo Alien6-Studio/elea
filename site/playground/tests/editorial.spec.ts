@@ -49,31 +49,6 @@ test("Research serves the film and preserves its poster under reduced motion", a
   }
 });
 
-test("a reader can withdraw and turn every sheet with reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("/research/studio-editions/make-a-plate/");
-  await page.getByRole("link", { name: "Gathering", exact: true }).last().click();
-  const work = page.getByRole("article", { name: "Gathering" });
-  const next = work.getByRole("button", { name: "Next sheet" });
-  const previous = work.getByRole("button", { name: "Previous sheet" });
-  const flip = work.getByRole("button", { name: "Turn the sheet" });
-  await expect(previous).toBeDisabled();
-  await expect(work.getByRole("img", { name: /outer face, pages 16 and 1/ })).toBeVisible();
-  await expect(next).toBeEnabled();
-  for (let sheet = 2; sheet <= 4; sheet++) {
-    await next.press("Enter");
-    await expect(work.locator("figcaption")).toContainText("Sheet " + sheet + " of 4");
-  }
-  await expect(next).toBeDisabled();
-  await flip.press("Space");
-  await expect(flip).toHaveAttribute("aria-pressed", "true");
-  await expect(work.locator("figcaption")).toContainText("pages 8 and 9");
-  await previous.press("Enter");
-  await expect(work.locator("figcaption")).toContainText("pages 6 and 11");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-});
-
 test("numeric table cells keep digits and separators on one line below 22rem", async ({ page }) => {
   await page.goto("/playground/#/ui/table");
   const table = page.getByRole("table", { name: "Words written this week" });

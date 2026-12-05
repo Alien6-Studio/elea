@@ -74,8 +74,6 @@ extra:
         - { title: Impressions, slug: impressions }
         - { title: Resonance, slug: resonance }
         - { title: Creative Studio, slug: studio }
-        - { title: Make a plate, slug: make-a-plate }
-        - { title: Gathering, slug: gathering }
 theme:
   name: null
   custom_dir: overrides

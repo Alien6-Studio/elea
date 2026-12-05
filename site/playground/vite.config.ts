@@ -36,7 +36,6 @@ export default defineConfig({
         "geometry-lab": "geometry-lab.js",
         "light-atlas": "src/pages/light/atlas-canvas.ts",
         "visual-utilities": "visual-utilities.tsx",
-        gathering: "gathering.tsx",
         "graphics-studio": "graphics-studio.tsx",
         "materials-studio": "materials-studio.tsx",
         "photographic-lab": "photographic-lab.tsx",

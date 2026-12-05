@@ -14,8 +14,6 @@ What can a still image tell us about the movement that made it? A bright slit ca
   <a href="resonance/"><img class="wave" src="../../assets/masterpieces/phase-film.webp" alt=""><h2>Resonance</h2><p>Read the cycle →</p></a>
 </div></nav>
 
-[Make a plate](studio-editions/make-a-plate.md) to reproduce an instrument or invent an operation. [Gathering](studio-editions/gathering.md) applies the method to four folded sheets.
-
 ## The common opening
 
 In Anthony McCall’s *Line Describing a Cone* (1973), a line drawn on the screen gradually gives a beam a volume in the room. In Aperture we worked backwards from the receiving surface. If the centre of the model looks open, will the largest pool of transmitted light occur when the lamp is straight ahead? [Whitney Museum of American Art](https://whitney.org/collection/works/15286)

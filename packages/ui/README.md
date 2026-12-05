@@ -14,7 +14,6 @@ import "@alien6-studio/elea-ui/bundle.css";
 
 For an editorial site, import `EditorialPage`, `EditorialSection` and `EditorialFilm` from `@alien6-studio/elea-ui/editorial`. The [editorial guide](https://elea.alien6.com/visual-utilities/#compose-with-a-studio-edition) covers all six sections, edition tokens and motion cues. The [Research study](https://elea.alien6.com/research/studio-editions/#two-instants-with-one-shape) uses the same components.
 
-The public `/editorial/reader` entry binds a range, a two-state lever or a pair of step buttons to a drawing. The `/editorial/plates` entry supplies SVG light and weave renderers and two pixel-level ink functions. [Operations, instrument settings and the Gathering example](https://elea.alien6.com/research/studio-editions/make-a-plate/)
 
 > **Required with Tailwind v4.** State the order of the layers once, before every import, Elea's
 > included:
@@ -1021,3 +1020,25 @@ instead of running it; pass `escapeFormulas: false` when another program
 reads the file. A format is an object with `label`, `extension`,
 `mimeType` and `write(sheet)`, so an application can add its own.
 `serializeCsv` and `parseCsv` are exported for use on their own.
+
+## Reader controls and rendering
+
+The `@alien6-studio/elea-ui/editorial/reader` entry binds a labelled native control to a drawing. Each binding paints the initial value and returns a function that removes its listeners. The reader can select every position with reduced motion enabled.
+
+| Binding | Effect |
+| --- | --- |
+| `bindReaderRange(input, axis, paint)` | Scrub a quantity with the pointer or arrow keys. An axis has `min`, `max`, `step` and `initial`. Aperture turns its light from −24° to +24° in 12° stops. |
+| `bindReaderToggle(button, initial, paint)` | Switch between two registered layers and expose the state through `aria-pressed`. Impressions lifts the violet printing pass. |
+| `bindReaderSteps(previous, next, axis, paint)` | Move one stop in either direction and disable the button at each boundary. Supply an initial stop on the grid or its last endpoint. |
+
+The `@alien6-studio/elea-ui/editorial/plates` entry renders `lightPlate(angle, distance)` and `weavePlate({ winding, threads, phase })` as standalone SVGs. Light takes −24° to +24° and a receiver distance of 1.4–4 model units. Weave takes 2–120 threads, phase 0–360° and a winding of 2:3, 3:5 or 1:4. With 1:4 the phase compensation vanishes and the drawing stays still. For pixel-based print treatments, `reliefCoverage(luminance, x, y, toneWeight, frequency)` and `screenCoverage(luminance, x, y, pitch, negative)` return ink coverage between zero and one for normalised source luminance.
+
+```js
+import { bindReaderRange, studioOperations } from "@alien6-studio/elea-ui/editorial/reader";
+import { lightPlate } from "@alien6-studio/elea-ui/editorial/plates";
+
+const disconnect = bindReaderRange(slider, studioOperations.aperture, degrees => {
+  image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(lightPlate(degrees, 1.9));
+  output.value = degrees + "°";
+});
+```
