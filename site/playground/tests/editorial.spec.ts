@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { textContrast } from "./contrast";
 import { PhaseReading } from "../src/components/PhaseReading";
 
 test("the public editorial API composes all six sections across widths and editions", async ({ page }) => {
@@ -41,5 +42,9 @@ test("Research serves the film and preserves its poster under reduced motion", a
     const url = await video.getAttribute(attr);
     expect((await request.get(new URL(url!, page.url()).href)).ok()).toBe(true);
   }
-  await expect(page.getByRole("heading", { name: "Which way?" })).toBeVisible();
+  const edition = page.getByRole("article", { name: "One cycle on film" });
+  await expect(edition.getByRole("heading", { name: "Which way?" })).toBeVisible();
+  for (const paragraph of await edition.locator("p").all()) {
+    expect(await textContrast(paragraph)).toBeGreaterThanOrEqual(4.5);
+  }
 });
