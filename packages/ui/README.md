@@ -940,6 +940,38 @@ Sorting and selection are held by the table from `defaultSort` and
 `defaultSelection`, or by the host through `sort` and `selection`. The
 host supplies every text through `labels`.
 
+Set `columns[i].width` to a number of pixels, a CSS length such as `"14rem"`,
+a percentage, or a proportional share such as `"2fr"`. The first declared
+width among the visible columns enables fixed layout. Columns without a
+width split the remaining space equally (one share each). Selection and
+detail controls each reserve 2.5rem. Set `tableMinWidth="48rem"` to choose
+when the region scrolls horizontally. The automatic minimum reserves the
+declared lengths and 8rem per flexible column. With automatic layout, opening
+a heading checklist holds the measured widths until the checklist closes.
+
+`showSortIndicators` on either `Table` or `DataTable` gives every sortable
+heading a muted arrow. The active arrow stays solid. Style the whole heading
+band with `.elea-table > table > thead > tr > *`, including control cells.
+Checklist options keep their casing, normal letter spacing and body weight.
+
+Enable `responsive={{ cardsBelow: 420, columnMinWidth: 160 }}` to adapt to the
+table’s **container width in CSS pixels**. Set positive `priority` values
+on columns that can fold. Larger numbers fold first. Leave action columns
+unranked to keep them beside the row name. The width budget reserves room
+for selection and disclosure controls. The full table uses `tableMinWidth`.
+After folding, the remaining columns determine the minimum width. Expanded rows show the folded
+fields followed by any custom `detail`. Below `cardsBelow`, cards show values
+under their labels, including custom cell controls. Sort buttons and checklists
+for folded columns appear above the table and all column controls appear above
+the cards. Selection, paging and server callbacks work across presentations.
+The server renders a native table until the browser measures its container.
+
+Use `statusVisibility="sr-only"` to announce row and selection counts without
+reserving a toolbar row. Export buttons and export errors remain visible.
+Set `labels.footerSummary` to a formatter such as `total => total + " entries"` to show a footer
+at any page size. It receives the filtered count or the server’s `rowCount`.
+When paging is enabled, this label replaces the standard pagination summary.
+
 Each group of `labels` beyond the basics switches a tool on: `search` adds a
 quick search (case and accent insensitive, over the shown columns), `filters`
 a panel of conditions per column (`contains`, `equals`, comparisons for

@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { siteNavigation } from "../src/links.js";
 import { openMainMenu } from "./main-menu.js";
 
 const left = (element: Locator) => element.evaluate((node) => node.getBoundingClientRect().left);
@@ -384,7 +385,7 @@ test("a narrow masthead folds the main navigation into a menu", async ({ page })
 
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
-  await expect(links).toHaveCount(7);
+  await expect(links).toHaveCount(siteNavigation.length);
   await expect(links.first()).toHaveAttribute("aria-current", "true");
   expect((await page.getByRole("banner").boundingBox())!.height).toBeGreaterThan(folded);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -395,6 +396,18 @@ test("a narrow masthead folds the main navigation into a menu", async ({ page })
   await expect(links).toHaveCount(0);
 });
 
+test("the expanded main menu fits on one line at intermediate widths", async ({ page }) => {
+  await page.goto("/research/graphics-and-visualisation/");
+  await page.evaluate(() => document.fonts.ready);
+  const links = page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link");
+  for (const width of [768, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(links).toHaveCount(siteNavigation.length);
+    await expect.poll(() => links.evaluateAll(items =>
+      new Set(items.map(item => Math.round(item.getBoundingClientRect().top))).size)).toBe(1);
+  }
+});
+
 test.describe("the main navigation without scripting", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -402,7 +415,7 @@ test.describe("the main navigation without scripting", () => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/getting-started/");
     const nav = page.getByRole("navigation", { name: "Main", exact: true });
-    await expect(nav.getByRole("link")).toHaveCount(7);
+    await expect(nav.getByRole("link")).toHaveCount(siteNavigation.length);
     await expect(nav.getByRole("button")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });

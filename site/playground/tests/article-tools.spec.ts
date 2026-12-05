@@ -13,19 +13,21 @@ test("a study part shows its trail and links back to the study", async ({ page }
 test("the guides link to the previous and the next one", async ({ page }) => {
   await page.goto("/getting-started/");
   const pager = page.getByRole("navigation", { name: "Guides in order" });
-  await expect(pager.getByRole("link", { name: "Guide 1" })).toHaveAttribute("aria-current", "page");
+  await expect(pager.getByRole("link", { name: "Guide 1", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(pager.getByRole("link").first()).toBeDisabled();
   await pager.getByRole("link", { name: "Content" }).click();
   await expect(page).toHaveURL(/\/content\/$/);
-  await expect(pager.getByRole("link", { name: "Guide 2" })).toHaveAttribute("aria-current", "page");
+  await expect(pager.getByRole("link", { name: "Guide 2", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(pager.getByRole("link").first()).toHaveAccessibleName("Getting started");
-  await pager.getByRole("link", { name: "Guide 4" }).click();
+  await pager.getByRole("link", { name: "Guide 4", exact: true }).click();
+  await expect(page).toHaveURL(/\/graphics-api\/$/);
+  await pager.getByRole("link", { name: "Gradients API" }).click();
   await expect(page).toHaveURL(/\/gradients\/$/);
   await pager.getByRole("link", { name: "Photographic API" }).click();
   await expect(page).toHaveURL(/\/photographic-api\/$/);
-  await pager.getByRole("link", { name: "Guide 6" }).click();
+  await pager.getByRole("link", { name: "Guide 7", exact: true }).click();
   await expect(page).toHaveURL(/\/spatial-engine\/$/);
-  await pager.getByRole("link", { name: "Guide 8" }).click();
+  await pager.getByRole("link", { name: "Guide 9", exact: true }).click();
   await expect(page).toHaveURL(/\/versions\/$/);
 });
 

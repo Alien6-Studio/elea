@@ -21,7 +21,7 @@ export function FilteredEditions() {
     selected.length === 0 || selected.includes(row.status)
   ).sort((a, b) => a.status.localeCompare(b.status) * (ascending ? 1 : -1));
   return (
-    <Table label="Edition status">
+    <Table label="Edition status" showSortIndicators>
       <TableHead><TableRow>
         <TableHeaderCell>Edition</TableHeaderCell>
         <TableHeaderCell

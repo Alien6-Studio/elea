@@ -4,7 +4,7 @@ import { defineConfig, type PreviewServer, type ViteDevServer } from "vite";
 import { documentedRelease } from "./scripts/repository-metadata.js";
 
 function serveSiteAssets(server: ViteDevServer | PreviewServer) {
-  for (const filename of ["glacier.webp", "glacier-560.webp", "harbour-light.webp", "harbour-light-square.webp", "photographs/architecture.png"]) {
+  for (const filename of ["glacier.webp", "glacier-560.webp", "harbour-light.webp", "harbour-light-square.webp", ...["architecture", "nature", "night", "portrait", "product"].map(id => "photographs/" + id + ".png")]) {
     server.middlewares.use(`/assets/${filename}`, (_request, response) => {
       response.setHeader("Content-Type", filename.endsWith(".png") ? "image/png" : "image/webp");
       response.end(readFileSync(new URL(`../docs/assets/${filename}`, import.meta.url)));
@@ -22,6 +22,7 @@ function serveSiteAssets(server: ViteDevServer | PreviewServer) {
 
 export default defineConfig({
   base: "/playground/",
+  resolve: { dedupe: ["react", "react-dom", "@alien6-studio/elea-ui", "@alien6-studio/elea-graphics"] },
   define: {
     "import.meta.env.VITE_ELEA_REPOSITORY_METADATA": JSON.stringify(
       process.env.VITE_ELEA_REPOSITORY_METADATA || JSON.stringify({ release: documentedRelease() })
@@ -35,6 +36,7 @@ export default defineConfig({
         "geometry-lab": "geometry-lab.js",
         "light-atlas": "src/pages/light/atlas-canvas.ts",
         "visual-utilities": "visual-utilities.tsx",
+        "graphics-studio": "graphics-studio.tsx",
         "materials-studio": "materials-studio.tsx",
         "photographic-lab": "photographic-lab.tsx",
         "light-fields-lab": "light-fields-lab.tsx",

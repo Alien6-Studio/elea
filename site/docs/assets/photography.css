@@ -60,7 +60,7 @@
 }
 .pr-comparison img,
 .pr-pair img,
-.pr-pair canvas {
+.pr-pair canvas:not([hidden]) {
   display: block;
   width: 100%;
   height: auto;

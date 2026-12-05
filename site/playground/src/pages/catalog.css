@@ -284,3 +284,6 @@
 .demo__stage .telephone-form { display: grid; gap: var(--elea-space-4); width: min(100%, 32rem); }
 .demo__stage .caption-form,
 .demo__stage .review-note { --elea-editor-canvas-height: 8rem; display: grid; gap: .65rem; inline-size: 100%; }
+
+.catalog-graphic-preview { inline-size: min(9rem,100%); pointer-events:none; }
+.catalog-graphic-preview svg { display:block; inline-size:100%; block-size:auto; }

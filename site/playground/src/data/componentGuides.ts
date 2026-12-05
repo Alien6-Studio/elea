@@ -1,4 +1,5 @@
-export const categories = ["Actions", "Forms", "Display", "Feedback", "Navigation", "Layout", "Media"] as const;
+import { graphicGuides } from "./graphicsGuides.js";
+export const categories = ["Actions", "Forms", "Display", "Feedback", "Navigation", "Layout", "Media", "Graphics"] as const;
 export type Category = typeof categories[number];
 export interface GuideSummary {
   slug: string;
@@ -42,6 +43,10 @@ export const componentGuides = [
   { slug: "photographic-image", name: "PhotographicImage", category: "Media",
     summary: "Apply a photographic treatment and fade its edge over a gradient.",
     sections: [{ id: "cyanotype-print", title: "Photographic treatments", keywords: "Cyanotype print PhotoRecipe masks intensity" }] },
+  ...graphicGuides.map(entry => ({...entry, category:"Graphics" as const})),
+  {slug:"graphics-products", name:"Graphics in products", category:"Graphics", summary:"Financial dashboard, scientific publication and monitoring console with synthetic Observe events."},
+  { slug: "graphic-figure", name: "GraphicFigure", category: "Graphics",
+    summary: "Draw data or parametric figures with a shared scale, visual expression and value table." },
   { slug: "material-surface", name: "MaterialSurface", category: "Media",
     summary: "Combine a colour field, an optional pattern and a lit material.",
     sections: [{ id: "directional-light", title: "Gradients, materials and light", keywords: "directional light prism alloy paper diffusion relief scale pattern mosaic halftone" }] },

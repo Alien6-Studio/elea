@@ -13,14 +13,16 @@ export interface TableProps extends Omit<HTMLAttributes<HTMLTableElement>, "clas
   hoverable?: boolean | undefined;
   /** The header row stays in view while the body scrolls; give the table a height through `className`. */
   stickyHeader?: boolean | undefined;
+  /** Show a muted arrow on sortable headings even before they are sorted. */
+  showSortIndicators?: boolean | undefined;
   className?: string | undefined;
 }
 
 /** A data table that scrolls sideways on its own instead of widening the page; compose it with the `Table…` parts below. */
-export const Table = forwardRef<HTMLTableElement, TableProps>(function Table({ label, density, striped = false, hoverable = false, stickyHeader = false, className, ...rest }, ref) {
+export const Table = forwardRef<HTMLTableElement, TableProps>(function Table({ label, density, striped = false, hoverable = false, stickyHeader = false, showSortIndicators, className, ...rest }, ref) {
   return (
     <div {...(label ? { role: "region", "aria-label": label, tabIndex: 0 } : {})} className={cx("elea-table", `elea-table--${density ?? "md"}`, striped && "elea-table--striped", hoverable && "elea-table--hoverable", stickyHeader && "elea-table--sticky", className)} data-density={density}>
-      <table {...rest} ref={ref} />
+      <table {...rest} data-sort-indicators={showSortIndicators || undefined} ref={ref} />
     </div>
   );
 });
@@ -72,9 +74,9 @@ export interface TableHeaderCellProps extends Omit<ThHTMLAttributes<HTMLTableCel
   children?: ReactNode;
 }
 
-export function TableSortButton({ sort = "none", onSort, children, pressed }: Readonly<Pick<TableHeaderCellProps, "sort" | "onSort" | "children"> & { pressed?: boolean }>) {
+export function TableSortButton({ sort = "none", onSort, children, pressed, description }: Readonly<Pick<TableHeaderCellProps, "sort" | "onSort" | "children"> & { pressed?: boolean; description?: string | undefined }>) {
   return (
-    <button type="button" className="elea-table__sort" data-sort={sort} aria-pressed={pressed} onClick={onSort}>
+    <button type="button" className="elea-table__sort" data-sort={sort} aria-pressed={pressed} title={description} onClick={onSort}>
       {children}
       <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 11l6-6 6 6" /></svg>
     </button>

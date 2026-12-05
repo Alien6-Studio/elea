@@ -1,6 +1,6 @@
 # Releases
 
-The seven npm packages share one version and one signed `vX.Y.Z` tag. Each
+The public npm packages share one version and one signed `vX.Y.Z` tag. Each
 [GitHub release](https://github.com/Alien6-Studio/elea/releases) links the
 package guides, the examples and the [changelog](../CHANGELOG.md) at its tag.
 
@@ -20,7 +20,7 @@ Open `artifacts/examples/theme-shapes/index.html` in a browser.
 ## Prepare a release
 
 1. Set the same version on the root and on every public package, and update
-   the lockfile.
+   the lockfile. Include `elea-graphics` and align its optional UI peer with the release containing the shared graphics labels and context entry.
 2. In the changelog, move the entries under `## Unreleased` to a heading such
    as `## 1.2.3`. Say what changes for integrators and what an upgrade requires.
 3. Run `npm ci` and `npm run check`, then preview the release body with

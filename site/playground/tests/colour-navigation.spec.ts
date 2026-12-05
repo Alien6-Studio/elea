@@ -86,7 +86,7 @@ for (const mode of ["light", "dark"] as const) {
       await expect(reader).toHaveCSS("background-color", neutral.paper);
       await expect(page.locator(".studio-workbench")).toHaveCSS("background-color", neutral.paper);
       await expect(page.locator("#studio-canvas")).toHaveCSS("background-color", neutral.panel);
-      expect(await textContrast(reader.locator(".elea-paragraph").first())).toBeGreaterThanOrEqual(4.5);
+      expect(await textContrast(reader.locator(".studio-publication__excerpt"))).toBeGreaterThanOrEqual(4.5);
       await theme.click();
       const menu = page.getByRole("listbox", { name: "Theme", exact: true });
       await expect(menu).toHaveCSS("background-color", neutral.paper);

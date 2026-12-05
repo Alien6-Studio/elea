@@ -59,11 +59,12 @@ function Instrument({
   useEffect(() => {
     if (canvas.current && result) paintPhoto(canvas.current, result);
   }, [result]);
-  const decode = () => {
+  const decode = async (image: HTMLImageElement) => {
     try {
-      setFrame(readPhoto(original.current!, 960));
+      await image.decode();
+      if (original.current === image) setFrame(readPhoto(image, 960));
     } catch {
-      setError("This image could not be decoded into an sRGB preview.");
+      if (original.current === image) setError("This image could not be decoded into an sRGB preview.");
     }
   };
   const write = async () => {
@@ -81,7 +82,7 @@ function Instrument({
             ref={original}
             src={src}
             alt={alt}
-            onLoad={decode}
+            onLoad={(event) => void decode(event.currentTarget)}
             onError={() => setError("This image could not be opened.")}
           />
           <figcaption>Original</figcaption>

@@ -13,4 +13,4 @@
   background: var(--elea-color-action-primary-container);
   color: var(--elea-color-action-primary-on-container);
 }
-.elea-table-column-filter .elea-ui-select__list { text-align: start; white-space: normal; font-weight: var(--elea-font-weight-regular); }
+.elea-table-column-filter .elea-ui-select__list { text-align: start; white-space: normal; text-transform: none; letter-spacing: normal; font-weight: var(--elea-font-weight-regular, 400); }

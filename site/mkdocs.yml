@@ -60,6 +60,12 @@ extra:
       parts:
         - { title: Compositions, slug: plates }
         - { title: Studio, slug: studio }
+    - title: Graphics & Visualisation
+      slug: graphics-and-visualisation
+      summary: How do scales, gaps and intervals change what we can infer from a graphic?
+      parts:
+        - { title: Graphics Atlas, slug: atlas }
+        - { title: Graphics Studio, slug: laboratory }
 theme:
   name: null
   custom_dir: overrides
@@ -79,6 +85,7 @@ nav:
   - Getting started: getting-started.md
   - Content: content.md
   - UI integration: components.md
+  - Graphics API: graphics-api.md
   - Gradients API: gradients.md
   - Photographic API: photographic-api.md
   - Spatial engine: spatial-engine.md

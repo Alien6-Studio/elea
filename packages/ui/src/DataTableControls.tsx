@@ -1,3 +1,5 @@
+import { cx } from "./cx.js";
+import type { DataFormat } from "./csv.js";
 import { useRef } from "react";
 import { Button } from "./Button.js";
 import { Checkbox } from "./Checkbox.js";
@@ -121,4 +123,31 @@ export function ColumnPanel({ columns, hidden, onChange, labels }: Readonly<Colu
       </div>
     </Popover>
   );
+}
+
+export function TableStatus({ quiet, formats, disabled, status, exportLabel, exportTo }: Readonly<{
+  quiet: boolean; formats: readonly DataFormat[]; disabled: boolean; status: string;
+  exportLabel: (format: string) => string; exportTo: (format: DataFormat) => Promise<void>;
+}>) {
+  return (
+    <div className={cx("elea-data-table__toolbar", quiet && !formats.length && "elea-data-table__sr-only")}>
+      <output className={cx("elea-data-table__status", quiet && formats.length > 0 && "elea-data-table__sr-only")}>{status}</output>
+      {formats.length > 0 && (
+        <div className="elea-data-table__actions">
+          {formats.map((format) => (
+            <Button key={format.label} variant="outline" size="sm" disabled={disabled} onClick={() => { exportTo(format); }}>{exportLabel(format.label)}</Button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function downloadFormat(content: BlobPart, format: DataFormat, fileName: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: format.mimeType }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${fileName}.${format.extension}`;
+  link.click();
+  URL.revokeObjectURL(url);
 }

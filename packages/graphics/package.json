@@ -1,0 +1,76 @@
+{
+  "name": "@alien6-studio/elea-graphics",
+  "version": "0.1.10",
+  "description": "Deterministic data graphics and parametric constructions, with SVG export and an optional React adapter.",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alien6-Studio/elea.git",
+    "directory": "packages/graphics"
+  },
+  "files": [
+    "dist",
+    "styles.css",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "default": "./dist/react.js"
+    },
+    "./data-inks": { "types": "./dist/data-inks.d.ts", "import": "./dist/data-inks.js", "default": "./dist/data-inks.js" },
+    "./fields": { "types": "./dist/fields.d.ts", "import": "./dist/fields.js", "default": "./dist/fields.js" },
+    "./styles.css": "./styles.css",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && esbuild \"dist/*.js\" --format=esm --target=es2022 --minify --sourcemap --outdir=dist --allow-overwrite --log-level=warning",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@alien6-studio/elea-tokens": "^0.1.9",
+    "d3-array": "^3.2.4",
+    "d3-scale": "^4.0.2",
+    "d3-contour": "^4.0.2"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1 || ^19.0.0",
+    "@alien6-studio/elea-ui": "^0.1.10"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "elea",
+    "graphics",
+    "visualization",
+    "svg"
+  ],
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@types/d3-array": "^3.2.1",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-contour": "^3.0.6"
+  },
+  "peerDependenciesMeta": {
+    "@alien6-studio/elea-ui": { "optional": true },
+    "react": {
+      "optional": true
+    }
+  }
+}

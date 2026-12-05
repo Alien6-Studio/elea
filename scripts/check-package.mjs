@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { copyFileSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,11 +25,11 @@ const env = { ...process.env, npm_config_userconfig: userConfig };
 delete env.NODE_AUTH_TOKEN;
 delete env.NPM_TOKEN;
 
-function run(command, args, cwd, capture = false) {
+function run(command, args, cwd, capture = false, expectedStatus = 0) {
   const result = spawnSync(command, args, { cwd, env, encoding: "utf8", stdio: capture ? "pipe" : "inherit" });
   if (result.error) throw result.error;
   const detail = capture ? `: ${result.stderr}` : "";
-  if (result.status !== 0) throw new Error(`${command} ${args.slice(0, 2).join(" ")} failed (${result.status})${detail}`);
+  if (result.status !== expectedStatus) throw new Error(`${command} ${args.slice(0, 2).join(" ")} failed (${result.status})${detail}`);
   return result.stdout;
 }
 
@@ -239,6 +240,17 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { exportSVG } from "@alien6-studio/elea-graphics";
+import { GraphicFigure, LineChart, AreaChart, BarChart, ScatterPlot, Histogram, Heatmap, IntervalPlot, BandChart, Sparkline, PieChart, DonutChart, RadarChart, PolarAreaChart } from "@alien6-studio/elea-graphics/react";
+const businessData = [{ t: 1, signal: 12.75, low: 10, high: 14 }, { t: 2, signal: 15, low: 13, high: 16 }];
+const productProps = { data: businessData, x: "t", y: "signal", low: "low", high: "high", title: "Consumer signal", unit: "V" };
+for (const component of [LineChart, AreaChart, BarChart, ScatterPlot, Histogram, Heatmap, IntervalPlot, BandChart, Sparkline, PieChart, DonutChart, RadarChart, PolarAreaChart]) {
+  const html = renderToString(React.createElement(component, productProps));
+  assert.ok(html.includes("<svg") && html.includes("<table>") && html.includes("Consumer signal"));
+}
+const chart = { version: 1, title: "Test channel", source: "Synthetic", kind: "line", series: [{ name: "Pressure", values: [{ x: 1, y: 3 }] }] };
+assert.ok(exportSVG(chart).includes("Test channel"));
+assert.ok(renderToString(React.createElement(GraphicFigure, { spec: chart })).includes("<table>"));
 import { createDocument, defaultRegistry, documentToText, parseDocument, fr } from "@alien6-studio/elea-content";
 import { tokens, lightTokens, darkTokenOverrides, toStylesheet, cssVar } from "@alien6-studio/elea-tokens";
 import sourceLight from "@alien6-studio/elea-tokens/tokens/elea.tokens.json" with { type: "json" };
@@ -435,6 +447,15 @@ await act(async () => host.firstElementChild.setAttribute("data-elea-appearance"
 assert.equal(portal.getAttribute("data-elea-appearance"), "light");
 assert.deepEqual(recoverable, []);
 await act(async () => hydrated.unmount());
+const productElement = React.createElement(LineChart, productProps);
+host.innerHTML = renderToString(productElement);
+await act(async () => { hydrated = hydrateRoot(host, productElement, { onRecoverableError: error => recoverable.push(error) }); });
+const drawing = host.querySelector('button[aria-describedby]');
+await act(async () => drawing.focus());
+await act(async () => drawing.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "End", bubbles: true })));
+assert.match(host.querySelector('[role="tooltip"]').textContent, /15 V/);
+assert.deepEqual(recoverable, []);
+await act(async () => hydrated.unmount());
 host.remove();
 const { ContentEditor, ContentProvider, loadEditorParts } = await import("@alien6-studio/elea-content-editor");
 const root = createRoot(dom.window.document.getElementById("root"));
@@ -474,6 +495,20 @@ console.log("core verified: viewer rendered on the server without DOMPurify or j
 `;
 
 const CONSUMER_TYPES = `
+import { LineChart, RadarChart, DonutChart, PolarAreaChart, type PieChartProps, type ChartProps, type GraphicSelection } from "@alien6-studio/elea-graphics/react";
+type Signal = { time: Date; volts: number | null };
+const properties: ChartProps<Signal> = { title:"Voltage", data:[], x:"time", y:"volts", onSelectionChange: (event: GraphicSelection | null) => void event };
+export const signalChart = createElement(LineChart<Signal>, properties);
+type Bucket = {name:string; count:number; target:number};
+const buckets: Bucket[] = [{name:"Morning",count:3,target:5}];
+export const share = createElement(DonutChart<Bucket>, {title:"Share",data:buckets,x:"name",y:"count",innerRadius:0.6});
+export const rose = createElement(PolarAreaChart<Bucket>, {title:"Periods",data:buckets,x:"name",y:"count",yDomain:[0,5]});
+export const profile = createElement(RadarChart<Bucket>, {ref:createRef<HTMLElement>(),className:"dashboard",compact:true,"aria-label":"Radar profile",title:"Capacity",data:buckets,x:"name",series:[{name:"Actual",y:"count"},{name:"Target",y:"target"}]});
+// @ts-expect-error a pie represents one total
+const twoTotals: PieChartProps<Bucket> = {title:"Invalid",data:buckets,x:"name",series:[{name:"Actual",y:"count"}]};
+// @ts-expect-error a date is not a numeric measurement
+const invalidMeasurement: ChartProps<Signal> = {title:"Invalid", data:[], y:"time"};
+
 import { createElement, createRef } from "react";
 import { ContentView as CoreContentView, type ContentViewProps as CoreContentViewProps } from "@alien6-studio/elea-content-viewer/core";
 import type { EleaDocument, EleaBlock, BlockRegistry } from "@alien6-studio/elea-content";
@@ -536,6 +571,24 @@ try {
   const archives = packed.map((entry) => join(temporary, entry.filename));
   if (archives.length !== publishable.length) throw new Error(`Expected ${publishable.length} archives, packed ${archives.length}`);
 
+  const engineHost = join(temporary, "engine");
+  mkdirSync(engineHost);
+  writeFileSync(join(engineHost, "package.json"), JSON.stringify({private:true, type:"module"}));
+  run("npm", [...install, "--omit=peer", ...archives.filter(file => /elea-(?:graphics|tokens)-\d/.test(basename(file)))], engineHost);
+  run("node", ["--input-type=module", "-e", `
+    import assert from "node:assert/strict";
+    import { exportSVG } from "@alien6-studio/elea-graphics";
+    assert.throws(() => import.meta.resolve("react"), { code:"ERR_MODULE_NOT_FOUND" });
+    assert.match(exportSVG({version:1,kind:"line",title:"Engine",source:"Synthetic",series:[]}), /<svg/);
+  `], engineHost);
+  // The published UI 0.1.9 predates the context subpath and the chart translations.
+  const legacyHost = join(temporary, "legacy-ui");
+  mkdirSync(legacyHost);
+  writeFileSync(join(legacyHost, "package.json"), JSON.stringify({private:true}));
+  const graphicsArchive = archives.find(file => basename(file).startsWith("alien6-studio-elea-graphics-"));
+  run("npm", [...install, "--legacy-peer-deps", graphicsArchive, "@alien6-studio/elea-ui@0.1.9", "react@18.3.1", "react-dom@18.3.1"], legacyHost);
+  const legacyTree = run("npm", ["ls", "@alien6-studio/elea-ui", "--all", "--json"], legacyHost, true, 1);
+  assert.match(JSON.parse(legacyTree).dependencies["@alien6-studio/elea-ui"].invalid, /elea-graphics/);
   const supportedReact = [
     { version: "18.3.1", types: "18.3.18", domTypes: "18.3.5" },
     { version: "19.3.1", types: "19.3.0", domTypes: "19.3.0" },
@@ -552,6 +605,16 @@ try {
     for (const { manifest } of publishable) exported += checkExports(manifest.name, consumer);
     console.log(`exports verified: ${exported} declared targets shipped, LICENSE present in every archive`);
     console.log(`styles verified: ${checkStyles(consumer)} stylesheets hold alone, in the Elea layers`);
+    const { buildSync } = createRequire(import.meta.url)("esbuild");
+    const lineBundle = buildSync({absWorkingDir:consumer, stdin:{contents:'export {LineChart} from "@alien6-studio/elea-graphics/react"',resolveDir:consumer},
+      bundle:true, write:false, minify:true, format:"esm", external:["react","react/*","react-dom"], metafile:true});
+    const modules = Object.values(lineBundle.metafile.outputs)[0].inputs;
+    assert.ok(!Object.entries(modules).some(([file, info]) => /elea-media.*photographic|d3-contour|graphics.*strips\.js|graphics.*circular(?:-charts)?\.js|graphics.*constructions\.js|fields.*collection\.js/.test(file) && info.bytesInOutput > 0),
+      "A business chart should tree-shake the construction engine and R06 collection");
+    const lineBytes = lineBundle.outputFiles[0].contents;
+    const gzipBytes = gzipSync(lineBytes).length;
+    assert.ok(gzipBytes <= 32 * 1024, "Standalone LineChart exceeds its bundled gzip budget");
+    console.log("Bundled LineChart (React external):", lineBytes.length, "minified bytes;", gzipBytes, "gzip");
     writeFileSync(join(consumer, "consume.mjs"), CONSUMER_SCRIPT);
     run("node", ["consume.mjs"], consumer);
     run("node", ["--conditions=browser", "--input-type=module", "-e", `

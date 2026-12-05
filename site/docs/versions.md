@@ -5,6 +5,8 @@ version. This site follows development on `main`. For a shipped version, open
 its release: it links the package guides, the examples and the upgrade notes
 at that tag.
 
+On `main`, preview the [responsive DataTable](/playground/#/ui/data-table/column-filters), the [Graphics API](graphics-api.md) and [Graphics Studio](research/graphics-and-visualisation/laboratory.md). These examples use APIs under development for 0.1.10.
+
 | Version | What it adds | Check before upgrading |
 | --- | --- | --- |
 | [0.1.9](https://github.com/Alien6-Studio/elea/releases/tag/v0.1.9) | Filter table columns from their headings, choose a sort key for a compound cell, and enter a number with a unit. Apply independent gradients, patterns, materials and photographic treatments. [Gradients API](gradients.md) · [Photographic API](photographic-api.md) | Upgrade the ELEA packages together. Replace any width override on a floating Select list with `listWidth="trigger"` when the list should match its field. |

@@ -69,6 +69,7 @@ const columns: DataTableColumn<PrintRun>[] = [
   {
     id: "copies",
     header: "Copies",
+    priority: 1,
     value: (run) => run.copies,
     numeric: true,
     sortable: true,
@@ -77,6 +78,7 @@ const columns: DataTableColumn<PrintRun>[] = [
   {
     id: "sold",
     header: "Sold",
+    priority: 2,
     value: (run) => run.sold,
     numeric: true,
     sortable: true,
@@ -90,6 +92,7 @@ export function PrintRunLedger() {
       label="Print runs"
       columns={columns}
       rows={runs}
+      responsive={{ cardsBelow: 420 }}
       rowId={(run) => run.id}
       defaultSort={{ column: "copies", direction: "descending" }}
       selectable

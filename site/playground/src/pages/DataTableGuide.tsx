@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Button } from "@alien6-studio/elea-ui";
 import { Demo, PropsTable } from "../components/Demo.js";
 import { PrintRunLedger } from "../examples/data-table/PrintRunLedger.js";
 import ledgerSource from "../examples/data-table/PrintRunLedger.tsx?raw";
@@ -8,6 +10,20 @@ import figuresSource from "../examples/data-table/ReaderFigures.tsx?raw";
 
 import { ArchiveRegister } from "../examples/data-table/ArchiveRegister.js";
 import registerSource from "../examples/data-table/ArchiveRegister.tsx?raw";
+
+function RegisterPreview() {
+  const [width, setWidth] = useState("100%");
+  return <div className="catalog-fill catalog-stack">
+    <fieldset className="catalog-guide__actions" style={{ border: 0, margin: 0, padding: 0 }}>
+      <legend>Preview width</legend>
+      {Object.entries({ "100%": "Available width", "540px": "540 px", "360px": "360 px" }).map(([size, label]) => (
+        <Button key={size} size="sm" variant={width === size ? "solid" : "outline"} aria-pressed={width === size}
+          onClick={() => setWidth(size)}>{label}</Button>
+      ))}
+    </fieldset>
+    <div className="catalog-stack" style={{ width: `min(100%, ${width})` }}><ArchiveRegister /></div>
+  </div>;
+}
 
 export function DataTablePage() {
   return <>
@@ -23,8 +39,8 @@ export function DataTablePage() {
     <Demo title="Search, filter and page" description="Search reads every shown column without regard to case or accents. The filter panel combines conditions, the column list hides what you do not need, and the export follows: shown columns, every filtered row. Each tool appears when its labels are supplied." code={readingSource}>
       <div className="catalog-fill"><ReadingList /></div>
     </Demo>
-    <Demo title="Column filters" description="Open the funnel beside Subjects to match any checked subject. The two dates share a heading. Each sorts by its full date and filters by year. The badge counts the checked values. Clear removes the restriction on that field." code={registerSource}>
-      <div className="catalog-fill"><ArchiveRegister /></div>
+    <Demo id="column-filters" title="Responsive table and column filters" description="Try 540 px to move Dates into each row’s detail, or 360 px to see cards. The funnel filters subjects and each date has its own sort and year filter." code={registerSource}>
+      <RegisterPreview />
     </Demo>
     <h2>Server-side data</h2>
     <p>With <code>serverSide</code> the table stops sorting, filtering and slicing: <code>rows</code> is the page you fetched and <code>rowCount</code> the total behind it. Hold <code>search</code>, <code>filters</code>, <code>columnFilters</code>, <code>sort</code> and <code>page</code> yourself, or listen to their change callbacks, and fetch again. Any change of search, filters or sort sends the reader back to page 1.</p>
@@ -34,6 +50,12 @@ export function DataTablePage() {
     <PropsTable rows={[
       { name: "label, columns, rows, rowId", type: "string, DataTableColumn[], Row[], (row) => string", description: "Name the table, describe its columns and give every row a stable identifier." },
       { name: "labels", type: "DataTableLabels", description: "Every text the table says for itself: the status line, the names of the checkboxes and detail buttons, the export buttons and their failure." },
+      { name: "responsive", type: "{ cardsBelow: number, columnMinWidth?: number }", description: "Use container width in CSS pixels. Switch to cards below cardsBelow. columnMinWidth budgets space for each data column and defaults to 160. Sorting, checklists and row actions stay available." },
+      { name: "DataTableColumn.priority", type: "number", description: "Fold higher positive numbers into the row detail first. The row name and unranked columns stay in the table. Cards show all columns enabled by the reader." },
+      { name: "statusVisibility", type: '"visible" | "sr-only"', defaultValue: '"visible"', description: "Keep the row and selection count available to screen readers. With sr-only, export actions still appear and an empty toolbar takes no space." },
+      { name: "labels.footerSummary", type: "(total: number) => string", description: "Show a footer count with or without paging. It receives the filtered total, or rowCount in server mode, and replaces the pagination range." },
+      { name: "showSortIndicators", type: "boolean", defaultValue: "false", description: "Show a muted arrow on every sortable heading and fact. The active sort uses a solid arrow." },
+      { name: "DataTableColumn.width, tableMinWidth", type: "CSS length or percentage", description: "One visible column width enables fixed layout. Widths accept pixels as numbers, CSS lengths, percentages and fr shares. tableMinWidth sets when horizontal scrolling begins. Automatic columns hold their widths while a heading checklist is open." },
       { name: "sort, defaultSort, onSortChange", type: "{ column, direction }", description: "Hold the sorted column yourself, or let the table hold it from defaultSort. Rows without a value come last in both directions." },
       { name: "selectable, selection, defaultSelection, onSelectionChange", type: "boolean, string[]", defaultValue: "false", description: "Adds a checkbox per row and one for all of them. The selection is a list of row identifiers." },
       { name: "labels.search, filters, columns, density, pagination", type: "groups of texts", description: "Each group switches a tool on: quick search, filter panel, column list, compact switch and page controls. A tool without its labels is not drawn." },
@@ -54,5 +76,6 @@ export function DataTablePage() {
       { name: "DataTableColumn sortable, numeric, align, rowHeader", type: "boolean, boolean, start | center | end, boolean", description: "The heading sorts; figures align to the end; rowHeader marks the column that names the row." },
       { name: "csvFormat delimiter, bom, escapeFormulas", type: String.raw`"," | ";" | "\t", boolean, boolean`, defaultValue: '",", true, true', description: "The byte order mark lets Excel read accents. parseCsv and serializeCsv are exported for use on their own." },
     ]} />
+    <p>To colour the whole heading band, use <code>.elea-table &gt; table &gt; thead &gt; tr &gt; *</code>. This includes selection and detail controls.</p>
   </>;
 }

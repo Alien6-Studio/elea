@@ -29,6 +29,29 @@ test("the public study and script-free atlas lead to the matching prints and ima
   await page.close();
 });
 
+test("the laboratory waits for decoded pixels before enabling the preview and export", async ({ page, request }) => {
+  await page.addInitScript(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = async function () {
+      if (this.matches(".pr-pair img")) {
+        this.setAttribute("data-decoding", "");
+        await new Promise<void>((resolve) => this.addEventListener("resume-decode", () => resolve(), { once: true }));
+      }
+      return decode.call(this);
+    };
+  });
+  await page.goto(root + "laboratory/?subject=nature&treatment=silver-gelatin");
+  const image = page.locator(".pr-pair img");
+  await expect(image).toHaveAttribute("data-decoding", "");
+  const exportButton = page.getByRole("button", { name: "Export full-size PNG" });
+  await expect(exportButton).toBeDisabled();
+  await expect(page.locator(".pr-pair canvas")).toBeHidden();
+  await image.dispatchEvent("resume-decode");
+  await expect(exportButton).toBeEnabled();
+  const measures = await (await request.get("/assets/photo-proofs/measurements.json")).json();
+  await expect.poll(() => pixels(page)).toBe(measures["silver-gelatin"].proofs.nature.digest);
+});
+
 test("a local photo changes on screen, can be bypassed and exports exactly the reference pixels", async ({ page }) => {
   await page.goto(root + "laboratory/?subject=portrait&treatment=prussian-wash");
   const source = await readFile(new URL("../../docs/assets/photographs/portrait.png", import.meta.url));

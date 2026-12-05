@@ -1,7 +1,7 @@
 import { window } from "./test/dom.js";
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { en, fr, type EleaBlock } from "@alien6-studio/elea-content";
 import { ContentEditor, type ContentEditorProps } from "./ContentEditor.js";
@@ -216,6 +216,23 @@ test("a host can reopen the original and saved framing, cancel edits, and upload
   assert.equal(rendition.getAttribute("src"), "/rendition-2.png");
   assert.equal(uploads[1]?.crop?.source, original);
   assert.notDeepEqual(uploads[1]?.crop?.recipe.mask, saved.recipe.mask);
+});
+
+test("the first adjust action on a newly supplied rendition opens its original", async () => {
+  await loadEditorParts("cropper");
+  function Host({ url }: Readonly<{ url: string }>) {
+    useLayoutEffect(() => {
+      if (url) screen.getByRole<HTMLButtonElement>("button", { name: en.image.adjustCrop }).click();
+    }, [url]);
+    return <ContentProvider imageCrop={{ formats: true, resolveOriginal: () => ({ source: "/original.png" }) }}
+      uploadImage={async () => ({ id: "cover", url })}>
+      <Editor blocks={[{ id: "i", type: "image", data: { file: { url } } }]} />
+    </ContentProvider>;
+  }
+  const view = render(<Host url="" />);
+  view.rerender(<Host url="/rendition.png" />);
+  const frame = await screen.findByRole("group", { name: en.image.cropImage });
+  assert.equal(frame.querySelector("img")?.getAttribute("src"), "/original.png");
 });
 
 test("loadEditorParts brings every part when none is named", async () => {

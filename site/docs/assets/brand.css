@@ -196,6 +196,9 @@
   .site__masthead-links .elea-navigation-list { column-gap: 1.25rem; }
   .site__masthead-links a:focus-visible { outline-offset: -2px; }
 }
+@container elea-navbar (42rem < width <= 48rem) {
+  .site__masthead-links .elea-navigation-list { column-gap: var(--elea-space-3); }
+}
 @container elea-ruling (inline-size < 48rem) {
   .docs-guidebar__label { display: none; }
 }

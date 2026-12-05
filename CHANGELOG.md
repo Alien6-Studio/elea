@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- An opt-in `DataTable.responsive` layout folds columns by priority into row details and turns rows into labelled cards below a container breakpoint. Sorts, checklists, selection and custom cells are available at narrow widths.
+- `DataTable` accepts column widths and `tableMinWidth`, and holds automatic widths while a heading checklist is open. Use `showSortIndicators` on either table component, `statusVisibility="sr-only"` for the live count and `labels.footerSummary` for a total without pagination. Heading checklists preserve option casing and spacing. Style the full heading band with `.elea-table > table > thead > tr > *`.
+
+- Compose data graphics and parametric constructions in the optional `@alien6-studio/elea-graphics` package. The Graphics Atlas and Studio use the same recipes as the SVG export and the React `GraphicFigure` component.
+
+- Render interactive business records with typed React charts, optional R06 fills, localised keyboard controls, host-controlled selection and series visibility. [Graphics API](https://elea.alien6.com/graphics-api/)
+
+- Chart circular distributions with PieChart, DonutChart and equal-angle PolarAreaChart. Compare multiple profiles with RadarChart on a shared zero-based scale.
+
 ## 0.1.9 - 2026-12-04
 
 Upgrade the ELEA packages used by your application together.

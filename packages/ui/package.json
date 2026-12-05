@@ -1,6 +1,6 @@
 {
   "name": "@alien6-studio/elea-ui",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Elea UI primitives for React: buttons, fields, cards, tables, alerts, toasts, dialogs, sheets, popovers, menus, tabs and more, styled with Elea tokens only",
   "type": "module",
   "sideEffects": [
@@ -25,6 +25,7 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./context": { "types": "./dist/context.d.ts", "import": "./dist/context.js", "default": "./dist/context.js" },
     "./formats": {
       "types": "./dist/inputFormats.d.ts",
       "import": "./dist/inputFormats.js",

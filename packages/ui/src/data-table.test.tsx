@@ -1,7 +1,7 @@
 import "./test/dom.js";
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import axe from "axe-core";
 import { LabelsProvider } from "./LabelsProvider.js";
@@ -417,4 +417,81 @@ test("an open header filter has translated actions and a stable column name", as
   assert.ok(screen.getByRole("option", { name: "Tout désélectionner" }));
   assert.ok(screen.getByRole("button", { name: "Effacer" }));
   assert.deepEqual((await axe.run(container)).violations.map(item => item.id), []);
+});
+
+test("column widths follow visible columns after selection and detail controls", () => {
+  const sized = columns.map((col, i) => ({ ...col, width: [120, "35%", "8rem"][i] }));
+  const { rerender } = render(<Invoices columns={sized} selectable detail={r => r.note} />);
+  const table = screen.getByRole("table");
+  const widths = () => [...table.querySelectorAll("col")].map(col => col.style.width);
+  assert.deepEqual(widths(), ["2.5rem", "2.5rem", "120px", "35%", "8rem"]);
+  assert.equal(table.style.tableLayout, "fixed");
+  rerender(<Invoices columns={sized} selectable hidden={["amount"]} tableMinWidth={680} />);
+  assert.deepEqual(widths(), ["2.5rem", "120px", "8rem"]);
+  assert.equal(table.style.minWidth, "680px");
+  rerender(<Invoices columns={columns} />);
+  assert.equal(table.style.tableLayout, "");
+  assert.equal(table.querySelector("colgroup"), null);
+});
+
+test("an unpaged summary counts filtered rows and server totals, with an accessible status", () => {
+  const counted = { ...tools, footerSummary: (total: number) => total + " entries" };
+  const { rerender } = render(<Invoices statusVisibility="sr-only" labels={counted} search="Missing client" />);
+  assert.ok(screen.getByText("0 entries"));
+  assert.equal(screen.getByRole("status").textContent, "0 invoices");
+  assert.equal(screen.queryByRole("navigation"), null);
+  rerender(<Invoices statusVisibility="sr-only" serverSide rowCount={54} labels={counted} />);
+  assert.ok(screen.getByText("54 entries"));
+  rerender(<Invoices labels={counted} pageSize={1} />);
+  assert.ok(screen.getByText("3 entries"));
+  assert.ok(screen.getByRole("button", { name: "Next" }));
+});
+
+test("container changes preserve custom cells, row details and server-side actions", async t => {
+  let resize: (width: number) => void = () => { throw new Error("Missing container observer"); };
+  const previous = Object.getOwnPropertyDescriptor(window, "ResizeObserver");
+  class Observer {
+    constructor(notify: (entries: { contentRect: { width: number } }[]) => void) {
+      resize = width => notify([{ contentRect: { width } }]);
+    }
+    observe() {}
+    disconnect() {}
+  }
+  Object.defineProperty(window, "ResizeObserver", { configurable: true, value: Observer });
+  t.after(() => {
+    if (previous) Object.defineProperty(window, "ResizeObserver", previous);
+    else Reflect.deleteProperty(window, "ResizeObserver");
+  });
+  const actions: string[] = [];
+  const sorts: unknown[] = [];
+  const items = [
+    columns[0]!, { ...columns[1]!, priority: 2 },
+    { ...columns[2]!, cell: (row: Invoice) => <button onClick={() => actions.push(row.id)}>Open {row.client}</button> },
+    { id: "private", header: "Private", value: () => "Internal value" },
+  ];
+  const { container } = render(<LabelsProvider labels={fr}><Invoices columns={items} hidden={["private"]}
+    responsive={{ cardsBelow: 320, columnMinWidth: 155 }} serverSide rowCount={17}
+    detail={row => <p>Ledger for {row.client}</p>} labels={{ ...labels, footerSummary: total => total + " entries" }}
+    selectable onSortChange={sort => sorts.push(sort)} /></LabelsProvider>);
+  act(() => resize(400));
+  fireEvent.click(screen.getByRole("button", { name: "Details of Globex" }));
+  assert.ok(screen.getByText("Ledger for Globex"));
+  assert.equal(screen.getByRole("definition").textContent, "800 €");
+  fireEvent.click(screen.getByRole("checkbox", { name: "Select Globex" }));
+  act(() => resize(300));
+  const card = within(screen.getAllByRole("listitem")[0]!);
+  assert.deepEqual(card.getAllByRole("term").map(term => term.textContent), ["Client", "Amount", "Note"]);
+  assert.ok(card.getByText("Ledger for Globex"));
+  assert.equal((card.getByRole("checkbox") as HTMLInputElement).checked, true);
+  fireEvent.click(card.getByRole("button", { name: "Open Globex" }));
+  assert.deepEqual(actions, ["a"]);
+  fireEvent.click(screen.getByRole("button", { name: "Amount" }));
+  assert.deepEqual(sorts, [{ column: "amount", direction: "ascending" }]);
+  assert.ok(screen.getByRole("button", { name: "Amount", description: "Ordre croissant" }));
+  assert.ok(screen.getByText("17 entries"));
+  assert.equal(screen.queryByText("Internal value"), null);
+  assert.deepEqual((await axe.run(container)).violations.map(item => item.id), []);
+  act(() => resize(1024));
+  assert.deepEqual(clients(), invoices.map(row => row.client));
+  assert.ok(screen.getByText("Ledger for Globex"));
 });

@@ -48,6 +48,29 @@
 .studio-source summary { cursor: pointer; padding-block: 1rem; font-weight: 550; }
 .studio-source .elea-code-block__panel { margin-bottom: 1rem; }
 .studio-source pre { max-height: 24rem; }
+.studio-publication {
+  overflow: clip;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--elea-color-border-default);
+  border-radius: var(--elea-shape-surface, var(--elea-radius-sm));
+  background: var(--elea-color-surface-default);
+  color: var(--elea-color-text-default);
+}
+.studio-publication .elea-hero__inner {
+  min-block-size: clamp(12rem, 42cqi, 18rem);
+  border-radius: 0;
+}
+.studio-publication .elea-hero__heading { font-family: var(--elea-font-family-content); }
+.studio-publication__excerpt, .studio-publication__form { padding: clamp(1rem, 3vw, 2rem); }
+.studio-publication__excerpt {
+  margin: 0;
+  border-block-end: 1px solid var(--elea-color-border-default);
+  font: var(--elea-font-size-lg) / var(--elea-font-leading-relaxed) var(--elea-font-family-content);
+}
+.studio-publication__form { display: grid; gap: var(--elea-space-4); }
+.studio-publication__heading, .studio-publication__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--elea-space-3); }
+.studio-publication__heading { justify-content: space-between; }
+.studio-publication__heading h3 { margin: 0; }
 @media (max-width: 46rem) {
   .studio-view-switch { display: inline-flex; gap: .2rem; margin-block: .1rem .75rem; padding: .15rem; border: 1px solid var(--elea-color-border-default); border-radius: var(--elea-shape-control, var(--elea-radius-md)); }
   .studio-view-switch [aria-pressed="true"] { border-radius: var(--elea-control-radius, var(--elea-shape-indicator, var(--elea-radius-md))); color: var(--elea-color-text-link); background: var(--elea-color-surface-muted); }

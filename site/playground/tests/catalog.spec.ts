@@ -223,7 +223,7 @@ test("the display guides show cards, avatars and separators with their fallbacks
   await page.goto(catalog);
   const main = page.getByRole("main");
   await main.getByRole("button", { name: "Display" }).click();
-  await expect(main.getByRole("status").filter({ hasText: /component guide/ })).toHaveText("6 component guides");
+  await expect(main.getByRole("status").filter({ hasText: /component guide/ })).toHaveText(`${componentGuides.filter(guide => guide.category === "Display").length} component guides`);
   await main.getByRole("link", { name: "Card", exact: true }).click();
   const notebook = page.getByRole("figure", { name: "Vertical", exact: true });
   const cover = notebook.getByRole("img", { name: /crevasses/ });

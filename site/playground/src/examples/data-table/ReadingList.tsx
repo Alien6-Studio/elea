@@ -24,6 +24,7 @@ const columns: DataTableColumn<Essay>[] = [
   {
     id: "title",
     header: "Title",
+    width: "45%",
     value: (essay) => essay.title,
     rowHeader: true,
     sortable: true,
@@ -37,6 +38,7 @@ const columns: DataTableColumn<Essay>[] = [
   {
     id: "minutes",
     header: "Minutes",
+    width: "7rem",
     value: (essay) => essay.minutes,
     numeric: true,
     sortable: true,

@@ -218,7 +218,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.locator("html")).toHaveCSS("--elea-color-primary-500", "#edbb28");
       const studioReader = page.getByRole("region", { name: "Publication preview" }).getByRole("article");
       await expect(studioReader).toHaveCSS("background-color", background);
-      expect(await textContrast(studioReader.locator(".elea-paragraph").first())).toBeGreaterThanOrEqual(4.5);
+      expect(await textContrast(studioReader.locator(".studio-publication__excerpt"))).toBeGreaterThanOrEqual(4.5);
       const studioStyle = await appearance(studioReader);
 
       await page.getByRole("link", { name: "Open themed workspace" }).click();
@@ -334,7 +334,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     const marker = page.getByRole("button", { name: /Switch to the .* theme/ });
     const outside = await appearance(marker);
     await expect(preview).toHaveCSS("--elea-color-primary-500", "#a15f3e");
-    const reading = article.locator(".elea-paragraph").first();
+    const reading = article.locator(".studio-publication__excerpt");
     await expect(reading).toHaveCSS("font-size", "16px");
     await expect(reading).toHaveCSS("font-family", /^"ELEA Sans"/);
     await page.getByRole("combobox", { name: "Reading typeface" }).click();
@@ -578,7 +578,7 @@ test("settings, preview and expanded CSS fit a 320px viewport", async ({ page })
   await expect(page.locator("details[open] pre")).toBeVisible();
   const preview = page.getByRole("region", { name: "Publication preview" });
   const article = preview.getByRole("article");
-  await expect(article.getByRole("heading", { name: "The glacier notebook" })).toBeVisible();
+  await expect(article.getByRole("heading", { name: "Harbour light" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   for (const control of [preview, article, summary]) {
     const box = await control.boundingBox();
@@ -593,7 +593,7 @@ test("settings, preview and expanded CSS fit a 320px viewport", async ({ page })
   await page.getByRole("option", { name: "Compact", exact: true }).click();
   await page.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(preview).toBeVisible();
-  await expect(article.locator(".elea-paragraph").first()).toHaveCSS("font-size", "16px");
+  await expect(article.locator(".studio-publication__excerpt")).toHaveCSS("font-size", "16px");
 
   const configuredUrl = page.url();
   await page.getByRole("link", { name: "Open themed gallery" }).click();
@@ -634,38 +634,49 @@ test("a shared theme carries into the editorial workspace and back", async ({ pa
   await expect(page.getByRole("combobox", { name: "Theme", exact: true })).toHaveText("Ponctuation");
 });
 
-test("the Studio previews the reference article while the Playground keeps the editable draft", async ({ page }) => {
-  await page.goto(studioPath);
+test("the Studio previews publication controls while the workspace edits a separate manuscript", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main", exact: true });
+  await nav.getByRole("link", { name: "Theme studio" }).click();
   const preview = page.getByRole("region", { name: "Publication preview" });
-  const previewArticle = preview.getByRole("article");
-  const openWorkspace = page.getByRole("link", { name: "Open themed workspace" });
+  const title = preview.getByRole("textbox", { name: "Publication title" });
+  const apply = preview.getByRole("button", { name: "Apply to preview" });
+  await expect(preview.getByRole("heading", { name: "Harbour light" })).toBeVisible();
+  await expect(page.getByTestId("editor-pane")).toHaveCount(0);
+  await title.fill("   ");
+  await apply.click();
+  await expect(title).toBeFocused();
+  await expect(preview.getByRole("heading", { name: "Harbour light" })).toBeVisible();
+  await title.fill("Signal station");
+  await preview.getByRole("radio", { name: "Public", exact: true }).check();
+  await apply.press("Enter");
+  await expect(preview.getByRole("heading", { name: "Signal station" })).toBeVisible();
+  await expect(preview.locator(".elea-badge")).toHaveText("Public");
+
+  await nav.getByRole("link", { name: "Editorial workspace" }).click();
   const draftTitle = page.getByTestId("editor-pane").getByRole("textbox", { name: "Your content title..." });
-  const workspaceArticle = page.getByTestId("viewer-pane").getByRole("article");
-  const editTheme = page.getByRole("link", { name: "Edit theme", exact: true });
-
-  await expect(previewArticle.getByRole("img", { name: "Blue crevasses and white ridges seen from above a glacier" })).toBeVisible();
-  await expect(previewArticle.getByText("Members", { exact: true })).toBeVisible();
-  await expect(preview.getByRole("button")).toHaveCount(0);
-  await expect(preview.getByRole("textbox")).toHaveCount(0);
-  const reference = await previewArticle.innerHTML();
-  await openWorkspace.click();
-  await expect.poll(() => workspaceArticle.innerHTML()).toBe(reference);
-
+  await expect(preview).toHaveCount(0);
+  await expect(draftTitle).toHaveValue("The glacier notebook");
   await draftTitle.fill("Ridges and ice");
-  await expect(workspaceArticle.getByRole("heading", { name: "Ridges and ice" })).toBeVisible();
-  await editTheme.click();
-  await expect(previewArticle.getByRole("heading", { name: "The glacier notebook" })).toBeVisible();
-  await expect.poll(() => previewArticle.innerHTML()).toBe(reference);
-  await openWorkspace.click();
+  await expect(page.getByTestId("viewer-pane").getByRole("heading", { name: "Ridges and ice" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Edit theme", exact: true }).click();
+  await expect(title).toHaveValue("Harbour light");
+  await title.fill("Temporary cover");
+  await apply.click();
+  await preview.getByRole("button", { name: "Reset preview" }).click();
+  await expect(title).toHaveValue("Harbour light");
+  await expect(preview.getByRole("heading", { name: "Harbour light" })).toBeVisible();
+  await expect(preview.getByRole("radio", { name: "Members", exact: true })).toBeChecked();
+  await page.getByRole("link", { name: "Open themed workspace" }).click();
   await expect(draftTitle).toHaveValue("Ridges and ice");
-  await expect(workspaceArticle.getByRole("heading", { name: "Ridges and ice" })).toBeVisible();
 });
 
 test("a product brings its own second colour, radius and font, shared through the URL", async ({ page }) => {
   await page.goto(studioPath + "?edition=precision");
   const preview = page.getByRole("region", { name: "Publication preview" });
   const article = preview.getByRole("article");
-  const badge = article.getByText("Members", { exact: true });
+  const badge = article.locator(".elea-badge");
   const radius = page.getByRole("textbox", { name: "Corner radius" });
   const radiusError = page.getByText("Use a length such as 10px or 0.625rem.");
   await radius.fill("10");

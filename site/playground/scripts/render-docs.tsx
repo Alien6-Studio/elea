@@ -1,5 +1,9 @@
 // Renders each Markdown page of the site with the ELEA content model and viewer.
 // MkDocs keeps the routes, the search index and the link checks, and takes these fragments as page content.
+import { Atlas as GraphicsAtlas, Cover as GraphicsCover } from "../src/graphics/Atlas.js";
+import { Studio as GraphicsStudio } from "../src/graphics/Studio.js";
+import { createInlineGraphic, exportSceneSVG } from "@alien6-studio/elea-graphics";
+import { plates as graphicsPlates } from "../src/graphics/specimens.js";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { posix } from "node:path";
 import { createElement, type ReactElement } from "react";
@@ -33,6 +37,7 @@ const figures: Record<string, () => ReactElement> = {
 };
 const studyFigures = new Map<string, Record<string, () => ReactElement>>([
   ["elea-observatory", figures],
+  ["elea-graphics", { cover: GraphicsCover }],
   ["elea-material", { samples: SampleBook, fold: () => <PresetBoard id="register" /> }],
   ["elea-photo", { comparison: Comparison }],
   ["elea-light", { mosaic: MosaicFigure, interpolation: InterpolationFigure }],
@@ -142,10 +147,14 @@ function pager(page: string): string | undefined {
     href={number => `${sitePath}${served(guides[number - 1]!.file)}`} />);
 }
 
+mkdirSync(fragments, { recursive: true });
+writeFileSync(new URL("graphics-preview.svg", fragments), exportSceneSVG(createInlineGraphic({ ...graphicsPlates.orbital!, width: 520, height: 240 }), "research-orbital"));
 await makePlanes();
 const photographicProofs = await makeProofs();
 
 function render(page: string): string {
+  if (page === "research/graphics-and-visualisation/atlas.md") return renderToStaticMarkup(<GraphicsAtlas />);
+  if (page === "research/graphics-and-visualisation/laboratory.md") return renderToStaticMarkup(<GraphicsStudio />);
   if (page === "research/materials-and-light/plates.md") return renderToStaticMarkup(<Plates />);
   if (page === "research/photographic-rendering/atlas.md") return renderToStaticMarkup(<PhotoAtlas editions={photographicProofs} />);
   if (page === "research/light-and-chromatic-fields/atlas.md") return renderToStaticMarkup(<LightAtlas />);

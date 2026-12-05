@@ -1,17 +1,13 @@
 import { Button, CodeBlock, Field, Input, RadioGroup, Select } from "@alien6-studio/elea-ui";
 import { useEffect, useMemo, useState } from "react";
-import { createDocument, en } from "@alien6-studio/elea-content";
 import { SiteTypefaceField } from "../components/SiteTypefaceField.js";
 import { siteProfileOptions } from "../components/SiteProfileSelect.js";
-import { notebookBlocks, notebookSummary, notebookTitle } from "../samples.js";
-import { ReaderEdition } from "./ReaderEdition.js";
+import { PublicationPreview } from "./PublicationPreview.js";
 import { corners, makeBrandTheme, rhythms, typefaces } from "@alien6-studio/elea-tokens/brand";
 import { qualifyTheme } from "@alien6-studio/elea-tokens/qualification";
 import { colorThemes } from "@alien6-studio/elea-tokens/palette";
 import { brandRoute, exactProfile, featuredColourThemes, readBrandTheme, studioTheme, studioThemeName, validBrand, type BrandTheme, type StudioThemeId } from "./brandTheme.js";
 import "./studio.css";
-
-const notebook = createDocument(notebookBlocks);
 
 export function ThemeStudioPage({ brand, onChange }: Readonly<{ brand: BrandTheme; onChange: (next: BrandTheme) => void }>) {
   const [mobileView, setMobileView] = useState<"preview" | "settings">("preview");
@@ -104,10 +100,7 @@ export function ThemeStudioPage({ brand, onChange }: Readonly<{ brand: BrandThem
           </Field>
         </div>
         <div id="studio-canvas" className="studio-canvas">
-          <section aria-labelledby="studio-preview-title">
-            <h2 className="site__visually-hidden" id="studio-preview-title">Publication preview</h2>
-            <ReaderEdition document={notebook} title={notebookTitle} summary={notebookSummary} audience="Members" messages={en} />
-          </section>
+          <PublicationPreview />
         </div>
         <div className="studio-export">
           <div className="studio-export__actions">

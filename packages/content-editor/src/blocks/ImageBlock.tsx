@@ -4,7 +4,7 @@ import { en, imageBlock, type EleaBlock, type FileRef } from "@alien6-studio/ele
 import { safeImageSource } from "@alien6-studio/elea-content-viewer";
 import { DropZone } from "@alien6-studio/elea-media";
 import { IconButton } from "@alien6-studio/elea-ui";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CropIcon, UploadIcon } from "../icons.js";
 import { cropperPart, usePart } from "../parts.js";
 import { useContentServices, type EditorContextInfo, type ImageCropSource, type ImageUploadOptions, type ImageUploadStatus } from "../provider.js";
@@ -60,8 +60,8 @@ export function ImageBlock({ block, onUpdate, onFocus, context }: Readonly<Media
   const latest = useRef({ data, onUpdate });
   useEffect(() => { latest.current = { data, onUpdate }; }, [data, onUpdate]);
 
-  // A picture that changes under a running upload, or a block that goes away, cancels it
-  useEffect(() => () => {
+  // Retire the previous file's work before the new rendition can receive an interaction.
+  useLayoutEffect(() => () => {
     active.current?.abort();
     active.current = null;
     setPending(null);

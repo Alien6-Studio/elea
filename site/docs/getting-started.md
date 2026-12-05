@@ -53,3 +53,7 @@ const sanitizer = createSanitizer(purifier, { links: { siteHostnames: ["members.
 What the sanitizer returns is written to the page as HTML: it is the only thing between stored content and your readers.
 
 For an unpublished checkout, see the [repository instructions](https://github.com/Alien6-Studio/elea#develop) for building and qualifying the npm archives.
+
+## Graphics
+
+[Install the Graphics API and draw an interactive chart from business records](graphics-api.md).

@@ -158,6 +158,7 @@ export function TablePage() {
         { name: "density", type: '"sm" | "md"', defaultValue: '"md"', description: "Set the row padding explicitly, or omit to inherit the regional density." },
         { name: "striped, hoverable", type: "boolean", defaultValue: "false", description: "Tints every other row; rows answer the pointer." },
         { name: "stickyHeader", type: "boolean", defaultValue: "false", description: "Keeps the header in view; give the table a height through className." },
+        { name: "showSortIndicators", type: "boolean", defaultValue: "false", description: "Show a muted arrow beside each sortable heading. The active arrow remains solid." },
         { name: "TableRow selected", type: "boolean", defaultValue: "false", description: "Tints the row. State the selection through the row's own control, such as a checkbox." },
         { name: "TableRow expanded, detail", type: "boolean, ReactNode", description: "Draws the detail in one cell spanning every column, under the row, while expanded. Without a state of its own: the host keeps which rows are open." },
         { name: "TableRowToggle label, onToggle", type: "string, () => void", description: "The button that opens the detail, put in a cell of the row. It states aria-expanded and aria-controls; closing the detail returns the focus to it when the detail held it." },

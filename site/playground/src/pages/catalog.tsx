@@ -1,4 +1,4 @@
-import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { brandPalettes } from "@alien6-studio/elea-tokens/brand";
 import { Accordion, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, CodeBlock, ColorPicker, Combobox, DateField, NumberInput, TimeField, MultiSelect, Card, CardHeader, CardImage, CardTitle, Checkbox, Field, Hero, Input, Pagination, Progress, RadioGroup, SaveStatus, SearchField, Select, Separator, Sidebar, Skeleton, Slider, Stepper, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, Toggle } from "@alien6-studio/elea-ui";
 import { PhotographicImage } from "@alien6-studio/elea-media/photographic/image";
@@ -42,6 +42,11 @@ import "./catalog.css";
 
 const MediaPage = lazy(async () => ({ default: (await import("./media.js")).MediaPage }));
 const PhotographicImagePage = lazy(async () => ({ default: (await import("./PhotographicImageGuide.js")).PhotographicImagePage }));
+import { graphicGuides } from "../data/graphicsGuides.js";
+const graphicModule = () => import("./GraphicsProductGuides.js");
+const GraphicsPage = lazy(graphicModule);
+const GraphicsPreview = lazy(() => import("./GraphicsPreview.js"));
+const GraphicFigurePage = lazy(async () => ({ default: (await import("./GraphicFigureGuide.js")).GraphicFigureGuide }));
 const MaterialSurfacePage = lazy(async () => ({ default: (await import("./MaterialSurfaceGuide.js")).MaterialSurfacePage }));
 interface Presentation {
   interaction: ReactNode;
@@ -51,7 +56,15 @@ interface Presentation {
 }
 
 type Entry = GuideSummary & Presentation & { slug: GuideSlug };
-const examples: Record<GuideSlug, Presentation> = {
+type GraphicsSlug = typeof graphicGuides[number]["slug"] | "graphics-products";
+function graphicsEntry(slug: GraphicsSlug): Presentation {
+  return {
+    page: () => <GraphicsPage slug={slug} />,
+    interaction: <>Use the arrow keys to inspect observations, Space to select and Enter to activate. Open Values to read the exact measurements.</>,
+    preview: <Suspense fallback={null}><GraphicsPreview slug={slug} /></Suspense>,
+  };
+}
+const examples: Record<Exclude<GuideSlug, GraphicsSlug>, Presentation> = {
   "button": {
     page: ButtonsPage,
     interaction: <>Use <kbd>Enter</kbd> or <kbd>Space</kbd> on a button. A link styled as a button follows its destination with <kbd>Enter</kbd>. Give an icon-only action a descriptive label.</>,
@@ -119,6 +132,10 @@ const examples: Record<GuideSlug, Presentation> = {
     page: PhotographicImagePage,
     interaction: <>Describe the subject with the image’s <code>alt</code> text. The intensity slider supports the arrow keys and Home restores the source.</>,
     preview: <PhotographicImage className="gallery__crop" src={facade} alt="" loading="lazy" treatment="prussian-wash" />,
+  },
+  "graphic-figure": {
+    page: GraphicFigurePage, interaction: <>Open Values with the keyboard to read every observation and both interval bounds.</>,
+    preview: <svg role="img" aria-label="Three pressure intervals" viewBox="0 0 120 46" width="120" height="46"><path d="M22 30v10m38-32v24m38-20v17" stroke="currentColor"/>{[[22,34],[60,19],[98,23]].map(([x,y])=><circle key={x} cx={x} cy={y} r="3" fill="currentColor"/>)}</svg>,
   },
   "material-surface": {
     page: MaterialSurfacePage,
@@ -290,7 +307,10 @@ const examples: Record<GuideSlug, Presentation> = {
   },
 };
 
-const entries: Entry[] = componentGuides.map(guide => ({ ...guide, ...examples[guide.slug] }));
+const entries: Entry[] = componentGuides.map(guide => {
+  const product = guide.category === "Graphics" && guide.slug !== "graphic-figure";
+  return { ...guide, ...(product ? graphicsEntry(guide.slug) : examples[guide.slug]) };
+});
 
 const MOTION_KEY = "elea-gallery-motion";
 
