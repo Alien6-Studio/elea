@@ -7,7 +7,7 @@
   --elea-color-neutral-200: #dde3ec;
   --elea-color-neutral-300: #c5cedb;
   --elea-color-neutral-400: #94a0b3;
-  --elea-color-neutral-500: #67748a;
+  --elea-color-neutral-500: #59677b;
   --elea-color-neutral-600: #4b576b;
   --elea-color-neutral-700: #384255;
   --elea-color-neutral-800: #232b3a;
@@ -89,7 +89,7 @@
   --elea-color-info: var(--elea-brand-light-color-info, #324fb4);
   --elea-color-text-default: #141a26;
   --elea-color-text-muted: #4b576b;
-  --elea-color-text-subtle: #67748a;
+  --elea-color-text-subtle: #59677b;
   --elea-color-text-inverse: #ffffff;
   --elea-color-text-on-brand: #ffffff;
   --elea-color-text-accent: #82591c;
@@ -100,7 +100,7 @@
   --elea-color-surface-muted: #eef2f7;
   --elea-color-surface-inverse: #141a26;
   --elea-color-border-default: #dde3ec;
-  --elea-color-border-strong: #c5cedb;
+  --elea-color-border-strong: #59677b;
   --elea-color-border-accent: #c8962a;
   --elea-color-focus: #4567cf;
   --elea-font-family-sans: "ELEA Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -210,7 +210,7 @@
     --elea-color-surface-muted: #232b3a;
     --elea-color-surface-inverse: #eef2f7;
     --elea-color-border-default: #232b3a;
-    --elea-color-border-strong: #384255;
+    --elea-color-border-strong: #94a0b3;
     --elea-color-border-accent: #dcb03a;
     --elea-color-focus: #6485dc;
     --elea-_status-edge: #ffffff;
@@ -271,7 +271,7 @@
   --elea-color-surface-muted: #232b3a;
   --elea-color-surface-inverse: #eef2f7;
   --elea-color-border-default: #232b3a;
-  --elea-color-border-strong: #384255;
+  --elea-color-border-strong: #94a0b3;
   --elea-color-border-accent: #dcb03a;
   --elea-color-focus: #6485dc;
   --elea-_status-edge: #ffffff;
@@ -383,7 +383,7 @@
     --elea-color-info: light-dark(var(--elea-brand-light-color-info, #324fb4), var(--elea-brand-dark-color-info, #8ea8e8));
     --elea-color-text-default: light-dark(var(--elea-brand-light-color-text-default, #141a26), var(--elea-brand-dark-color-text-default, #eef2f7));
     --elea-color-text-muted: light-dark(var(--elea-brand-light-color-text-muted, #4b576b), var(--elea-brand-dark-color-text-muted, #c5cedb));
-    --elea-color-text-subtle: light-dark(var(--elea-brand-light-color-text-subtle, #67748a), var(--elea-brand-dark-color-text-subtle, #94a0b3));
+    --elea-color-text-subtle: light-dark(var(--elea-brand-light-color-text-subtle, #59677b), var(--elea-brand-dark-color-text-subtle, #94a0b3));
     --elea-color-text-inverse: light-dark(var(--elea-brand-light-color-text-inverse, #ffffff), var(--elea-brand-dark-color-text-inverse, #0a0e17));
     --elea-color-text-accent: light-dark(var(--elea-brand-light-color-text-accent, #82591c), var(--elea-brand-dark-color-text-accent, #e8c75f));
     --elea-color-text-link: light-dark(var(--elea-brand-light-color-text-link, #324fb4), var(--elea-brand-dark-color-text-link, #8ea8e8));
@@ -393,7 +393,7 @@
     --elea-color-surface-muted: light-dark(var(--elea-brand-light-color-surface-muted, #eef2f7), var(--elea-brand-dark-color-surface-muted, #232b3a));
     --elea-color-surface-inverse: light-dark(var(--elea-brand-light-color-surface-inverse, #141a26), var(--elea-brand-dark-color-surface-inverse, #eef2f7));
     --elea-color-border-default: light-dark(var(--elea-brand-light-color-border-default, #dde3ec), var(--elea-brand-dark-color-border-default, #232b3a));
-    --elea-color-border-strong: light-dark(var(--elea-brand-light-color-border-strong, #c5cedb), var(--elea-brand-dark-color-border-strong, #384255));
+    --elea-color-border-strong: light-dark(var(--elea-brand-light-color-border-strong, #59677b), var(--elea-brand-dark-color-border-strong, #94a0b3));
     --elea-color-border-accent: light-dark(var(--elea-brand-light-color-border-accent, #c8962a), var(--elea-brand-dark-color-border-accent, #dcb03a));
     --elea-color-focus: light-dark(var(--elea-brand-light-color-focus, #4567cf), var(--elea-brand-dark-color-focus, #6485dc));
     --elea-_status-edge: light-dark(var(--elea-brand-light-_status-edge, #000000), var(--elea-brand-dark-_status-edge, #ffffff));

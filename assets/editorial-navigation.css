@@ -1,0 +1,8 @@
+@layer elea.tokens, elea.base, elea.components;
+@layer elea.base {
+  /* Load on both same-origin documents that participate in an edition sequence. */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+  }
+}

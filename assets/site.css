@@ -74,7 +74,7 @@ a { text-underline-offset: 0.18em; }
 }
 .docs-article h1 { margin: 0; font-size: var(--site-page-title); font-weight: 620; line-height: 1.03; letter-spacing: -.052em; }
 .docs-article h2 { margin: var(--elea-space-8) 0 var(--elea-space-3); font-size: var(--elea-font-size-2xl); }
-.docs-article p { margin: var(--elea-space-4) 0; color: var(--elea-color-text-muted); }
+.docs-article p { margin: var(--elea-space-4) 0; color: var(--elea-edition-ink, var(--elea-color-text-muted)); }
 /* The pages are rendered by the ELEA viewer; the layout of the site sets their measure */
 main .elea-content { max-width: none; overflow-wrap: normal; }
 .docs-article .elea-block + .elea-block { margin-top: var(--elea-space-4); }

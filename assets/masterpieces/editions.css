@@ -13,6 +13,7 @@
     Arial,
     sans-serif;
 }
+.edition[data-elea-edition] { container-name: studio elea-edition; }
 .edition .gutter {
   padding-inline: var(--pad);
 }
@@ -89,8 +90,8 @@
   text-align: right;
 }
 .edition.aperture {
-  --ground: #0a1012;
-  --text: #ecece0;
+  --ground: var(--elea-edition-paper, #0a1012);
+  --text: var(--elea-edition-ink, #ecece0);
 }
 .edition .incidence {
   background: #dce1d7;
@@ -131,9 +132,9 @@
 }
 
 .edition.impressions {
-  --ground: #f0eadc;
-  --text: #222638;
-  --red: #a53c27;
+  --ground: var(--elea-edition-paper, #f0eadc);
+  --text: var(--elea-edition-ink, #222638);
+  --red: var(--elea-edition-accent, #a53c27);
   --indigo: #292a4b;
   --vermilion: #d54d31;
 }
@@ -144,9 +145,9 @@
   font-weight: 400;
 }
 .edition.resonance {
-  --ground: #181523;
-  --text: #f2ecf6;
-  --acid: #d6ff82;
+  --ground: var(--elea-edition-paper, #181523);
+  --text: var(--elea-edition-ink, #f2ecf6);
+  --acid: var(--elea-edition-accent, #d6ff82);
 }
 .edition .score,
 .edition .phase-section {
@@ -538,7 +539,7 @@
   border-bottom: 1px solid currentColor;
 }
 .edition .im-cover h1 {
-  font: 400 clamp(3.2rem, 15.6cqi, 16rem)/.87 Georgia, serif;
+  font: 400 clamp(3.2rem, 15.6cqi, 16rem)/.87 var(--elea-edition-face, Georgia, serif);
   letter-spacing: -.083em;
   padding-block: .025em .09em;
 }
@@ -620,7 +621,7 @@
   font: clamp(1.15rem, 1.85cqi, 1.85rem)/1.33 Georgia, serif;
 }
 .edition .im-record i, .edition .proof-text i { color: var(--red); }
-.edition .im-fold { padding: 0 var(--pad); }
+.edition .im-fold { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 var(--pad); }
 .edition .flight {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

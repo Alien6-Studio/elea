@@ -6,14 +6,14 @@
     "@alien6-studio/elea-content-viewer": "0.1.9",
     "@alien6-studio/elea-graphics": "0.1.10",
     "@alien6-studio/elea-media": "0.1.9",
-    "@alien6-studio/elea-tokens": "0.1.9",
+    "@alien6-studio/elea-tokens": "0.1.10",
     "@alien6-studio/elea-ui": "0.1.10",
     "@alien6-studio/observe": "0.1.9"
   },
   "repository": "https://github.com/Alien6-Studio/elea",
-  "revision": "5b9c3fed96eff05d4b765091a306a0dd3237d33d",
+  "revision": "fa9f792d93a6e9f9a2e2226d5e562a5ec07c4071",
   "sha256": {
-    "elea-design-system.zip": "acc6bfed2c3dd1c5d811d56ed7c849bb4142eb1592e84ffb8909373a6e6d0df5"
+    "elea-design-system.zip": "af6b841ae85572d0ec548ff65d6fb1570be744c336c87bc9e74286d79819d7e5"
   },
   "workingTreeModified": false
 }
