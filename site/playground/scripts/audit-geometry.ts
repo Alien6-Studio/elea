@@ -73,7 +73,7 @@ export async function auditSite(page: Page, site: string) {
   for (const theme of themes) {
     for (const { slug, name } of componentGuides) {
       await page.goto(`${site}/playground/#/ui/${slug}?scheme=${theme}`);
-      await page.waitForFunction(([title]) => document.title.startsWith(title) && document.querySelector(".demo__stage"), [name]);
+      await page.waitForFunction((title) => document.title.startsWith(title) && document.querySelector(".demo__stage"), name);
       await audit(`ui/${slug}`, theme, slug === "button" ? await buttonScale(page) : []);
     }
   }
