@@ -1276,6 +1276,26 @@
   .elea-grid__prose > :where(:not(.elea-grid__plate)) { max-inline-size: calc((100% + var(--elea-layout-gutter)) * 8 / 10 - var(--elea-layout-gutter)); }
 }
 
+/* Keep the foreground in flow. Only the decorative stack clips and blends its children. */
+:where([data-elea-composition]) {
+  position: relative;
+  isolation: isolate;
+}
+:where([data-elea-composition] > [data-elea-layers]) {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+:where([data-elea-composition] > [data-elea-layers] > *) {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
 @supports (width: round(down, 100%, 1rem)) {
   @scope ([data-elea-layout="spatial"]) to ([data-elea-layout="classic"] > *) {
     :is(:scope.elea-grid, .elea-grid):not([data-elea-layout="classic"], [data-elea-spatial-grid]) {
@@ -2604,14 +2624,14 @@ summary.elea-sidebar__label:focus-visible {
 }
 .elea-table-column-filter .elea-ui-select__list { text-align: start; white-space: normal; text-transform: none; letter-spacing: normal; font-weight: var(--elea-font-weight-regular, 400); }
 
-/* Table: the wrapper scrolls, so a wide table never widens the page */
-.elea-table { font-family: var(--elea-font-family-sans); --elea-table-pad: var(--elea-density-table-padding, var(--elea-space-3)); max-inline-size: 100%; overflow: auto; color: var(--elea-color-text-default); font-size: var(--elea-font-size-sm); }
+/* Text wraps to the available width. Fixed-width content scrolls within the wrapper. */
+.elea-table { font-family: var(--elea-font-family-sans); --elea-table-pad: var(--elea-density-table-padding, var(--elea-space-3)); min-inline-size: 0; max-inline-size: 100%; overflow: auto; color: var(--elea-color-text-default); font-size: var(--elea-font-size-sm); }
 .elea-table:focus-visible { outline: 2px solid var(--elea-color-focus); outline-offset: 2px; }
 .elea-table[data-density="md"] { --elea-table-pad: var(--elea-space-3); }
 .elea-table--sm { --elea-table-pad: var(--elea-space-2); }
-.elea-table table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.elea-table table { inline-size: 100%; white-space: normal; overflow-wrap: anywhere; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .elea-table :is(th, td) { padding: var(--elea-table-pad) var(--elea-space-3); border-block-end: 1px solid var(--elea-color-border-default); text-align: start; vertical-align: middle; }
-.elea-table thead > tr > :is(th, td) { color: var(--elea-color-text-muted); font-weight: var(--elea-font-weight-medium); white-space: nowrap; background: var(--elea-color-surface-default); }
+.elea-table thead > tr > :is(th, td) { color: var(--elea-color-text-muted); font-weight: var(--elea-font-weight-medium); background: var(--elea-color-surface-default); }
 .elea-table tbody th { font-weight: var(--elea-font-weight-medium); }
 .elea-table tfoot :is(th, td) { border-block-end: 0; font-weight: var(--elea-font-weight-semibold); }
 .elea-table tbody tr { transition: background-color var(--elea-motion-duration-fast) var(--elea-motion-easing-standard); }

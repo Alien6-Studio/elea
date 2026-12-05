@@ -1,0 +1,289 @@
+{
+  "aperture": {
+    "width": 660,
+    "height": 420,
+    "frames": 7,
+    "rows": [
+      {
+        "degrees": -24,
+        "areaPercent": 4.0156494921200805,
+        "centroidX": 212.93194438474941
+      },
+      {
+        "degrees": -22.5,
+        "areaPercent": 4.740960020371785,
+        "centroidX": 220.9256753188042
+      },
+      {
+        "degrees": -21,
+        "areaPercent": 5.4716634128398836,
+        "centroidX": 228.79998991648785
+      },
+      {
+        "degrees": -19.5,
+        "areaPercent": 6.200359335653453,
+        "centroidX": 236.5890223707021
+      },
+      {
+        "degrees": -18,
+        "areaPercent": 6.924447556800498,
+        "centroidX": 244.31558794716233
+      },
+      {
+        "degrees": -16.5,
+        "areaPercent": 7.633815748521631,
+        "centroidX": 252.06194886656675
+      },
+      {
+        "degrees": -15,
+        "areaPercent": 8.323990606343548,
+        "centroidX": 259.8165914217382
+      },
+      {
+        "degrees": -13.5,
+        "areaPercent": 8.995706363353422,
+        "centroidX": 267.5809529613341
+      },
+      {
+        "degrees": -12,
+        "areaPercent": 9.617951220892397,
+        "centroidX": 275.34210503865165
+      },
+      {
+        "degrees": -10.5,
+        "areaPercent": 10.152550717256599,
+        "centroidX": 282.96630386799455
+      },
+      {
+        "degrees": -9,
+        "areaPercent": 10.63242509124862,
+        "centroidX": 290.53220818570776
+      },
+      {
+        "degrees": -7.5,
+        "areaPercent": 11.0574597515774,
+        "centroidX": 298.0737567034916
+      },
+      {
+        "degrees": -6,
+        "areaPercent": 11.419078742608155,
+        "centroidX": 305.6855855465212
+      },
+      {
+        "degrees": -4.5,
+        "areaPercent": 11.699482217129276,
+        "centroidX": 313.26234296054025
+      },
+      {
+        "degrees": -3,
+        "areaPercent": 11.861089890501654,
+        "centroidX": 320.45609001768815
+      },
+      {
+        "degrees": -1.5,
+        "areaPercent": 11.910477322242029,
+        "centroidX": 327.33946293164064
+      },
+      {
+        "degrees": 0,
+        "areaPercent": 11.850831847890671,
+        "centroidX": 334.05518493224025
+      },
+      {
+        "degrees": 1.5,
+        "areaPercent": 11.687257731375379,
+        "centroidX": 340.46271789213625
+      },
+      {
+        "degrees": 3,
+        "areaPercent": 11.373607220666043,
+        "centroidX": 346.2666450899976
+      },
+      {
+        "degrees": 4.5,
+        "areaPercent": 10.90909939733469,
+        "centroidX": 351.3734524794176
+      },
+      {
+        "degrees": 6,
+        "areaPercent": 10.406216223863282,
+        "centroidX": 356.74438458792304
+      },
+      {
+        "degrees": 7.5,
+        "areaPercent": 9.871861471861472,
+        "centroidX": 362.3339936921971
+      },
+      {
+        "degrees": 9,
+        "areaPercent": 9.305131143366438,
+        "centroidX": 368.15009939299955
+      },
+      {
+        "degrees": 10.5,
+        "areaPercent": 8.706883965707496,
+        "centroidX": 374.1971507899524
+      },
+      {
+        "degrees": 12,
+        "areaPercent": 8.091499023851965,
+        "centroidX": 380.40707112456437
+      },
+      {
+        "degrees": 13.5,
+        "areaPercent": 7.4626630450159865,
+        "centroidX": 386.78597581296737
+      },
+      {
+        "degrees": 15,
+        "areaPercent": 6.8205755029284445,
+        "centroidX": 393.3523219983772
+      },
+      {
+        "degrees": 16.5,
+        "areaPercent": 6.1635953371247485,
+        "centroidX": 400.12646038984127
+      },
+      {
+        "degrees": 18,
+        "areaPercent": 5.493046713634949,
+        "centroidX": 407.13171230151323
+      },
+      {
+        "degrees": 19.5,
+        "areaPercent": 4.810137792490734,
+        "centroidX": 414.39690579142814
+      },
+      {
+        "degrees": 21,
+        "areaPercent": 4.119940299352064,
+        "centroidX": 421.954150629365
+      },
+      {
+        "degrees": 22.5,
+        "areaPercent": 3.4373100755453696,
+        "centroidX": 429.7811556338095
+      },
+      {
+        "degrees": 24,
+        "areaPercent": 2.771308321308321,
+        "centroidX": 437.8818125943437
+      }
+    ]
+  },
+  "impressions": {
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "crop": {
+      "left": 338,
+      "top": 125,
+      "width": 224,
+      "height": 160
+    },
+    "referenceToneWeight": 1,
+    "rows": [
+      {
+        "cropWidth": 224,
+        "toneWeight": 0,
+        "meanAbsoluteGreyError": 77.72240513392858,
+        "meanGreyChangeOneRowPhaseShift": 94.46540178571429
+      },
+      {
+        "cropWidth": 224,
+        "toneWeight": 0.62,
+        "meanAbsoluteGreyError": 29.530887276785716,
+        "meanGreyChangeOneRowPhaseShift": 35.89573102678571
+      },
+      {
+        "cropWidth": 224,
+        "toneWeight": 1,
+        "meanAbsoluteGreyError": 0,
+        "meanGreyChangeOneRowPhaseShift": 0
+      },
+      {
+        "cropWidth": 112,
+        "toneWeight": 0,
+        "meanAbsoluteGreyError": 44.94732142857143,
+        "meanGreyChangeOneRowPhaseShift": 58.5375
+      },
+      {
+        "cropWidth": 112,
+        "toneWeight": 0.62,
+        "meanAbsoluteGreyError": 17.173883928571428,
+        "meanGreyChangeOneRowPhaseShift": 22.44955357142857
+      },
+      {
+        "cropWidth": 112,
+        "toneWeight": 1,
+        "meanAbsoluteGreyError": 0,
+        "meanGreyChangeOneRowPhaseShift": 0
+      },
+      {
+        "cropWidth": 56,
+        "toneWeight": 0,
+        "meanAbsoluteGreyError": 11.199107142857143,
+        "meanGreyChangeOneRowPhaseShift": 5.037946428571429
+      },
+      {
+        "cropWidth": 56,
+        "toneWeight": 0.62,
+        "meanAbsoluteGreyError": 4.236160714285714,
+        "meanGreyChangeOneRowPhaseShift": 1.933482142857143
+      },
+      {
+        "cropWidth": 56,
+        "toneWeight": 1,
+        "meanAbsoluteGreyError": 0,
+        "meanGreyChangeOneRowPhaseShift": 0
+      },
+      {
+        "cropWidth": 28,
+        "toneWeight": 0,
+        "meanAbsoluteGreyError": 10.75,
+        "meanGreyChangeOneRowPhaseShift": 4.3446428571428575
+      },
+      {
+        "cropWidth": 28,
+        "toneWeight": 0.62,
+        "meanAbsoluteGreyError": 4.0285714285714285,
+        "meanGreyChangeOneRowPhaseShift": 1.6196428571428572
+      },
+      {
+        "cropWidth": 28,
+        "toneWeight": 1,
+        "meanAbsoluteGreyError": 0,
+        "meanGreyChangeOneRowPhaseShift": 0
+      }
+    ]
+  },
+  "resonance": {
+    "width": 1100,
+    "height": 820,
+    "filaments": 83,
+    "samplesPerFilament": 421,
+    "rows": [
+      {
+        "firstDegrees": 45,
+        "secondDegrees": 315,
+        "maxDisplacementPx": 0
+      },
+      {
+        "firstDegrees": 90,
+        "secondDegrees": 270,
+        "maxDisplacementPx": 8.152666349573132e-13
+      },
+      {
+        "firstDegrees": 135,
+        "secondDegrees": 225,
+        "maxDisplacementPx": 2.606637217619999e-13
+      },
+      {
+        "firstDegrees": 90,
+        "secondDegrees": 180,
+        "maxDisplacementPx": 90.40433994778047
+      }
+    ]
+  }
+}
