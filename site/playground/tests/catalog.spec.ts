@@ -135,10 +135,14 @@ test("keyboard focus belongs to the catalogue navigation and to each button’s 
   await expect(index).toHaveCSS("outline-width", "2px");
   await expect(index).toHaveCSS("outline-offset", "3px");
 
-  await page.locator(".catalog-guide").evaluate((element) => {
-    (element as HTMLElement).style.setProperty("--elea-color-neutral-600", "#555d6a");
-  });
+  await primary.focus();
+  const defaultRing = await primary.evaluate((button) => getComputedStyle(button).outlineColor);
   await disc.focus();
+  await expect(disc).toHaveCSS("outline-color", defaultRing);
+
+  await page.locator(".catalog-guide").evaluate((element) => {
+    (element as HTMLElement).style.setProperty("--elea-color-focus", "#555d6a");
+  });
   await expect(disc).toHaveCSS("outline-color", "rgb(85, 93, 106)");
   await expect(disc).toHaveCSS("outline-offset", "2px");
 
