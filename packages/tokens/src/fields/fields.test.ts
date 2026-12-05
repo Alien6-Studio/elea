@@ -388,7 +388,7 @@ test("paperAge layers stains, folds and worn edges over the stock, and is determ
   assert.equal(field.layers.length, 3 + 2 + 1);
   assert.deepEqual(paperAge("#eee3c8", { seed: 5 }), paperAge("#eee3c8", { seed: 5 }));
   assert.notDeepEqual(paperAge("#eee3c8", { seed: 5 }), paperAge("#eee3c8", { seed: 6 }));
-  assert.match(cssBackground(field), /radial-gradient/);
+  assert.match(String(cssBackground(field)), /radial-gradient/);
   assert.equal(paperAge("#eee3c8", { wear: 0, stains: 0, folds: 0 }).layers.length, 1);
   const clean = rasterize(paperAge("#eee3c8", { wear: 0 }), frame);
   const worn = rasterize(paperAge("#eee3c8", { wear: 1 }), frame);
