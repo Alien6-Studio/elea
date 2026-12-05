@@ -10,6 +10,14 @@ export type Operation = (
   | { kind: "wide-angle"; amount: number }
   | { kind: "vignette"; amount: number }
   | { kind: "halation"; threshold: number; radius: number; amount: number }
+  /** Flat inks by luminance band: `cuts` ascend in (0, 1) and `inks` has one more entry than `cuts`. */
+  | { kind: "posterize"; cuts: readonly number[]; inks: readonly RGB[] }
+  /** A hard, antialiased dot screen whose coverage follows the darkness of each pixel. `pitch` is one cell
+   * as a fraction of the short edge; `angle` is in degrees. */
+  | { kind: "halftone"; pitch: number; angle: number; ink: RGB; paper: RGB }
+  /** Keeps pixels darker than `key` fixed as `ink` and slides the colour beneath by `offset` (fractions of
+   * the short edge). Where the slid colour would be a key pixel the `paper` shows, as in a misregistered print. */
+  | { kind: "registration"; offset: Knot; key: number; ink: RGB; paper: RGB }
 ) & { mask?: Knot };
 
 export interface PhotoRecipe {
@@ -59,6 +67,27 @@ function validOperation(op: Operation) {
       return unit(op.amount);
     case "halation":
       return unit(op.amount) && between(op.threshold, 0, 0.99) && between(op.radius, 0.001, 0.1);
+    case "posterize":
+      return (
+        Array.isArray(op.cuts) &&
+        op.cuts.length >= 1 &&
+        op.cuts.length <= 7 &&
+        Array.from(op.cuts).every((c, i) => between(c, 0, 1) && c > 0 && c < 1 && (!i || c > op.cuts[i - 1]!)) &&
+        Array.isArray(op.inks) &&
+        op.inks.length === op.cuts.length + 1 &&
+        Array.from(op.inks).every((ink) => numbers(ink, 3))
+      );
+    case "halftone":
+      return between(op.pitch, 0.004, 0.25) && between(op.angle, -180, 180) && numbers(op.ink, 3) && numbers(op.paper, 3);
+    case "registration":
+      return (
+        Array.isArray(op.offset) &&
+        op.offset.length === 2 &&
+        Array.from(op.offset).every((n) => between(n, -0.1, 0.1)) &&
+        unit(op.key) &&
+        numbers(op.ink, 3) &&
+        numbers(op.paper, 3)
+      );
     case "lut":
       return Number.isInteger(op.size) && between(op.size, 2, 33) && numbers(op.values, 3 * op.size ** 3);
     default:

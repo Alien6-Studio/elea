@@ -26,7 +26,7 @@ import { gzipSync } from "node:zlib";
 // observe holds the event contract, its validator, the local buffer and the browser collector, without a dependency.
 // Its motion contract, log and collector are separate sub-paths, about 3.5 kB of the total, loaded only by a host that measures movement.
 // Graphics includes the scene compiler, clipped and directly labelled uncertainty strips, SVG writer and optional React adapter.
-const BUDGETS = { graphics: 18_250, tokens: 25_000, content: 37_150, "content-viewer": 14_400, media: 8_200, "content-editor": 83_600, observe: 8_750 };
+const BUDGETS = { graphics: 18_250, tokens: 25_000, content: 37_200, "content-viewer": 14_450, media: 8_200, "content-editor": 83_600, observe: 8_750 };
 const referencePaletteFiles = new Set(["palette.js", "palette.css", "color-themes.js"]);
 // The optional atlas includes nine sets of component shapes, thirteen colour schemes and five surface scales.
 const referencePaletteBudget = 6_225;
@@ -50,7 +50,7 @@ const cropAdjustmentFiles = new Set(["AdjustableCrop.js", "CropFormatControls.js
 // Alert reads host colours per tone, Dialog adds two sizes and a scrolling body, Menu adds link items and a header, Stepper adds drawing options and badge tones.
 // Breadcrumb includes container-based folding, current-label clamping and decorative icons.
 const UI_BUDGETS = {
-  editorial: 4_050, plates: 3_900,
+  editorial: 5_050, plates: 3_900,
   context: 175,
   breadcrumb: 2_300, labels: 1_475, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 6_150, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
   "card-network": 325, "identifier-input": 5_000, layout: 2_275, "layout-bare": 2_575, phone: 175, "phone-input": 3_600,
@@ -61,10 +61,10 @@ const UI_BUDGETS = {
   calendar: 3_900, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 11_700, "data-table-headings": 1_100,
   "data-table-responsive": 1_000, "data-table-row": 1_000, "data-table-widths": 1_350, "table-column-filter": 2_700, "data-table-controls": 2_000, "data-table-model": 1_000,
   accordion: 2_500, alert: 1_900, avatar: 1_500, badge: 1_125, button: 3_975, "button-effects": 1_500, card: 1_700, checkbox: 1_775, "confirm-field": 1_000, cx: 250,
-  dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 875, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_750, observe: 600, "navigation-list": 1_975,
+  dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 875, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_775, observe: 600, "navigation-list": 1_975,
   "panel-position": 1_025, "responsive-image": 800, "search-autocomplete": 3_925,
   pagination: 2_375, popover: 4_300, progress: 1_500, "save-status": 1_550, "search-field": 2_750, sidebar: 2_000,
-  "radio-group": 1_750, select: 7_650, separator: 750, sheet: 1_775, skeleton: 2_100, scope: 900, "skeleton-region": 750, slider: 2_000, stepper: 6_700, table: 2_825, "table-row-detail": 1_050, tabs: 3_200, toast: 3_425, tooltip: 2_300,
+  "radio-group": 1_750, select: 7_650, separator: 750, sheet: 1_775, skeleton: 2_100, scope: 900, "skeleton-region": 750, slider: 2_000, stepper: 6_700, table: 2_850, "table-row-detail": 1_050, tabs: 3_200, toast: 3_425, tooltip: 2_300,
 };
 
 function files(dir) {
@@ -94,7 +94,7 @@ for (const [pkg, budget] of Object.entries(BUDGETS)) {
     checkBudget("tokens/materials", materials, 3_000);
     const fields = files(join("packages", pkg, "dist/src/fields"));
     // The field API includes the two screen drawings and tabular numeral outlines. The optional collection contains 36 compositions.
-    checkBudget("tokens/fields", fields.filter(file => basename(file) !== "collection.js"), 11_450);
+    checkBudget("tokens/fields", fields.filter(file => basename(file) !== "collection.js"), 13_350);
     checkBudget("tokens/fields/collection", [join("packages", pkg, "dist/src/fields/collection.js")], 5_650);
     checkBudget(pkg, paths.filter(file => file !== editorialType && !visuals.includes(file) && !materials.includes(file) && !fields.includes(file) && basename(file) !== "qualification.js" && !referencePaletteFiles.has(basename(file))), budget);
     checkBudget("tokens/qualification", [join("packages", pkg, "dist/src/qualification.js")], 950);
@@ -112,7 +112,7 @@ for (const [pkg, budget] of Object.entries(BUDGETS)) {
     checkBudget("media/material-surface", surface, 1_500);
     const photography = files(join("packages", pkg, "dist/photographic"));
     // Includes coverage-weighted lens resampling, page directions and the 15 recipes.
-    checkBudget("media/photographic", photography, 8_300);
+    checkBudget("media/photographic", photography, 9_200);
     checkBudget(pkg, paths.filter(file => !surface.includes(file) && !photography.includes(file) && !cropAdjustmentFiles.has(basename(file))), budget);
     checkBudget("media/crop-adjustments", paths.filter(file => cropAdjustmentFiles.has(basename(file))), 5_900);
   } else {

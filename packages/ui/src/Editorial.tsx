@@ -26,7 +26,7 @@ interface EditorialFilmProps extends Omit<VideoHTMLAttributes<HTMLVideoElement>,
 }
 
 /** A reader-operated film, with optional once-only ambient playback. */
-export function EditorialFilm({ poster, label, ambient = false, loop, ...props }: EditorialFilmProps) {
+export function EditorialFilm({ poster, label, ambient = false, loop, ...props }: Readonly<EditorialFilmProps>) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     if (ambient && ref.current) return observeAmbientFilm(ref.current);

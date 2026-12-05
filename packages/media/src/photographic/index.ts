@@ -121,6 +121,54 @@ function wideAngle(amount: number, rgb: Float32Array, source: PhotoRaster): Tran
     for (let c = 0; c < 3; c++) out[c] = lookup(encode, out[c]! / coverage);
   };
 }
+/** Encoded-sRGB grey of a pixel, the scale on which `histogram`, masks and cuts are read. */
+const grey = (r: number, g: number, b: number) =>
+  lookup(encode, Y(lookup(decode, r), lookup(decode, g), lookup(decode, b)));
+
+function posterize(op: Extract<Operation, { kind: "posterize" }>): Transform {
+  return (r, g, b, _, out) => {
+    const y = grey(r, g, b);
+    const band = op.cuts.findIndex((cut) => y < cut);
+    out.set(op.inks[band < 0 ? op.cuts.length : band]!);
+  };
+}
+/** Euclidean spot function: 1 at a cell centre, 0 at its corners, so a dot grows, joins its
+ * neighbours at half coverage, then leaves white corners. Coverage is antialiased over one pixel. */
+function halftone(op: Extract<Operation, { kind: "halftone" }>, source: PhotoRaster): Transform {
+  const { width, height } = source;
+  const cell = op.pitch * Math.min(width, height);
+  const theta = (op.angle * Math.PI) / 180;
+  const cos = Math.cos(theta), sin = Math.sin(theta);
+  const aa = Math.PI / (2 * cell);
+  return (r, g, b, p, out) => {
+    const darkness = 1 - grey(r, g, b);
+    let ink: number | undefined;
+    if (darkness < 1 / 512) ink = 0;
+    else if (darkness > 1 - 1 / 512) ink = 1;
+    if (ink === undefined) {
+      const x = (p % width) + 0.5, y = Math.floor(p / width) + 0.5;
+      const u = (x * cos + y * sin) / cell, v = (y * cos - x * sin) / cell;
+      const spot = 0.5 + (Math.cos(2 * Math.PI * u) + Math.cos(2 * Math.PI * v)) / 4;
+      ink = clamp(0.5 + (spot - (1 - darkness)) / aa);
+    }
+    for (let c = 0; c < 3; c++) out[c] = lerp(op.paper[c]!, op.ink[c]!, ink);
+  };
+}
+function registration(op: Extract<Operation, { kind: "registration" }>, rgb: Float32Array, source: PhotoRaster): Transform {
+  const { width, height, data } = source;
+  const short = Math.min(width, height);
+  const dx = Math.round(op.offset[0] * short), dy = Math.round(op.offset[1] * short);
+  const input = rgb.slice();
+  return (r, g, b, p, out) => {
+    if (grey(r, g, b) < op.key) { out.set(op.ink); return; }
+    const x = (p % width) - dx, y = Math.floor(p / width) - dy;
+    const n = y * width + x;
+    const inside = x >= 0 && x < width && y >= 0 && y < height && data[4 * n + 3]!;
+    const i = 3 * n;
+    if (!inside || grey(input[i]!, input[i + 1]!, input[i + 2]!) < op.key) out.set(op.paper);
+    else out.set([input[i]!, input[i + 1]!, input[i + 2]!]);
+  };
+}
 function transform(op: Operation, rgb: Float32Array, source: PhotoRaster): Transform {
   switch (op.kind) {
     case "curve": {
@@ -177,6 +225,12 @@ function transform(op: Operation, rgb: Float32Array, source: PhotoRaster): Trans
     }
     case "wide-angle":
       return wideAngle(op.amount, rgb, source);
+    case "posterize":
+      return posterize(op);
+    case "halftone":
+      return halftone(op, source);
+    case "registration":
+      return registration(op, rgb, source);
     case "lut":
       return lutTransform(op);
   }

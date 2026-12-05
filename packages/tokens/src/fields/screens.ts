@@ -43,7 +43,7 @@ let typeCase: ReturnType<typeof cutType> | undefined;
 
 // Screen coordinates count cells on the short edge. Feathering tracks the output
 // pixel footprint, so the same plate can be read in a strip or a large proof.
-export function printScreen(kind: Texture, seed: number, footprint: number) {
+export function printScreen(kind: Texture, seed: number, footprint: number, coverage?: number) {
   const phase = fract(seed * 0.61803398875);
   const feather = Math.min(0.18, Math.max(0.012, footprint));
   const edge = (distance: number) => clamp(0.5 - distance / feather);
@@ -73,7 +73,7 @@ export function printScreen(kind: Texture, seed: number, footprint: number) {
       }
       case "currents": return rule(v + 0.47 * wave(u / 22 + phase) + 0.17 * wave(u / 11 + v / 27), 0.065 + 0.025 * breath);
       case "strata": return rule(v * 0.73 + 0.87 * wave(u / 27 + v / 36) + 0.13 * wave(u / 9 + phase), 0.085 + 0.045 * breath);
-      case "halftone": return edge(Math.hypot(x, y) - (0.235 + 0.09 * breath));
+      case "halftone": return edge(Math.hypot(x, y) - (coverage === undefined ? 0.235 + 0.09 * breath : Math.sqrt(coverage / Math.PI)));
       case "rings": return edge(Math.abs(Math.hypot(x, y) - 0.29) - 0.047);
       case "diamonds": {
         const d = Math.abs(x) + Math.abs(y);

@@ -143,3 +143,71 @@ test("wide angle expands a central stripe, anchors corners and ignores hidden co
   assert.deepEqual(masked.data.slice(at(7), at(7) + 4), pixels.slice(at(7), at(7) + 4));
   assert.throws(() => parseRecipe(recipe({ kind: "wide-angle", amount: 1.1 })));
 });
+
+const strip = (...grey: number[]) => ({
+  width: grey.length,
+  height: 1,
+  data: Uint8ClampedArray.from(grey.flatMap((g) => [g, g, g, 255])),
+});
+const red = [1, 0, 0] as const, yellow = [1, 1, 0] as const, blue = [0, 0, 1] as const;
+const white = [1, 1, 1] as const, black = [0, 0, 0] as const;
+const pixel = (raster: { data: Uint8ClampedArray }, i: number) => [...raster.data.slice(4 * i, 4 * i + 3)];
+
+test("posterize lays flat inks by luminance band and keeps exactly the declared colours", () => {
+  const source = strip(0, 60, 120, 200, 255);
+  const out = renderPhoto(source, recipe({ kind: "posterize", cuts: [0.3, 0.6], inks: [black, red, yellow] }));
+  assert.deepEqual([0, 1, 2, 3, 4].map((i) => pixel(out, i)), [
+    [0, 0, 0], [0, 0, 0], [255, 0, 0], [255, 255, 0], [255, 255, 0],
+  ]);
+  assert.deepEqual(out, renderPhoto(source, parseRecipe(JSON.parse(JSON.stringify(recipe({
+    kind: "posterize", cuts: [0.3, 0.6], inks: [black, red, yellow] }))))));
+  for (const bad of [
+    { kind: "posterize", cuts: [], inks: [black] },
+    { kind: "posterize", cuts: [0.6, 0.2], inks: [black, red, yellow] },
+    { kind: "posterize", cuts: [0.5], inks: [black] },
+    { kind: "posterize", cuts: [0], inks: [black, red] },
+  ])
+    assert.throws(() => parseRecipe(recipe(bad as Operation)), TypeError);
+});
+test("halftone is hard, follows tone, is deterministic and its angle moves the screen", () => {
+  const size = 48;
+  const flat = (g: number) => ({ width: size, height: size, data: Uint8ClampedArray.from({ length: 4 * size * size }, (_, i) => (i % 4 === 3 ? 255 : g)) });
+  const dots = (g: number, angle: number) =>
+    renderPhoto(flat(g), recipe({ kind: "halftone", pitch: 0.25, angle, ink: black, paper: white }));
+  const coverage = (raster: { data: Uint8ClampedArray }) => {
+    let ink = 0;
+    for (let i = 0; i < size * size; i++) ink += 1 - raster.data[4 * i]! / 255;
+    return ink / (size * size);
+  };
+  assert.equal(coverage(dots(255, 0)), 0);
+  assert.equal(coverage(dots(0, 0)), 1);
+  const [light, mid, dark] = [200, 128, 40].map((g) => coverage(dots(g, 15)));
+  assert.ok(light! < mid! && mid! < dark!);
+  assert.ok(Math.abs(coverage(dots(128, 0)) - 0.5) < 0.08, "mid grey inks about half the area");
+  const hard = [...dots(128, 15).data].filter((v, i) => i % 4 !== 3 && v > 0 && v < 255).length;
+  assert.ok(hard / (3 * size * size) < 0.25, "most pixels are pure ink or pure paper");
+  assert.deepEqual(dots(128, 15), dots(128, 15));
+  assert.notDeepEqual(dots(128, 0), dots(128, 30));
+  assert.throws(() => parseRecipe(recipe({ kind: "halftone", pitch: 0, angle: 0, ink: black, paper: white })), TypeError);
+});
+test("registration keeps the key fixed and slides the colour layer, leaving paper where they disagree", () => {
+  const width = 60, height = 40;
+  const data = new Uint8ClampedArray(4 * width * height);
+  for (let p = 0; p < width * height; p++) {
+    const dark = p % width >= 20 && p % width < 22;
+    data.set(dark ? [0, 0, 0, 255] : [200, 30, 30, 255], 4 * p);
+  }
+  const source = { width, height, data };
+  const out = renderPhoto(source, recipe({ kind: "registration", offset: [0.05, 0], key: 0.2, ink: black, paper: white }));
+  assert.deepEqual(pixel(out, 20), [0, 0, 0]);
+  assert.deepEqual(pixel(out, 21), [0, 0, 0]);
+  assert.deepEqual(pixel(out, 22), [255, 255, 255]);
+  assert.deepEqual(pixel(out, 23), [255, 255, 255]);
+  assert.deepEqual(pixel(out, 24), [200, 30, 30]);
+  assert.deepEqual(pixel(out, 0), [255, 255, 255]);
+  assert.deepEqual(pixel(out, 12), [200, 30, 30]);
+  const still = renderPhoto(source, recipe({ kind: "registration", offset: [0, 0], key: 0.2, ink: black, paper: white }));
+  assert.deepEqual(pixel(still, 19), [200, 30, 30]);
+  assert.deepEqual(pixel(still, 20), [0, 0, 0]);
+  assert.throws(() => parseRecipe(recipe({ kind: "registration", offset: [0.5, 0], key: 0.2, ink: black, paper: blue })), TypeError);
+});

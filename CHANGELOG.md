@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Serial, silkscreen-style work: the photographic engine gains `posterize` (flat inks by tone), `halftone` (hard dots driven by tone, with angle and pitch) and `registration` (a key held while the colour layer slides). Print screens take an `angle` and an exact halftone `coverage`. The tokens fields add `flatField` for two or three flat blocks and `series` for N variants whose neighbours never share a ground and whose registration offsets differ. The editorial UI adds a variant grid, `[data-elea-series]`, with `copyStyle` and `toggleCopy` in `@alien6-studio/elea-ui/editorial/series`. [Photographic API](https://elea.alien6.com/photographic-api/)
+
 - The editorial API exposes the light projection, filament weave and ink functions, plus range, toggle and step bindings for reader input. The design kit includes the clean source images and photographic API. Numeric table cells keep each figure together in narrow containers.
 
 - Compose with Aperture, Impressions and Resonance through the public editorial UI API. Six semantic sections share fluid display type, a self-hosted serif, framed media and reduced-motion-aware cues. The Research study uses the same API for its four-second phase film. [Editorial API](https://elea.alien6.com/visual-utilities/#compose-with-a-studio-edition)

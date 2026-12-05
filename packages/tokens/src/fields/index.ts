@@ -29,6 +29,8 @@ export {
 export { tileShapes, type Mosaic, type TileShape } from "./mosaic.js";
 export { gradientField, withPattern, patternIds, type FieldPattern, type Pattern, type PatternId } from "./pattern.js";
 export { textures, type Material, type Texture } from "./material.js";
+export { flatField } from "./flat.js";
+export { series, type SeriesCopy, type SeriesOptions } from "./series.js";
 export {
   compileField,
   type Field,
