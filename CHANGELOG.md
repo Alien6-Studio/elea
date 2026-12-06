@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- Composition on a tilted axis: `data-elea-axis` sets one angle for a composition, `data-elea-tilt` rotates bars against it and `data-elea-cut` cuts bands along the same diagonal using container units. `data-elea-crop="arch"` rounds a plate into an arch and `data-elea-bleed` sizes a figure from its frame and lets the frame crop it. The tokens fields add `paperAge` for an aged paper surface. [Visual utilities](https://elea.alien6.com/visual-utilities/#compose-on-a-tilted-axis)
+- Composition on a tilted axis: `data-elea-axis` sets one angle for a composition, `data-elea-tilt` rotates bars against it and `data-elea-cut` cuts bands along the same diagonal using container units. `data-elea-crop="arch"` rounds a plate into an arch and `data-elea-bleed` sizes a figure from its frame and lets the frame crop it. [Visual utilities](https://elea.alien6.com/visual-utilities/#compose-on-a-tilted-axis)
 
-- Serial, silkscreen-style work: the photographic engine gains `posterize` (flat inks by tone), `halftone` (hard dots driven by tone, with angle and pitch) and `registration` (a key held while the colour layer slides). Print screens take an `angle` and an exact halftone `coverage`. The tokens fields add `flatField` for two or three flat blocks and `series` for N variants whose neighbours never share a ground and whose registration offsets differ. The editorial UI adds a variant grid, `[data-elea-series]`, with `copyStyle` and `toggleCopy` in `@alien6-studio/elea-ui/editorial/series`. [Photographic API](https://elea.alien6.com/photographic-api/)
+- Print operations for photographs: the photographic engine gains `posterize` (flat inks by tone), `halftone` (hard dots driven by tone, with angle and pitch) and `registration` (a key held while the colour layer slides). [Photographic API](https://elea.alien6.com/photographic-api/)
 
 - The editorial API exposes the light projection, filament weave and ink functions, plus range, toggle and step bindings for reader input. The design kit includes the clean source images and photographic API. Numeric table cells keep each figure together in narrow containers.
 

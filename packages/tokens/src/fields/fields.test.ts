@@ -6,8 +6,6 @@ import {
   compileField,
   cssBackground,
   encodeRGB,
-  flatField,
-  paperAge,
   fromLinear,
   mapGamut,
   pixel,
@@ -15,7 +13,6 @@ import {
   patternIds,
   withPattern,
   rasterize,
-  series,
   tileShapes,
   toDTCG,
   toLinear,
@@ -317,83 +314,4 @@ test("white ink uses the same numeral drawing and retains the ground through its
   assert.deepEqual(withPattern(gradient, "none", true), gradient);
   const mosaic = withPattern(gradient, "mosaic-bricks");
   assert.deepEqual(withPattern(mosaic, undefined, true), mosaic);
-});
-
-test("a flat field holds exactly its blocks, with hard edges, and validates like any field", () => {
-  const blocks = ["#ff2a6d", "#ffd400", "#00a8e8"];
-  const field = flatField(blocks, 90);
-  const sample = compileField(field, frame);
-  const seen = [0.1, 0.32, 0.34, 0.66, 0.68, 0.9].map((x) => encodeRGB(sample(x, 0.5).rgb).map((v) => Math.round(v * 255)));
-  assert.deepEqual(seen[0], seen[1]);
-  assert.deepEqual(seen[2], seen[3]);
-  assert.deepEqual(seen[4], seen[5]);
-  assert.equal(new Set(seen.map(String)).size, 3);
-  assert.ok(cssBackground(field)?.startsWith("linear-gradient(90deg"));
-  assert.deepEqual(flatField(["#000000", "#ffffff"], 180, [0.25]).layers[0]!.kind, "linear");
-  assert.throws(() => flatField(["#000000"]), RangeError);
-  assert.throws(() => flatField(blocks, 90, [0.6, 0.4]), RangeError);
-  assert.throws(() => flatField(blocks, 90, [0.5]), RangeError);
-});
-test("a halftone screen takes an angle and a coverage, both exact and bounded", () => {
-  const ground = "#ffffff";
-  const screen = (extra: object): Field => ({
-    ground, layers: [],
-    material: { kind: "halftone", drawing: 2, frequency: 8, strength: 1, seed: 1, ink: "#000000", scale: "short-edge", ...extra },
-  });
-  const ink = (field: Field) => {
-    const sample = compileField(field, { width: 64, height: 64 });
-    let total = 0;
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) total += 1 - sample((x + 0.5) / 64, (y + 0.5) / 64).rgb[0];
-    return total / 4096;
-  };
-  assert.ok(Math.abs(ink(screen({ coverage: 0.2 })) - 0.2) < 0.03);
-  assert.ok(Math.abs(ink(screen({ coverage: 0.5 })) - 0.5) < 0.05);
-  const rotated = rasterize(screen({ coverage: 0.3, angle: 30 }), { width: 32, height: 32 });
-  assert.notDeepEqual(rotated, rasterize(screen({ coverage: 0.3 }), { width: 32, height: 32 }));
-  assert.deepEqual(rotated, rasterize(screen({ coverage: 0.3, angle: 30 }), { width: 32, height: 32 }));
-  assert.throws(() => compileField(screen({ coverage: 0.9 }), frame), RangeError);
-  assert.throws(() => compileField(screen({ angle: NaN }), frame), RangeError);
-  assert.throws(() => compileField(screen({ coverage: 0.3, drawing: 1 }), frame), RangeError);
-});
-test("a series never repeats a ground between neighbours and registers every copy differently", () => {
-  const palette = ["#ff2a6d", "#ffd400", "#00a8e8", "#7bd500", "#ff7a00"];
-  for (const columns of [1, 3, 4, 6]) for (const seed of [0, 1, 7, 41]) {
-    const copies = series(palette, 12, { columns, seed });
-    assert.equal(copies.length, 12);
-    copies.forEach((copy, i) => {
-      if (i % columns) assert.notEqual(copy.ground, copies[i - 1]!.ground);
-      if (i >= columns) assert.notEqual(copy.ground, copies[i - columns]!.ground);
-      assert.equal(new Set([copy.ground, ...copy.blocks]).size, 3);
-      const size = Math.hypot(copy.registration.x, copy.registration.y);
-      assert.ok(size >= 0.01 - 1e-12 && size <= 0.04 + 1e-12);
-    });
-    assert.equal(new Set(copies.map((c) => `${c.registration.x.toFixed(6)},${c.registration.y.toFixed(6)}`)).size, 12);
-  }
-  assert.deepEqual(series(palette, 8, { columns: 4, seed: 3 }), series(palette, 8, { columns: 4, seed: 3 }));
-  assert.notDeepEqual(series(palette, 8, { columns: 4, seed: 3 }), series(palette, 8, { columns: 4, seed: 4 }));
-  assert.equal(series(palette, 5, { blocks: 3 })[0]!.blocks.length, 3);
-  for (const bad of [
-    () => series(["#000000", "#ffffff"], 4),
-    () => series(["#000000", "#000000", "#ffffff"], 4),
-    () => series(palette, 0),
-    () => series(palette, 4, { blocks: 5 }),
-    () => series(palette, 4, { registration: { min: 0.05, max: 0.01 } }),
-  ])
-    assert.throws(bad, RangeError);
-});
-
-test("paperAge layers stains, folds and worn edges over the stock, and is deterministic", () => {
-  const field = paperAge("#eee3c8", { seed: 5, wear: 0.6, stains: 3, folds: 2 });
-  assert.equal(field.ground, "#eee3c8");
-  assert.equal(field.layers.length, 3 + 2 + 1);
-  assert.deepEqual(paperAge("#eee3c8", { seed: 5 }), paperAge("#eee3c8", { seed: 5 }));
-  assert.notDeepEqual(paperAge("#eee3c8", { seed: 5 }), paperAge("#eee3c8", { seed: 6 }));
-  assert.match(String(cssBackground(field)), /radial-gradient/);
-  assert.equal(paperAge("#eee3c8", { wear: 0, stains: 0, folds: 0 }).layers.length, 1);
-  const clean = rasterize(paperAge("#eee3c8", { wear: 0 }), frame);
-  const worn = rasterize(paperAge("#eee3c8", { wear: 1 }), frame);
-  assert.notDeepEqual(clean, worn);
-  assert.throws(() => paperAge("#eee3c8", { wear: 2 }), RangeError);
-  assert.throws(() => paperAge("#eee3c8", { folds: 9 }), RangeError);
-  assert.throws(() => paperAge("#eee3c8", { tint: "brown" }), TypeError);
 });

@@ -16,10 +16,6 @@ export interface Material {
   scale?: "short-edge";
   /** Fraction of the height over which the screen fades at each end. */
   fade?: number;
-  /** Screen angle in degrees, applied to drawing 2. Absent keeps the screen upright. */
-  angle?: number;
-  /** Fraction of each cell the halftone dot covers, from 0 to 0.78. Drawing 2 only; absent keeps the breathing dot. */
-  coverage?: number;
 }
 // Five rows of three print dots for each numeral, from 0 to 9.
 const digits = [
@@ -59,18 +55,12 @@ export function engraving(material: Material, frame: Frame) {
   if (!unit(fade) || fade > 0.5) throw new RangeError("Screen fade must be between zero and half the height");
   const side = material.scale === "short-edge" ? Math.min(frame.width, frame.height) : frame.height;
   if (material.drawing !== undefined && material.drawing !== 1 && material.drawing !== 2) throw new RangeError("Unknown screen drawing");
-  const { angle = 0, coverage } = material;
-  if (!Number.isFinite(angle) || (coverage !== undefined && !(coverage >= 0 && coverage <= Math.PI / 4)))
-    throw new RangeError("Invalid screen angle or coverage");
-  if ((angle || coverage !== undefined) && material.drawing !== 2)
-    throw new RangeError("Screen angle and coverage need drawing 2");
-  const revised = material.drawing === 2 ? printScreen(kind, seed, frequency / side, coverage) : undefined;
-  const cos = Math.cos((angle * Math.PI) / 180), sin = Math.sin((angle * Math.PI) / 180);
+  const revised = material.drawing === 2 ? printScreen(kind, seed, frequency / side) : undefined;
   const phase = fract(seed * 0.61803398875);
   const mark = (x: number, y: number) => {
     const u = x * frequency,
       v = y * frequency;
-    if (revised) return angle ? revised(u * cos + v * sin, v * cos - u * sin) : revised(u, v);
+    if (revised) return revised(u, v);
     switch (kind) {
       case "engraving":
         return ridge(u * 0.72 + v + phase);

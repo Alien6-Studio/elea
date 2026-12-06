@@ -123,19 +123,6 @@ export function Facade({ src, alt }: { src: string; alt: string }) {
 
 The [Materials & Light Studio](research/materials-and-light/studio.md) generates JSX from the active composition under **Use these settings in a product**. The snippet reproduces the field, light, surface and photographic settings. Supply your own image, alternative text and layout.
 
-## Show a series of variants
-
-`[data-elea-series]` lays same-size cells on one gutter. Each `[data-elea-copy]` holds a `key` layer fixed on the cell and a `colour` layer that slides by a fraction of the cell width. `copyStyle(copy)` from `@alien6-studio/elea-ui/editorial/series` turns a copy from `series()` into its custom properties, and `toggleCopy(cell)` switches a cell to its alternate state. The state recolours and re-registers over `--elea-series-duration` (2.4 s by default) and never changes a size, so the grid does not move. With reduced motion the change is instant.
-
-```html
-<div data-elea-series style="--elea-series-columns: 4; --elea-series-gutter: 2px">
-  <button data-elea-copy aria-pressed="false" style="--elea-copy-ground: #ff2a6d; --elea-copy-block: #ffd400; --elea-copy-x: .02; --elea-copy-y: -.01; --elea-copy-alt-ground: #00a8e8">
-    <svg data-elea-layer="colour" aria-hidden="true">…</svg>
-    <svg data-elea-layer="key" role="img" aria-label="Portrait, copy 1">…</svg>
-  </button>
-</div>
-```
-
 ## Compose on a tilted axis
 
 Set `data-elea-axis` on a composition to give it one angle, `--elea-axis` (15° by default). Inside it, `data-elea-tilt` rotates a bar against the axis from its start edge (`data-elea-tilt="end"` mirrors it). `data-elea-cut="bottom" | "top" | "both"` cuts a band along the same diagonal and pads it by the depth the cut needs, so a bar and a band edge stay parallel at any width. The depth is `100cqi * tan(axis)`, measured on the axis container, so no viewport unit is involved.

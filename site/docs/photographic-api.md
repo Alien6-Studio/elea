@@ -75,7 +75,7 @@ The same callback receives the resolved source, file reference, alternative text
 | Halation | Select bright linear luminance above threshold, weight by alpha, spread with a separable box kernel and add a warm linear RGB contribution. Radius is a fraction of the shorter edge. |
 | Posterize | Replace each pixel by one of 2 to 8 flat inks chosen by its encoded neutral luminance. `cuts` ascend strictly inside (0, 1) and `inks` has one more entry than `cuts`. No intermediate colour survives, so the result is a screen-printing key. |
 | Halftone | A hard dot screen driven by tone: coverage follows the darkness of each pixel, dots grow from the cell centres on a Euclidean spot function and join at mid-grey. `pitch` is one cell as a fraction of the shorter edge (0.004–0.25), `angle` is in degrees, edges are antialiased over one pixel. Pure white and pure black stay paper and ink. |
-| Registration | Pixels darker than `key` stay `ink`; the colour beneath slides by `offset` (fractions of the shorter edge, at most 0.1 either way). Where the slid colour would be a key pixel, or outside the frame, `paper` shows. Combine it after Posterize for an offset print. For a series, take a different offset per copy from `series()` in the tokens package. |
+| Registration | Pixels darker than `key` stay `ink`; the colour beneath slides by `offset` (fractions of the shorter edge, at most 0.1 either way). Where the slid colour would be a key pixel, or outside the frame, `paper` shows. Combine it after Posterize for an offset print. |
 
 The optical model uses a radius-squared term for an artistic warp. Lens calibration models describe actual camera and distortion parameters. [OpenCV camera model](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html)
 

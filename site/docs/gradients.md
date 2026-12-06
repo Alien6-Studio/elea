@@ -52,8 +52,6 @@ A collection item exposes its public ID, family, title, intended use, smooth gra
 | Mesh | Supply a rectangular grid of colour vertices. Each cell blends its four corners. |
 | Layers | Supply an opaque ground and an ordered array painted from back to front. |
 | Mosaic and material | Tile geometry determines sample position. A print screen then adds ink. Their parameters travel separately. |
-| Flat field | `flatField(["#ff2a6d", "#ffd400", "#00a8e8"], 90)` describes two or three flat blocks as hard-stop linear layers, so they pass through `compileField`, `rasterize`, `cssBackground`, `withPattern` and region qualification like any gradient. Optional `cuts` place the edges. |
-| Screen angle and coverage | A drawing 2 material accepts `angle` in degrees and, for the halftone, `coverage` as the fraction of each cell the dot covers (0 to π/4). The dot is a constant size, so ink density is exact and testable. |
 | Colour | Use a hex colour or a colour object with space, components and optional alpha. Interpolate in sRGB, linear sRGB, Display P3, Oklab or Oklch. |
 | Output | Native CSS is available for representable backgrounds. A null result selects the raster path. At output, choose channel clipping or Oklch chroma reduction. |
 
@@ -64,11 +62,3 @@ For solid fields and eligible opaque linear-light gradients, analytical bounds c
 The current print screens use `material.drawing: 2`. Numerals are drawn from ten custom outlines in groups of three. Engraving pairs a main stroke with a finer cut, woven alternates over and under, and the dot screen changes dot diameter over the plate. The gallery shows a detail of each drawing. Earlier recipes without a drawing number keep their original marks. Pass `withPattern(field, "numerals", true)` to print the same drawing with white ink. A mosaic changes where the field is sampled and has no ink of its own.
 
 `toDTCG` writes standard gradient stops and colour vertices. The versioned group extension `com.alien6.elea.chromatic-fields` records geometry, interpolation, layer order, mosaics and ink. Save the frame, gamut method and dither choice alongside the group for pixel-identical replay. Consumers that only understand standard tokens can read the ramps. [Research and numerical comparisons](research/light-and-chromatic-fields.md)
-
-## A series of variants
-
-`series(palette, count, { columns, seed, blocks, registration })` returns `count` copies for one key image. Every copy has a `ground`, flat `blocks` that differ from it and from each other, and a `registration` offset in fractions of the shorter edge. The ground never equals the one to the left or above, with `columns` cells per row. Offsets follow golden-angle headings, so no two copies share one. The same arguments always give the same result. A palette needs at least three distinct colours and one more than `blocks`. Pass `registration` to the media `registration` operation, or to `copyStyle` from `@alien6-studio/elea-ui/editorial/series` for the variant grid described in [Visual utilities](visual-utilities.md).
-
-## Aged paper
-
-`paperAge(paper, { seed, wear, stains, folds, tint })` returns a field: the stock colour with soft radial stains, light and dark fold creases and darkened edges, all ordinary gradient layers. `wear` runs from 0 (clean stock) to 1, `stains` from 0 to 8, `folds` from 0 to 4. It needs no filter, so `cssBackground`, `rasterize` and the qualification tools handle it like any field. The same arguments always give the same sheet.
