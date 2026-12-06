@@ -80,114 +80,92 @@ const validSharp = (s: Sharp | undefined) =>
   s === undefined ||
   ((s.shape === "band" || s.shape === "spot") && numbers(s.centre, 2) && between(s.extent, 0, 2) && between(s.falloff, 0.001, 2));
 
+/** One check per kind of operation, so a recipe accepts only the kinds and ranges it knows. */
+const checks: { [K in Operation["kind"]]: (op: Extract<Operation, { kind: K }>) => boolean } = {
+  curve: (op) => (
+    Array.isArray(op.points) &&
+    op.points.length >= 2 &&
+    op.points.length <= 256 &&
+    Array.from(op.points).every((p, i) => numbers(p, 2) && (!i || p[0]! > op.points[i - 1]![0])) &&
+    op.points[0]![0] === 0 &&
+    op.points.at(-1)![0] === 1
+  ),
+  grade: (op) => numbers(op.gain, 3, 4) && between(op.saturation, 0, 3),
+  brightness: (op) => between(op.factor, 0, 4),
+  tone: (op) => numbers(op.shadows, 3) && numbers(op.highlights, 3),
+  split: (op) => numbers(op.shadows, 3, 4) && numbers(op.mids, 3, 4) && numbers(op.highlights, 3, 4),
+  grain: (op) => unit(op.amount) && between(op.seed, 0, 0xffffffff) && Number.isInteger(op.seed),
+  "wide-angle": (op) => unit(op.amount),
+  vignette: (op) => unit(op.amount),
+  halation: (op) => unit(op.amount) && between(op.threshold, 0, 0.99) && between(op.radius, 0.001, 0.1),
+  flare: (op) => unit(op.amount) && between(op.threshold, 0, 0.99) && between(op.length, 0.01, 1) && numbers(op.ink, 3),
+  ghosts: (op) => unit(op.amount) && between(op.threshold, 0, 0.99) && Number.isInteger(op.count) && between(op.count, 1, 8) && between(op.size, 0.005, 0.3) && numbers(op.ink, 3),
+  posterize: (op) => (
+    Array.isArray(op.cuts) &&
+    op.cuts.length >= 1 &&
+    op.cuts.length <= 7 &&
+    Array.from(op.cuts).every((c, i) => between(c, 0, 1) && c > 0 && c < 1 && (!i || c > op.cuts[i - 1]!)) &&
+    Array.isArray(op.inks) &&
+    op.inks.length === op.cuts.length + 1 &&
+    Array.from(op.inks).every((ink) => numbers(ink, 3))
+  ),
+  halftone: (op) => between(op.pitch, 0.004, 0.25) && between(op.angle, -180, 180) && numbers(op.ink, 3) && numbers(op.paper, 3),
+  registration: (op) => (
+    Array.isArray(op.offset) &&
+    op.offset.length === 2 &&
+    Array.from(op.offset).every((n) => between(n, -0.1, 0.1)) &&
+    unit(op.key) &&
+    numbers(op.ink, 3) &&
+    numbers(op.paper, 3)
+  ),
+  key: (op) => (
+    between(op.hue, 0, 360) &&
+    between(op.range, 1, 180) &&
+    between(op.chroma, 0.01, 0.9) &&
+    numbers(op.ink, 3) &&
+    (op.offset === undefined || (Array.isArray(op.offset) && op.offset.length === 2 && Array.from(op.offset).every((n) => between(n, -0.1, 0.1)))) &&
+    (op.under === undefined || unit(op.under))
+  ),
+  blur: (op) => between(op.radius, 0.001, 0.1) && validSharp(op.sharp),
+  motion: (op) => between(op.length, 0.002, 0.2) && between(op.angle, -180, 180) && validSharp(op.sharp),
+  diffuse: (op) => between(op.radius, 0.001, 0.1) && unit(op.amount),
+  fisheye: (op) => unit(op.amount) && typeof op.circle === "boolean",
+  echo: (op) => (
+    Array.isArray(op.offset) &&
+    op.offset.length === 2 &&
+    Array.from(op.offset).every((n) => between(n, -0.5, 0.5)) &&
+    between(op.scale, 0.5, 2) &&
+    typeof op.mirror === "boolean" &&
+    unit(op.amount)
+  ),
+  scanlines: (op) => between(op.pitch, 0.002, 0.05) && unit(op.amount),
+  mosaic: (op) => (
+    between(op.pitch, 0.001, 0.05) &&
+    Array.isArray(op.inks) &&
+    op.inks.length >= 2 &&
+    op.inks.length <= 4 &&
+    Array.from(op.inks).every((ink) => numbers(ink, 3)) &&
+    unit(op.amount) &&
+    between(op.seed, 0, 0xffffffff) &&
+    Number.isInteger(op.seed)
+  ),
+  leak: (op) => numbers(op.origin, 2) && between(op.radius, 0.05, 2) && numbers(op.ink, 3) && unit(op.amount),
+  scratches: (op) => (
+    Number.isInteger(op.count) &&
+    between(op.count, 0, 64) &&
+    unit(op.dust) &&
+    unit(op.amount) &&
+    between(op.seed, 0, 0xffffffff) &&
+    Number.isInteger(op.seed)
+  ),
+  lut: (op) => Number.isInteger(op.size) && between(op.size, 2, 33) && numbers(op.values, 3 * op.size ** 3),
+};
+
 function validOperation(op: Operation) {
   if (!op || typeof op !== "object") return false;
   if (op.mask !== undefined && !(numbers(op.mask, 2) && op.mask[0] < op.mask[1])) return false;
-  switch (op.kind) {
-    case "curve":
-      return (
-        Array.isArray(op.points) &&
-        op.points.length >= 2 &&
-        op.points.length <= 256 &&
-        Array.from(op.points).every((p, i) => numbers(p, 2) && (!i || p[0]! > op.points[i - 1]![0])) &&
-        op.points[0]![0] === 0 &&
-        op.points.at(-1)![0] === 1
-      );
-    case "grade":
-      return numbers(op.gain, 3, 4) && between(op.saturation, 0, 3);
-    case "brightness":
-      return between(op.factor, 0, 4);
-    case "tone":
-      return numbers(op.shadows, 3) && numbers(op.highlights, 3);
-    case "split":
-      return numbers(op.shadows, 3, 4) && numbers(op.mids, 3, 4) && numbers(op.highlights, 3, 4);
-    case "grain":
-      return unit(op.amount) && between(op.seed, 0, 0xffffffff) && Number.isInteger(op.seed);
-    case "wide-angle":
-    case "vignette":
-      return unit(op.amount);
-    case "halation":
-      return unit(op.amount) && between(op.threshold, 0, 0.99) && between(op.radius, 0.001, 0.1);
-    case "flare":
-      return unit(op.amount) && between(op.threshold, 0, 0.99) && between(op.length, 0.01, 1) && numbers(op.ink, 3);
-    case "ghosts":
-      return unit(op.amount) && between(op.threshold, 0, 0.99) && Number.isInteger(op.count) && between(op.count, 1, 8) && between(op.size, 0.005, 0.3) && numbers(op.ink, 3);
-    case "posterize":
-      return (
-        Array.isArray(op.cuts) &&
-        op.cuts.length >= 1 &&
-        op.cuts.length <= 7 &&
-        Array.from(op.cuts).every((c, i) => between(c, 0, 1) && c > 0 && c < 1 && (!i || c > op.cuts[i - 1]!)) &&
-        Array.isArray(op.inks) &&
-        op.inks.length === op.cuts.length + 1 &&
-        Array.from(op.inks).every((ink) => numbers(ink, 3))
-      );
-    case "halftone":
-      return between(op.pitch, 0.004, 0.25) && between(op.angle, -180, 180) && numbers(op.ink, 3) && numbers(op.paper, 3);
-    case "registration":
-      return (
-        Array.isArray(op.offset) &&
-        op.offset.length === 2 &&
-        Array.from(op.offset).every((n) => between(n, -0.1, 0.1)) &&
-        unit(op.key) &&
-        numbers(op.ink, 3) &&
-        numbers(op.paper, 3)
-      );
-    case "key":
-      return (
-        between(op.hue, 0, 360) &&
-        between(op.range, 1, 180) &&
-        between(op.chroma, 0.01, 0.9) &&
-        numbers(op.ink, 3) &&
-        (op.offset === undefined || (Array.isArray(op.offset) && op.offset.length === 2 && Array.from(op.offset).every((n) => between(n, -0.1, 0.1)))) &&
-        (op.under === undefined || unit(op.under))
-      );
-    case "blur":
-      return between(op.radius, 0.001, 0.1) && validSharp(op.sharp);
-    case "motion":
-      return between(op.length, 0.002, 0.2) && between(op.angle, -180, 180) && validSharp(op.sharp);
-    case "diffuse":
-      return between(op.radius, 0.001, 0.1) && unit(op.amount);
-    case "fisheye":
-      return unit(op.amount) && typeof op.circle === "boolean";
-    case "echo":
-      return (
-        Array.isArray(op.offset) &&
-        op.offset.length === 2 &&
-        Array.from(op.offset).every((n) => between(n, -0.5, 0.5)) &&
-        between(op.scale, 0.5, 2) &&
-        typeof op.mirror === "boolean" &&
-        unit(op.amount)
-      );
-    case "scanlines":
-      return between(op.pitch, 0.002, 0.05) && unit(op.amount);
-    case "mosaic":
-      return (
-        between(op.pitch, 0.001, 0.05) &&
-        Array.isArray(op.inks) &&
-        op.inks.length >= 2 &&
-        op.inks.length <= 4 &&
-        Array.from(op.inks).every((ink) => numbers(ink, 3)) &&
-        unit(op.amount) &&
-        between(op.seed, 0, 0xffffffff) &&
-        Number.isInteger(op.seed)
-      );
-    case "leak":
-      return numbers(op.origin, 2) && between(op.radius, 0.05, 2) && numbers(op.ink, 3) && unit(op.amount);
-    case "scratches":
-      return (
-        Number.isInteger(op.count) &&
-        between(op.count, 0, 64) &&
-        unit(op.dust) &&
-        unit(op.amount) &&
-        between(op.seed, 0, 0xffffffff) &&
-        Number.isInteger(op.seed)
-      );
-    case "lut":
-      return Number.isInteger(op.size) && between(op.size, 2, 33) && numbers(op.values, 3 * op.size ** 3);
-    default:
-      return false;
-  }
+  const check = Object.hasOwn(checks, op.kind) ? (checks[op.kind] as (op: Operation) => boolean) : undefined;
+  return check?.(op) ?? false;
 }
 
 /** Checks untrusted JSON without coercing numbers or accepting unknown versions. */

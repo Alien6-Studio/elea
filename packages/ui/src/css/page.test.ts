@@ -9,7 +9,7 @@ test("a composed page resets at zero specificity, so every primitive overrides i
   for (const selector of selectors.filter(rule => rule.includes("data-elea-page"))) {
     for (const part of selector.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^:where\(/, part);
   }
-  assert.match(css, /:where\(\[data-elea-page\]\) \{ margin: 0; overflow-x: clip; \}/);
+  assert.match(css, /:where\(\[data-elea-page\]\) \{\s*margin: 0;\s*overflow-x: clip;/);
 });
 test("navigation and listed data drop their markers, and focus is always drawn", () => {
   assert.match(css, /:where\(nav, header, footer\) :where\(ul, ol\),\s*:where\(\[data-elea-page\]\) :where\(ul, ol\)\[role="list"\] \{ padding: 0; list-style: none; \}/);

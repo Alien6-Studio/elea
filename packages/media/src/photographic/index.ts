@@ -93,8 +93,14 @@ function flareStreak(rgb: Float32Array, source: PhotoRaster, threshold: number, 
   const keep = Math.exp(-Math.log(3) / Math.max(1, length * width));
   for (let y = 0; y < height; y++) {
     const row = y * width;
-    for (let x = 0, carry = 0; x < width; x++) streak[row + x] = carry = Math.max(light[row + x]!, carry * keep);
-    for (let x = width - 1, carry = 0; x >= 0; x--) streak[row + x] = Math.max(streak[row + x]!, (carry = Math.max(light[row + x]!, carry * keep)));
+    for (let x = 0, carry = 0; x < width; x++) {
+      carry = Math.max(light[row + x]!, carry * keep);
+      streak[row + x] = carry;
+    }
+    for (let x = width - 1, carry = 0; x >= 0; x--) {
+      carry = Math.max(light[row + x]!, carry * keep);
+      streak[row + x] = Math.max(streak[row + x]!, carry);
+    }
   }
   return streak;
 }
@@ -160,7 +166,7 @@ function resample(
   source: PhotoRaster,
   map: (dx: number, dy: number, weight: number) => Knot | undefined,
 ): Transform {
-  const { width, height, data } = source;
+  const { width, height } = source;
   const cx = (width - 1) / 2, cy = (height - 1) / 2;
   const input = rgb.slice();
   return (r, g, b, p, out, weight) => {
@@ -169,17 +175,22 @@ function resample(
     if (!at) return;
     const x = cx + at[0], y = cy + at[1];
     if (x < 0 || y < 0 || x > width - 1 || y > height - 1) return;
-    const left = Math.floor(x), top = Math.floor(y);
-    let coverage = 0;
-    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
-      const n = Math.min(top + j, height - 1) * width + Math.min(left + i, width - 1);
-      const weight = (i ? x - left : 1 - (x - left)) * (j ? y - top : 1 - (y - top)) * data[4 * n + 3]!;
-      coverage += weight;
-      for (let c = 0; c < 3; c++) out[c] = out[c]! + weight * lookup(decode, input[3 * n + c]!);
-    }
+    const coverage = bilinear(x, y, source, input, out);
     if (!coverage) { out.set([r, g, b]); return; }
     for (let c = 0; c < 3; c++) out[c] = lookup(encode, out[c]! / coverage);
   };
+}
+/** Adds the four source pixels around (x, y) into `out`, decoded and weighted by distance and alpha; returns the total weight. */
+function bilinear(x: number, y: number, { width, height, data }: PhotoRaster, input: Float32Array, out: Float64Array) {
+  const left = Math.floor(x), top = Math.floor(y);
+  let coverage = 0;
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+    const n = Math.min(top + j, height - 1) * width + Math.min(left + i, width - 1);
+    const weight = (i ? x - left : 1 - (x - left)) * (j ? y - top : 1 - (y - top)) * data[4 * n + 3]!;
+    coverage += weight;
+    for (let c = 0; c < 3; c++) out[c] = out[c]! + weight * lookup(decode, input[3 * n + c]!);
+  }
+  return coverage;
 }
 function wideAngle(amount: number, rgb: Float32Array, source: PhotoRaster): Transform {
   const cx = (source.width - 1) / 2, cy = (source.height - 1) / 2;
@@ -230,7 +241,7 @@ function spread(rgb: Float32Array, source: PhotoRaster, scale: number) {
       for (let y = 0; y < height; y++) blurLine(plane, scratch, y * width, width, 1, radius);
       for (let x = 0; x < width; x++) blurLine(scratch, plane, x, height, width, radius);
     }
-  return (p: number, c: number) => (planes[3]![p] ? planes[c]![p]! / planes[3]![p]! : undefined);
+  return (p: number, c: number) => (planes[3]![p] ? planes[c]![p]! / planes[3]![p] : undefined);
 }
 function blur(op: Extract<Operation, { kind: "blur" }>, rgb: Float32Array, source: PhotoRaster): Transform {
   const soft = spread(rgb, source, op.radius), share = region(op.sharp, source);
@@ -292,7 +303,7 @@ function mosaic(op: Extract<Operation, { kind: "mosaic" }>, source: PhotoRaster)
   // mosaic as a whole passes white as an even grey.
   const mean = [0, 1, 2].map((c) => op.inks.reduce((sum, ink) => sum + ink[c]!, 0) / op.inks.length);
   const top = [0, 1, 2].map((c) => Math.max(...op.inks.map((ink) => ink[c]!)));
-  const level = Math.min(...mean.map((m, c) => (top[c] ? m / top[c]! : 1)));
+  const level = Math.min(...mean.map((m, c) => (top[c] ? m / top[c] : 1)));
   const gain = mean.map((m) => (m ? level / m : 0));
   return (r, g, b, p, o) => {
     const row = Math.floor(Math.floor(p / width) / cell);
@@ -439,27 +450,31 @@ function registration(op: Extract<Operation, { kind: "registration" }>, rgb: Flo
 function colourPlate(rgb: Float32Array, width: number, height: number, key: number) {
   const size = width * height, from = new Int32Array(size).fill(-1), dist = new Float32Array(size).fill(Infinity);
   for (let p = 0; p < size; p++) if (grey(rgb[3 * p]!, rgb[3 * p + 1]!, rgb[3 * p + 2]!) >= key) { from[p] = p; dist[p] = 0; }
-  const steps: [number, number, number][] = [[-1, 0, 1], [-1, -1, Math.SQRT2], [0, -1, 1], [1, -1, Math.SQRT2]];
-  const pass = (forward: boolean) => {
-    for (let k = 0; k < size; k++) {
-      const p = forward ? k : size - 1 - k, x = p % width, y = (p - x) / width;
-      for (const [sx, sy, cost] of steps) {
-        const nx = forward ? x + sx : x - sx, ny = forward ? y + sy : y - sy;
-        if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-        const n = ny * width + nx;
-        if (dist[n]! + cost < dist[p]!) { dist[p] = dist[n]! + cost; from[p] = from[n]!; }
-      }
-    }
-  };
-  pass(true);
-  pass(false);
+  chamferPass(from, dist, width, height, true);
+  chamferPass(from, dist, width, height, false);
   return from;
+}
+const chamferSteps: [number, number, number][] = [[-1, 0, 1], [-1, -1, Math.SQRT2], [0, -1, 1], [1, -1, Math.SQRT2]];
+/** One sweep of the chamfer distance, forward from the top left or backward from the bottom right. */
+function chamferPass(from: Int32Array, dist: Float32Array, width: number, height: number, forward: boolean) {
+  const size = width * height, sign = forward ? 1 : -1;
+  for (let k = 0; k < size; k++) {
+    const p = forward ? k : size - 1 - k, x = p % width, y = (p - x) / width;
+    for (const [sx, sy, cost] of chamferSteps) {
+      const nx = x + sign * sx, ny = y + sign * sy;
+      if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+      const n = ny * width + nx;
+      if (dist[n]! + cost < dist[p]!) { dist[p] = dist[n]! + cost; from[p] = from[n]!; }
+    }
+  }
 }
 /** Hue in degrees and chroma (max minus min) of encoded sRGB, as a colour picker reads them. */
 function hueChroma(r: number, g: number, b: number) {
   const max = Math.max(r, g, b), chroma = max - Math.min(r, g, b);
   if (!chroma) return [0, 0] as const;
-  const sector = max === r ? ((g - b) / chroma + 6) % 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4;
+  let sector = (r - g) / chroma + 4;
+  if (max === r) sector = ((g - b) / chroma + 6) % 6;
+  else if (max === g) sector = (b - r) / chroma + 2;
   return [sector * 60, chroma] as const;
 }
 function key(op: Extract<Operation, { kind: "key" }>, source: PhotoRaster): Transform {

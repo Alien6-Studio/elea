@@ -2,9 +2,10 @@
    ruling's gutter are the only distances; a list that is navigation or data drops its markers (role="list" keeps
    its semantics where the markers go); nothing scrolls sideways; focus is always drawn; and a skip link waits
    off screen until the keyboard reaches it. Every rule is at zero specificity, so any primitive overrides it. */
-:where([data-elea-page]) { margin: 0; overflow-x: clip; }
 /* The bar and the footer keep the page margin, so their copy lines up with the frames between them. */
 :where([data-elea-page]) {
+  margin: 0;
+  overflow-x: clip;
   --elea-navbar-padding-block: var(--elea-space-4);
   --elea-navbar-padding-inline: var(--elea-layout-margin, var(--elea-space-4));
   --elea-footer-padding: var(--elea-layout-margin, var(--elea-space-6));

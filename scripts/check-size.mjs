@@ -125,7 +125,7 @@ for (const [pkg, budget] of Object.entries(BUDGETS)) {
     // Includes coverage-weighted lens and fisheye resampling, blur, streak, diffusion, exposure and screen
     // operations, the anamorphic flare and the spherical ghosts, worn-print scratches with the projected frames, posterize, halftone,
     // registration and the colour key, the three-band split tone, page directions, the 15 recipes and the 18 techniques.
-    checkBudget("media/photographic", photography, 17_900);
+    checkBudget("media/photographic", photography, 18_100);
     checkBudget(pkg, paths.filter(file => !surface.includes(file) && !photography.includes(file) && !cropAdjustmentFiles.has(basename(file))), budget);
     checkBudget("media/crop-adjustments", paths.filter(file => cropAdjustmentFiles.has(basename(file))), 5_900);
   } else {
