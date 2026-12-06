@@ -43,7 +43,8 @@ const cropAdjustmentFiles = new Set(["AdjustableCrop.js", "CropFormatControls.js
 // Navbar positions its vertical lists at the logical start of each group. The standalone
 // Navbar and Sidebar sheets include their shared link and disclosure-only group styles.
 // DateField bundles the standalone calendar, field and popover styles. Field counters and digit masks are optional.
-// Layout is a sheet without a script: a frame, a column ruling and a span and a start per column at each of its three widths.
+// Layout is a sheet without a script: a frame, a column ruling, a span and a start per column at each of its three widths, and the band rhythm.
+// Camera is four scroll- or time-linked moves for photographs, each scaled by the motion factor.
 // Layout-bare is the same sheet without the class prefix.
 // DataTable ships the standalone Table, Button, Checkbox, Field, Popover, Select, Pagination and SearchField sheets; its CSV reader and writer answer alone.
 // Column sizing, responsive folding and the shared row renderer have separate budgets.
@@ -53,12 +54,12 @@ const UI_BUDGETS = {
   editorial: 4_050, plates: 3_900,
   context: 175,
   breadcrumb: 2_300, labels: 1_475, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 6_150, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
-  "card-network": 325, "identifier-input": 5_000, layout: 2_850, "layout-bare": 3_150, phone: 175, "phone-input": 3_600,
+  "card-network": 325, "identifier-input": 5_000, layout: 3_100, "layout-bare": 3_400, phone: 175, "phone-input": 3_600,
   experiments: 2_500,
   "number-input": 2_500, fold: 200,
   "code-block": 3_500,
   banner: 4_750,
-  calendar: 3_900, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 11_700, "data-table-headings": 1_100,
+  calendar: 3_900, camera: 925, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 11_700, "data-table-headings": 1_100,
   "data-table-responsive": 1_000, "data-table-row": 1_000, "data-table-widths": 1_350, "table-column-filter": 2_700, "data-table-controls": 2_000, "data-table-model": 1_000,
   accordion: 2_500, alert: 1_900, avatar: 1_500, badge: 1_125, button: 3_975, "button-effects": 1_500, card: 1_700, checkbox: 1_775, "confirm-field": 1_000, cx: 250,
   dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 875, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_775, observe: 600, "navigation-list": 1_975,

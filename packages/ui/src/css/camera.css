@@ -1,0 +1,41 @@
+/*
+ * Camera moves tied to the reader's scroll, for photographs. Each move is scaled by the motion
+ * factor, so it needs data-elea-motion="on" on the element or an ancestor and stays still otherwise.
+ * Without scroll timelines or under reduced motion the frame shows its resting state.
+ * push: the subject grows slowly while it crosses the viewport.
+ * track: the element is a rig taller than the viewport; its [data-elea-camera-stage] stays on screen,
+ * the [data-elea-camera-subject] advances to --elea-camera-depth around --elea-camera-focus,
+ * and [data-elea-camera-exit] fades over the first third of the travel.
+ * turn: the subject rotates once per --elea-camera-period, at most 2.4 degrees a second.
+ */
+[data-elea-camera="track"] { block-size: var(--elea-camera-travel, 240svh); view-timeline: --elea-camera block; }
+[data-elea-camera-stage] { position: sticky; inset-block-start: 0; block-size: 100svh; display: grid; }
+[data-elea-camera-stage] > * { grid-area: 1 / 1; }
+:is([data-elea-camera="push"], [data-elea-camera="turn"]), [data-elea-camera-stage] { overflow: clip; }
+[data-elea-camera-subject] { transform-origin: var(--elea-camera-focus, 50% 50%); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-elea-camera="push"] > * {
+      animation: elea-camera-push linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    [data-elea-camera="track"] [data-elea-camera-subject] {
+      animation: elea-camera-track linear both;
+      animation-timeline: --elea-camera;
+      animation-range: contain 0% contain 100%;
+    }
+    [data-elea-camera="track"] [data-elea-camera-exit] {
+      animation: elea-camera-exit linear both;
+      animation-timeline: --elea-camera;
+      animation-range: contain 0% contain 30%;
+    }
+  }
+  [data-elea-camera="turn"] > * { animation: elea-camera-turn max(var(--elea-camera-period, 150s), 150s) linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) { [data-elea-camera="track"] { block-size: 100svh; } }
+@supports not (animation-timeline: view()) { [data-elea-camera="track"] { block-size: 100svh; } }
+@keyframes elea-camera-push { to { scale: calc(1 + (var(--elea-camera-push, 1.12) - 1) * var(--elea-motion, 0)); } }
+@keyframes elea-camera-track { to { scale: calc(1 + (var(--elea-camera-depth, 2.2) - 1) * var(--elea-motion, 0)); } }
+@keyframes elea-camera-exit { to { opacity: calc(1 - var(--elea-motion, 0)); } }
+@keyframes elea-camera-turn { to { rotate: calc(1turn * var(--elea-motion, 0)); } }

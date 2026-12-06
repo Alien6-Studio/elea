@@ -63,6 +63,7 @@
     "./css/button-effects.css": "./dist/css/button-effects.css",
     "./css/button.css": "./dist/css/button.css",
     "./css/calendar.css": "./dist/css/calendar.css",
+    "./css/camera.css": "./dist/css/camera.css",
     "./css/card.css": "./dist/css/card.css",
     "./css/carousel.css": "./dist/css/carousel.css",
     "./css/checkbox.css": "./dist/css/checkbox.css",

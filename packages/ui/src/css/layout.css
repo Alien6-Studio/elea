@@ -10,7 +10,17 @@
   --elea-layout-width: 74rem;
   --elea-layout-margin: clamp(var(--elea-space-5), 4.4vi, var(--elea-space-12));
   --elea-layout-gutter: clamp(var(--elea-space-4), 2.4vi, var(--elea-space-8));
+  --elea-layout-rhythm: clamp(var(--elea-space-12), 8vi, calc(2.5 * var(--elea-space-12)));
 }
+
+/* A band is one section of a page: the rhythm above and below it, half of it between its blocks.
+   Its blocks lose their own margins, so the rhythm is the only distance; a full-bleed plate at its
+   first or last place meets the edge, so a picture never floats in a margin. */
+[data-elea-band] { box-sizing: border-box; display: grid; row-gap: calc(var(--elea-layout-rhythm) / 2); padding-block: var(--elea-layout-rhythm); }
+:where([data-elea-band] > *) { margin-block: 0; }
+[data-elea-band] > [data-elea-plate]:first-child { margin-block-start: calc(-1 * var(--elea-layout-rhythm)); }
+[data-elea-band] > [data-elea-plate]:last-child { margin-block-end: calc(-1 * var(--elea-layout-rhythm)); }
+[data-elea-band="screen"] { min-block-size: 100svh; align-content: center; }
 
 :where(.elea-frame, .elea-grid) { box-sizing: border-box; min-inline-size: 0; }
 
