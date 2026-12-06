@@ -109,6 +109,7 @@
     "./css/table-column-filter.css": "./dist/css/table-column-filter.css",
     "./css/table.css": "./dist/css/table.css",
     "./css/tabs.css": "./dist/css/tabs.css",
+    "./css/texture.css": "./dist/css/texture.css",
     "./css/toast.css": "./dist/css/toast.css",
     "./css/tooltip.css": "./dist/css/tooltip.css",
     "./package.json": "./package.json"

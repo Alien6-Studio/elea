@@ -1,0 +1,25 @@
+/*
+ * Texture: a printed surface laid under the contents of a band, a card or a frame, drawn from
+ * gradients, so it costs no image and follows the theme. It sits under the contents by default;
+ * --elea-texture-layer: 1 lays it over a photograph instead. The reader never acts on it.
+ * grain: two fine crossed screens. halftone: a dot screen. scanlines: level rules.
+ * woven: rules on both axes. diamonds: rules on both diagonals. strata: broad level bands.
+ * --elea-texture-color (current colour) at --elea-texture-amount (.12), every --elea-texture-scale (6px).
+ */
+[data-elea-texture] { position: relative; isolation: isolate; }
+[data-elea-texture]::before {
+  --elea-texture-ink: color-mix(in srgb, var(--elea-texture-color, currentColor) calc(var(--elea-texture-amount, .12) * 100%), transparent);
+  --elea-texture-step: var(--elea-texture-scale, 6px);
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--elea-texture-layer, -1);
+  pointer-events: none;
+  mix-blend-mode: var(--elea-texture-blend, normal);
+}
+[data-elea-texture="grain"]::before { background: repeating-linear-gradient(24deg, transparent 0 calc(var(--elea-texture-step) / 2), var(--elea-texture-ink) 0 calc(var(--elea-texture-step) / 2 + 1px)), repeating-linear-gradient(-67deg, transparent 0 calc(var(--elea-texture-step) * .7), var(--elea-texture-ink) 0 calc(var(--elea-texture-step) * .7 + 1px)); }
+[data-elea-texture="halftone"]::before { background: radial-gradient(circle, var(--elea-texture-ink) 30%, transparent 32%) 0 0 / var(--elea-texture-step) var(--elea-texture-step); }
+[data-elea-texture="scanlines"]::before { background: repeating-linear-gradient(to bottom, var(--elea-texture-ink) 0 1px, transparent 1px var(--elea-texture-step)); }
+[data-elea-texture="woven"]::before { background: repeating-linear-gradient(to bottom, var(--elea-texture-ink) 0 1px, transparent 1px var(--elea-texture-step)), repeating-linear-gradient(to right, var(--elea-texture-ink) 0 1px, transparent 1px var(--elea-texture-step)); }
+[data-elea-texture="diamonds"]::before { background: repeating-linear-gradient(45deg, var(--elea-texture-ink) 0 1px, transparent 1px var(--elea-texture-step)), repeating-linear-gradient(-45deg, var(--elea-texture-ink) 0 1px, transparent 1px var(--elea-texture-step)); }
+[data-elea-texture="strata"]::before { background: repeating-linear-gradient(to bottom, var(--elea-texture-ink) 0 calc(var(--elea-texture-step) * 2), transparent 0 calc(var(--elea-texture-step) * 5)); }
