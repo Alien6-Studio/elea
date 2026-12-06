@@ -34,8 +34,8 @@ perspective, white walls, a red door at the vanishing point; the reader advances
    no rim light.
 6. **Interior is a sealed volume**: white or pale grey surfaces, round or rectangular windows and screens;
    no outdoor scene except the single exterior shot of rule 8.
-7. **Machines are readable objects**: rings, wheels, pods and consoles are drawn with simple geometry
-   (circles, rectangles, hairlines); panels carry small labels and indicator lights.
+7. **Machines are readable objects**: rings, wheels, pods and consoles are photographed head-on, centred, in
+   even light, so their geometry reads; panels carry small labels and indicator lights. No drawn machine.
 8. **One vast exterior** (stars, a planet, a station) is permitted: black field, a single bright object,
    at most one per page.
 9. **One monolith**: a plain black slab, perfect rectangle in the ratio 1 : 4 : 9, appears once per page.
@@ -61,7 +61,7 @@ perspective, white walls, a red door at the vanishing point; the reader advances
 18. Photographs and renders are **sharp, deep-focus, wide-angle**, with no depth blur, centred composition,
     flat white lighting; any grade is neutral.
 19. **Grain is absent** or under 2 %; no halftone, no posterize.
-20. Illustrations are **blueprints and control panels** in a single hairline ink; no cartoon.
+20. There are **no illustrations**: machines, panels and the monolith are photographs; no blueprint, no cartoon.
 21. **Aspect**: wide (2.2:1 or wider) for hero views; subject centred (rule 2).
 
 ### Motion
@@ -86,20 +86,20 @@ perspective, white walls, a red door at the vanishing point; the reader advances
 | Rule | ELEA capability to check |
 |---|---|
 | 1, 2, 3 Axis, corridor | Spatial Engine `data-elea-layout="spatial"` with a symmetrical grid; a one-point corridor is **likely GAP** (a perspective-corridor primitive) and must not use `data-elea-tilt` |
-| 4 No tilt | no `data-elea-axis`, no `data-elea-tilt`, no `data-elea-cut`, no `rotate` except rule 23; the dogfood check flags them |
-| 5, 10 Even light, flat colour | tokens `flatField`, solid surface tokens, `gradient-none` |
-| 7, 20 Machines, panels | no ELEA primitive; draw per site and annotate `gap:Gnn` |
+| 4 No tilt | no `data-elea-axis`, no `data-elea-tilt`, no `data-elea-cut`, no `rotate` except rule 23 |
+| 5, 10 Even light, flat colour | solid surface tokens, no gradient |
+| 7, 20 Machines, panels | photographs with the `clinical` recipe in a stage frame |
 | 10, 11 Palette | `makeBrandTheme({ ...editions.X, seed, accent: "#c1121f" })` with a white neutral |
 | 13 Contrast | `/palette` and `/qualification` of the tokens |
 | 14 Type | OFL wide grotesque (Michroma) added to `packages/ui` fonts with its licence; ELEA Sans for body |
 | 16 Computer lines | `data-elea-type="annotation"` in monospace; typed reveal: **likely GAP** (a typewriter line cue) |
 | 18, 19 Photo | `PhotographicDirection` with a neutral curve, no grain; verify |
-| 22, 23 Advance and rotation | `data-elea-cue="pin"`, `--elea-motion-intent-*`; a **straight-axis advance cue** and a **slow rotation** are **likely GAP** (G15, already open for wes-anderson, covers camera cues) |
+| 22, 23 Advance and rotation | `data-elea-cue="pin"`, `--elea-motion-intent-*`; a **straight-axis advance cue** and a **slow rotation** are **likely GAP** (camera cues) |
 | 25 Reduced motion | host honours it; verify |
 
 Likely general gaps: a **one-point perspective corridor** (grid receding to a centred vanishing point), a
 **status readout** row (label, value, light), a **typewriter line cue**, a **slow circular rotation cue**.
-Each is a row in `.claude/dogfood/GAPS.md` first, then the right package with a test, a `site/docs` page and
+Each is listed in `missing` of `direction.json` first, then the right package with a test, a `site/docs` page and
 a changelog entry, no version bump.
 
 ## Verify (the site passes only if all hold)
@@ -111,8 +111,8 @@ a changelog entry, no version bump.
 - Rule 13: contrast for every text and field pair. Rule 17: no text bounding box intersects the subject's.
 - Rule 22 and 23: measure advance speed and rotation rate from computed animations. Reduced motion on is a
   complete still composition.
-- Keyboard reaches every interaction with visible focus. Console clean. `node .claude/dogfood/check.mjs
-  <pages>` clean or annotated. Original images only.
+- Keyboard reaches every interaction with visible focus. Console clean. `node skills/tools/check.mjs
+  elea-kubrick-2001` passes. Original images only.
 - Two variants of the opening compared; recommend one; the art director decides.
 
 Report which rules were met, which were broken and why, which ELEA capabilities were added. Then wait.

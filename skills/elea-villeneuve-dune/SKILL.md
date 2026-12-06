@@ -59,7 +59,7 @@ tiny figure at its foot; the reader raises the sun (a slider) and the slab's sha
 19. Photographs are **wide, soft, desaturated and flat-lit**, with sand tones lifted; no crushed black
     except in an interior, no flare, no neon.
 20. **Fine grain and ash** (ELEA `grain`, 4 to 8 % opacity); no halftone, no posterize.
-21. Illustrations are **plans and sections** of the monolith, in a single ink on sand; no cartoon.
+21. There are **no illustrations**: the monolith is photographed at scale against the sand; no plan, no cartoon.
 22. **Wide aspect** (2:1 or wider) for hero views; subject at a third.
 
 ### Motion
@@ -93,7 +93,7 @@ tiny figure at its foot; the reader raises the sun (a slider) and the slab's sha
 
 Likely general gaps: a **shadow-crawl cue** (a long soft shadow driven by a light direction), a **dust/haze
 layer**, a **monolith primitive** (a plain massing block with hard edges), an **inscription block** (a
-centred, tracked, sparse text block). Each is a row in `.claude/dogfood/GAPS.md` first, then the right package
+centred, tracked, sparse text block). Each is listed in `missing` of `direction.json` first, then the right package
 with a test, a `site/docs` page and a changelog entry, no version bump.
 
 ## Verify (the site passes only if all hold)
@@ -104,8 +104,8 @@ with a test, a `site/docs` page and a changelog entry, no version bump.
   Rule 11: the sand hue's area share (50 % or more). Rule 12: count accents (one).
 - Rule 14: contrast for every text and field pair. Rule 16: the largest title's height share (5 % or less).
 - Rule 23: measure drift speed from computed animations. Reduced motion on is a complete still composition.
-- Keyboard reaches every interaction with visible focus. Console clean. `node .claude/dogfood/check.mjs
-  <pages>` clean or annotated. Original images only.
+- Keyboard reaches every interaction with visible focus. Console clean. `node skills/tools/check.mjs
+  elea-villeneuve-dune` passes. Original images only.
 - Two variants of the opening compared; recommend one; the art director decides.
 
 Report which rules were met, which were broken and why, which ELEA capabilities were added. Then wait.

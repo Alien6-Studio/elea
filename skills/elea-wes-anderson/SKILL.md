@@ -88,10 +88,10 @@ chapter, the aspect ratio of each chapter, what moves.
 | 11, 14 Grade to a palette | operations `grade` (gain, saturation), `tone` (shadows and highlights tinted) and `lut`; one `PhotoRecipe` per chapter |
 | 15 Grain | operation `grain` (low amount, fixed seed) |
 | 7 Symmetric crop | `data-elea-crop="arch"` and the media crop; centred focal point |
-| 11, 12 Chapter palette | `makeBrandTheme({ ...editions.X, seed, accent })` per chapter, `flatField` for flat fields |
+| 11, 12 Chapter palette | `makeBrandTheme({ ...editions.X, seed, accent })` per chapter, solid surface tokens for flat fields |
 | 16 Contrast on photograph | `/palette` and `/qualification`; a scrim only if flat and solid |
 | 19 Title card | `EditorialSection kind="opening"`, `data-elea-type="masthead"`, `data-elea-cue="reveal"` |
-| 21 Object plate | `MaterialSurface` with the `paper` material, `paperAge` |
+| 21 Object plate | `MaterialSurface` with the `paper` material behind a photographed object |
 | 22 Stage ratio, 24 Camera cues, 3 and 12 measurements | **candidate gaps**, see below |
 
 ### Candidate gaps (each is listed in `missing` of `direction.json` first)
@@ -111,7 +111,7 @@ page, changelog entry, no version bump.
 - Contrast for every text/field pair, including text on a photograph (rule 16). Gutter values (rule 23).
 - Motion: record a pan, measure hold time, confirm no rotation or parallax in computed transforms (rules 24, 25).
 - Reduced motion on: a complete still. Keyboard reaches every interaction with focus visible. Console clean.
-- `node .claude/dogfood/check.mjs <pages>` clean or annotated. Original or licensed photographs only.
+- `node skills/tools/check.mjs elea-wes-anderson` passes. Original or licensed photographs only.
 - Two grades of the same hero photograph compared; recommend one; the art director decides.
 
 Report which rules passed or failed with the numbers, and which ELEA capabilities are missing. Then wait.

@@ -1,6 +1,6 @@
 ---
 name: elea-soviet-rosta-windows
-description: Exact rules for building a website in the spirit of the ROSTA Windows (Mayakovsky and the ROSTA studio, 1919-1921: stencilled sequential panels, text-and-image satire, few flat colours, hand-cut shapes), built on ELEA. Use when a prompt asks for a site "inspired by ROSTA", "Mayakovsky posters", "stencil panels", "agitprop comic" or "Soviet cartoon posters".
+description: Exact rules for building a website in the spirit of the ROSTA Windows (Mayakovsky and the ROSTA studio, 1919-1921: stencilled sequential panels, text-and-image satire, few flat colours, hard-cut photographs), built on ELEA. Use when a prompt asks for a site "inspired by ROSTA", "Mayakovsky posters", "stencil panels", "agitprop comic" or "Soviet cartoon posters".
 ---
 
 # Soviet ROSTA Windows, rules for a site
@@ -12,8 +12,8 @@ without the user's go.
 
 ## The operation (write it first, one sentence)
 
-A ROSTA site **tells one short story in a fixed sequence of panels**, each panel **a flat stencil image with its
-own line of verse or caption**, **in three or four flat colours**. State: the story, the panel count, the
+A ROSTA site **tells one short story in a fixed sequence of panels**, each panel **a photograph printed as a flat
+stencil, with its own line of verse or caption**, **in three or four flat colours**. State: the story, the panel count, the
 colours, what changes between panels. Example: "Six panels in 3×2, one problem told in one line per panel, red,
 black, gold on paper; only the figure and the caption change."
 
@@ -27,9 +27,10 @@ black, gold on paper; only the figure and the caption change."
 5. The page title is a stencil line of the same weight as the panel captions, only larger.
 
 ### Image
-6. Images are **flat stencils**: hard-edged shapes in one to three colours, **no gradient and no modelling**.
-7. **No photograph appears in a panel.** Only shapes traced from one (flat contour, one to three colours) are
-   allowed, set on a flat colour with multiply.
+6. Images are **photographs printed as stencils**: posterized to one to three flat colours, hard-edged, **no
+   gradient and no continuous tone**.
+7. **No drawn or traced shape appears in a panel.** The photograph, lit hard and cropped tight, carries the
+   panel; it is set on a flat colour with multiply.
 8. Stencil **bridges** (small uncut ties) interrupt large letters or shapes, at least one per panel with text
    in the image.
 9. Colours: **three or four flat inks and paper**, saturated, no tint. Each panel uses at most three.
@@ -57,10 +58,10 @@ black, gold on paper; only the figure and the caption change."
 
 | Rule | ELEA capability to check |
 |---|---|
-| 1-4 Panel grid | `series()` and the editorial variant grid (`[data-elea-series] > [data-elea-copy]`) |
-| 6, 9 Flat inks | `flatField`, `gradient-none` in tokens `/fields` |
-| 7 Traced shapes | **GAP**: `trace` in `packages/media`; no photograph reaches the page |
-| 10 Mis-registration | `registration` operation and `copyStyle` registration offsets |
+| 1-4 Panel grid | `elea-grid` with equal tracks, one chapter per panel in `direction.json` |
+| 6, 9 Flat inks | `posterize` in the photo recipe; solid surface tokens |
+| 7 Printed photograph | `posterize` and `registration` per panel recipe |
+| 10 Mis-registration | `registration` operation, one offset per panel recipe |
 | 11-13 Type and contrast | ELEA Sans 900, `/palette`, `/qualification` |
 | 15-17 Motion | `--elea-motion-intent-*`, `data-elea-cue="reveal"` |
 
@@ -81,29 +82,31 @@ Report which rules were met, which were broken and why, which ELEA capabilities 
 
 ## Observed on the art director's reference sheet (priority over any rule above that conflicts)
 
-Measured on the reference sheet the user supplied, not on a posterized photograph. A mock built from posterized
-photographs was rejected because it lacked every point below.
+Measured on the reference sheet the user supplied, then stated as photography: the style is built from
+photographs and the light, grade, print and framing applied to them, never from drawn subjects. A mock built
+from posterized photographs was rejected because it lacked the action, the light, the base layer, the type and
+the paper below; the answer is a better photograph and print, not a drawing.
 
-A1. **The figure is drawn, not photographed**: a flat silhouette with a hand-cut contour, modelled only by a
-    few cream highlights and black hatching or engraved lines (metal, folds, hair). No continuous tone, no
-    posterized photo face. A photograph may only be a source to be traced into such shapes.
+A1. **The figure is a photograph**, lit hard from one side so the print reduces it to two or three flat inks
+    (`posterize`, `registration`), with a hard contour cut from the photograph itself. No drawn silhouette,
+    no hatching, no traced shape, no illustration.
 A2. **The figure acts**: a raised hammer, an outstretched arm, a pointing hand, a stride, a lifted object. A
     passive, smiling, frontal portrait breaks A2. The gesture follows one strong diagonal.
 A3. **The figure is cropped by the frame** and fills 70 % or more of the height; hands and feet may exit it.
-A4. **A burst or halo sits behind the figure**: radial rays, a disc, a hoop or a gear in cream or black on the
-    red field, lit edge on the figure's side.
-A5. **A dense small-scale layer sits at the base or behind** (factory chimneys, rows of tanks, crowds, buildings),
-    in one ink, at a scale at least ten times smaller than the figure.
+A4. **Light sits behind the figure**: a backlit halo, a bright disc of sky or lamp in the photograph, or one
+    circle primitive in cream or black on the red field; lit edge on the figure's side. No drawn rays.
+A5. **A dense small-scale layer sits at the base or behind**: a photographed strip (chimneys, a crowd, rows of
+    buildings) printed in one ink, at a scale at least ten times smaller than the figure.
 A6. **Field**: saturated red-orange or paper-cream, with black and cream as the two other inks. A fourth ink
     (gold, teal, blue) appears once at most.
-A7. **Type is hand-lettered**: condensed or extended heavy capitals with slight slant and irregular edges, cut
-    into the image on a solid band or reversed from the figure, never a clean geometric brand wordmark. The
-    brand name sits small (signature or band), the slogan is the loud line.
-A8. **Paper is aged**: cream to ochre, fold lines, edge wear and mesh grain at under 8 % opacity, over the whole sheet.
+A7. **Type is heavy capitals**, condensed or extended, from one OFL face, cut into the image on a solid band or
+    reversed from the photograph, never a clean geometric brand wordmark and never drawn lettering. The brand
+    name sits small (signature or band), the slogan is the loud line.
+A8. **Paper is the print surface**: a cream to ochre paper ink and photographic grain under 8 % opacity over the
+    whole sheet, or a photograph or scan of real paper. No drawn folds, stains or edge wear.
 
-ELEA gaps to build if general: **trace** (photograph to flat contour shapes with a cut-out threshold and
-simplification), **hatch** (line-engraving fill from a tone map), **burst** (radial ray field), **paper age**
-(an aged-paper surface). The art director judges the result against the reference sheet, side by side.
+ELEA gaps to build if general: **cut-out** (a hard-edged alpha mask from a photograph's subject or a polygon).
+The art director judges the result against the reference sheet, side by side.
 
 ## Sourcing the photographs (the skill finds them, the user approves the download)
 

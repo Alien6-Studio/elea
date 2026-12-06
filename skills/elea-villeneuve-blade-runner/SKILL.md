@@ -61,7 +61,7 @@ the facade by scrolling."
     saturated image except the neon accent.
 19. **Grain and glass**: fine film grain (ELEA `grain`, 4 to 8 % opacity), subtle chromatic edge on the
     neon, rain streaks or condensation allowed at under 15 % opacity.
-20. Illustrations are **architectural diagrams** and wireframes in thin hairlines, one ink; no cartoon.
+20. There are **no illustrations**: structures are photographed through the haze; no diagram, no wireframe.
 21. **Aspect and framing**: wide or ultrawide frames (2.39:1 or wider) for hero views; subject in the lower
     third, structure above.
 
@@ -94,13 +94,13 @@ the facade by scrolling."
 | 13 Contrast | `/palette` and `/qualification` of the tokens |
 | 14 Type | ELEA Sans (OFL) in capitals with tracking; a monospace OFL (for example IBM Plex Mono) added with licence |
 | 18, 19 Grade and grain | `PhotographicDirection` with a low-key curve, `grain`, `vignette` from the photographic API |
-| 21 Ultrawide | a named stage frame: **likely GAP** (G13, already open for wes-anderson) |
+| 21 Ultrawide | a named stage frame: **likely GAP** (stage frame) |
 | 22, 23, 24 Slow drift | `data-elea-cue="parallax"` and `pin`, `--elea-motion-intent-*`; a **slow drift cue** at under 2 % per second is **likely GAP** |
 | 25 Reduced motion | host honours it; verify |
 
 Likely general gaps: a **fog layer** (a layered haze with depth bands), a **neon glow** (soft emissive text
-and shapes), a **slow drift cue**, a **rain/condensation overlay**. Each is a row in
-`.claude/dogfood/GAPS.md` first, then the right package with a test, a `site/docs` page and a changelog entry,
+and shapes), a **slow drift cue**, a **rain/condensation overlay**. Each is listed in
+`missing` of `direction.json` first, then the right package with a test, a `site/docs` page and a changelog entry,
 no version bump.
 
 ## Verify (the site passes only if all hold)
@@ -112,8 +112,8 @@ no version bump.
 - Rule 13: contrast for every text and field pair.
 - Rule 22 and 23: measure drift speed and pulse period from computed animations. Reduced motion on is a
   complete still composition.
-- Keyboard reaches every interaction with visible focus. Console clean. `node .claude/dogfood/check.mjs
-  <pages>` clean or annotated. Original images only.
+- Keyboard reaches every interaction with visible focus. Console clean. `node skills/tools/check.mjs
+  elea-villeneuve-blade-runner` passes. Original images only.
 - Two variants of the opening compared; recommend one; the art director decides.
 
 Report which rules were met, which were broken and why, which ELEA capabilities were added. Then wait.

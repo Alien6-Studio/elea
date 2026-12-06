@@ -21,9 +21,9 @@ third, red field, three-ink posterize."
 ## Rules
 
 ### Figures and cut-outs
-1. Every figure is a **drawn silhouette with a hard-cut contour**. No feathered mask, no round crop, no drop shadow.
-2. Modelling is by **cream highlights and black hatching only**, in at most three inks. No continuous tone, and no
-   posterized or halftoned photograph in the view. A photograph may only be the source traced into these shapes.
+1. Every figure is a **photograph cut out with a hard contour**. No feathered mask, no round crop, no drop shadow.
+2. Each cut-out is **printed in at most three inks** (posterize, halftone or registration on the photograph), hard
+   side light. No drawn shape, no hatching, no continuous-tone colour photograph.
 3. At most **five cut-outs** per view, from at least **two different subjects**.
 4. **Scale jumps**: the largest cut-out is at least eight times the area of the smallest.
 5. One figure (hand, face, machine, building) is the **dominant cut-out**, at least 70 % of the view height,
@@ -62,15 +62,15 @@ third, red field, three-ink posterize."
 
 | Rule | ELEA capability to check |
 |---|---|
-| 1-2 Drawn cut-outs | **GAP**: `trace` and `hatch` in `packages/media`; `posterize` only to pick source tones |
+| 1-2 Printed cut-outs | `posterize`, `halftone`, `registration` in the photo recipe; hard cut-out: **GAP** |
 | 6 Flat overprint | CSS `mix-blend-mode: multiply`, `registration` for offset |
-| 7 Flat field | `flatField` in tokens `/fields`, `gradient-none` |
-| 10-11 Repeated module | `series()` and the editorial variant grid (`[data-elea-series]`) |
+| 7 Flat field | solid surface tokens of the theme, no gradient |
+| 10-11 Repeated module | **GAP**: one cut-out repeated on the perspective lines |
 | 12-14 Type and contrast | ELEA Sans 900, `/palette`, `/qualification` |
 | 17-19 Motion | `--elea-motion-intent-*`, host honours reduced motion |
 
-**Likely GAPS** (add to ELEA, not to the site): a **trace** and **hatch** operations and a **polygon cut-out** (hard-edged alpha
-from a polygon), and a **radial layout** helper placing modules on lines from a vanishing point. Package, test,
+**Likely GAPS** (add to ELEA, not to the site): a **hard cut-out** (hard-edged alpha from a photograph's
+subject or a polygon), and a **radial layout** helper placing modules on lines from a vanishing point. Package, test,
 `site/docs` page, changelog entry, no version bump.
 
 ## Verify (the site passes only if all hold)
@@ -87,29 +87,31 @@ Report which rules were met, which were broken and why, which ELEA capabilities 
 
 ## Observed on the art director's reference sheet (priority over any rule above that conflicts)
 
-Measured on the reference sheet the user supplied, not on a posterized photograph. A mock built from posterized
-photographs was rejected because it lacked every point below.
+Measured on the reference sheet the user supplied, then stated as photography: the style is built from
+photographs and the light, grade, print and framing applied to them, never from drawn subjects. A mock built
+from posterized photographs was rejected because it lacked the action, the light, the base layer, the type and
+the paper below; the answer is a better photograph and print, not a drawing.
 
-A1. **The figure is drawn, not photographed**: a flat silhouette with a hand-cut contour, modelled only by a
-    few cream highlights and black hatching or engraved lines (metal, folds, hair). No continuous tone, no
-    posterized photo face. A photograph may only be a source to be traced into such shapes.
+A1. **The figure is a photograph**, lit hard from one side so the print reduces it to two or three flat inks
+    (`posterize`, `registration`), with a hard contour cut from the photograph itself. No drawn silhouette,
+    no hatching, no traced shape, no illustration.
 A2. **The figure acts**: a raised hammer, an outstretched arm, a pointing hand, a stride, a lifted object. A
     passive, smiling, frontal portrait breaks A2. The gesture follows one strong diagonal.
 A3. **The figure is cropped by the frame** and fills 70 % or more of the height; hands and feet may exit it.
-A4. **A burst or halo sits behind the figure**: radial rays, a disc, a hoop or a gear in cream or black on the
-    red field, lit edge on the figure's side.
-A5. **A dense small-scale layer sits at the base or behind** (factory chimneys, rows of tanks, crowds, buildings),
-    in one ink, at a scale at least ten times smaller than the figure.
+A4. **Light sits behind the figure**: a backlit halo, a bright disc of sky or lamp in the photograph, or one
+    circle primitive in cream or black on the red field; lit edge on the figure's side. No drawn rays.
+A5. **A dense small-scale layer sits at the base or behind**: a photographed strip (chimneys, a crowd, rows of
+    buildings) printed in one ink, at a scale at least ten times smaller than the figure.
 A6. **Field**: saturated red-orange or paper-cream, with black and cream as the two other inks. A fourth ink
     (gold, teal, blue) appears once at most.
-A7. **Type is hand-lettered**: condensed or extended heavy capitals with slight slant and irregular edges, cut
-    into the image on a solid band or reversed from the figure, never a clean geometric brand wordmark. The
-    brand name sits small (signature or band), the slogan is the loud line.
-A8. **Paper is aged**: cream to ochre, fold lines, edge wear and mesh grain at under 8 % opacity, over the whole sheet.
+A7. **Type is heavy capitals**, condensed or extended, from one OFL face, cut into the image on a solid band or
+    reversed from the photograph, never a clean geometric brand wordmark and never drawn lettering. The brand
+    name sits small (signature or band), the slogan is the loud line.
+A8. **Paper is the print surface**: a cream to ochre paper ink and photographic grain under 8 % opacity over the
+    whole sheet, or a photograph or scan of real paper. No drawn folds, stains or edge wear.
 
-ELEA gaps to build if general: **trace** (photograph to flat contour shapes with a cut-out threshold and
-simplification), **hatch** (line-engraving fill from a tone map), **burst** (radial ray field), **paper age**
-(an aged-paper surface). The art director judges the result against the reference sheet, side by side.
+ELEA gaps to build if general: **cut-out** (a hard-edged alpha mask from a photograph's subject or a polygon).
+The art director judges the result against the reference sheet, side by side.
 
 ## Sourcing the photographs (the skill finds them, the user approves the download)
 

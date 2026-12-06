@@ -46,7 +46,7 @@ stand, ribbon rules, one phone left on the table; the reader lifts one card at a
     cream ground, plus one accent (raspberry, gold). Chroma stays low; no neon except the single modern
     intrusion of rule 4.
 11. **Cream is the page ground**; a pastel covers at most 40 % of any view; no pure white and no pure black.
-12. **Gradients are allowed only as sky, sugar glaze or sunrise**: soft, two stops of one family, angle near
+12. **Gradients are allowed only as sky, glaze or sunrise**: soft, two stops of one family, angle near
     vertical. No rainbow, no mesh.
 13. Text on any pastel reaches 4.5:1 (large 3:1): choose a deep raspberry or cocoa text colour, not black.
 
@@ -62,8 +62,8 @@ stand, ribbon rules, one phone left on the table; the reader lifts one card at a
 ### Image
 18. Photographs are **daylit, soft, high-key**, with a warm pastel grade (lift shadows, bleed highlights); no hard
     flash, no crushed black. Grain is fine and low (ELEA `grain`, under 6 % opacity).
-19. Illustrations are **sugar-work**: hand-drawn bows, cakes, sprigs, in outline with a flat pastel fill; no
-    gradient except rule 12.
+19. There are **no illustrations**: bows, cakes and sprigs are photographed close, in daylight, with the chapter
+    grade; no hand-drawn motif, no outline art.
 20. Images sit in **frames** (oval, arch or rectangular with a gilt line); no full-bleed edge-to-edge hero
     except one.
 
@@ -85,21 +85,21 @@ stand, ribbon rules, one phone left on the table; the reader lifts one card at a
 
 | Rule | ELEA capability to check |
 |---|---|
-| 5, 6 Plain grid, stands | Spatial Engine `data-elea-layout="spatial"`, `elea-grid`; the variant grid `data-elea-series` as a tiered stand |
+| 5, 6 Plain grid, stands | Spatial Engine `data-elea-layout="spatial"`, `elea-grid`; a photographed stand in a frame |
 | 7 Soft shadow | surface tokens; verify blur and opacity limits against the theme's elevation tokens |
 | 8, 20 Arch and frames | `[data-elea-crop="arch"]`; scalloped edge: **likely GAP** (a scalloped or lace border shape) |
-| 10, 11 Macaron palette | `makeBrandTheme({ ...editions.X, seed, accent, palette: { neutral: "Ivory" } })`; `flatField` for blocks |
+| 10, 11 Macaron palette | `makeBrandTheme({ ...editions.X, seed, accent, palette: { neutral: "Ivory" } })`; solid surface tokens for blocks |
 | 12 Glaze gradient | tokens linear field with two stops, `cssBackground` |
 | 13 Contrast | `/palette` and `/qualification` of the tokens |
 | 14 Type | an OFL didone serif (for example Playfair Display) added to `packages/ui` fonts with its licence; ELEA Sans for labels |
 | 17 Menu leaders | dotted leader lines: **likely GAP** (a leader-line row for menus) |
 | 18 Photo grade | `PhotographicDirection` with a warm high-key curve and `grain`; verify the lift in `collection.ts` |
-| 19 Sugar illustration | no ELEA primitive; draw per site and annotate `gap:Gnn` |
+| 19 Photographed objects | photo recipe of the chapter (daylight curve, halation, grain) |
 | 21, 22 Motion | `data-elea-cue="reveal"`, `--elea-motion-intent-*`; unwrap as a native `details` or toggle |
 | 23 Reduced motion | host honours it; verify |
 
-Likely general gaps: a **scalloped / lace border**, a **leader-line menu row**, an **ornament set** (bows,
-fleurons, swags as tokens), a **soft glaze surface**. Each is a row in `.claude/dogfood/GAPS.md` first, then goes
+Likely general gaps: a **scalloped / lace border**, a **leader-line menu row**, a **soft glaze surface**. Each is
+listed in `missing` of `direction.json` first, then goes
 into the right package with a test, a `site/docs` page and a changelog entry, no version bump.
 
 ## Verify (the site passes only if all hold)
@@ -111,8 +111,8 @@ into the right package with a test, a `site/docs` page and a changelog entry, no
   share of the view (40 % or less); no `#fff` or `#000` computed.
 - Rule 7: read computed `box-shadow` blur and alpha. Rule 13: contrast for every text and field pair.
 - Rule 21 and 23: motion durations and distances from computed animations; reduced motion on is complete.
-- Keyboard reaches every interaction with visible focus. Console clean. `node .claude/dogfood/check.mjs <pages>`
-  clean or annotated. Original images only.
+- Keyboard reaches every interaction with visible focus. Console clean. `node skills/tools/check.mjs elea-sofia-coppola-rococo`
+  passes. Original images only.
 - Two variants of the opening compared; recommend one; the art director decides.
 
 Report which rules were met, which were broken and why, which ELEA capabilities were added. Then wait.

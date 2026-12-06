@@ -117,9 +117,8 @@
   },
   "credit": "Inspired by Soviet photomontage, not its works.",
   "missing": [
-    "hard-cut mask: a figure cut out of its photograph with a hard contour, no feather (rule 1)",
+    "hard cut-out: a hard-edged alpha mask from a photograph's subject or a polygon, no feather (rule 1)",
     "radial line field from one vanishing point (rule 8)",
-    "module repeat: one cut-out repeated at least 12 times on the perspective lines (rule 10)",
-    "trace and hatching: rule 2 forbids a posterized photograph, posterize is the stand-in"
+    "module repeat: one cut-out repeated at least 12 times on the perspective lines (rule 10)"
   ]
 }

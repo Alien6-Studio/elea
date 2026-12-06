@@ -104,6 +104,6 @@
   "credit": "Inspired by the ROSTA Windows, not their works.",
   "missing": [
     "stencil bridges: small uncut ties through large shapes and letters (rule 8)",
-    "trace: rule 7 forbids a photograph in a panel, posterize is the photographic stand-in"
+    "hard cut-out: a hard-edged alpha mask from a photograph's subject or a polygon, no feather (rule 7)"
   ]
 }

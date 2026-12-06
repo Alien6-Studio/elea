@@ -43,9 +43,8 @@ circle, a cropped portrait in two inks; nothing else moves off the axis."
 14. Text contrast at least 4.5:1 on its bar (large text 3:1).
 
 ### Image
-15. Any figure is a **drawn silhouette**: flat contour shapes in at most three inks, modelled only by cream
-    highlights and black hatching. No photographic tone, no posterized or halftoned photo face. A photograph may
-    only be the source that is traced into such shapes.
+15. Any figure is a **photograph printed in two or three inks**: hard side light, posterized to black, red and
+    cream, grain under 5 %. Its contour is the photograph's own, cut hard. No drawn silhouette, no hatching.
 16. At most one figure per view; it is cropped by the frame and fills at least 70 % of the view height.
 17. The figure's gesture (arm, tool, stride) lies on the dominant diagonal of rule 4.
 
@@ -67,8 +66,8 @@ circle, a cropped portrait in two inks; nothing else moves off the axis."
 
 | Rule | ELEA capability to check |
 |---|---|
-| 1-3 Inks, flat fields | `flatField` and `gradient-none` in tokens `/fields`; a single token palette |
-| 15 Drawn silhouette | **GAP**: `trace` (photo to flat contour shapes) and `hatch`; `posterize` only to pick source tones |
+| 1-3 Inks, flat fields | one token palette from `makeBrandTheme`, solid surface tokens, no gradient |
+| 15 Printed photograph | `posterize` (two or three inks), `registration`, `grain` in the photo recipe |
 | 9 Overprint | CSS `mix-blend-mode: multiply` on layers; `registration` for an offset second ink |
 | 11-12 Type | ELEA Sans weight 900, `data-elea-type="masthead"` |
 | 14 Contrast | `/palette` and `/qualification` of tokens |
@@ -91,29 +90,31 @@ Report which rules were met, which were broken and why, which ELEA capabilities 
 
 ## Observed on the art director's reference sheet (priority over any rule above that conflicts)
 
-Measured on the reference sheet the user supplied, not on a posterized photograph. A mock built from posterized
-photographs was rejected because it lacked every point below.
+Measured on the reference sheet the user supplied, then stated as photography: the style is built from
+photographs and the light, grade, print and framing applied to them, never from drawn subjects. A mock built
+from posterized photographs was rejected because it lacked the action, the light, the base layer, the type and
+the paper below; the answer is a better photograph and print, not a drawing.
 
-A1. **The figure is drawn, not photographed**: a flat silhouette with a hand-cut contour, modelled only by a
-    few cream highlights and black hatching or engraved lines (metal, folds, hair). No continuous tone, no
-    posterized photo face. A photograph may only be a source to be traced into such shapes.
+A1. **The figure is a photograph**, lit hard from one side so the print reduces it to two or three flat inks
+    (`posterize`, `registration`), with a hard contour cut from the photograph itself. No drawn silhouette,
+    no hatching, no traced shape, no illustration.
 A2. **The figure acts**: a raised hammer, an outstretched arm, a pointing hand, a stride, a lifted object. A
     passive, smiling, frontal portrait breaks A2. The gesture follows one strong diagonal.
 A3. **The figure is cropped by the frame** and fills 70 % or more of the height; hands and feet may exit it.
-A4. **A burst or halo sits behind the figure**: radial rays, a disc, a hoop or a gear in cream or black on the
-    red field, lit edge on the figure's side.
-A5. **A dense small-scale layer sits at the base or behind** (factory chimneys, rows of tanks, crowds, buildings),
-    in one ink, at a scale at least ten times smaller than the figure.
+A4. **Light sits behind the figure**: a backlit halo, a bright disc of sky or lamp in the photograph, or one
+    circle primitive in cream or black on the red field; lit edge on the figure's side. No drawn rays.
+A5. **A dense small-scale layer sits at the base or behind**: a photographed strip (chimneys, a crowd, rows of
+    buildings) printed in one ink, at a scale at least ten times smaller than the figure.
 A6. **Field**: saturated red-orange or paper-cream, with black and cream as the two other inks. A fourth ink
     (gold, teal, blue) appears once at most.
-A7. **Type is hand-lettered**: condensed or extended heavy capitals with slight slant and irregular edges, cut
-    into the image on a solid band or reversed from the figure, never a clean geometric brand wordmark. The
-    brand name sits small (signature or band), the slogan is the loud line.
-A8. **Paper is aged**: cream to ochre, fold lines, edge wear and mesh grain at under 8 % opacity, over the whole sheet.
+A7. **Type is heavy capitals**, condensed or extended, from one OFL face, cut into the image on a solid band or
+    reversed from the photograph, never a clean geometric brand wordmark and never drawn lettering. The brand
+    name sits small (signature or band), the slogan is the loud line.
+A8. **Paper is the print surface**: a cream to ochre paper ink and photographic grain under 8 % opacity over the
+    whole sheet, or a photograph or scan of real paper. No drawn folds, stains or edge wear.
 
-ELEA gaps to build if general: **trace** (photograph to flat contour shapes with a cut-out threshold and
-simplification), **hatch** (line-engraving fill from a tone map), **burst** (radial ray field), **paper age**
-(an aged-paper surface). The art director judges the result against the reference sheet, side by side.
+ELEA gaps to build if general: **cut-out** (a hard-edged alpha mask from a photograph's subject or a polygon).
+The art director judges the result against the reference sheet, side by side.
 
 ## Sourcing the photographs (the skill finds them, the user approves the download)
 

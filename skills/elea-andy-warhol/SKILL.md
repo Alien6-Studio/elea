@@ -88,11 +88,11 @@ copy re-coloured and slightly mis-registered; the grid and the name never move."
 
 | Rule | ELEA capability to check |
 |---|---|
-| 3 Two-tone key | `PhotographicDirection` with `curve` / `tone` threshold, `silver-gelatin` as a base; verify in `packages/media/src/photographic/collection.ts` |
-| 4, 7 Flat colour blocks | tokens fields with solid layers (`/fields`), `gradient-none`; a flat `MaterialSurface` with `neutral` material |
-| 5 Mis-registration | **likely GAP**: an offset between key and colour layers. Check `renderPhoto` operations; otherwise use two stacked layers in `data-elea-composition` offset by `translate` |
+| 3 Two-tone key | `posterize` operation (one cut, two inks) in the photo recipe of each copy |
+| 4, 7 Flat colour blocks | `posterize` inks per copy; solid surface tokens, no gradient |
+| 5 Mis-registration | `registration` operation, a different offset per copy recipe |
 | 6 Mesh | `halftone` in `textures` (`tokens/src/fields/material.ts`), via `withPattern(field, "halftone")` |
-| 9–12 Grid | Spatial Engine `data-elea-layout="spatial"` and `elea-grid`; copies as same-size cells |
+| 9–12 Grid | Spatial Engine `data-elea-layout="spatial"` and `elea-grid`; one chapter per copy in `direction.json` |
 | 13, 19 Scale | `data-elea-type="masthead"` (fluid up to 240 px) |
 | 15 Contrast | `/palette` and `/qualification` of the tokens |
 | 16 Accent | `makeBrandTheme({ ...editions.Precision, seed, accent })` |

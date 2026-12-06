@@ -99,7 +99,7 @@
   },
   "credit": "Inspired by Soviet constructivism, not its posters.",
   "missing": [
-    "trace: a hard contour silhouette from a photograph modelled by hatching; posterize is the photographic stand-in, which rule 15 currently forbids",
+    "hard cut-out: a hard-edged alpha mask from a photograph's subject or a polygon, no feather (rule A1)",
     "slide-axis cue: a band entering along its own diagonal (rule 21)"
   ]
 }

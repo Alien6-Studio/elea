@@ -30,15 +30,15 @@ axis, golden light from the left, one framed line at the foot."
 5. **Frontal and axial**: a central vertical axis organises the view; left and right halves may differ in detail
    but share the same weight.
 6. Depth in three bands only: foreground figure, middle structure, sky or horizon. No fourth band.
-7. A light source comes from one side and the rays are visible (a sunburst or a lit edge), at most five rays.
+7. A light source comes from one side and its beams are visible in the photograph (light through haze, a lit
+   edge), at most five beams. No drawn sunburst.
 8. The structure behind (tower, building, machine) is on the central axis and shorter than the foreground figure.
 
 ### Colour and rendering
 9. **Warm palette**: gold, brick red, cream, deep shadow brown or black. No cold hue except sky at under 15 % of
    the area.
-10. The figure is **painted in flat steps**: per colour at most three tones (shadow, base, highlight), hard-edged,
-    plus black hatching for folds and metal. No continuous photographic tone, no halftone, no posterize, no glitch.
-    A photograph may only be the source traced into these shapes; warmth comes from the palette of rule 9.
+10. The figure is a **photograph printed in flat steps**: graded warm, then posterized to at most three tones per
+    colour (shadow, base, highlight), hard-edged. No drawn shape, no hatching, no halftone, no glitch.
 11. Sky may use a **vertical two-stop gradient** (gold to cream) as the only gradient on the page.
 12. Contrast between the figure and the ground at least 3:1 in luminance.
 
@@ -61,14 +61,14 @@ axis, golden light from the left, one framed line at the foot."
 
 | Rule | ELEA capability to check |
 |---|---|
-| 10 Flat-step figure | **GAP**: `trace` and `hatch` in `packages/media`; `tone` and `grade` only to pick source tones |
+| 10 Flat-step photograph | `grade`, `tone`, then `posterize` (three tones) in the photo recipe |
 | 11 Sky gradient | `gradient-*` plates and the fields of tokens `/fields`; one gradient only |
 | 9, 12 Colour and contrast | `/palette` and `/qualification` of tokens, warm brand theme with `makeBrandTheme` |
 | 13-15 Type | ELEA Sans or an OFL serif added with its licence file; `data-elea-type="masthead"` |
 | 17-19 Motion | `--elea-motion-intent-*`, `data-elea-cue="reveal"` |
 
 **Likely GAPS** (add to ELEA, not to the site): an **arch or monumental crop** (a clipped frame for photographs),
-and a **sunburst field** (rays from a point as a token field). Package, test, `site/docs` page, changelog entry,
+and a **light-beam layer** (side light through haze over a photograph). Package, test, `site/docs` page, changelog entry,
 no version bump.
 
 ## Verify (the site passes only if all hold)
@@ -85,29 +85,31 @@ Report which rules were met, which were broken and why, which ELEA capabilities 
 
 ## Observed on the art director's reference sheet (priority over any rule above that conflicts)
 
-Measured on the reference sheet the user supplied, not on a posterized photograph. A mock built from posterized
-photographs was rejected because it lacked every point below.
+Measured on the reference sheet the user supplied, then stated as photography: the style is built from
+photographs and the light, grade, print and framing applied to them, never from drawn subjects. A mock built
+from posterized photographs was rejected because it lacked the action, the light, the base layer, the type and
+the paper below; the answer is a better photograph and print, not a drawing.
 
-A1. **The figure is drawn, not photographed**: a flat silhouette with a hand-cut contour, modelled only by a
-    few cream highlights and black hatching or engraved lines (metal, folds, hair). No continuous tone, no
-    posterized photo face. A photograph may only be a source to be traced into such shapes.
+A1. **The figure is a photograph**, lit hard from one side so the print reduces it to two or three flat inks
+    (`posterize`, `registration`), with a hard contour cut from the photograph itself. No drawn silhouette,
+    no hatching, no traced shape, no illustration.
 A2. **The figure acts**: a raised hammer, an outstretched arm, a pointing hand, a stride, a lifted object. A
     passive, smiling, frontal portrait breaks A2. The gesture follows one strong diagonal.
 A3. **The figure is cropped by the frame** and fills 70 % or more of the height; hands and feet may exit it.
-A4. **A burst or halo sits behind the figure**: radial rays, a disc, a hoop or a gear in cream or black on the
-    red field, lit edge on the figure's side.
-A5. **A dense small-scale layer sits at the base or behind** (factory chimneys, rows of tanks, crowds, buildings),
-    in one ink, at a scale at least ten times smaller than the figure.
+A4. **Light sits behind the figure**: a backlit halo, a bright disc of sky or lamp in the photograph, or one
+    circle primitive in cream or black on the red field; lit edge on the figure's side. No drawn rays.
+A5. **A dense small-scale layer sits at the base or behind**: a photographed strip (chimneys, a crowd, rows of
+    buildings) printed in one ink, at a scale at least ten times smaller than the figure.
 A6. **Field**: saturated red-orange or paper-cream, with black and cream as the two other inks. A fourth ink
     (gold, teal, blue) appears once at most.
-A7. **Type is hand-lettered**: condensed or extended heavy capitals with slight slant and irregular edges, cut
-    into the image on a solid band or reversed from the figure, never a clean geometric brand wordmark. The
-    brand name sits small (signature or band), the slogan is the loud line.
-A8. **Paper is aged**: cream to ochre, fold lines, edge wear and mesh grain at under 8 % opacity, over the whole sheet.
+A7. **Type is heavy capitals**, condensed or extended, from one OFL face, cut into the image on a solid band or
+    reversed from the photograph, never a clean geometric brand wordmark and never drawn lettering. The brand
+    name sits small (signature or band), the slogan is the loud line.
+A8. **Paper is the print surface**: a cream to ochre paper ink and photographic grain under 8 % opacity over the
+    whole sheet, or a photograph or scan of real paper. No drawn folds, stains or edge wear.
 
-ELEA gaps to build if general: **trace** (photograph to flat contour shapes with a cut-out threshold and
-simplification), **hatch** (line-engraving fill from a tone map), **burst** (radial ray field), **paper age**
-(an aged-paper surface). The art director judges the result against the reference sheet, side by side.
+ELEA gaps to build if general: **cut-out** (a hard-edged alpha mask from a photograph's subject or a polygon).
+The art director judges the result against the reference sheet, side by side.
 
 ## Sourcing the photographs (the skill finds them, the user approves the download)
 
