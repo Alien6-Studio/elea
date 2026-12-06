@@ -118,6 +118,6 @@
   }
 }
 [data-elea-section="gallery"] img { display: block; inline-size: 100%; block-size: auto; }
-[data-elea-edition] :where(a) { color: inherit; text-decoration-color: var(--elea-color-border-accent); text-underline-offset: .15em; }
+[data-elea-edition] :where(a:not(.elea-button)) { color: inherit; text-decoration-color: var(--elea-color-border-accent); text-underline-offset: .15em; }
 [data-elea-edition] :where(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
 

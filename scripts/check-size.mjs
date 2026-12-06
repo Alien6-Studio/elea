@@ -26,7 +26,9 @@ import { gzipSync } from "node:zlib";
 // observe holds the event contract, its validator, the local buffer and the browser collector, without a dependency.
 // Its motion contract, log and collector are separate sub-paths, about 3.5 kB of the total, loaded only by a host that measures movement.
 // Graphics includes the scene compiler, clipped and directly labelled uncertainty strips, SVG writer and optional React adapter.
-const BUDGETS = { graphics: 18_250, tokens: 26_000, content: 37_200, "content-viewer": 14_450, media: 8_200, "content-editor": 83_600, observe: 8_750 };
+// check is a command line run by Node, never loaded by a page: its static rules, the in-page probe, the Chrome
+// driver and the PNG reader for contrast. Its vocabulary is JSON read from the sources, outside the budget.
+const BUDGETS = { graphics: 18_250, tokens: 26_000, content: 37_200, "content-viewer": 14_450, media: 8_200, "content-editor": 83_600, observe: 8_750, check: 25_750 };
 const referencePaletteFiles = new Set(["palette.js", "palette.css", "color-themes.js"]);
 // The optional atlas includes nine sets of component shapes, thirteen colour schemes and five surface scales.
 const referencePaletteBudget = 6_225;

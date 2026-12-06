@@ -1,0 +1,52 @@
+{
+  "name": "@alien6-studio/elea-check",
+  "version": "0.1.10",
+  "description": "Checks that a site composes with ELEA: its vocabulary, page sheets, colours, and in the browser contrast, spacing and composition",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alien6-Studio/elea.git",
+    "directory": "packages/check"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "elea-check": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./vocabulary.json": {
+      "default": "./dist/vocabulary.json"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-vocabulary.mjs",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "design-system",
+    "compliance",
+    "accessibility",
+    "contrast",
+    "lint"
+  ]
+}

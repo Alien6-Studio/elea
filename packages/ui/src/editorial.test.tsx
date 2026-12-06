@@ -1,5 +1,6 @@
 import { FakeIntersectionObserver } from "./test/dom.js";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import { cleanup, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -62,4 +63,19 @@ test("ambient film honours reduced motion, pauses on exit and leaves replay to t
   assert.equal(play.mock.callCount(), 1);
   result.unmount();
   assert.ok(observer.disconnected);
+});
+
+test("an edition's links take the colour of their copy, its buttons keep their own", () => {
+  const sheet = ["button", "editorial"].map((name) => readFileSync(new URL(`css/${name}.css`, import.meta.url), "utf8")).join("");
+  const { container } = render(<>
+    <style>{sheet}</style>
+    <article data-elea-edition="impressions" style={{ color: "rgb(24, 24, 23)" }}>
+      <a href="#a">Plain</a>
+      <a className="elea-button elea-button--primary" href="#b">Book</a>
+    </article>
+  </>);
+  container.style.setProperty("--elea-color-action-primary", "#2f6a3a");
+  container.style.setProperty("--elea-color-action-primary-text", "#ffffff");
+  assert.equal(getComputedStyle(screen.getByRole("link", { name: "Plain" })).color, "rgb(24, 24, 23)");
+  assert.equal(getComputedStyle(screen.getByRole("link", { name: "Book" })).color, "rgb(255, 255, 255)");
 });

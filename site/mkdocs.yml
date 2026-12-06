@@ -99,6 +99,7 @@ nav:
   - Photographic API: photographic-api.md
   - Spatial engine: spatial-engine.md
   - Observe: observe.md
+  - Check: check.md
   - Versions: versions.md
 exclude_docs: |
   node_modules/

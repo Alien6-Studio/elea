@@ -90,7 +90,7 @@ test("the second hue of a theme reaches eyebrows, separators and edition links",
   const read = (name: string) => readFileSync(new URL(`../../src/css/${name}`, import.meta.url), "utf8");
   assert.match(read("hero.css"), /\.elea-hero__eyebrow \{\s*color: var\(--elea-color-text-accent\);/);
   assert.match(read("separator.css"), /border: 0 solid var\(--elea-color-border-accent\)/);
-  assert.match(read("editorial.css"), /\[data-elea-edition\] :where\(a\) \{[^}]*text-decoration-color: var\(--elea-color-border-accent\)/);
+  assert.match(read("editorial.css"), /\[data-elea-edition\] :where\(a:not\(\.elea-button\)\) \{[^}]*text-decoration-color: var\(--elea-color-border-accent\)/);
 });
 test("a take that bleeds keeps its caption inside the inset on the side its picture crosses", () => {
   assert.match(css, /\.elea-frame \[data-elea-take\]:is\(\[data-elea-plate="bleed"\], \[data-elea-plate="bleed-start"\]\) > :not\(\[data-elea-stage\]\) \{ padding-inline-start: var\(--elea-layout-margin\); \}/);
