@@ -1113,45 +1113,6 @@
 [data-elea-edition] :where(a) { color: inherit; text-underline-offset: .15em; }
 [data-elea-edition] :where(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
 
-/* Variant grid: same-size cells and one gutter. A copy is recoloured or re-registered; the grid never moves. */
-[data-elea-series] {
-  display: grid;
-  grid-template-columns: repeat(var(--elea-series-columns, 4), minmax(0, 1fr));
-  gap: var(--elea-series-gutter, 2px);
-}
-@media (max-width: 30rem) {
-  [data-elea-series] { grid-template-columns: repeat(var(--elea-series-columns-narrow, 2), minmax(0, 1fr)); }
-}
-[data-elea-series] > [data-elea-copy] {
-  position: relative;
-  overflow: hidden;
-  container-type: inline-size;
-  aspect-ratio: var(--elea-series-ratio, 1);
-  background-color: var(--elea-copy-ground, transparent);
-}
-/* The colour layer slides by a fraction of the cell width; the key layer stays on the cell. */
-[data-elea-copy] > [data-elea-layer="colour"] {
-  position: absolute;
-  inset: 0;
-  translate: calc(var(--elea-copy-x, 0) * 100cqi) calc(var(--elea-copy-y, 0) * 100cqi);
-  color: var(--elea-copy-block, currentColor);
-}
-[data-elea-copy] > [data-elea-layer="key"] { position: absolute; inset: 0; }
-[data-elea-copy][data-elea-state="alternate"] {
-  background-color: var(--elea-copy-alt-ground, var(--elea-copy-ground, transparent));
-}
-[data-elea-copy][data-elea-state="alternate"] > [data-elea-layer="colour"] {
-  translate: calc(var(--elea-copy-alt-x, var(--elea-copy-x, 0)) * 100cqi) calc(var(--elea-copy-alt-y, var(--elea-copy-y, 0)) * 100cqi);
-  color: var(--elea-copy-alt-block, var(--elea-copy-block, currentColor));
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-elea-series] > [data-elea-copy],
-  [data-elea-copy] > [data-elea-layer="colour"] {
-    transition: background-color, translate, color;
-    transition-duration: var(--elea-series-duration, 2400ms);
-    transition-timing-function: linear;
-  }
-}
 
 /* Fields */
 .elea-field, .elea-field__label { font-family: var(--elea-font-family-sans); }
