@@ -305,7 +305,7 @@ const report = qualifyTheme(editions.Editorial);
 assert.ok(report.checks.some(check => check.id === "primary.light.fill" && check.passed));
 assert.deepEqual(compareThemeReports(report, report), []);
 const typeSheet = readFileSync(require.resolve("@alien6-studio/elea-tokens/typography.css"), "utf8");
-for (const role of ["display", "page", "section", "reading", "label", "data", "annotation"]) {
+for (const role of ["display", "page", "section", "reading", "label", "data", "caps", "annotation"]) {
   assert.ok(typeSheet.includes('data-elea-type="' + role + '"'));
 }
 const baseSheet = readFileSync(require.resolve("@alien6-studio/elea-tokens/elea.css"), "utf8");

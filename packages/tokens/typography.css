@@ -25,6 +25,12 @@
     letter-spacing: normal;
   }
   [data-elea-type="data"] { font-variant-numeric: lining-nums tabular-nums; }
+  /* Tracked capitals: a label set as a line of letters, for bars, credits and readouts. */
+  [data-elea-type="caps"] {
+    font: var(--elea-font-weight-medium) var(--elea-font-size-xs)/var(--elea-font-leading-normal) var(--elea-font-family-sans);
+    letter-spacing: var(--elea-caps-tracking, .16em);
+    text-transform: uppercase;
+  }
   [data-elea-type="annotation"] {
     font: var(--elea-font-weight-regular) var(--elea-font-size-xs)/var(--elea-font-leading-normal) var(--elea-font-family-sans);
     letter-spacing: .01em;
