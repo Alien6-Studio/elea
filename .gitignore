@@ -15,6 +15,7 @@ __pycache__/
 .agents/
 agents/
 .skills/
+skills/
 
 /.attest/
 /.trunk/
