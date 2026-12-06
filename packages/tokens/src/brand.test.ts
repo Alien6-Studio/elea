@@ -11,7 +11,7 @@ test("editions style the viewer and controls through the same scoped Elea proper
   assert.ok(makeBrandTheme(editions.Editorial, "elea-editorial").css.startsWith('.elea-editorial, [data-elea-theme="editorial"] {'));
   for (const declaration of [
     "--elea-font-family-content: var(--elea-font-family-serif)",
-    "--elea-font-leading-relaxed: 1.8", "--elea-size-measure: 72ch", "--elea-radius-md: 0",
+    "--elea-font-leading-relaxed: 1.8", "--elea-size-measure: 72ch", "--elea-radius-md: 0rem",
     "--elea-color-surface-default: #fafafc;", "--elea-color-surface-default: #171923;",
     "--elea-_field-border-width: 1px 1px 2px;",
   ]) assert.ok(css.includes(declaration), declaration);

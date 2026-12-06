@@ -10,7 +10,7 @@ export { brandColorRoles, type BrandColorRole } from "./palette.js";
 export { applyColorTheme, createThemeProfile, matchingColorTheme } from "./color-themes.js";
 
 const RADII = {
-  Square: ["0", "0", "0", "0"],
+  Square: ["0rem", "0rem", "0rem", "0rem"],
   Soft: ["0.25rem", "0.375rem", "0.5rem", "0.75rem"],
   Round: ["0.5rem", "0.875rem", "1.125rem", "1.5rem"],
 } as const;
@@ -286,7 +286,7 @@ function shapeRadii(shape: string) {
   return radii.flat().every(Number.isFinite) ? radii : undefined;
 }
 
-const rem = (value: number) => (value > 0 ? `${Number(value.toFixed(4))}rem` : "0");
+const rem = (value: number) => (value > 0 ? `${Number(value.toFixed(4))}rem` : "0rem");
 
 /** The shape that shares its centres with `shape` when drawn `inset` rem inside it. */
 function nestedShape(shape: string | undefined, inset: number) {

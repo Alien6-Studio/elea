@@ -122,8 +122,8 @@ test("a profile derives the shape nested in a control and the padding that clear
   };
   assert.deepEqual(derived("ponctuation"), ["0.625rem 0.625rem 0.625rem 0.625rem / 0.625rem 0.625rem 0.625rem 0.625rem", "1.5rem"]);
   // An ellipse loses the inset on both axes, and a corner ends at its shorter radius.
-  assert.deepEqual(derived("braise"), ["0.25rem 0.25rem 0.25rem 0.25rem / 0 0 0 0", "0.625rem"]);
-  assert.deepEqual(derived("lisiere"), ["0.375rem 0 0.25rem 0 / 0.375rem 0 0.25rem 0", "1.5rem"]);
+  assert.deepEqual(derived("braise"), ["0.25rem 0.25rem 0.25rem 0.25rem / 0rem 0rem 0rem 0rem", "0.625rem"]);
+  assert.deepEqual(derived("lisiere"), ["0.375rem 0rem 0.25rem 0rem / 0.375rem 0rem 0.25rem 0rem", "1.5rem"]);
   for (const id of profiles) assert.ok(derived(id).every(value => value && value !== "initial"), id);
   const uniform = makeBrandTheme(editions.Precision).css;
   assert.ok(uniform.includes("--elea-_shape-control-nested: initial;"));
@@ -133,7 +133,7 @@ test("a profile derives the shape nested in a control and the padding that clear
 test("a uniform brand or an explicit corner or radius resets all inherited shape roles", () => {
   const reserve = createThemeProfile("reserve");
   const { css: shaped } = makeBrandTheme(reserve);
-  assert.ok(shaped.includes("--elea-radius-md: 0;"));
+  assert.ok(shaped.includes("--elea-radius-md: 0rem;"));
   for (const [size, value] of Object.entries({ sm: "0.25rem", md: "0.375rem", lg: "0.75rem" })) {
     assert.ok(shaped.includes(`--elea-button-radius-${size}: ${value};`));
   }
@@ -257,5 +257,13 @@ test("explicit surface families retain their paper and ink in local and exported
       assert.ok(contrast(value(text), value(muted)) >= 4.5, family + " " + appearance + " text");
       assert.ok(contrast(value(border), value(muted)) >= 3, family + " " + appearance + " border");
     }
+  }
+});
+
+test("square radii and clearances carry a unit, so CSS max() and calc() accept them", () => {
+  const brands = [editions.Editorial, ...profiles.map(id => createThemeProfile(id))];
+  for (const brand of brands) {
+    const { css } = makeBrandTheme(brand);
+    assert.doesNotMatch(css, /--elea-(?:radius-[a-z0-9]+|_shape-[a-z-]+): 0;/, String(brand));
   }
 });
