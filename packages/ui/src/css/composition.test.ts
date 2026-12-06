@@ -20,6 +20,10 @@ test("a bleeding figure is sized from its frame and offset past an edge", () => 
   assert.match(css, /translate:\s*calc\(var\(--elea-bleed-x, 0\) \* 100%\) calc\(var\(--elea-bleed-y, 0\) \* 100%\)/);
   assert.match(css, /\[data-elea-bleed="start"\]\)\s*\{\s*justify-self:\s*start/);
 });
+test("a stage holds one ratio under a height limit and covers it around its focus", () => {
+  assert.match(css, /\[data-elea-stage\] \{ aspect-ratio: var\(--elea-stage, 16 \/ 9\); inline-size: 100%; max-block-size: var\(--elea-stage-max, 88svh\); overflow: clip; \}/);
+  assert.match(css, /object-fit: cover; object-position: var\(--elea-stage-focus, 50% 50%\)/);
+});
 test("a band keeps one vertical rhythm from the space scale and lets an edge plate meet its edge", () => {
   assert.match(css, /--elea-layout-rhythm:\s*clamp\(var\(--elea-space-12\)/);
   assert.match(css, /\[data-elea-band\]\s*\{[^}]*row-gap:\s*calc\(var\(--elea-layout-rhythm\) \/ 2\);[^}]*padding-block:\s*var\(--elea-layout-rhythm\)/);

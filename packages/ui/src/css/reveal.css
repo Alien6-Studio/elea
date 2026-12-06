@@ -1,0 +1,27 @@
+/*
+ * Entrances played once, when an element first enters the viewport (see eleaReveal). Each is scaled
+ * by the motion factor and absent under reduced motion; it lasts --elea-reveal-duration, never under 400ms.
+ * fade: the element appears. rise: it climbs into place. slide-axis: it slides in along the tilted
+ * axis of its composition. advance: its children arrive one after another, --elea-reveal-step apart.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-elea-revealing] :is([data-elea-reveal]:not([data-elea-reveal="advance"]), [data-elea-reveal="advance"] > *) {
+    transition: opacity, translate;
+    transition-duration: max(var(--elea-reveal-duration, 1200ms), 400ms);
+    transition-timing-function: cubic-bezier(.2, 0, 0, 1);
+    transition-delay: calc(var(--elea-reveal-order, 0) * var(--elea-reveal-step, 600ms));
+  }
+  [data-elea-revealing] :is([data-elea-reveal]:not([data-elea-reveal="advance"]), [data-elea-reveal="advance"] > *):where(:not([data-elea-seen], [data-elea-seen] > *)) { opacity: calc(1 - var(--elea-motion, 0)); }
+  [data-elea-revealing] [data-elea-reveal="rise"]:not([data-elea-seen]) { translate: 0 calc(var(--elea-reveal-distance, var(--elea-space-8)) * var(--elea-motion, 0)); }
+  [data-elea-revealing] [data-elea-reveal="slide-axis"]:not([data-elea-seen]) {
+    translate: calc(-1 * var(--elea-reveal-distance, var(--elea-space-12)) * cos(var(--elea-axis, 0deg)) * var(--elea-motion, 0)) calc(var(--elea-reveal-distance, var(--elea-space-12)) * sin(var(--elea-axis, 0deg)) * var(--elea-motion, 0));
+  }
+  [data-elea-reveal="advance"] > :nth-child(2) { --elea-reveal-order: 1; }
+  [data-elea-reveal="advance"] > :nth-child(3) { --elea-reveal-order: 2; }
+  [data-elea-reveal="advance"] > :nth-child(4) { --elea-reveal-order: 3; }
+  [data-elea-reveal="advance"] > :nth-child(5) { --elea-reveal-order: 4; }
+  [data-elea-reveal="advance"] > :nth-child(6) { --elea-reveal-order: 5; }
+  [data-elea-reveal="advance"] > :nth-child(7) { --elea-reveal-order: 6; }
+  [data-elea-reveal="advance"] > :nth-child(8) { --elea-reveal-order: 7; }
+  [data-elea-reveal="advance"] > :nth-child(9) { --elea-reveal-order: 8; }
+}

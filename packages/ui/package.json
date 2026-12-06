@@ -39,6 +39,7 @@
       "default": "./dist/phone.js"
     },
     "./observe": { "types": "./dist/observe.d.ts", "import": "./dist/observe.js", "default": "./dist/observe.js" },
+    "./reveal": { "types": "./dist/reveal.d.ts", "import": "./dist/reveal.js", "default": "./dist/reveal.js" },
     "./spatial": { "types": "./dist/spatial/index.d.ts", "import": "./dist/spatial/index.js", "default": "./dist/spatial/index.js" },
     "./spatial/browser": { "types": "./dist/spatial/browser.d.ts", "import": "./dist/spatial/browser.js", "default": "./dist/spatial/browser.js" },
     "./editorial": { "types": "./dist/Editorial.d.ts", "import": "./dist/Editorial.js", "default": "./dist/Editorial.js" },
@@ -63,6 +64,7 @@
     "./css/button-effects.css": "./dist/css/button-effects.css",
     "./css/button.css": "./dist/css/button.css",
     "./css/calendar.css": "./dist/css/calendar.css",
+    "./css/atmosphere.css": "./dist/css/atmosphere.css",
     "./css/camera.css": "./dist/css/camera.css",
     "./css/card.css": "./dist/css/card.css",
     "./css/carousel.css": "./dist/css/carousel.css",
@@ -93,6 +95,7 @@
     "./css/progress.css": "./dist/css/progress.css",
     "./css/radio-group.css": "./dist/css/radio-group.css",
     "./css/save-status.css": "./dist/css/save-status.css",
+    "./css/reveal.css": "./dist/css/reveal.css",
     "./css/responsive-image.css": "./dist/css/responsive-image.css",
     "./css/search-autocomplete.css": "./dist/css/search-autocomplete.css",
     "./css/search-field.css": "./dist/css/search-field.css",

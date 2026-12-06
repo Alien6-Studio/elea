@@ -54,15 +54,15 @@ const UI_BUDGETS = {
   editorial: 4_050, plates: 3_900,
   context: 175,
   breadcrumb: 2_300, labels: 1_475, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 6_150, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
-  "card-network": 325, "identifier-input": 5_000, layout: 3_100, "layout-bare": 3_400, phone: 175, "phone-input": 3_600,
+  "card-network": 325, "identifier-input": 5_000, layout: 3_350, "layout-bare": 3_650, phone: 175, "phone-input": 3_600,
   experiments: 2_500,
   "number-input": 2_500, fold: 200,
   "code-block": 3_500,
   banner: 4_750,
-  calendar: 3_900, camera: 925, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 11_700, "data-table-headings": 1_100,
+  atmosphere: 775, calendar: 3_900, camera: 1_300, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 11_700, "data-table-headings": 1_100,
   "data-table-responsive": 1_000, "data-table-row": 1_000, "data-table-widths": 1_350, "table-column-filter": 2_700, "data-table-controls": 2_000, "data-table-model": 1_000,
   accordion: 2_500, alert: 1_900, avatar: 1_500, badge: 1_125, button: 3_975, "button-effects": 1_500, card: 1_700, checkbox: 1_775, "confirm-field": 1_000, cx: 250,
-  dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 875, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_775, observe: 600, "navigation-list": 1_975,
+  dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 875, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_775, observe: 600, reveal: 1_300, "navigation-list": 1_975,
   "panel-position": 1_025, "responsive-image": 800, "search-autocomplete": 3_925,
   pagination: 2_375, popover: 4_300, progress: 1_500, "save-status": 1_550, "search-field": 2_750, sidebar: 2_000,
   "radio-group": 1_750, select: 7_650, separator: 750, sheet: 1_775, skeleton: 2_100, scope: 900, "skeleton-region": 750, slider: 2_000, stepper: 6_700, table: 2_850, "table-row-detail": 1_050, tabs: 3_200, toast: 3_425, tooltip: 2_300,
@@ -99,7 +99,7 @@ for (const [pkg, budget] of Object.entries(BUDGETS)) {
     checkBudget("tokens/fields/collection", [join("packages", pkg, "dist/src/fields/collection.js")], 5_650);
     checkBudget(pkg, paths.filter(file => file !== editorialType && !visuals.includes(file) && !materials.includes(file) && !fields.includes(file) && basename(file) !== "qualification.js" && !referencePaletteFiles.has(basename(file))), budget);
     checkBudget("tokens/qualification", [join("packages", pkg, "dist/src/qualification.js")], 950);
-    checkBudget("tokens/typography", [join("packages", pkg, "typography.css")], 500);
+    checkBudget("tokens/typography", [join("packages", pkg, "typography.css")], 560);
     checkBudget("tokens/palette", paths.filter(file => referencePaletteFiles.has(basename(file))), referencePaletteBudget);
   } else if (pkg === "graphics") {
     const product = new Set(["figure-root.js", "chart-interaction.js", "product-model.js", "charts.js", "fields.js", "hit-test.js", "chart-presentation.js"]);

@@ -7,16 +7,26 @@
  * the [data-elea-camera-subject] advances to --elea-camera-depth around --elea-camera-focus,
  * and [data-elea-camera-exit] fades over the first third of the travel.
  * turn: the subject rotates once per --elea-camera-period, at most 2.4 degrees a second.
+ * pan: the subject, wider than its frame by the share --elea-camera-pan, travels across that margin while it crosses the viewport.
+ * drift: the subject, wider than its frame by twice --elea-camera-drift (at most 12 pixels), sways across that margin over a loop of 6 seconds or more.
+ * breathe: the light on the subject swells and settles over a period of 4 seconds or more.
  */
 [data-elea-camera="track"] { block-size: var(--elea-camera-travel, 240svh); view-timeline: --elea-camera block; }
 [data-elea-camera-stage] { position: sticky; inset-block-start: 0; block-size: 100svh; display: grid; }
 [data-elea-camera-stage] > * { grid-area: 1 / 1; }
-:is([data-elea-camera="push"], [data-elea-camera="turn"]), [data-elea-camera-stage] { overflow: clip; }
+:is([data-elea-camera="push"], [data-elea-camera="turn"], [data-elea-camera="pan"], [data-elea-camera="drift"]), [data-elea-camera-stage] { overflow: clip; }
+[data-elea-camera="pan"] > * { inline-size: calc(100% * (1 + var(--elea-camera-pan, .12))); max-inline-size: none; }
+[data-elea-camera="drift"] > * { --elea-camera-sway: min(var(--elea-camera-drift, 12px), 12px); inline-size: calc(100% + 2 * var(--elea-camera-sway)); max-inline-size: none; margin-inline-start: calc(-1 * var(--elea-camera-sway)); }
 [data-elea-camera-subject] { transform-origin: var(--elea-camera-focus, 50% 50%); }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     [data-elea-camera="push"] > * {
       animation: elea-camera-push linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    [data-elea-camera="pan"] > * {
+      animation: elea-camera-pan linear both;
       animation-timeline: view();
       animation-range: cover;
     }
@@ -32,6 +42,8 @@
     }
   }
   [data-elea-camera="turn"] > * { animation: elea-camera-turn max(var(--elea-camera-period, 150s), 150s) linear infinite; }
+  [data-elea-camera="drift"] > * { animation: elea-camera-drift max(var(--elea-camera-period, 9s), 6s) ease-in-out infinite alternate; }
+  [data-elea-camera="breathe"] > * { animation: elea-camera-breathe max(var(--elea-camera-period, 6s), 4s) ease-in-out infinite alternate; }
 }
 @media (prefers-reduced-motion: reduce) { [data-elea-camera="track"] { block-size: 100svh; } }
 @supports not (animation-timeline: view()) { [data-elea-camera="track"] { block-size: 100svh; } }
@@ -39,3 +51,6 @@
 @keyframes elea-camera-track { to { scale: calc(1 + (var(--elea-camera-depth, 2.2) - 1) * var(--elea-motion, 0)); } }
 @keyframes elea-camera-exit { to { opacity: calc(1 - var(--elea-motion, 0)); } }
 @keyframes elea-camera-turn { to { rotate: calc(1turn * var(--elea-motion, 0)); } }
+@keyframes elea-camera-pan { to { translate: calc(-100% * var(--elea-camera-pan, .12) / (1 + var(--elea-camera-pan, .12)) * var(--elea-motion, 0)); } }
+@keyframes elea-camera-drift { from { translate: calc(-1 * var(--elea-camera-sway) * var(--elea-motion, 0)); } to { translate: calc(var(--elea-camera-sway) * var(--elea-motion, 0)); } }
+@keyframes elea-camera-breathe { to { filter: brightness(calc(1 + var(--elea-camera-breathe, .08) * var(--elea-motion, 0))); } }

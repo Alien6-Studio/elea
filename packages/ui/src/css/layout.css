@@ -105,6 +105,11 @@
 :where([data-elea-axis] [data-elea-cut="top"]) { clip-path: polygon(0 var(--elea-cut-depth), 100% 0, 100% 100%, 0 100%); }
 :where([data-elea-axis] [data-elea-cut="both"]) { clip-path: polygon(0 var(--elea-cut-depth), 100% 0, 100% calc(100% - var(--elea-cut-depth)), 0 100%); }
 
+/* A stage is the frame of a direction: one ratio, a height it never passes, and a picture that
+   covers it around its focus, so the composition holds from a phone to a wide screen. */
+[data-elea-stage] { aspect-ratio: var(--elea-stage, 16 / 9); inline-size: 100%; max-block-size: var(--elea-stage-max, 88svh); overflow: clip; }
+[data-elea-stage] > :is(img, video, canvas) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--elea-stage-focus, 50% 50%); }
+
 /* Arch crop: a plate topped by a half-ellipse whose rise is a share of its height. */
 :where([data-elea-crop="arch"]) {
   border-radius: 50% 50% 0 0 / var(--elea-arch-rise, 40%) var(--elea-arch-rise, 40%) 0 0;

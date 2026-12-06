@@ -1,0 +1,26 @@
+/*
+ * Atmosphere: light laid over a band or a photograph, drawn from gradients, so it costs no image
+ * and follows the theme. It sits above the picture and under nothing the reader acts on.
+ * haze: a bank of --elea-atmosphere-color that thins upward from the floor, to --elea-atmosphere-amount.
+ * beams: five broad shafts fanning over a quarter turn from --elea-atmosphere-origin, fading with distance.
+ * rays: fine lines radiating from --elea-atmosphere-origin, every --elea-atmosphere-step.
+ * The angle --elea-atmosphere-angle turns beams and rays around their origin.
+ */
+[data-elea-atmosphere] { position: relative; isolation: isolate; }
+[data-elea-atmosphere]::after {
+  --elea-atmosphere-tint: color-mix(in srgb, var(--elea-atmosphere-color, var(--elea-color-surface-default)) calc(var(--elea-atmosphere-amount, .6) * 100%), transparent);
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-elea-atmosphere="haze"]::after { background: linear-gradient(to top, var(--elea-atmosphere-tint), transparent var(--elea-atmosphere-reach, 70%)); }
+[data-elea-atmosphere="beams"]::after {
+  background: repeating-conic-gradient(from calc(var(--elea-atmosphere-angle, 0deg) - 45deg) at var(--elea-atmosphere-origin, 50% 100%), var(--elea-atmosphere-tint) 0 6deg, transparent 12deg 18deg);
+  mask: conic-gradient(from calc(var(--elea-atmosphere-angle, 0deg) - 45deg) at var(--elea-atmosphere-origin, 50% 100%), #000 90deg, transparent 0), radial-gradient(circle at var(--elea-atmosphere-origin, 50% 100%), #000, transparent var(--elea-atmosphere-reach, 90%));
+  mask-composite: intersect;
+  mix-blend-mode: screen;
+}
+[data-elea-atmosphere="rays"]::after {
+  background: repeating-conic-gradient(from var(--elea-atmosphere-angle, 0deg) at var(--elea-atmosphere-origin, 50% 50%), var(--elea-atmosphere-tint) 0 .5deg, transparent .5deg var(--elea-atmosphere-step, 6deg));
+}

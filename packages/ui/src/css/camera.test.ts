@@ -24,3 +24,13 @@ test("a tracking rig collapses to one screen when it cannot move", () => {
 test("a turn never runs faster than one revolution in 150 seconds", () => {
   assert.match(moving, /elea-camera-turn max\(var\(--elea-camera-period, 150s\), 150s\) linear infinite/);
 });
+test("a pan or a drift never shows an edge of its frame", () => {
+  assert.match(css, /\[data-elea-camera="pan"\] > \* \{ inline-size: calc\(100% \* \(1 \+ var\(--elea-camera-pan, \.12\)\)\)/);
+  assert.match(css, /translate: calc\(-100% \* var\(--elea-camera-pan, \.12\) \/ \(1 \+ var\(--elea-camera-pan, \.12\)\) \* var\(--elea-motion, 0\)\)/);
+  assert.match(css, /--elea-camera-sway: min\(var\(--elea-camera-drift, 12px\), 12px\); inline-size: calc\(100% \+ 2 \* var\(--elea-camera-sway\)\)/);
+});
+test("a drift loops over 6 seconds or more and a breath over 4 seconds or more, both scaled by the motion factor", () => {
+  assert.match(moving, /elea-camera-drift max\(var\(--elea-camera-period, 9s\), 6s\)/);
+  assert.match(moving, /elea-camera-breathe max\(var\(--elea-camera-period, 6s\), 4s\)/);
+  for (const name of ["pan", "drift", "breathe"]) assert.match(css, new RegExp(`@keyframes elea-camera-${name}\\s*\\{.*var\\(--elea-motion, 0\\)`), name);
+});
