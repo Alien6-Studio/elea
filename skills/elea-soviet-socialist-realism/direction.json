@@ -1,0 +1,112 @@
+{
+  "id": "elea-soviet-socialist-realism",
+  "kind": "graphic",
+  "operation": "Shoot one subject from below on a central axis in warm side light, reduce it to three warm flat steps, and frame one slogan.",
+  "appearance": "light",
+  "theme": {
+    "edition": "Editorial",
+    "typeface": "Serif",
+    "corner": "Square",
+    "rhythm": "Balanced",
+    "controls": "flat",
+    "palette": {
+      "neutral": "Ivory"
+    }
+  },
+  "chapters": [
+    {
+      "id": "hero",
+      "title": "I",
+      "stage": "4:5",
+      "recipe": "warm-steps",
+      "theme": {
+        "seed": "#b8452a",
+        "accent": "#6b3a1f"
+      }
+    },
+    {
+      "id": "horizon",
+      "title": "II",
+      "stage": "16:9",
+      "recipe": "gold",
+      "theme": {
+        "seed": "#d9a23a",
+        "accent": "#6b3a1f"
+      }
+    }
+  ],
+  "recipes": {
+    "warm-steps": [
+      {
+        "kind": "grade",
+        "gain": [1.1, 1, 0.8],
+        "saturation": 1.1
+      },
+      {
+        "kind": "posterize",
+        "cuts": [0.3, 0.6],
+        "inks": [
+          [0.239, 0.129, 0.078],
+          [0.722, 0.271, 0.165],
+          [0.902, 0.722, 0.42]
+        ]
+      }
+    ],
+    "gold": [
+      {
+        "kind": "curve",
+        "points": [
+          [0, 0.05],
+          [0.5, 0.55],
+          [1, 0.97]
+        ]
+      },
+      {
+        "kind": "grade",
+        "gain": [1.12, 1, 0.78],
+        "saturation": 0.9
+      },
+      {
+        "kind": "grain",
+        "amount": 0.02,
+        "seed": 1937
+      }
+    ]
+  },
+  "composition": {
+    "axis": "centre",
+    "viewpoint": "low",
+    "horizon": "lower-third",
+    "bands": 3,
+    "subjectHeightMin": 0.45,
+    "raysMax": 5
+  },
+  "motion": {
+    "cues": [
+      "light-rise",
+      "dissolve",
+      "hold"
+    ],
+    "forbidden": [
+      "parallax",
+      "spring",
+      "zoom",
+      "move-figure"
+    ],
+    "durationMinMs": 2000,
+    "loopMinMs": 4000,
+    "reducedMotion": "still"
+  },
+  "measures": {
+    "contrastText": 4.5,
+    "contrastLarge": 3,
+    "figureGroundLuminanceMin": 3,
+    "coldHueAreaMax": 0.15
+  },
+  "credit": "Inspired by Soviet socialist realism, not its works.",
+  "missing": [
+    "light rays: one side light with up to five visible rays over a photograph (rule 7)",
+    "trace and hatching: rule 10 forbids posterize, posterize is the photographic stand-in",
+    "low viewpoint measure: horizon height in a photograph (rule 2)"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "elea-soviet-constructivism",
+  "kind": "graphic",
+  "operation": "Build one message on a single diagonal axis from type bars and one photograph reduced to two or three inks on paper.",
+  "appearance": "light",
+  "theme": {
+    "edition": "Precision",
+    "typeface": "Sans",
+    "corner": "Square",
+    "rhythm": "Compact",
+    "controls": "flat",
+    "palette": {
+      "neutral": "Ivory"
+    }
+  },
+  "chapters": [
+    {
+      "id": "claim",
+      "title": "No. 1",
+      "stage": "3:4",
+      "recipe": "red-black",
+      "theme": {
+        "seed": "#d6261e",
+        "accent": "#141210"
+      }
+    },
+    {
+      "id": "build",
+      "title": "No. 2",
+      "stage": "16:9",
+      "recipe": "black",
+      "theme": {
+        "seed": "#d6261e",
+        "accent": "#141210"
+      }
+    }
+  ],
+  "recipes": {
+    "red-black": [
+      {
+        "kind": "posterize",
+        "cuts": [0.35, 0.65],
+        "inks": [
+          [0.078, 0.071, 0.063],
+          [0.839, 0.149, 0.118],
+          [0.937, 0.902, 0.824]
+        ]
+      },
+      {
+        "kind": "grain",
+        "amount": 0.03,
+        "seed": 1923
+      }
+    ],
+    "black": [
+      {
+        "kind": "posterize",
+        "cuts": [0.45],
+        "inks": [
+          [0.078, 0.071, 0.063],
+          [0.937, 0.902, 0.824]
+        ]
+      },
+      {
+        "kind": "grain",
+        "amount": 0.03,
+        "seed": 1923
+      }
+    ]
+  },
+  "composition": {
+    "axis": "diagonal",
+    "angleDeg": [10, 45],
+    "symmetry": "none",
+    "scaleContrastMin": 6,
+    "primitivesPerViewMax": 2
+  },
+  "motion": {
+    "cues": [
+      "slide-axis",
+      "re-ink"
+    ],
+    "forbidden": [
+      "rotate",
+      "spring",
+      "parallax",
+      "zoom"
+    ],
+    "durationMinMs": 400,
+    "loopMinMs": 4000,
+    "reducedMotion": "still"
+  },
+  "measures": {
+    "contrastText": 4.5,
+    "contrastLarge": 3,
+    "inksMax": 3,
+    "grainMax": 0.05,
+    "figureHeightMin": 0.7
+  },
+  "credit": "Inspired by Soviet constructivism, not its posters.",
+  "missing": [
+    "trace: a hard contour silhouette from a photograph modelled by hatching; posterize is the photographic stand-in, which rule 15 currently forbids",
+    "slide-axis cue: a band entering along its own diagonal (rule 21)"
+  ]
+}

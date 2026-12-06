@@ -1,0 +1,173 @@
+{
+  "id": "elea-sofia-coppola-rococo",
+  "kind": "photographic",
+  "operation": "Photograph one subject close and idle in soft high-key daylight, grade it to one macaron pastel per chapter over cream, and let one modern object break the period.",
+  "appearance": "light",
+  "theme": {
+    "edition": "Editorial",
+    "typeface": "Serif",
+    "corner": "Soft",
+    "rhythm": "Airy",
+    "controls": "flat",
+    "palette": {
+      "neutral": "Ivory"
+    }
+  },
+  "chapters": [
+    {
+      "id": "salon",
+      "title": "I",
+      "stage": "4:5",
+      "recipe": "rose",
+      "theme": {
+        "seed": "#f2b8c6",
+        "accent": "#b0305a"
+      }
+    },
+    {
+      "id": "garden",
+      "title": "II",
+      "stage": "1.85:1",
+      "recipe": "mint",
+      "theme": {
+        "seed": "#b8e0cc",
+        "accent": "#7a2e4a"
+      }
+    },
+    {
+      "id": "boudoir",
+      "title": "III",
+      "stage": "4:5",
+      "recipe": "lilac",
+      "theme": {
+        "seed": "#cdb8e6",
+        "accent": "#6b2f5a"
+      }
+    }
+  ],
+  "recipes": {
+    "rose": [
+      {
+        "kind": "curve",
+        "points": [
+          [0, 0.06],
+          [0.3, 0.36],
+          [0.7, 0.8],
+          [1, 0.97]
+        ]
+      },
+      {
+        "kind": "grade",
+        "gain": [1.05, 0.98, 1],
+        "saturation": 0.8
+      },
+      {
+        "kind": "halation",
+        "threshold": 0.85,
+        "radius": 0.02,
+        "amount": 0.15
+      },
+      {
+        "kind": "grain",
+        "amount": 0.01,
+        "seed": 1755
+      }
+    ],
+    "mint": [
+      {
+        "kind": "curve",
+        "points": [
+          [0, 0.06],
+          [0.3, 0.36],
+          [0.7, 0.8],
+          [1, 0.97]
+        ]
+      },
+      {
+        "kind": "grade",
+        "gain": [0.98, 1.04, 1],
+        "saturation": 0.78
+      },
+      {
+        "kind": "halation",
+        "threshold": 0.85,
+        "radius": 0.02,
+        "amount": 0.15
+      },
+      {
+        "kind": "grain",
+        "amount": 0.01,
+        "seed": 1755
+      }
+    ],
+    "lilac": [
+      {
+        "kind": "curve",
+        "points": [
+          [0, 0.06],
+          [0.3, 0.36],
+          [0.7, 0.8],
+          [1, 0.97]
+        ]
+      },
+      {
+        "kind": "grade",
+        "gain": [1, 0.97, 1.05],
+        "saturation": 0.78
+      },
+      {
+        "kind": "halation",
+        "threshold": 0.85,
+        "radius": 0.02,
+        "amount": 0.15
+      },
+      {
+        "kind": "grain",
+        "amount": 0.01,
+        "seed": 1755
+      }
+    ]
+  },
+  "composition": {
+    "axis": "off-centre",
+    "symmetry": "none",
+    "crop": "close",
+    "frame": "arch-or-oval",
+    "modernIntrusions": 1
+  },
+  "motion": {
+    "cues": [
+      "fade",
+      "rise",
+      "drift"
+    ],
+    "forbidden": [
+      "spring",
+      "bounce",
+      "whip-pan",
+      "snap-zoom",
+      "parallax"
+    ],
+    "durationMs": [600, 1200],
+    "driftMaxPx": 12,
+    "loopMinMs": 6000,
+    "reducedMotion": "still"
+  },
+  "measures": {
+    "contrastText": 4.5,
+    "contrastLarge": 3,
+    "subjectHeightMin": 0.6,
+    "pastelAreaMax": 0.4,
+    "shadowBlurMaxPx": 24,
+    "shadowOpacityMax": 0.12,
+    "grainMax": 0.06,
+    "clippedMax": 0.02
+  },
+  "credit": "Inspired by the sensibility of Sofia Coppola's Marie Antoinette, not its images or costumes.",
+  "missing": [
+    "partial tone: lift the shadows into the chapter pastel without turning the photograph monochrome, `tone` has no amount (rule 18)",
+    "close-crop measure: subject height against the frame (rule 2)",
+    "scalloped border for a container (rule 8)",
+    "menu row: dotted leader line between a name and a price (rule 17)"
+  ]
+}

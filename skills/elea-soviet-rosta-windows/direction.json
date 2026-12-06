@@ -1,0 +1,109 @@
+{
+  "id": "elea-soviet-rosta-windows",
+  "kind": "graphic",
+  "operation": "Tell one short story in a fixed sequence of numbered panels, each a photograph reduced to flat stencil inks with its own line of verse, slightly mis-registered.",
+  "appearance": "light",
+  "theme": {
+    "edition": "Precision",
+    "typeface": "Sans",
+    "corner": "Square",
+    "rhythm": "Compact",
+    "controls": "flat",
+    "palette": {
+      "neutral": "Ivory"
+    }
+  },
+  "chapters": [
+    {
+      "id": "panel",
+      "title": "1-5",
+      "stage": "1:1",
+      "recipe": "stencil-red",
+      "theme": {
+        "seed": "#c62828",
+        "accent": "#141210"
+      }
+    },
+    {
+      "id": "punchline",
+      "title": "6",
+      "stage": "1:1",
+      "recipe": "stencil-gold",
+      "theme": {
+        "seed": "#c9a227",
+        "accent": "#141210"
+      }
+    }
+  ],
+  "recipes": {
+    "stencil-red": [
+      {
+        "kind": "posterize",
+        "cuts": [0.35, 0.7],
+        "inks": [
+          [0.078, 0.071, 0.063],
+          [0.776, 0.157, 0.157],
+          [0.937, 0.902, 0.824]
+        ]
+      },
+      {
+        "kind": "registration",
+        "offset": [0.012, 0.008],
+        "key": 0.25,
+        "ink": [0.078, 0.071, 0.063],
+        "paper": [0.937, 0.902, 0.824]
+      }
+    ],
+    "stencil-gold": [
+      {
+        "kind": "posterize",
+        "cuts": [0.35, 0.7],
+        "inks": [
+          [0.078, 0.071, 0.063],
+          [0.788, 0.635, 0.153],
+          [0.937, 0.902, 0.824]
+        ]
+      },
+      {
+        "kind": "registration",
+        "offset": [-0.01, 0.012],
+        "key": 0.25,
+        "ink": [0.078, 0.071, 0.063],
+        "paper": [0.937, 0.902, 0.824]
+      }
+    ]
+  },
+  "composition": {
+    "layout": "sequence",
+    "panels": [4, 9],
+    "gutter": "constant",
+    "numbered": true,
+    "readingOrder": "rows"
+  },
+  "motion": {
+    "cues": [
+      "advance",
+      "re-ink"
+    ],
+    "forbidden": [
+      "reflow",
+      "overshoot",
+      "parallax",
+      "spring"
+    ],
+    "stepMinMs": 600,
+    "loopMinMs": 4000,
+    "reducedMotion": "all-at-once"
+  },
+  "measures": {
+    "contrastText": 4.5,
+    "contrastLarge": 3,
+    "inksPerPanelMax": 3,
+    "registrationOffsetMax": 0.02
+  },
+  "credit": "Inspired by the ROSTA Windows, not their works.",
+  "missing": [
+    "stencil bridges: small uncut ties through large shapes and letters (rule 8)",
+    "trace: rule 7 forbids a photograph in a panel, posterize is the photographic stand-in"
+  ]
+}

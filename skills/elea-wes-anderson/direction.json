@@ -1,0 +1,196 @@
+{
+  "id": "elea-wes-anderson",
+  "kind": "photographic",
+  "operation": "Shoot one subject frontally, centred, wide-angle, in flat even light, graded to one pastel palette per chapter; move only on axes or by cut.",
+  "appearance": "light",
+  "theme": {
+    "edition": "Editorial",
+    "typeface": "Sans",
+    "corner": "Square",
+    "rhythm": "Airy",
+    "controls": "flat",
+    "palette": {
+      "neutral": "Ivory"
+    }
+  },
+  "chapters": [
+    {
+      "id": "lobby",
+      "title": "I",
+      "stage": "4:3",
+      "recipe": "pink",
+      "theme": {
+        "seed": "#e9a1b8",
+        "accent": "#8c2f39"
+      }
+    },
+    {
+      "id": "rooms",
+      "title": "II",
+      "stage": "2.39:1",
+      "recipe": "mustard",
+      "theme": {
+        "seed": "#d9a521",
+        "accent": "#6b3a1f"
+      }
+    },
+    {
+      "id": "letter",
+      "title": "III",
+      "stage": "4:3",
+      "recipe": "teal",
+      "theme": {
+        "seed": "#4aa3a0",
+        "accent": "#1f4e5f"
+      }
+    },
+    {
+      "id": "register",
+      "title": "IV",
+      "stage": "1.85:1",
+      "recipe": "cream",
+      "theme": {
+        "seed": "#d8c9a0",
+        "accent": "#8c2f39"
+      }
+    }
+  ],
+  "recipes": {
+    "pink": [
+      {
+        "kind": "wide-angle",
+        "amount": 0.1
+      },
+      {
+        "kind": "curve",
+        "points": [
+          [0, 0.08],
+          [0.3, 0.36],
+          [0.7, 0.78],
+          [1, 0.96]
+        ]
+      },
+      {
+        "kind": "grade",
+        "gain": [1.08, 0.95, 0.98],
+        "saturation": 0.85
+      },
+      {
+        "kind": "grain",
+        "amount": 0.012,
+        "seed": 17
+      }
+    ],
+    "mustard": [
+      {
+        "kind": "wide-angle",
+        "amount": 0.1
+      },
+      {
+        "kind": "curve",
+        "points": [
+          [0, 0.08],
+          [0.3, 0.36],
+          [0.7, 0.78],
+          [1, 0.96]
+        ]
+      },
+      {
+        "kind": "grade",
+        "gain": [1.08, 1.0, 0.8],
+        "saturation": 0.85
+      },
+      {
+        "kind": "grain",
+        "amount": 0.012,
+        "seed": 17
+      }
+    ],
+    "teal": [
+      {
+        "kind": "wide-angle",
+        "amount": 0.1
+      },
+      {
+        "kind": "curve",
+        "points": [
+          [0, 0.08],
+          [0.3, 0.36],
+          [0.7, 0.78],
+          [1, 0.96]
+        ]
+      },
+      {
+        "kind": "grade",
+        "gain": [0.9, 1.02, 1.04],
+        "saturation": 0.8
+      },
+      {
+        "kind": "grain",
+        "amount": 0.012,
+        "seed": 17
+      }
+    ],
+    "cream": [
+      {
+        "kind": "curve",
+        "points": [
+          [0, 0.1],
+          [0.3, 0.38],
+          [0.7, 0.8],
+          [1, 0.96]
+        ]
+      },
+      {
+        "kind": "grade",
+        "gain": [1.04, 1.0, 0.9],
+        "saturation": 0.7
+      },
+      {
+        "kind": "grain",
+        "amount": 0.012,
+        "seed": 17
+      }
+    ]
+  },
+  "composition": {
+    "axis": "centre",
+    "symmetry": "mirror",
+    "crop": "symmetric",
+    "gutter": "constant",
+    "titleCard": true
+  },
+  "motion": {
+    "cues": [
+      "cut",
+      "pan-x",
+      "pan-y",
+      "push",
+      "whip-pan",
+      "snap-zoom"
+    ],
+    "forbidden": [
+      "orbit",
+      "rotate",
+      "parallax"
+    ],
+    "minHoldMs": 1200,
+    "reducedMotion": "still"
+  },
+  "measures": {
+    "contrastText": 4.5,
+    "contrastLarge": 3,
+    "axisOffsetMax": 0.01,
+    "mirrorLuminanceMax": 0.08,
+    "clippedMax": 0.02,
+    "dominantHueMin": 0.5
+  },
+  "credit": "Inspired by the work of Wes Anderson, not his films or characters.",
+  "missing": [
+    "stage frame: a section that declares its aspect ratio and crops its photograph symmetrically to it (rule 22)",
+    "symmetry measure: mirror error of a layout and half-to-half luminance of a photograph (rules 1-3)",
+    "camera cues: pan, whip pan and snap zoom as named data-elea-cue values (rules 24-25)",
+    "title card kind for EditorialSection (rule 19)",
+    "partial tone: `tone` replaces hue entirely (full duotone, no amount), so a pastel split-tone cannot be graded (rules 11-14)"
+  ]
+}

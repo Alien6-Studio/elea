@@ -1,0 +1,171 @@
+{
+  "id": "elea-andy-warhol",
+  "kind": "graphic",
+  "operation": "Reduce one photograph to a hard key, print it in a grid of copies that vary only by flat colour and registration, and keep the grid and the name fixed.",
+  "appearance": "light",
+  "theme": {
+    "edition": "Precision",
+    "typeface": "Sans",
+    "corner": "Square",
+    "rhythm": "Balanced",
+    "controls": "flat",
+    "palette": {
+      "neutral": "Gray"
+    }
+  },
+  "chapters": [
+    {
+      "id": "magenta",
+      "title": "No. 01",
+      "stage": "1:1",
+      "recipe": "magenta",
+      "theme": {
+        "seed": "#e6007e",
+        "accent": "#141210"
+      }
+    },
+    {
+      "id": "citron",
+      "title": "No. 02",
+      "stage": "1:1",
+      "recipe": "citron",
+      "theme": {
+        "seed": "#f2d500",
+        "accent": "#141210"
+      }
+    },
+    {
+      "id": "cyan",
+      "title": "No. 03",
+      "stage": "1:1",
+      "recipe": "cyan",
+      "theme": {
+        "seed": "#00a3d9",
+        "accent": "#141210"
+      }
+    },
+    {
+      "id": "orange",
+      "title": "No. 04",
+      "stage": "1:1",
+      "recipe": "orange",
+      "theme": {
+        "seed": "#ff6a13",
+        "accent": "#141210"
+      }
+    }
+  ],
+  "recipes": {
+    "magenta": [
+      {
+        "kind": "posterize",
+        "cuts": [0.3, 0.6],
+        "inks": [
+          [0.078, 0.071, 0.063],
+          [0.969, 0.816, 0.275],
+          [0.902, 0, 0.494]
+        ]
+      },
+      {
+        "kind": "registration",
+        "offset": [0.02, -0.01],
+        "key": 0.3,
+        "ink": [0.078, 0.071, 0.063],
+        "paper": [0.902, 0, 0.494]
+      }
+    ],
+    "citron": [
+      {
+        "kind": "posterize",
+        "cuts": [0.3, 0.6],
+        "inks": [
+          [0.078, 0.071, 0.063],
+          [1, 0.31, 0.639],
+          [0.949, 0.835, 0]
+        ]
+      },
+      {
+        "kind": "registration",
+        "offset": [-0.015, 0.012],
+        "key": 0.3,
+        "ink": [0.078, 0.071, 0.063],
+        "paper": [0.949, 0.835, 0]
+      }
+    ],
+    "cyan": [
+      {
+        "kind": "posterize",
+        "cuts": [0.3, 0.6],
+        "inks": [
+          [0.078, 0.071, 0.063],
+          [1, 0.416, 0.075],
+          [0, 0.639, 0.851]
+        ]
+      },
+      {
+        "kind": "registration",
+        "offset": [0.03, 0.008],
+        "key": 0.3,
+        "ink": [0.078, 0.071, 0.063],
+        "paper": [0, 0.639, 0.851]
+      }
+    ],
+    "orange": [
+      {
+        "kind": "posterize",
+        "cuts": [0.3, 0.6],
+        "inks": [
+          [0.078, 0.071, 0.063],
+          [0.18, 0.769, 0.714],
+          [1, 0.416, 0.075]
+        ]
+      },
+      {
+        "kind": "registration",
+        "offset": [-0.01, -0.025],
+        "key": 0.3,
+        "ink": [0.078, 0.071, 0.063],
+        "paper": [1, 0.416, 0.075]
+      }
+    ]
+  },
+  "composition": {
+    "layout": "grid",
+    "copiesMin": {
+      "desktop": 4,
+      "phone": 2
+    },
+    "gutter": "constant",
+    "variation": "colour-and-registration",
+    "sameKey": true
+  },
+  "motion": {
+    "cues": [
+      "recolour",
+      "re-register",
+      "dissolve",
+      "hold"
+    ],
+    "forbidden": [
+      "move",
+      "resize",
+      "parallax",
+      "spring",
+      "zoom"
+    ],
+    "loopMinMs": 4000,
+    "reducedMotion": "still"
+  },
+  "measures": {
+    "contrastText": 4.5,
+    "contrastLarge": 3,
+    "registrationOffset": [0.01, 0.04],
+    "adjacentBackgroundHueDistinct": true
+  },
+  "credit": "Inspired by Andy Warhol's silkscreen method, not his images.",
+  "missing": [
+    "screen texture over coloured inks: `halftone` renders one ink on one paper, so a coloured copy loses its blocks (rule 6)",
+    "underpainting: colour blocks that do not follow the key's contours (rule 4)",
+    "variant grid measure: adjacent copies never share a background hue (rule 7)"
+  ]
+}

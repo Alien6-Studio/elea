@@ -1,0 +1,138 @@
+{
+  "id": "elea-kubrick-2001",
+  "kind": "photographic",
+  "operation": "Shoot one machine or interior in exact one-point perspective, centred, in even shadowless white light, one red object on the axis; advance along the axis, never wander.",
+  "appearance": "light",
+  "theme": {
+    "edition": "Precision",
+    "typeface": "Sans",
+    "corner": "Square",
+    "rhythm": "Balanced",
+    "controls": "flat",
+    "palette": {
+      "neutral": "Gray"
+    }
+  },
+  "chapters": [
+    {
+      "id": "corridor",
+      "title": "I",
+      "stage": "2.2:1",
+      "recipe": "clinical",
+      "theme": {
+        "seed": "#c1121f",
+        "accent": "#141210"
+      }
+    },
+    {
+      "id": "pod",
+      "title": "II",
+      "stage": "2.2:1",
+      "recipe": "clinical",
+      "theme": {
+        "seed": "#c1121f",
+        "accent": "#141210"
+      }
+    },
+    {
+      "id": "exterior",
+      "title": "III",
+      "stage": "2.39:1",
+      "recipe": "void",
+      "theme": {
+        "seed": "#c1121f",
+        "accent": "#141210"
+      }
+    }
+  ],
+  "recipes": {
+    "clinical": [
+      {
+        "kind": "wide-angle",
+        "amount": 0.06
+      },
+      {
+        "kind": "curve",
+        "points": [
+          [0, 0.02],
+          [0.5, 0.52],
+          [1, 0.98]
+        ]
+      },
+      {
+        "kind": "grade",
+        "gain": [0.98, 1, 1.03],
+        "saturation": 0.75
+      },
+      {
+        "kind": "grain",
+        "amount": 0.008,
+        "seed": 2001
+      }
+    ],
+    "void": [
+      {
+        "kind": "curve",
+        "points": [
+          [0, 0],
+          [0.25, 0.1],
+          [0.75, 0.86],
+          [1, 1]
+        ]
+      },
+      {
+        "kind": "grade",
+        "gain": [1, 1, 1.02],
+        "saturation": 0.6
+      },
+      {
+        "kind": "grain",
+        "amount": 0.008,
+        "seed": 2001
+      }
+    ]
+  },
+  "composition": {
+    "axis": "centre",
+    "symmetry": "mirror",
+    "vanishingPoint": "centre",
+    "crop": "symmetric",
+    "exteriorPerPage": 1
+  },
+  "motion": {
+    "cues": [
+      "cut",
+      "push",
+      "track-z",
+      "rotate-slow"
+    ],
+    "forbidden": [
+      "pan-x",
+      "whip-pan",
+      "snap-zoom",
+      "parallax",
+      "spring",
+      "handheld"
+    ],
+    "minHoldMs": 2000,
+    "reducedMotion": "still"
+  },
+  "measures": {
+    "contrastText": 4.5,
+    "contrastLarge": 3,
+    "axisOffsetMax": 0.01,
+    "vanishingOffsetMax": 0.02,
+    "shadowStepMax": 0.12,
+    "grainMax": 0.02,
+    "redAreaMax": 0.2,
+    "speedMaxPerSecond": 0.03
+  },
+  "credit": "Inspired by the visual language of Kubrick's 2001, not its images or marks.",
+  "missing": [
+    "vanishing point measure: where the converging lines of a photograph meet, against the centre (rule 1)",
+    "stage frame: a section that declares its aspect ratio and crops its photograph symmetrically to it (rule 21)",
+    "camera cues: push and track along the axis as named data-elea-cue values with a speed cap (rule 22)",
+    "rotate-slow cue: one ring rotating under 6° per second about its centre (rule 23)",
+    "status readout: one line of system text appearing at a time, with times (rules 16, 27)"
+  ]
+}
