@@ -4,7 +4,7 @@ import { gzipSync } from "node:zlib";
 
 // Size budget of every package, gzip bytes of the compiled JavaScript and CSS.
 // Raising a budget is a deliberate decision made in the same change as the growth.
-// tokens: core styles include regional density and semantic motion durations, including the scoped shapes and opt-in profile Button radius scale, the ELEA Sans declarations, scoped colour roles, local feedback aliases and the optional brand generator, three
+// tokens: core styles include regional density and semantic motion durations, including the scoped shapes and opt-in profile Button radius scale, the ELEA Sans declarations, scoped colour roles, local feedback aliases and the optional brand generator with its named fixed grounds and their optional inks, three
 // prebuilt CSS editions with paired palettes and control proportions and depth, motion tokens, the Tailwind v3 presets, the shadcn/ui aliases and the
 // cascade layer every sheet states, with scoped appearance color pairs and portal-compatible brand classes.
 // content includes HTML field conversion, the clipboard block parser, the comparison of two versions and both message catalogues. The Markdown parser,
@@ -26,7 +26,7 @@ import { gzipSync } from "node:zlib";
 // observe holds the event contract, its validator, the local buffer and the browser collector, without a dependency.
 // Its motion contract, log and collector are separate sub-paths, about 3.5 kB of the total, loaded only by a host that measures movement.
 // Graphics includes the scene compiler, clipped and directly labelled uncertainty strips, SVG writer and optional React adapter.
-const BUDGETS = { graphics: 18_250, tokens: 25_000, content: 37_200, "content-viewer": 14_450, media: 8_200, "content-editor": 83_600, observe: 8_750 };
+const BUDGETS = { graphics: 18_250, tokens: 26_000, content: 37_200, "content-viewer": 14_450, media: 8_200, "content-editor": 83_600, observe: 8_750 };
 const referencePaletteFiles = new Set(["palette.js", "palette.css", "color-themes.js"]);
 // The optional atlas includes nine sets of component shapes, thirteen colour schemes and five surface scales.
 const referencePaletteBudget = 6_225;
@@ -41,31 +41,41 @@ const cropAdjustmentFiles = new Set(["AdjustableCrop.js", "CropFormatControls.js
 // Carousel also ships the standalone Button sheet, including its explicit corner scale and semantic tones.
 // Stepper ships its navigation, footer and loading state with the Button and Skeleton sheets.
 // Navbar positions its vertical lists at the logical start of each group. The standalone
-// Navbar and Sidebar sheets include their shared link and disclosure-only group styles.
+// Navbar and Sidebar sheets include their shared link and disclosure-only group styles; the navbar can lie over the opening picture.
 // DateField bundles the standalone calendar, field and popover styles. Field counters and digit masks are optional.
-// Layout is a sheet without a script: a frame, a column ruling, a span and a start per column at each of its three widths, and the band rhythm.
+// Layout is a sheet without a script: a frame, a column ruling, a span and a start per column at each of its three widths, the band rhythm,
+// stage rows with their takes, edge bleeds, the oval crop and the instant print mount.
 // Camera is four scroll- or time-linked moves for photographs, each scaled by the motion factor.
+// Scroll holds depth, stack, marquee (with the inset of its line), progress and the light shift with its registered progress property.
+// Mosaic is a gutterless grid with its narrow break, solid patches and brushed strokes drawn from gradients, line patches and slices.
+// Layout carries the cover, which sets copy inside a stage and lets it follow the picture under 48rem, the inset of a block of copy, and the print mount.
 // Layout-bare is the same sheet without the class prefix.
 // DataTable ships the standalone Table, Button, Checkbox, Field, Popover, Select, Pagination and SearchField sheets; its CSV reader and writer answer alone.
 // Column sizing, responsive folding and the shared row renderer have separate budgets.
 // Alert reads host colours per tone, Dialog adds two sizes and a scrolling body, Menu adds link items and a header, Stepper adds drawing options and badge tones.
 // Breadcrumb includes container-based folding, current-label clamping and decorative icons.
 const UI_BUDGETS = {
-  editorial: 4_050, plates: 3_900,
+  editorial: 4_200, plates: 3_900,
   context: 175,
-  breadcrumb: 2_300, labels: 1_475, "labels-provider": 500, "link-provider": 400, "date-field": 7_250, "time-field": 4_300, "multi-select": 6_150, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
-  "card-network": 325, "identifier-input": 5_000, layout: 3_350, "layout-bare": 3_650, phone: 175, "phone-input": 3_600,
+  breadcrumb: 2_300, labels: 1_475, "labels-provider": 500, "link-provider": 400, "date-field": 7_300, "time-field": 4_300, "multi-select": 6_150, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
+  "card-network": 325, "identifier-input": 5_000, layout: 5_150, "layout-bare": 5_450, phone: 175, "phone-input": 3_600,
   experiments: 2_500,
   "number-input": 2_500, fold: 200,
-  "code-block": 3_500,
+  "code-block": 3_575,
   banner: 4_750,
-  atmosphere: 775, calendar: 3_900, camera: 1_300, carousel: 5_575, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 11_700, "data-table-headings": 1_100,
+  // Layout sets the cover inset as a track of the frame, so a page reset of the copy's margins never erases it.
+// Page resets a composed page at zero specificity, draws focus, holds the skip link and aligns the bar and the footer.
+// Mosaic also lays out a cell of copy, as a column or a row, and the row of actions at its foot.
+// Separator also draws the rule a page states at the start, the end or between the children of a block.
+// Placement adds rows, row spans, the narrow order, the offset and the mat to the column ruling.
+// Atmosphere carries the pool, the light of a source the picture shows, laid under the copy.
+  atmosphere: 900, calendar: 3_900, camera: 1_375, scroll: 1_550, carousel: 5_650, "color-picker": 2_400, combobox: 4_500, csv: 1_500, "data-table": 11_775, "data-table-headings": 1_100,
   "data-table-responsive": 1_000, "data-table-row": 1_000, "data-table-widths": 1_350, "table-column-filter": 2_700, "data-table-controls": 2_000, "data-table-model": 1_000,
-  accordion: 2_500, alert: 1_900, avatar: 1_500, badge: 1_125, button: 3_975, "button-effects": 1_500, card: 1_700, checkbox: 1_775, "confirm-field": 1_000, cx: 250,
-  dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 875, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 3_775, observe: 600, reveal: 1_300, "navigation-list": 1_975,
-  "panel-position": 1_025, "responsive-image": 800, "search-autocomplete": 3_925,
+  accordion: 2_500, alert: 1_900, avatar: 1_500, badge: 1_125, button: 4_050, "button-effects": 1_500, card: 1_700, checkbox: 1_775, "confirm-field": 1_000, cx: 250,
+  dialog: 4_250, field: 2_025, footer: 1_250, hero: 1_900, index: 875, measurement: 5_200, menu: 3_125, motion: 1_350, navbar: 4_000, mosaic: 1_900, observe: 600, reveal: 1_400, "navigation-list": 1_975,
+  page: 1_025, "panel-position": 1_025, placement: 1_300, "responsive-image": 800, "search-autocomplete": 3_925,
   pagination: 2_375, popover: 4_300, progress: 1_500, "save-status": 1_550, "search-field": 2_750, sidebar: 2_000,
-  "radio-group": 1_750, select: 7_650, separator: 750, sheet: 1_775, skeleton: 2_100, scope: 900, "skeleton-region": 750, slider: 2_000, stepper: 6_700, table: 2_850, "table-row-detail": 1_050, tabs: 3_200, texture: 900, toast: 3_425, tooltip: 2_300,
+  "radio-group": 1_750, select: 7_650, separator: 1_000, sheet: 1_775, skeleton: 2_100, scope: 900, "skeleton-region": 750, slider: 2_000, stepper: 6_750, table: 2_850, "table-row-detail": 1_050, tabs: 3_200, texture: 900, toast: 3_425, tooltip: 2_300,
 };
 
 function files(dir) {
@@ -112,8 +122,10 @@ for (const [pkg, budget] of Object.entries(BUDGETS)) {
     const surface = paths.filter(file => basename(file) === "material-surface.js");
     checkBudget("media/material-surface", surface, 1_500);
     const photography = files(join("packages", pkg, "dist/photographic"));
-    // Includes coverage-weighted lens resampling, page directions and the 15 recipes.
-    checkBudget("media/photographic", photography, 9_200);
+    // Includes coverage-weighted lens and fisheye resampling, blur, streak, diffusion, exposure and screen
+    // operations, the anamorphic flare and the spherical ghosts, worn-print scratches with the projected frames, posterize, halftone,
+    // registration and the colour key, the three-band split tone, page directions, the 15 recipes and the 18 techniques.
+    checkBudget("media/photographic", photography, 17_900);
     checkBudget(pkg, paths.filter(file => !surface.includes(file) && !photography.includes(file) && !cropAdjustmentFiles.has(basename(file))), budget);
     checkBudget("media/crop-adjustments", paths.filter(file => cropAdjustmentFiles.has(basename(file))), 5_900);
   } else {

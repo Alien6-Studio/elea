@@ -9,6 +9,8 @@
 :root {
   --elea-layout-width: 74rem;
   --elea-layout-margin: clamp(var(--elea-space-5), 4.4vi, var(--elea-space-12));
+  /* The inset: the least distance from copy to the edge of a block painted with its own ground. */
+  --elea-inset: clamp(var(--elea-space-4), 1.8vi, var(--elea-space-8));
   --elea-layout-gutter: clamp(var(--elea-space-4), 2.4vi, var(--elea-space-8));
   --elea-layout-rhythm: clamp(var(--elea-space-12), 8vi, calc(2.5 * var(--elea-space-12)));
 }
@@ -35,6 +37,14 @@
 /* The full frame can carry a full-bleed background while its contents keep their inset. */
 @scope ([data-elea-width="full"]) to ([data-elea-width="content"]) {
   :is(:scope.elea-frame, .elea-frame) { padding-inline: var(--elea-layout-margin); }
+  /* A bleed plate crosses that inset and meets both side edges of the page. */
+  .elea-frame > [data-elea-plate="bleed"] { margin-inline: calc(-1 * var(--elea-layout-margin)); inline-size: auto; }
+  /* A plate in the first or last column of a frame crosses only the inset on its own side. */
+  .elea-frame [data-elea-plate="bleed-start"] { margin-inline-start: calc(-1 * var(--elea-layout-margin)); inline-size: auto; }
+  .elea-frame [data-elea-plate="bleed-end"] { margin-inline-end: calc(-1 * var(--elea-layout-margin)); inline-size: auto; }
+  /* A take that bleeds carries its picture to the edge; its caption keeps the inset on the side it crosses. */
+  .elea-frame [data-elea-take]:is([data-elea-plate="bleed"], [data-elea-plate="bleed-start"]) > :not([data-elea-stage]) { padding-inline-start: var(--elea-layout-margin); }
+  .elea-frame [data-elea-take]:is([data-elea-plate="bleed"], [data-elea-plate="bleed-end"]) > :not([data-elea-stage]) { padding-inline-end: var(--elea-layout-margin); }
 }
 
 .elea-grid {
@@ -107,13 +117,82 @@
 
 /* A stage is the frame of a direction: one ratio, a height it never passes, and a picture that
    covers it around its focus, so the composition holds from a phone to a wide screen. */
-[data-elea-stage] { margin: 0; aspect-ratio: var(--elea-stage, 16 / 9); inline-size: 100%; max-block-size: var(--elea-stage-max, 88svh); overflow: clip; }
-[data-elea-stage] > :is(img, video, canvas) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--elea-stage-focus, 50% 50%); }
+/* Its minimum height is zero, so a picture taller than the frame (a rising camera) never stretches it off its ratio. */
+[data-elea-stage] { margin: 0; aspect-ratio: var(--elea-stage, var(--elea-direction-stage, 16 / 9)); inline-size: 100%; max-block-size: var(--elea-stage-max, 88svh); min-block-size: 0; overflow: clip; }
+[data-elea-stage] > :is(img, video, canvas) { display: block; object-fit: cover; object-position: var(--elea-stage-focus, 50% 50%); }
+/* A camera that pans, drifts or rises sizes the picture along its travel; the stage fills the other axis. */
+[data-elea-stage]:not([data-elea-camera="pan"], [data-elea-camera="drift"]) > :is(img, video, canvas) { inline-size: 100%; }
+[data-elea-stage]:not([data-elea-camera="rise"]) > :is(img, video, canvas) { block-size: 100%; }
+/* A phone frames its own shot: under 48rem a stage takes --elea-stage-narrow and covers around --elea-stage-focus-narrow,
+   so a wide vista can stand tall and keep its subject in the frame. Each falls back to the wide value. */
+@media (max-width: 47.99rem) {
+  [data-elea-stage] { aspect-ratio: var(--elea-stage-narrow, var(--elea-stage, var(--elea-direction-stage, 16 / 9))); }
+  [data-elea-stage] > :is(img, video, canvas) { object-position: var(--elea-stage-focus-narrow, var(--elea-stage-focus, 50% 50%)); }
+}
+/* A row of stages shares one height: each stage takes a width in proportion to its ratio, so a wide shot and a
+   close-up cut edge to edge. Each ratio is one number here (2.39, not 2.39 / 1); under --elea-stage-break the
+   row is narrower than that and each stage takes a full line at its own ratio. */
+[data-elea-stage-row] { display: flex; flex-wrap: wrap; gap: var(--elea-stage-gap, 0px); }
+[data-elea-stage-row] > :is([data-elea-stage], [data-elea-take]) { flex: var(--elea-stage, 1.7778) 1 max(0px, (var(--elea-stage-break, 560px) - 100%) * 999); min-inline-size: 0; }
+/* A take is a stage with its caption under it: in a row it takes the width of its stage, so the caption stays under its own shot. */
+[data-elea-take] { display: grid; align-content: start; gap: var(--elea-take-gap, var(--elea-space-3)); }
+/* A cover sets copy inside its stage: the picture fills the frame and every child after it sits where --elea-cover-block
+   and --elea-cover-inline put it, inside --elea-cover-inset. The inset is a track of the frame, not a margin of the copy,
+   so a page that resets the margins of its paragraphs, titles or lists never pushes the copy against the edge. The
+   inset is a length; in cqi it follows the frame's width on both axes. No scrim is drawn, so the copy goes where the frame is dark or
+   light enough, which the page measures; the camera moves the picture, never the copy. Under 48rem the frame is too low
+   to hold copy: the copy follows the picture, which keeps the stage's ratio, a gap below it. */
+[data-elea-cover] {
+  --elea-cover-edge: var(--elea-cover-inset, clamp(16px, 4cqi, 64px));
+  container-type: inline-size;
+  display: grid;
+  grid-template: [edge-start] var(--elea-cover-edge) [copy-start] minmax(0, 1fr) [copy-end] var(--elea-cover-edge) [edge-end] / [edge-start] var(--elea-cover-edge) [copy-start] minmax(0, 1fr) [copy-end] var(--elea-cover-edge) [edge-end];
+}
+[data-elea-cover] > :is(img, video, canvas, picture) { grid-area: edge; min-inline-size: 0; }
+[data-elea-cover] > :not(img, video, canvas, picture) { grid-area: copy; min-inline-size: 0; position: relative; z-index: 1; align-self: var(--elea-cover-block, end); justify-self: var(--elea-cover-inline, start); max-inline-size: var(--elea-cover-measure, 36rem); animation: none; }
+@media (max-width: 47.99rem) {
+  [data-elea-cover] { grid-template: none; row-gap: var(--elea-space-4); }
+  [data-elea-stage][data-elea-cover] { aspect-ratio: auto; max-block-size: none; }
+  /* Same specificity as the picture's wide placement, so the narrow one wins by order */
+  [data-elea-cover] > :is(img, video, canvas, picture) { grid-area: auto; }
+  [data-elea-stage][data-elea-cover] > :is(img, video, canvas) { aspect-ratio: var(--elea-stage-narrow, var(--elea-stage, var(--elea-direction-stage, 16 / 9))); block-size: auto; max-block-size: var(--elea-stage-max, 88svh); }
+  [data-elea-cover] > :not(img, video, canvas, picture) { grid-area: auto; max-inline-size: none; }
+  /* A cover that runs to the page's edges: the copy that follows its picture keeps the page margin and closes on the band's rhythm. */
+  [data-elea-cover="bleed"] > :not(img, video, canvas, picture) { padding: 0 var(--elea-layout-margin, var(--elea-space-4)) var(--elea-layout-rhythm, var(--elea-space-6)); }
+}
 
 /* Arch crop: a plate topped by a half-ellipse whose rise is a share of its height. */
 :where([data-elea-crop="arch"]) {
   border-radius: 50% 50% 0 0 / var(--elea-arch-rise, 40%) var(--elea-arch-rise, 40%) 0 0;
   overflow: clip;
+}
+
+/* Oval crop: the window of a cased plate. */
+:where([data-elea-crop="oval"]) { border-radius: 50%; overflow: clip; }
+
+/* An instant print: the picture sits in a paper mount whose foot is deeper than its sides, as on an
+   instant film. --elea-mount-paper colours it, --elea-mount-edge and --elea-mount-foot size it. */
+:where([data-elea-mount="instant"]) {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: var(--elea-mount-edge, 5.5%) var(--elea-mount-edge, 5.5%) var(--elea-mount-foot, 20%);
+  background: var(--elea-mount-paper, #f3f1ea);
+  color: #2b2a27;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 var(--elea-space-3, .75rem) var(--elea-space-8, 2rem) -1rem rgb(0 0 0 / .35);
+}
+
+/* A print: the picture on its paper with an even border, the inset of the page, and its caption under it on the
+   same paper, so the caption lines up with the picture and keeps the inset from every edge.
+   --elea-mount-paper colours it, --elea-mount-edge sizes the border. */
+:where([data-elea-mount="print"]) {
+  display: grid;
+  gap: var(--elea-space-3);
+  align-content: start;
+  margin: 0;
+  padding: var(--elea-mount-edge, var(--elea-inset, var(--elea-space-5)));
+  background: var(--elea-mount-paper, #f3f1ea);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .16), 0 var(--elea-space-3, .75rem) var(--elea-space-8, 2rem) -1rem rgb(0 0 0 / .3);
 }
 
 /* A figure cropped by its frame: sized from the frame and pushed past an edge, so the layer clip does the cutting. */

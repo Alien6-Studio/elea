@@ -4,6 +4,8 @@
  * haze: a bank of --elea-atmosphere-color that thins upward from the floor, to --elea-atmosphere-amount.
  * beams: five broad shafts fanning over a quarter turn from --elea-atmosphere-origin, fading with distance.
  * rays: fine lines radiating from --elea-atmosphere-origin, every --elea-atmosphere-step.
+ * pool: the light of one source the picture shows, falling on the band around --elea-atmosphere-origin and dying off
+ * within --elea-atmosphere-reach; it lies under the copy, so it lights the ground and never washes the type.
  * The angle --elea-atmosphere-angle turns beams and rays around their origin.
  */
 [data-elea-atmosphere] { position: relative; isolation: isolate; }
@@ -23,4 +25,8 @@
 }
 [data-elea-atmosphere="rays"]::after {
   background: repeating-conic-gradient(from var(--elea-atmosphere-angle, 0deg) at var(--elea-atmosphere-origin, 50% 50%), var(--elea-atmosphere-tint) 0 .5deg, transparent .5deg var(--elea-atmosphere-step, 6deg));
+}
+[data-elea-atmosphere="pool"]::after {
+  z-index: -1;
+  background: radial-gradient(ellipse var(--elea-atmosphere-reach, 60%) calc(var(--elea-atmosphere-reach, 60%) * .7) at var(--elea-atmosphere-origin, 50% 0%), var(--elea-atmosphere-tint), color-mix(in srgb, var(--elea-atmosphere-tint) 30%, transparent) 45%, transparent);
 }

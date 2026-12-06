@@ -1,0 +1,49 @@
+/*
+ * Page effects tied to the reader's scroll, for any element of a page (camera.css moves a photograph inside its frame).
+ * Moves are scaled by the motion factor, so they need data-elea-motion="on" on the element or an ancestor; without
+ * scroll timelines or under reduced motion every element shows its resting place.
+ * depth: the element drifts against the scroll while it crosses the viewport, by --elea-depth of half a screen
+ * (.2 lags behind, -.2 runs ahead, held between -.5 and .5), so layers at different depths part as the page moves.
+ * stack: each child holds at --elea-stack-top while the next one slides over it; layout, not motion, so it always holds.
+ * marquee: the [data-elea-marquee-track] child, carrying its content twice (the second copy aria-hidden), loops
+ * across its frame once per --elea-marquee-period (20 seconds or more) and stops under the pointer or the focus; its
+ * line keeps --elea-marquee-padding (the page inset) above and below, so it never touches the rules of its strip.
+ * progress: a bar that fills along the inline axis as the document is read; hidden where it cannot follow the scroll.
+ * light-shift: the light over a band turns from --elea-light-from to --elea-light-to while it crosses the viewport, a
+ * wash blended by --elea-light-blend (soft-light) at --elea-light-strength (.5); at rest it holds the first light.
+ */
+@property --elea-light-progress { syntax: "<number>"; inherits: false; initial-value: 0; }
+[data-elea-stack] > * { position: sticky; inset-block-start: var(--elea-stack-top, 0px); }
+[data-elea-marquee] { overflow: clip; padding-block: var(--elea-marquee-padding, var(--elea-inset, var(--elea-space-4))); }
+[data-elea-marquee-track] { display: flex; inline-size: max-content; gap: var(--elea-marquee-gap, 0px); }
+[data-elea-progress] { position: fixed; inset-block-start: 0; inset-inline: 0; z-index: var(--elea-progress-layer, 50); block-size: var(--elea-progress-size, 3px); background: var(--elea-progress-color, currentColor); transform-origin: 0 50%; scale: 0 1; pointer-events: none; }
+@supports not (animation-timeline: scroll()) { [data-elea-progress] { display: none; } }
+@supports (animation-timeline: scroll()) {
+  [data-elea-progress] { animation: elea-scroll-progress linear both; animation-timeline: scroll(root block); }
+}
+:where([data-elea-light-shift]) { position: relative; }
+[data-elea-light-shift] { isolation: isolate; }
+[data-elea-light-shift]::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: color-mix(in oklab, var(--elea-light-from, #d8462b), var(--elea-light-to, #2f7f8a) calc(var(--elea-light-progress) * var(--elea-motion, 0) * 100%));
+  mix-blend-mode: var(--elea-light-blend, soft-light); opacity: var(--elea-light-strength, .5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-elea-depth] {
+      animation: elea-scroll-depth linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    [data-elea-light-shift]::after { animation: elea-scroll-light linear both; animation-timeline: view(); animation-range: cover; }
+  }
+  [data-elea-marquee-track] { animation: elea-scroll-marquee max(var(--elea-marquee-period, 40s), 20s) linear infinite; }
+  [data-elea-marquee]:is(:hover, :focus-within) > [data-elea-marquee-track] { animation-play-state: paused; }
+}
+@keyframes elea-scroll-depth {
+  from { translate: 0 calc(clamp(-.5, var(--elea-depth, .2), .5) * 50svh * var(--elea-motion, 0)); }
+  to { translate: 0 calc(clamp(-.5, var(--elea-depth, .2), .5) * -50svh * var(--elea-motion, 0)); }
+}
+@keyframes elea-scroll-marquee { to { translate: calc((-50% - var(--elea-marquee-gap, 0px) / 2) * var(--elea-motion, 0)); } }
+@keyframes elea-scroll-progress { to { scale: 1 1; } }
+@keyframes elea-scroll-light { to { --elea-light-progress: 1; } }

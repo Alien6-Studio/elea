@@ -1,0 +1,35 @@
+/* A composed page: data-elea-page on its body. Its blocks lose the browser's margins, so the band rhythm and the
+   ruling's gutter are the only distances; a list that is navigation or data drops its markers (role="list" keeps
+   its semantics where the markers go); nothing scrolls sideways; focus is always drawn; and a skip link waits
+   off screen until the keyboard reaches it. Every rule is at zero specificity, so any primitive overrides it. */
+:where([data-elea-page]) { margin: 0; overflow-x: clip; }
+/* The bar and the footer keep the page margin, so their copy lines up with the frames between them. */
+:where([data-elea-page]) {
+  --elea-navbar-padding-block: var(--elea-space-4);
+  --elea-navbar-padding-inline: var(--elea-layout-margin, var(--elea-space-4));
+  --elea-footer-padding: var(--elea-layout-margin, var(--elea-space-6));
+}
+:where([data-elea-page]) :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ol, ul) { margin: 0; }
+/* Flow: the blocks a grid item stacks stand --elea-flow apart, so a label, a title, its copy and its actions never touch.
+   A take, a stage, a cell and the actions row space their own children, so the flow leaves them alone. */
+:where([data-elea-page]) :where(.elea-grid > :not([data-elea-take], [data-elea-stage], [data-elea-cell], [data-elea-actions], [data-elea-rows])) > :where(* + *) {
+  margin-block-start: var(--elea-flow, var(--elea-space-4));
+}
+:where([data-elea-page]) :where(nav, header, footer) :where(ul, ol),
+:where([data-elea-page]) :where(ul, ol)[role="list"] { padding: 0; list-style: none; }
+:where([data-elea-page]) :where(img, picture, video, canvas, svg) { display: block; max-inline-size: 100%; }
+:where([data-elea-page]) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--elea-color-focus);
+  outline-offset: 3px;
+}
+.elea-skip {
+  position: absolute;
+  z-index: 100;
+  inset-block-start: var(--elea-space-3);
+  inset-inline-start: var(--elea-space-3);
+  padding: var(--elea-space-2) var(--elea-space-4);
+  background: var(--elea-color-surface-default);
+  color: var(--elea-color-text-default);
+  translate: 0 calc(-100% - 2 * var(--elea-space-3));
+}
+.elea-skip:focus-visible { translate: none; }

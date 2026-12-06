@@ -1,38 +1,39 @@
 @layer elea.tokens, elea.base, elea.components;
 @layer elea.base {
   [data-elea-type="display"] {
-    font: var(--elea-font-weight-semibold) var(--elea-font-size-5xl)/1.05 var(--elea-font-family-sans);
+    font: var(--elea-font-weight-semibold) var(--elea-type-display, var(--elea-font-size-5xl))/1.05 var(--elea-font-family-sans);
     letter-spacing: -.045em;
     max-inline-size: 18ch;
   }
   [data-elea-type="page"] {
-    font: var(--elea-font-weight-bold) var(--elea-font-size-4xl)/1.1 var(--elea-font-family-sans);
+    font: var(--elea-font-weight-bold) var(--elea-type-page, var(--elea-font-size-4xl))/1.1 var(--elea-font-family-sans);
     letter-spacing: -.035em;
     max-inline-size: 28ch;
   }
   [data-elea-type="section"] {
-    font: var(--elea-font-weight-semibold) var(--elea-font-size-2xl)/var(--elea-font-leading-tight) var(--elea-font-family-sans);
+    font: var(--elea-font-weight-semibold) var(--elea-type-section, var(--elea-font-size-2xl))/var(--elea-font-leading-tight) var(--elea-font-family-sans);
     letter-spacing: -.02em;
     max-inline-size: 38ch;
   }
   [data-elea-type="reading"] {
-    font: var(--elea-font-weight-regular) var(--elea-font-size-lg)/var(--elea-font-leading-relaxed) var(--elea-font-family-content);
+    font: var(--elea-font-weight-regular) var(--elea-type-reading, var(--elea-font-size-lg))/var(--elea-font-leading-relaxed) var(--elea-font-family-content);
     letter-spacing: normal;
     max-inline-size: var(--elea-size-measure);
   }
   [data-elea-type="label"], [data-elea-type="data"] {
-    font: var(--elea-font-weight-medium) var(--elea-font-size-sm)/var(--elea-font-leading-normal) var(--elea-font-family-sans);
+    font: var(--elea-font-weight-medium) var(--elea-type-label, var(--elea-font-size-sm))/var(--elea-font-leading-normal) var(--elea-font-family-sans);
     letter-spacing: normal;
   }
   [data-elea-type="data"] { font-variant-numeric: lining-nums tabular-nums; }
-  /* Tracked capitals: a label set as a line of letters, for bars, credits and readouts. */
+  /* Tracked capitals: a label set as a line of letters, in the second hue of the theme. */
   [data-elea-type="caps"] {
-    font: var(--elea-font-weight-medium) var(--elea-font-size-xs)/var(--elea-font-leading-normal) var(--elea-font-family-sans);
+    color: var(--elea-caps-ink, var(--elea-color-text-accent));
+    font: var(--elea-font-weight-medium) var(--elea-type-caps, var(--elea-font-size-xs))/var(--elea-font-leading-normal) var(--elea-font-family-sans);
     letter-spacing: var(--elea-caps-tracking, .16em);
     text-transform: uppercase;
   }
   [data-elea-type="annotation"] {
-    font: var(--elea-font-weight-regular) var(--elea-font-size-xs)/var(--elea-font-leading-normal) var(--elea-font-family-sans);
+    font: var(--elea-font-weight-regular) var(--elea-type-annotation, var(--elea-font-size-xs))/var(--elea-font-leading-normal) var(--elea-font-family-sans);
     letter-spacing: .01em;
     max-inline-size: 56ch;
   }

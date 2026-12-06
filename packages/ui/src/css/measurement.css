@@ -113,3 +113,62 @@
   font: var(--elea-font-size-sm) / 1.5 var(--elea-font-family-mono);
 }
 .elea-measurement__record code { font: inherit; }
+/* Columns: one bar per item, its height the item's value from 0 to 1 over a shared floor; an empty item draws a dotted floor. */
+.elea-measurement__columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--elea-measurement-gap, var(--elea-space-2));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.elea-measurement__columns > li {
+  display: grid;
+  grid-template-rows: auto var(--elea-measurement-height, 12rem) auto;
+  gap: var(--elea-space-2);
+  min-inline-size: 0;
+  text-align: center;
+  color: var(--elea-color-text-muted);
+  font-size: var(--elea-font-size-xs);
+  overflow-wrap: anywhere;
+}
+.elea-measurement__bar {
+  align-self: end;
+  block-size: calc(clamp(0, var(--elea-measurement-value, 0), 1) * 100%);
+  background: var(--elea-measurement-bar, var(--elea-color-text-link));
+}
+.elea-measurement__columns > li > :last-child {
+  padding-block-start: var(--elea-space-2);
+  border-block-start: 1px solid var(--elea-color-border-default);
+}
+.elea-measurement__columns > [data-empty] { color: var(--elea-measurement-empty, var(--elea-color-text-accent)); }
+.elea-measurement__columns > [data-empty] .elea-measurement__bar {
+  block-size: 2px;
+  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px);
+}
+
+/* Rows of data: a list or a description list read as a table, each row under a rule. A row is a child (li, or a div
+   holding a dt and its dd) that shares the columns of --elea-rows-columns, so labels and values align down the list.
+   Under 48rem the narrow columns apply, one by default, so a label sits above its value. */
+[data-elea-rows] {
+  display: grid;
+  grid-template-columns: var(--elea-rows-columns, minmax(0, 1fr));
+  column-gap: var(--elea-rows-gap, var(--elea-space-4));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-elea-rows] > * {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block: var(--elea-rows-space, var(--elea-space-2));
+  border-block-start: var(--elea-rule, 1px solid color-mix(in srgb, currentColor 22%, transparent));
+}
+[data-elea-rows] > * > * { margin: 0; min-inline-size: 0; }
+@media (max-width: 47.99rem) {
+  [data-elea-rows] { grid-template-columns: var(--elea-rows-columns-narrow, minmax(0, 1fr)); }
+}

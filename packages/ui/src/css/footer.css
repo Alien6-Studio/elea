@@ -24,6 +24,8 @@
 }
 .elea-footer__main { padding-block: var(--elea-space-8); }
 .elea-footer__end { align-items: center; padding-block: var(--elea-space-4); }
+/* The last row closes the page: its last line keeps the main row's distance from the bottom edge */
+.elea-footer > :last-child { padding-block-end: var(--elea-space-8); }
 .elea-footer__main + .elea-footer__end { border-block-start: 1px solid var(--elea-color-border-default); }
 .elea-footer__brand { max-inline-size: 30ch; }
 .elea-footer__groups { display: flex; flex-wrap: wrap; gap: var(--elea-space-6) var(--elea-space-10); }

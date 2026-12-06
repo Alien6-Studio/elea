@@ -11,7 +11,7 @@ test("an entrance waits only while an observer watches, and plays once when its 
   t.after(() => Reflect.deleteProperty(window, "IntersectionObserver"));
   const root = document.createElement("main");
   root.innerHTML = `<p data-elea-reveal="rise">One</p><p data-elea-reveal="fade">Two</p><p>Still</p>`;
-  const [first, second] = root.querySelectorAll("[data-elea-reveal]");
+  const [first, second] = [...root.querySelectorAll("[data-elea-reveal]")] as [Element, Element];
   const stop = eleaReveal(root);
   assert.ok(root.hasAttribute("data-elea-revealing"));
   const observer = FakeIntersectionObserver.instances.at(-1)!;

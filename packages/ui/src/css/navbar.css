@@ -15,7 +15,20 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--elea-space-2) var(--elea-space-5);
-  padding: var(--elea-space-2) var(--elea-space-4);
+  padding: var(--elea-navbar-padding-block, var(--elea-space-2)) var(--elea-navbar-padding-inline, var(--elea-space-4));
+}
+/* A bar over the opening picture: from 48rem it lies on the first band, clear, in --elea-navbar-over-ink, so the
+   picture runs to the top edge; on a phone it takes its own line above the picture, on the page's surface. */
+@media (min-width: 48rem) {
+  .elea-navbar[data-elea-over] {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    border-block-end: 0;
+    background: none;
+    color: var(--elea-navbar-over-ink, #fff);
+  }
+  .elea-navbar[data-elea-over] .elea-navigation-list__link { color: inherit; }
 }
 .elea-navbar__brand { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
 .elea-navbar__panel {

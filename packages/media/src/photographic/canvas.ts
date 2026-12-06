@@ -1,5 +1,5 @@
 import { isValidOutputSize } from "../crop.js";
-import { renderPhoto, type PhotoRaster, type PhotoRecipe } from "./index.js";
+import { printFrame, renderPhoto, type Operation, type PhotoRaster, type PhotoRecipe } from "./index.js";
 
 /** Canvas provides the browser's oriented, colour-managed sRGB decode. */
 export function readPhoto(image: HTMLImageElement, maxEdge = Infinity): PhotoRaster {
@@ -35,4 +35,53 @@ export async function exportPhoto(source: PhotoRaster, recipe: PhotoRecipe): Pro
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG encoding failed"))), "image/png"),
   );
+}
+
+/**
+ * Runs a graded photograph like a worn print through a projector: the canvas, already painted without its
+ * `scratches`, is redrawn `fps` times a second under the next of `frames` layers of `printFrame`. It plays only
+ * while the canvas is on screen and expressive motion is on (`--elea-motion: 1`) and the reader has not asked
+ * for reduced motion; otherwise the first frame stays. Returns a stop function that leaves the current frame.
+ */
+export function projectPrint(
+  canvas: HTMLCanvasElement,
+  op: Extract<Operation, { kind: "scratches" }>,
+  { frames = 8, fps = 12 }: { frames?: number; fps?: number } = {},
+): () => void {
+  if (!Number.isInteger(frames) || frames < 1 || frames > 48 || !(fps >= 1 && fps <= 24)) {
+    throw new RangeError("Invalid projection");
+  }
+  const { width, height } = canvas;
+  const ctx = canvas.getContext("2d", { colorSpace: "srgb" });
+  const base = document.createElement("canvas");
+  Object.assign(base, { width, height });
+  if (!ctx) throw new Error("sRGB canvas unavailable");
+  base.getContext("2d")?.drawImage(canvas, 0, 0);
+  // Each layer is drawn the first time it is shown, so a print that never plays costs one frame.
+  const layers: HTMLCanvasElement[] = [];
+  const show = (i: number) => {
+    if (!layers[i]) {
+      layers[i] = document.createElement("canvas");
+      paintPhoto(layers[i], printFrame(op, width, height, i));
+    }
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(base, 0, 0);
+    ctx.drawImage(layers[i], 0, 0);
+  };
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame = 0;
+  let visible = true;
+  show(frame);
+  const timer = setInterval(() => {
+    if (frames < 2 || !visible || still.matches) return;
+    if (getComputedStyle(canvas).getPropertyValue("--elea-motion").trim() !== "1") return;
+    frame = (frame + 1) % frames;
+    show(frame);
+  }, 1000 / fps);
+  const seen = new IntersectionObserver((entries) => (visible = entries.some((e) => e.isIntersecting)));
+  seen.observe(canvas);
+  return () => {
+    clearInterval(timer);
+    seen.disconnect();
+  };
 }

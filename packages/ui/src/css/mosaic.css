@@ -1,0 +1,64 @@
+/*
+ * Mosaic: photographs, solid blocks and copy cut into one sheet with no gutter, as a pasted-up print.
+ * The mosaic lays --elea-mosaic-columns (12) columns over rows of at least --elea-mosaic-row (8rem), which copy may
+ * grow; each cell spans --elea-cols (4) columns and --elea-rows (2) rows, starts at --elea-col and --elea-row when
+ * given, and the rest fill the holes. Narrower than 48rem, every cell takes the full width and --elea-rows-narrow rows.
+ * A photograph in a cell covers it around --elea-stage-focus.
+ * patch: a solid block of --elea-patch-color (the accent) centred on the point --elea-patch-x, --elea-patch-y of its
+ * cell, so 100% 0% sits across the top right corner; --elea-patch-w by --elea-patch-h (30% by 40%) of the cell.
+ * Narrower than 48rem, a patch moves to --elea-patch-x-narrow (100%), the outer edge, clear of the copy.
+ * patch="line": the same block drawn as an outline --elea-patch-line (1px) thick, a frame laid over the subject.
+ * The sheet clips what passes its sides, never its top or bottom, so the page never scrolls sideways.
+ * stroke: brushed bands of --elea-stroke-color (the accent) across a cell at --elea-stroke-angle, dry at both ends.
+ * Patches and strokes are drawn over the cell and the reader never acts on them.
+ * slices: a frame cut into --elea-slices (6) vertical strips, --elea-slices-narrow (3) below 48rem, parted by gaps of
+ * --elea-slices-gap (2px) through which the ground shows; the outer edges stay whole.
+ * cell: a block of copy on its own ground, in the sheet or anywhere else; its blocks stack --elea-cell-gap apart inside
+ * --elea-cell-padding (the page inset, --elea-inset), so no line of copy ever touches the edge of its colour; a
+ * row of actions (data-elea-actions) sits at its foot, cell="center" holds its copy in the middle of its rows, and
+ * cell="row" sets its blocks side by side, spread across a strip (a colophon, a line of figures), wrapping on a phone.
+ */
+[data-elea-mosaic] {
+  display: grid;
+  grid-template-columns: repeat(var(--elea-mosaic-columns, 12), minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--elea-mosaic-row, 8rem), auto);
+  grid-auto-flow: dense;
+  gap: var(--elea-mosaic-gap, 0px);
+  container-type: inline-size;
+  overflow-x: clip;
+}
+[data-elea-mosaic] > * { grid-column: var(--elea-col, auto) / span var(--elea-cols, 4); grid-row: var(--elea-row, auto) / span var(--elea-rows, 2); position: relative; min-inline-size: 0; margin: 0; }
+[data-elea-mosaic] > * > :is(img, video, picture, canvas) { display: block; position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--elea-stage-focus, 50% 50%); }
+[data-elea-cell] { display: flex; flex-direction: column; gap: var(--elea-cell-gap, var(--elea-space-3)); padding: var(--elea-cell-padding, var(--elea-inset, var(--elea-space-5))); }
+[data-elea-cell="center"] { justify-content: center; }
+[data-elea-cell="row"] { flex-flow: row wrap; justify-content: space-between; align-items: baseline; column-gap: var(--elea-cell-gap, var(--elea-space-6)); }
+[data-elea-actions] { display: flex; flex-wrap: wrap; gap: var(--elea-space-2); }
+[data-elea-cell] > [data-elea-actions] { margin-block-start: auto; }
+[data-elea-patch], [data-elea-stroke] { position: absolute; z-index: 1; pointer-events: none; }
+[data-elea-patch] {
+  inset-inline-start: var(--elea-patch-x, 100%);
+  inset-block-start: var(--elea-patch-y, 0%);
+  inline-size: var(--elea-patch-w, 30%);
+  block-size: var(--elea-patch-h, 40%);
+  translate: -50% -50%;
+  background: var(--elea-patch-color, var(--elea-color-border-accent));
+}
+[data-elea-patch="line"] { box-sizing: border-box; background: none; border: var(--elea-patch-line, 1px) solid var(--elea-patch-color, var(--elea-color-border-accent)); }
+[data-elea-stroke] {
+  --elea-stroke-ink: var(--elea-stroke-color, var(--elea-color-border-accent));
+  inset: 0;
+  background: linear-gradient(var(--elea-stroke-angle, -28deg), transparent 34%, var(--elea-stroke-ink) 36% 47%, transparent 49% 53%, var(--elea-stroke-ink) 54% 58%, transparent 60%);
+  mask: repeating-linear-gradient(var(--elea-stroke-angle, -28deg), #000 0 3px, #0008 3px 4px, #000 4px 9px, transparent 9px 10px), linear-gradient(calc(var(--elea-stroke-angle, -28deg) + 90deg), transparent 4%, #000 26% 70%, transparent 96%);
+  mask-composite: intersect;
+  mix-blend-mode: var(--elea-stroke-blend, multiply);
+}
+[data-elea-slices] {
+  --elea-slice-n: var(--elea-slices, 6);
+  --elea-slice-gap: var(--elea-slices-gap, 2px);
+  mask: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--elea-slice-n) - var(--elea-slice-gap)), transparent 0 calc(100% / var(--elea-slice-n))) 0 0 / calc(100% + var(--elea-slice-gap)) 100% no-repeat;
+}
+@media (max-width: 47.99rem) { [data-elea-slices] { --elea-slice-n: var(--elea-slices-narrow, 3); } }
+@container (max-width: 47.99rem) {
+  [data-elea-mosaic] > * { grid-column: 1 / -1; grid-row: auto / span var(--elea-rows-narrow, var(--elea-rows, 2)); }
+  [data-elea-patch] { inset-inline-start: var(--elea-patch-x-narrow, 100%); }
+}

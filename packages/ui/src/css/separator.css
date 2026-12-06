@@ -8,7 +8,15 @@
   color: var(--elea-color-text-subtle);
   font-size: var(--elea-font-size-xs);
 }
-.elea-separator::before, .elea-separator::after { content: ""; flex: 1; border: 0 solid var(--elea-color-border-default); border-block-start-width: 1px; }
+.elea-separator::before, .elea-separator::after { content: ""; flex: 1; border: 0 solid var(--elea-color-border-accent); border-block-start-width: 1px; }
 .elea-separator:empty::after { display: none; }
 .elea-separator--vertical { display: inline-flex; flex-direction: column; align-self: stretch; min-block-size: 1em; }
 .elea-separator--vertical::before, .elea-separator--vertical::after { border-block-start-width: 0; border-inline-start-width: 1px; }
+
+/* A rule draws the line a band or a list needs on its own edges: above, below, or between each of its children.
+   It reads the text colour, so it holds on any ground; --elea-rule restyles it (a dashed road line, an accent),
+   and --elea-rule-space keeps the copy off it. */
+[data-elea-rule] { --_elea-rule: var(--elea-rule, 1px solid color-mix(in srgb, currentColor 22%, transparent)); }
+[data-elea-rule~="start"] { border-block-start: var(--_elea-rule); padding-block-start: var(--elea-rule-space, var(--elea-space-3)); }
+[data-elea-rule~="end"] { border-block-end: var(--_elea-rule); padding-block-end: var(--elea-rule-space, var(--elea-space-3)); }
+[data-elea-rule~="between"] > * + * { border-block-start: var(--_elea-rule); padding-block-start: var(--elea-rule-space, var(--elea-space-3)); }

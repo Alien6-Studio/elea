@@ -15,7 +15,7 @@ export function DraftActions({ saveDraft }: { saveDraft: () => void }) {
 }
 ```
 
-This button inherits its outline from the active theme and uses its primary colour. Set `variant="secondary"` to give it a secondary role, or `effect="ripple"` to change its press gesture. Compare the same button across themes with **Site theme** in the header. [Try Button states](/playground/#/ui/button).
+This button inherits its outline from the active theme and uses its primary colour. Set `variant="secondary"` to give it a secondary role, or `effect="ripple"` to change its press gesture. Compare the same button across themes with **Site theme** in the header. [Try Button states](/playground/#/ui/button). A button written in HTML as `class="elea-button"` without a size class is md, so its label keeps its padding from the edge.
 
 Use the UI and tokens packages at the same version. The UI bundle loads both stylesheets.
 
@@ -30,6 +30,8 @@ The [Banner guide](/playground/#/ui/banner) shows how to use `Banner` for announ
 Browse the [colour atlas](/colours/) to explore each theme’s photography and colour scales. The themes set the palette, typography, spacing and control shapes. Reading surfaces are white and light grey, with neutral greys in dark mode. Adjust the theme and download its CSS in [Theme Studio](/playground/#/theme).
 
 Load the downloaded stylesheet after the UI bundle, then set `data-elea-theme="brand"` on your app container. See [how themes reach dialogs, sheets and toasts](https://github.com/Alien6-Studio/elea/tree/main/packages/ui#themes-and-surfaces-outside-their-container).
+
+A theme can name the fixed colours a page is painted on, such as a wall, a paper or a night, with `grounds` in `makeBrandTheme`. Set `data-elea-ground="paper"` on a section: it takes that colour, and its text, links and accent are chosen to stay readable on it, the accent as close to its own colour as the ground allows. To keep a text colour of your own on a ground, write it as `{ ground: "#f7f5f4", ink: "#885047" }`: the theme refuses an ink that does not reach 4.5:1 there. When no shade of the accent reads on a ground, the accent takes that ground's text colour, never a colour from outside the section.
 
 ## Tailwind and shadcn/ui
 

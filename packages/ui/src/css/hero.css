@@ -27,7 +27,7 @@
   overflow-wrap: anywhere;
 }
 .elea-hero__eyebrow {
-  color: var(--elea-color-text-link);
+  color: var(--elea-color-text-accent);
   font-size: var(--elea-font-size-sm);
   font-weight: var(--elea-font-weight-semibold);
 }

@@ -22,12 +22,15 @@
     font-family: var(--elea-edition-face, var(--elea-font-family-sans));
     font-weight: var(--elea-edition-weight, 550);
     line-height: .94;
+    /* Lines set closer than the face's height: the overhang keeps its first and last line inside the box, so the
+       inset of the block it sits in holds to the letters. */
+    padding-block: var(--elea-edition-overhang, .22em);
     letter-spacing: var(--elea-edition-tracking, -.055em);
     text-transform: var(--elea-edition-case, none);
     text-wrap: balance;
     overflow-wrap: anywhere;
     margin-block: 0;
   }
-  [data-elea-type="masthead"] { font-size: clamp(3rem, 12.5cqi, 15rem); }
-  [data-elea-type="chapter-title"] { font-size: clamp(2.1rem, 6.25cqi, 7.5rem); }
+  [data-elea-type="masthead"] { font-size: var(--elea-type-masthead, clamp(3rem, 12.5cqi, 15rem)); }
+  [data-elea-type="chapter-title"] { font-size: var(--elea-type-chapter-title, clamp(2.1rem, 6.25cqi, 7.5rem)); }
 }

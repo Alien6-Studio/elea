@@ -1,0 +1,56 @@
+/* Placement on the ruling: what a composed page needs beyond columns. A block takes a row of the ruling, moves
+   ahead or behind on a phone, steps off its line to overlap a neighbour, or stands in a mat cut from its ground.
+   Under 48rem every block takes its own line in source order, so only the order classes change a phone's reading. */
+
+/* A row is stated from the width where the columns it shares a line with exist, as elea-col-md and elea-col-lg are. */
+@media (min-width: 48rem) {
+  .elea-row-md-1 { grid-row-start: 1; } .elea-row-md-2 { grid-row-start: 2; } .elea-row-md-3 { grid-row-start: 3; } .elea-row-md-4 { grid-row-start: 4; } .elea-row-md-5 { grid-row-start: 5; } .elea-row-md-6 { grid-row-start: 6; }
+  .elea-rowspan-md-2 { grid-row-end: span 2; } .elea-rowspan-md-3 { grid-row-end: span 3; } .elea-rowspan-md-4 { grid-row-end: span 4; }
+}
+@media (min-width: 72rem) {
+  .elea-row-lg-1 { grid-row-start: 1; } .elea-row-lg-2 { grid-row-start: 2; } .elea-row-lg-3 { grid-row-start: 3; } .elea-row-lg-4 { grid-row-start: 4; } .elea-row-lg-5 { grid-row-start: 5; } .elea-row-lg-6 { grid-row-start: 6; }
+  .elea-rowspan-lg-2 { grid-row-end: span 2; } .elea-rowspan-lg-3 { grid-row-end: span 3; } .elea-rowspan-lg-4 { grid-row-end: span 4; }
+}
+
+/* On a phone a block can lead or close its band, as a title read before the picture it sits beside. */
+@media (max-width: 47.99rem) {
+  .elea-order-narrow-first { order: -1; }
+  .elea-order-narrow-last { order: 1; }
+}
+
+/* Alignment on an axis, for a page built symmetrically around its middle: align="center" centres a block's lines,
+   its measured children and its actions on the axis; align="end" sets them against the end edge, so a block on the
+   start half leans on the axis. A phone reads one column, so end returns to the start there and center stays. */
+[data-elea-align="center"] { text-align: center; }
+[data-elea-align="center"] > :where(*) { margin-inline: auto; }
+[data-elea-align="center"] :where([data-elea-actions]) { justify-content: center; }
+@media (min-width: 48rem) {
+  [data-elea-align="end"] { text-align: end; }
+  [data-elea-align="end"] > :where(*) { margin-inline-start: auto; }
+  [data-elea-align="end"] :where([data-elea-actions]) { justify-content: flex-end; }
+}
+
+/* An offset steps a block off its line: a negative block offset rises into the block above, a staggered column
+   sinks by a share of its width. It lies over its neighbours, so the overlap shows the picture in front.
+   Under 48rem the narrow offsets apply, none unless the page states one. */
+[data-elea-offset] {
+  position: relative;
+  z-index: var(--elea-offset-layer, 1);
+  margin-block-start: var(--elea-offset-block, 0px);
+  margin-inline-start: var(--elea-offset-inline, 0px);
+}
+@media (max-width: 47.99rem) {
+  [data-elea-offset] { margin-block-start: var(--elea-offset-narrow-block, 0px); margin-inline-start: var(--elea-offset-narrow-inline, 0px); }
+}
+
+/* A mat is a border of the band's ground around a picture laid over another. The ground is read where the mat is
+   stated, before a chapter theme on the picture changes the surface, so the mat never takes the picture's colour. */
+[data-elea-mat] { --elea-mat-ground: var(--elea-mat-color, var(--elea-color-surface-default)); }
+[data-elea-mat] > :is([data-elea-stage], img, picture, canvas, video),
+:is(img, picture, canvas, video, [data-elea-stage])[data-elea-mat] {
+  outline: var(--elea-mat-size, 10px) solid var(--elea-mat-ground);
+}
+@media (max-width: 47.99rem) {
+  [data-elea-mat] > :is([data-elea-stage], img, picture, canvas, video),
+  :is(img, picture, canvas, video, [data-elea-stage])[data-elea-mat] { outline-width: var(--elea-mat-size-narrow, 6px); }
+}

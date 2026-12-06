@@ -207,6 +207,17 @@ ramp, and `radius` a free corner in `rem` or `px` that replaces the `corner` ste
 makeBrandTheme({ ...editions.Precision, seed: "#0f766e", accent: "#f2c94c", font: "var(--font-inter), system-ui", radius: "0.625rem" }, "product");
 ```
 
+`grounds` names fixed colours a page is painted on, such as a gallery wall or a sheet of
+paper. Each becomes `--elea-ground-<name>`, and `data-elea-ground="<name>"` paints an element
+with it. On that element the theme picks a text, muted, subtle and link colour of at least 4.5:1,
+an accent as close to its seed as the ground allows at 4.5:1, and an accent border at 3:1.
+A ground written as `{ ground, ink }` keeps the design's own text colour instead; the theme
+refuses an ink below 4.5:1 on its ground.
+
+```ts
+makeBrandTheme({ ...editions.Editorial, seed: "#55524d", accent: "#9e1b24", grounds: { wall: "#bdbdb9", paper: { ground: "#f6f5f1", ink: "#1a1917" } } }, "monograph");
+```
+
 ## Reference colours and semantic roles
 
 `makeBrandTheme(createThemeProfile("braise"))` from the brand entry point generates

@@ -236,5 +236,52 @@ test("the open options refuse anything that could leave the declaration", () => 
   for (const input of [
     { font: "Inter; } body { display: none" }, { font: "url(https://example.org/x)" }, { font: "" }, { font: 4 },
     { accent: "gold" }, { accent: 4 }, { radius: "1em" }, { radius: "calc(1px)" }, { radius: "-2px" }, { radius: 4 },
+    { grounds: { "Wall": "#bdbdb9" } }, { grounds: { wall: "red" } }, { grounds: { "a]{": "#000000" } }, { grounds: ["#000000"] },
+    { grounds: { paper: { ground: "#f7f5f4" } } }, { grounds: { paper: { ground: "#f7f5f4", ink: "rose" } } },
+    { grounds: { paper: { ground: "#f7f5f4", ink: "#ebb8b5" } } },
   ]) assert.throws(() => makeBrandTheme({ ...editions.Editorial, ...input } as BrandTheme), RangeError, JSON.stringify(input));
+});
+
+test("a named ground is a fixed colour whose text, link and accent stay readable on it", async () => {
+  const { contrast } = await import("./contrast.js");
+  const grounds = { wall: "#bdbdb9", paper: "#f6f5f1", night: "#1b1a17" };
+  const { css } = makeBrandTheme({ ...editions.Editorial, seed: "#55524d", accent: "#9e1b24", grounds }, "monograph");
+  assert.ok(css.includes("--elea-ground-wall: #bdbdb9;"));
+  const value = (name: string, token: string) => {
+    const rule = css.slice(css.indexOf(`[data-elea-ground="${name}"]`));
+    const raw = new RegExp(`--elea-color-${token}: ([^;]+);`).exec(rule.slice(0, rule.indexOf("}")))?.[1] ?? "";
+    const step = /^var\(--elea-color-(primary|secondary)-(\d+)\)$/.exec(raw);
+    return step ? new RegExp(`--elea-color-${step[1]}-${step[2]}: (#[a-f0-9]{6});`).exec(css)?.[1] ?? "" : raw;
+  };
+  for (const [name, ground] of Object.entries(grounds)) {
+    for (const token of ["text-default", "text-muted", "text-subtle", "text-link", "text-accent"]) {
+      assert.ok(contrast(value(name, token), ground) >= 4.5, `${name} ${token}`);
+    }
+    assert.ok(contrast(value(name, "border-accent"), ground) >= 3, `${name} border-accent`);
+  }
+  assert.match(css, /\[data-elea-ground="night"\]:is\(:root, \*\) \{\s*color-scheme: dark;\s*background-color: #1b1a17;/);
+  // The accent stays its own seed wherever the ground allows it.
+  assert.equal(value("paper", "text-accent"), "#9e1b24");
+  assert.notEqual(value("night", "text-accent"), "#9e1b24");
+  assert.ok(css.lastIndexOf("@supports") < css.indexOf('[data-elea-ground="wall"]'));
+});
+
+test("a named ground keeps the design's own ink when it is readable there", async () => {
+  const { contrast } = await import("./contrast.js");
+  const grounds = { sheet: { ground: "#f7f5f4", ink: "#885047" }, table: "#efe6d8" };
+  const { css } = makeBrandTheme({ ...editions.Editorial, seed: "#f2b8c6", accent: "#5e8a6e", grounds }, "parlour");
+  const rule = (name: string) => css.slice(css.indexOf(`[data-elea-ground="${name}"]`)).split("}")[0]!;
+  assert.match(rule("sheet"), /background-color: #f7f5f4;[^}]*--elea-color-text-default: #885047;/);
+  assert.ok(css.includes("--elea-ground-sheet: #f7f5f4;"));
+  const table = /--elea-color-text-default: (#[a-f0-9]{6});/.exec(rule("table"))?.[1] ?? "";
+  assert.notEqual(table, "#885047");
+  assert.ok(contrast(table, "#efe6d8") >= 4.5);
+});
+
+test("on a ground where no step of the accent reads, the accent falls back to the ground's text", () => {
+  const { css } = makeBrandTheme({ ...editions.Editorial, seed: "#e9a1b8", accent: "#ad4a2b", grounds: { terra: { ground: "#ad4a2b", ink: "#fffaf0" } } }, "hotel");
+  const rule = css.slice(css.indexOf('[data-elea-ground="terra"]')).split("}")[0]!;
+  assert.match(rule, /--elea-color-text-accent: (#fffaf0|var\(--elea-color-secondary-\d+\));/);
+  assert.match(rule, /--elea-color-text-link: [^;]+;/);
+  assert.match(rule, /--elea-color-border-accent: [^;]+;/);
 });

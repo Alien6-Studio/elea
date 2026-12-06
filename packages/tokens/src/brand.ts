@@ -74,6 +74,11 @@ export interface BrandTheme {
   } | undefined;
   /** A free corner radius in `rem` or `px` for large surfaces; the other steps follow it and `corner` is ignored. */
   radius?: string | undefined;
+  /**
+   * Named fixed grounds, such as `{ paper: "#f6f5f1" }`. `data-elea-ground="paper"` paints one with text and accent readable on it.
+   * `{ paper: { ground: "#f7f5f4", ink: "#885047" } }` keeps the design's own ink, which must reach 4.5:1 on its ground.
+   */
+  grounds?: Record<string, string | { ground: string; ink: string }> | undefined;
 }
 
 /** Primary and secondary seeds that can be applied to any edition. */
@@ -190,6 +195,23 @@ function assertBrandTheme({ seed, corner, typeface, rhythm, font, accent }: Omit
   // The stack lands in a stylesheet: only names, quotes, commas and var() may appear in it.
   if (font !== undefined && (typeof font !== "string" || !/^[A-Za-z0-9 ,'"()_-]{1,200}$/.test(font))) throw new RangeError("Expected a CSS font stack");
 }
+
+function assertGrounds(grounds: BrandTheme["grounds"]) {
+  if (grounds === undefined) return [];
+  if (grounds === null || typeof grounds !== "object" || Array.isArray(grounds)) throw new RangeError("Expected named grounds");
+  return Object.entries(grounds).map(([name, value]): NamedGround => {
+    if (!/^[a-z][a-z0-9-]{0,31}$/.test(name)) throw new RangeError("Expected a ground name of lowercase letters, digits and hyphens");
+    const { ground, ink } = typeof value === "string" ? { ground: value, ink: undefined } : value ?? {};
+    if (typeof ground !== "string" || !HEX.test(ground)) throw new RangeError("Expected a six-digit hex ground colour");
+    if (ink === undefined && typeof value === "string") return [name, ground];
+    if (typeof ink !== "string" || !HEX.test(ink)) throw new RangeError("Expected a six-digit hex ground ink");
+    if (contrast(ink, ground) < 4.5) throw new RangeError(`Expected the ink of ground ${name} to reach 4.5:1 on it`);
+    return [name, ground, ink];
+  });
+}
+
+/** A ground's name, colour and, when the design fixes it, its ink. */
+type NamedGround = [name: string, ground: string, ink?: string];
 
 function parseRadius(radius: string | undefined) {
   if (radius === undefined) return null;
@@ -505,7 +527,45 @@ function brandRules(build: Assembly, scope: string, mode: RuleMode, indent = "")
   ];
 }
 
-function brandCss(build: Assembly, className: string) {
+/** The ramp step nearest `step` that reaches `minimum` on a fixed ground. */
+function groundInk(scale: readonly Swatch[], step: ColorStep, ground: string, minimum: number) {
+  const readable = scale.filter(({ value }) => contrast(value, ground) >= minimum);
+  return readable.reduce<Swatch | undefined>((closest, next) =>
+    !closest || Math.abs(next.step - step) < Math.abs(closest.step - step) ? next : closest, undefined);
+}
+
+function groundRules(build: Assembly, scopes: string[], grounds: NamedGround[]) {
+  const { backgrounds, roleScales } = build;
+  const better = (pair: readonly [string, string], ground: string) =>
+    contrast(pair[0], ground) >= contrast(pair[1], ground) ? pair[0] : pair[1];
+  return grounds.flatMap(([name, ground, fixed]) => {
+    const dark = contrast(ground, "#ffffff") > contrast(ground, "#000000");
+    const strongest = dark ? "#ffffff" : "#000000";
+    const readable = (value: string) => contrast(value, ground) >= 4.5 ? value : strongest;
+    const text = fixed ?? readable(better(backgrounds["color.text.default"], ground));
+    const ink = (role: Ramp, path: string, step: ColorStep, minimum: number) => {
+      const scale = roleScales[role];
+      const swatch = scale && groundInk(scale, step, ground, minimum);
+      // No step of the ramp reads on this ground: the ground's own text stands in, never the colour inherited from outside it.
+      return [`  ${cssVariableName(path)}: ${swatch ? tokenFor(build.palette, role, swatch) : text};`];
+    };
+    const tag = `[data-elea-ground="${name}"]`;
+    // On the themed element itself the rule must outrank the dark and local appearance rules, which come first.
+    const selector = scopes.flatMap(scope => [`${scope} ${tag}`, `${scope}${tag}:is(:root, *)`]).join(", ");
+    return [`${selector} {`,
+      `  color-scheme: ${dark ? "dark" : "light"};`, `  background-color: ${ground};`,
+      `  ${cssVariableName("color.surface.default")}: ${ground};`, `  ${cssVariableName("color.text.default")}: ${text};`,
+      `  ${cssVariableName("color.text.muted")}: ${readable(better(backgrounds["color.text.muted"], ground))};`,
+      `  ${cssVariableName("color.text.subtle")}: ${readable(better(backgrounds["color.text.subtle"], ground))};`,
+      ...ink("primary", "color.text.link", dark ? 300 : 700, 4.5),
+      // The accent stays as close to its seed as the ground allows, so its hue reads.
+      ...ink(roleScales.secondary ? "secondary" : "primary", "color.text.accent", defaultColorStep, 4.5),
+      ...ink(roleScales.secondary ? "secondary" : "primary", "color.border.accent", defaultColorStep, 3),
+      `  color: var(${cssVariableName("color.text.default")});`, "}"];
+  });
+}
+
+function brandCss(build: Assembly, className: string, grounds: NamedGround[] = []) {
   const scopes = [`.${className}`, `[data-elea-theme="${className.replace(/^elea-/, "")}"]`];
   const selector = scopes.join(", ");
   const darkScope = (root: string) => scopes.flatMap((scope) => [`${root}${scope}`, `${root} ${scope}`]).join(", ");
@@ -519,12 +579,14 @@ function brandCss(build: Assembly, className: string) {
     ...brandRules(build, darkScope(':root:not([data-theme="light"])'), "dark", "  "), "}", "",
     ...brandRules(build, darkScope(':root[data-theme="dark"]'), "dark"), "",
     "@supports (color: light-dark(white, black)) {", ...brandRules(build, local, "local", "  "), "}", "",
+    ...(grounds.length ? [...groundRules(build, scopes, grounds), ""] : []),
   ].join("\n");
 }
 
 /** Generate scoped CSS, colour roles and their tone scales. */
-export function makeBrandTheme({ edition, controls, seed, corner, shape, buttonRadiusScale = "uniform", typeface, rhythm, font, accent, palette, radius }: BrandTheme, className = "elea-brand") {
+export function makeBrandTheme({ edition, controls, seed, corner, shape, buttonRadiusScale = "uniform", typeface, rhythm, font, accent, palette, radius, grounds }: BrandTheme, className = "elea-brand") {
   assertBrandTheme({ seed, corner, typeface, rhythm, font, accent }, className);
+  const namedGrounds = assertGrounds(grounds);
   assertEditionAndPalette(edition, palette);
   const length = parseRadius(radius);
   const radii = cornerRadii(corner, length);
@@ -535,7 +597,7 @@ export function makeBrandTheme({ edition, controls, seed, corner, shape, buttonR
   // The public secondary ramp historically spans 50–900.
   const palettes = { primary: [...primary], secondary: secondary ? secondary.slice(0, -1) : [] };
   const tokens = [...brandTokens({ palettes, palette, radii, shapes, corner, buttonRadiusScale, font, typeface, rhythm }),
-    ...grayNeutralTokens(palette?.neutral)];
+    ...grayNeutralTokens(palette?.neutral), ...namedGrounds.map(([name, value]) => `  --elea-ground-${name}: ${value};`)];
   const surface = palette?.neutral === undefined ? edition && surfaces[edition] : neutralSurfaces(palette.neutral);
   const build: Assembly = {
     palette, backgrounds: surface || surfaces.Precision, semantic: [], statusDefaults: [], roles: {}, roleScales: { primary },
@@ -564,5 +626,5 @@ export function makeBrandTheme({ edition, controls, seed, corner, shape, buttonR
       `  ${brandAppearanceVariable(path, "dark")}: ${night};`);
   }
   const colours = primary.map(swatch => swatch.value);
-  return { css: brandCss(build, className), colours, palettes, roles: build.roles, roleScales: build.roleScales };
+  return { css: brandCss(build, className, namedGrounds), colours, palettes, roles: build.roles, roleScales: build.roleScales };
 }

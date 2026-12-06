@@ -1,6 +1,8 @@
-/* Buttons */
+/* Buttons. Without a size class a button is md, so a hand-written one never sits tight against its label. */
 .elea-button {
   --_elea-button-size: 2.5rem;
+  font-size: var(--elea-control-font-size, var(--elea-font-size-base));
+  padding: var(--elea-space-2) var(--elea-control-padding-inline, var(--elea-space-4));
   --_elea-button-height: var(--elea-control-height, max(1.5rem, calc(var(--_elea-button-size) + var(--elea-density-control-offset, var(--elea-_density, 0px)))));
   box-sizing: border-box;
   min-height: var(--_elea-button-height);

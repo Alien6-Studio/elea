@@ -206,3 +206,26 @@ test("an edition sets the tracking and case of its display type, with the tight 
   assert.match(display, /letter-spacing:\s*var\(--elea-edition-tracking, -\.055em\)/);
   assert.match(display, /text-transform:\s*var\(--elea-edition-case, none\)/);
 });
+
+test("tracked capitals carry the second hue of the theme, and a page can name another ink", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../typography.css", import.meta.url), "utf8");
+  assert.match(css, /\[data-elea-type="caps"\] \{\s*color: var\(--elea-caps-ink, var\(--elea-color-text-accent\)\);/);
+});
+
+test("a page sets each role's size through a variable, never by declaring font-size", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../typography.css", import.meta.url), "utf8");
+  const editorial = readFileSync(new URL("../editorial.css", import.meta.url), "utf8");
+  for (const [role, size] of [["display", "5xl"], ["page", "4xl"], ["section", "2xl"], ["reading", "lg"], ["label", "sm"], ["caps", "xs"], ["annotation", "xs"]]) {
+    assert.match(css, new RegExp(`var\\(--elea-type-${role}, var\\(--elea-font-size-${size}\\)\\)`), role);
+  }
+  assert.match(editorial, /\[data-elea-type="masthead"\] \{ font-size: var\(--elea-type-masthead, clamp\(3rem, 12\.5cqi, 15rem\)\); \}/);
+  assert.match(editorial, /\[data-elea-type="chapter-title"\] \{ font-size: var\(--elea-type-chapter-title, clamp\(2\.1rem, 6\.25cqi, 7\.5rem\)\); \}/);
+});
+
+test("a title set closer than its face keeps its first and last line inside its box", async () => {
+  const { readFileSync } = await import("node:fs");
+  const editorial = readFileSync(new URL("../editorial.css", import.meta.url), "utf8");
+  assert.match(editorial, /line-height: \.94;[^}]*padding-block: var\(--elea-edition-overhang, \.22em\);/);
+});

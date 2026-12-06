@@ -13,7 +13,8 @@ test("the ruling has four, eight and twelve equal columns and a nested grid take
 
 test("a block takes the whole line by default, and each ruling offers every span and start it has columns for", () => {
   assert.match(css, /:where\(\.elea-grid > \*\) \{ grid-column: 1 \/ -1;/);
-  css.split("@media").forEach((block, index) => {
+  // Only the base and the min-width blocks are rulings; a narrow block adapts other primitives
+  css.split("@media").filter(block => !block.startsWith(" (max-width")).forEach((block, index) => {
     const count = columns[index]!;
     const tier = ["", "md-", "lg-"][index]!;
     const numbers = Array.from({ length: count }, (_, column) => column + 1);
@@ -52,4 +53,18 @@ test("frame width can be inherited or reset to the locally configured content me
   assert.match(css, /\[data-elea-width="full"\] \{ --elea-frame-size: 100%;/);
   assert.match(css, /\[data-elea-width="content"\] \{ --elea-frame-size: initial;/);
   assert.match(css, /inline-size: var\(--elea-frame-size, min\(var\(--elea-layout-width\)/);
+});
+
+test("the inset keeps copy off the edge of its block: 16px on a phone, up to 32px wide", () => {
+  assert.match(css, /--elea-inset: clamp\(var\(--elea-space-4\), 1\.8vi, var\(--elea-space-8\)\);/);
+});
+
+test("every spacing token a sheet reads is one the scale defines", async () => {
+  const { readdirSync } = await import("node:fs");
+  const tokens = readFileSync(new URL("../../tokens/dist/elea.css", import.meta.url), "utf8");
+  const defined = new Set([...tokens.matchAll(/(--elea-space-\d+):/g)].map(match => match[1]));
+  const dir = new URL("./css/", import.meta.url);
+  const used = readdirSync(dir).filter(name => name.endsWith(".css"))
+    .flatMap(name => [...readFileSync(new URL(name, dir), "utf8").matchAll(/var\((--elea-space-\d+)/g)].map(match => `${name}: ${match[1]}`));
+  assert.deepEqual(used.filter(entry => !defined.has(entry.split(": ")[1])), []);
 });
