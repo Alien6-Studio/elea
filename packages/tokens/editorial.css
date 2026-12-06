@@ -22,7 +22,8 @@
     font-family: var(--elea-edition-face, var(--elea-font-family-sans));
     font-weight: var(--elea-edition-weight, 550);
     line-height: .94;
-    letter-spacing: -.055em;
+    letter-spacing: var(--elea-edition-tracking, -.055em);
+    text-transform: var(--elea-edition-case, none);
     text-wrap: balance;
     overflow-wrap: anywhere;
     margin-block: 0;

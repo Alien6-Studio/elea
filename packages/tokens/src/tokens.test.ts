@@ -198,3 +198,11 @@ test("local appearance pairs the shipped semantic colors and rebinds the shadcn 
   assert.equal((css.match(/--elea-color-[^:]+: light-dark\(/g) ?? []).length, darkTokens.length);
   assert.match(toShadcnAliases(), /\[data-elea-appearance\]/);
 });
+
+test("an edition sets the tracking and case of its display type, with the tight sentence case by default", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../editorial.css", import.meta.url), "utf8");
+  const display = css.slice(css.indexOf('[data-elea-type="masthead"], [data-elea-type="chapter-title"]'));
+  assert.match(display, /letter-spacing:\s*var\(--elea-edition-tracking, -\.055em\)/);
+  assert.match(display, /text-transform:\s*var\(--elea-edition-case, none\)/);
+});
