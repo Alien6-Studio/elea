@@ -122,3 +122,21 @@ test("the virtualized list carries the same drag wiring", () => {
   assert.equal(handle.hasAttribute("aria-label"), false);
   assert.equal(handle.textContent, en.actions.moveBlock);
 });
+
+test("the drop mark stays while the pointer moves within its slot and leaves with the pointer", () => {
+  render(<Harness />);
+  const data = transfer();
+  fireEvent.dragStart(grip("a"), { dataTransfer: data });
+  dragOverAt(slot("c"), data, 10);
+  dragOverAt(slot("c"), data, 12);
+  assert.ok(slot("c").className.includes("elea-block-slot--drop-after"));
+  // jsdom has no DragEvent: the element the pointer moves into is set on a plain event by hand
+  const inside = createEvent.dragLeave(slot("c"));
+  Object.defineProperty(inside, "relatedTarget", { value: slot("c").firstElementChild });
+  fireEvent(slot("c"), inside);
+  assert.ok(slot("c").className.includes("elea-block-slot--drop-after"));
+  fireEvent.dragLeave(slot("b"));
+  assert.ok(slot("c").className.includes("elea-block-slot--drop-after"));
+  fireEvent.dragLeave(slot("c"));
+  assert.equal(document.querySelector("[class*='elea-block-slot--drop']"), null);
+});

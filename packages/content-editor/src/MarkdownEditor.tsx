@@ -41,20 +41,19 @@ export function MarkdownEditor({ blocks, draft, onDraftChange, onBlocksChange, o
   };
 
   const paste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
-    if (!limit) return;
     const field = event.currentTarget;
     const start = field.selectionStart;
     const end = field.selectionEnd;
     const incoming = event.clipboardData.getData("text/plain").replaceAll(/\r\n?/g, "\n");
     const withInsert = (insert: string) => text.slice(0, start) + insert + text.slice(end);
-    if (limit.accepts(parse(withInsert(incoming)).blocks)) return;
+    if (limit!.accepts(parse(withInsert(incoming)).blocks)) return;
     event.preventDefault();
     // Markdown syntax can consume several source characters for one visible character.
     let low = 0;
     let high = incoming.length;
     while (low < high) {
       const middle = Math.ceil((low + high) / 2);
-      if (limit.accepts(parse(withInsert(textPrefix(incoming, middle))).blocks)) low = middle;
+      if (limit!.accepts(parse(withInsert(textPrefix(incoming, middle))).blocks)) low = middle;
       else high = middle - 1;
     }
     const clipped = textPrefix(incoming, low);

@@ -331,8 +331,8 @@ export const ContentEditor = forwardRef<ContentEditorHandle, ContentEditorProps>
     (id: string, html: string) => {
       const index = blocks.findIndex((block) => block.id === id);
       const previous = blocks[index - 1];
-      const current = blocks[index];
-      if (!previous || !current) return;
+      const current = blocks[index]!;
+      if (!previous) return;
       const previousText = textBlock(previous);
       const emptyHtml = htmlToText(html) === "";
       if (previousText !== null && current.type === "paragraph") {
@@ -371,12 +371,11 @@ export const ContentEditor = forwardRef<ContentEditorHandle, ContentEditorProps>
   /** A typing shortcut or the slash menu changes the block's type; the caret follows into the new field. */
   const handleConvert = useCallback(
     (id: string, type: string, data?: Record<string, unknown>) => {
-      if (restrictions && !restrictions.allowsBlock(type)) return;
       convertBlock(id, type, data);
       setFocusedBlock(id);
       scheduleBlockFocus(id, "end");
     },
-    [convertBlock, setFocusedBlock, scheduleBlockFocus, restrictions],
+    [convertBlock, setFocusedBlock, scheduleBlockFocus],
   );
 
   const handleMove = useCallback((ids: readonly string[], target: DropTarget) => moveBlocks(ids, target.id, target.position), [moveBlocks]);
@@ -483,11 +482,10 @@ export const ContentEditor = forwardRef<ContentEditorHandle, ContentEditorProps>
   const handleReplaceBlock = useCallback(
     (id: string, incoming: BlockLike[], focus: number, position: "start" | "end" = "start") => {
       const index = blocks.findIndex((block) => block.id === id);
-      if (index === -1 || incoming.length === 0) return;
       const replacements: EleaBlock[] = incoming.map((block, position) => ({
         id: position === 0 ? id : generateId(),
         type: block.type,
-        data: registry.normalizeData(block.type, typeof block.data === "object" && block.data !== null ? (block.data as BlockData) : {}),
+        data: registry.normalizeData(block.type, block.data as BlockData),
       }));
       const next = [...blocks.slice(0, index), ...replacements, ...blocks.slice(index + 1)];
       if (textLimit && !textLimit.accepts(next)) return;
@@ -517,12 +515,11 @@ export const ContentEditor = forwardRef<ContentEditorHandle, ContentEditorProps>
 
   const handleAddBlock = useCallback(
     (type: string, afterId?: string, initialText?: string) => {
-      if (restrictions && !restrictions.allowsBlock(type)) return;
       const id = addBlock(type, afterId, initialText);
       setFocusedBlock(id);
       scheduleBlockFocus(id);
     },
-    [addBlock, setFocusedBlock, scheduleBlockFocus, restrictions],
+    [addBlock, setFocusedBlock, scheduleBlockFocus],
   );
   function focusDocumentEnd() {
     const last = blocks.at(-1);

@@ -111,10 +111,9 @@ function HeaderEditor({ block, onUpdate, onFocus, onBlur, onAddBlockAfter, onNav
 
 /** The caret sits at the very start of an element: nothing but empty text before it. */
 function caretAtStartOf(element: HTMLElement): boolean {
-  const selection = globalThis.getSelection();
-  if (!selection || selection.rangeCount === 0 || !selection.isCollapsed) return false;
+  const selection = globalThis.getSelection()!;
+  if (!selection.isCollapsed) return false;
   const range = selection.getRangeAt(0);
-  if (!element.contains(range.startContainer)) return false;
   const before = document.createRange();
   before.selectNodeContents(element);
   before.setEnd(range.startContainer, range.startOffset);
@@ -122,19 +121,18 @@ function caretAtStartOf(element: HTMLElement): boolean {
 }
 
 /** The list item holding the caret, inside the field. */
-function caretItem(field: HTMLElement | null): HTMLLIElement | null {
+function caretItem(field: HTMLElement): HTMLLIElement | null {
   const selection = globalThis.getSelection();
   const node = selection && selection.rangeCount > 0 ? selection.getRangeAt(0).startContainer : null;
   const element = node?.nodeType === 1 ? (node as Element) : (node?.parentElement ?? null);
   const item = element?.closest("li") ?? null;
-  return item && field?.contains(item) ? item : null;
+  return item && field.contains(item) ? item : null;
 }
 
 const isEmptyItem = (item: HTMLLIElement) => item.textContent?.trim() === "" && !item.querySelector("ul, ol");
 
 function placeCaret(node: Node, offset: number) {
-  const selection = globalThis.getSelection();
-  if (!selection) return;
+  const selection = globalThis.getSelection()!;
   const range = document.createRange();
   range.setStart(node, offset);
   range.collapse(true);
@@ -143,7 +141,7 @@ function placeCaret(node: Node, offset: number) {
 }
 
 /** Tells the field its markup changed under the hood, so it emits the new value. */
-const notifyInput = (field: HTMLElement) => field.dispatchEvent(new (field.ownerDocument.defaultView ?? globalThis).Event("input", { bubbles: true }));
+const notifyInput = (field: HTMLElement) => field.dispatchEvent(new field.ownerDocument.defaultView!.Event("input", { bubbles: true }));
 
 interface ListEditorProps extends Pick<BlockEditorProps, "block" | "onUpdate" | "onFocus" | "onBlur" | "onNavigate" | "onMergeForward" | "onAddBlockAfter" | "onConvert" | "onReplaceWith"> {
   fieldRef: RefObject<RichTextFieldHandle | null>;
@@ -166,10 +164,9 @@ function ListEditor({ block, onUpdate, onFocus, onBlur, onNavigate, onMergeForwa
   const items: ListItem[] = Array.isArray(data.items) && data.items.length > 0 ? data.items : [""];
   const [html, setHtml] = useState(() => itemsToHtml(items, style, marker));
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const field = () => wrapperRef.current?.querySelector<HTMLElement>("[contenteditable='true']") ?? null;
+  const field = () => wrapperRef.current!.querySelector<HTMLElement>("[contenteditable='true']")!;
   const runCommand = (command: ListCommand) => {
     const editable = field();
-    if (!editable) return false;
     const result = applyListCommand(editable, command, onReplaceWith ? block.type : undefined);
     if (typeof result === "object") {
       onReplaceWith?.(result.blocks, result.focus, "end");
@@ -202,13 +199,12 @@ function ListEditor({ block, onUpdate, onFocus, onBlur, onNavigate, onMergeForwa
 
   // A press on the box of a task, which sits in the padding of its item, ticks it
   useEffect(() => {
-    const wrapper = wrapperRef.current;
-    if (!wrapper) return;
+    const wrapper = wrapperRef.current!;
     const press = (event: MouseEvent) => {
       const editable = field();
-      const target = event.target as Element | null;
-      const item = target?.tagName === "LI" ? target : null;
-      if (!editable || !item || event.button !== 0) return;
+      const target = event.target as Element;
+      const item = target.tagName === "LI" ? target : null;
+      if (!item || event.button !== 0) return;
       const box = Number.parseFloat(getComputedStyle(item).paddingLeft) || 0;
       if (event.clientX - item.getBoundingClientRect().left >= box || !toggleTask(editable, item)) return;
       event.preventDefault();
@@ -218,19 +214,16 @@ function ListEditor({ block, onUpdate, onFocus, onBlur, onNavigate, onMergeForwa
     return () => wrapper.removeEventListener("mousedown", press);
   }, []);
 
-  const currentItems = () => {
-    const editable = field();
-    return htmlToItems(editable ? editableHtml(editable) : html);
-  };
+  const currentItems = () => htmlToItems(editableHtml(field()));
 
   const leaveEmptyItem = (item: HTMLLIElement) => {
     if (!isEmptyItem(item)) return false;
-    const selection = item.ownerDocument.getSelection();
-    if (selection && !selection.isCollapsed) selection.collapseToStart();
+    const selection = item.ownerDocument.getSelection()!;
+    if (!selection.isCollapsed) selection.collapseToStart();
     if (runCommand("outdent")) return true;
     const current = currentItems();
     if (current.length === 1) onConvert?.("paragraph");
-    else if (!item.nextElementSibling && item.parentElement === field()?.firstElementChild) {
+    else if (!item.nextElementSibling && item.parentElement === field().firstElementChild) {
       onUpdate({ ...data, items: current.slice(0, -1) });
       onAddBlockAfter?.("paragraph");
     }
@@ -248,7 +241,7 @@ function ListEditor({ block, onUpdate, onFocus, onBlur, onNavigate, onMergeForwa
 
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const editable = field();
-    if (!editable || !editable.contains(event.target as Node) || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+    if (!editable.contains(event.target as Node) || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     if (event.key === "Tab") {
       event.preventDefault();
       event.stopPropagation();
@@ -292,8 +285,7 @@ function ListEditor({ block, onUpdate, onFocus, onBlur, onNavigate, onMergeForwa
 
 /** The item's content joins the end of the previous item's text; its children follow as the previous item's. */
 function joinWithPrevious(item: HTMLLIElement) {
-  const previous = item.previousElementSibling as HTMLLIElement | null;
-  if (!previous) return;
+  const previous = item.previousElementSibling as HTMLLIElement;
   const previousSublist = [...previous.children].find((child) => child.tagName === "UL" || child.tagName === "OL") ?? null;
   const ownSublist = [...item.children].find((child) => child.tagName === "UL" || child.tagName === "OL") ?? null;
   if (ownSublist) ownSublist.remove();
@@ -338,11 +330,10 @@ function CodeEditor({ block, onUpdate, onFocus, onBlur, onNavigate, onMergeBackw
 /** A block the editor has no form for: its content stays as it is and is shown as text. */
 function KeptBlock({ block, label }: Readonly<{ block: EleaBlock; label: string }>) {
   const { messages, registry } = useContentServices();
-  const TypeIcon = blockTypeIcons[block.type];
   const text = registry.toText(block).trim();
   return (
     <div className="elea-kept-block" role="group" aria-label={label} title={messages.editor.keptBlock}>
-      <span className="elea-kept-block__type">{TypeIcon ? <TypeIcon /> : null}{label}</span>
+      <span className="elea-kept-block__type">{label}</span>
       {text && <p className="elea-kept-block__text">{text.length > 240 ? `${text.slice(0, 240)}\u2026` : text}</p>}
     </div>
   );

@@ -56,3 +56,9 @@ test("a checklist keeps the state of each task through the field", () => {
   assert.ok(sameItems(["a"], [{ content: "a", meta: { checked: false } }]));
   assert.ok(!sameItems([{ content: "a", meta: { checked: true } }], [{ content: "a", meta: { checked: false } }]));
 });
+
+test("an unordered list nested in a differing ordered one past the root gets a square marker", () => {
+  assert.deepEqual(htmlToItems("<ol><li>a<ol><li>b<ul><li>c</li></ul></li></ol></li></ol>"), [
+    { content: "a", childrenMarker: "lower-alpha", items: [{ content: "b", childrenMarker: "square", items: ["c"] }] },
+  ]);
+});

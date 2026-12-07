@@ -60,7 +60,7 @@ export function fieldFullySelected(target: EventTarget | null): boolean {
   if (isTextField(target)) return target.value === "" || ((target.selectionStart ?? 0) === 0 && (target.selectionEnd ?? 0) === target.value.length);
   const editable = target.closest("[contenteditable='true']");
   if (!editable) return false;
-  const text = (editable.textContent ?? "").trim();
+  const text = editable.textContent.trim();
   if (text === "") return true;
   const selection = globalThis.getSelection?.();
   return !!selection && selection.toString().trim() === text;

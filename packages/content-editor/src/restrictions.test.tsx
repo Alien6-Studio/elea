@@ -202,3 +202,48 @@ test("a format control used while no field has focus gives the document focus, t
   fireEvent.mouseDown(within(bar).getByRole("button", { name: en.toolbar.bold }));
   assert.equal(fields()[0]!.querySelector("strong")?.textContent, "Alpha");
 });
+
+test("a host that restricts nothing admits every block and keeps every mark", () => {
+  const open = createRestrictions({});
+  assert.equal(open.allowsBlock("anything"), true);
+  assert.equal(open.allowsMark("bold"), true);
+  assert.equal(open.restrictHtml("<h1><strong>a</strong></h1>"), "<h1><strong>a</strong></h1>");
+  const blocks = [{ type: "header", data: { text: "a" } }];
+  assert.equal(open.restrict(blocks).blocks, blocks);
+});
+
+test("headings, quotes and list items fold into lines, with a break only where text would otherwise run together", () => {
+  const plain = createRestrictions({ blockTypes: [], marks: [] });
+  assert.equal(plain.restrictHtml("<h1>a</h1><h2>b</h2>"), "a<br>b");
+  assert.equal(plain.restrictHtml("x<h1>a</h1>"), "x<br>a");
+  assert.equal(plain.restrictHtml("x<br><h1>a</h1>y"), "x<br>a<br>y");
+  assert.equal(plain.restrictHtml("<strong>a</strong> b"), "a b");
+});
+
+test("a list falls back to the text of its items, however they are written", () => {
+  const plain = createRestrictions({ blockTypes: [] });
+  const items = [null, { content: 5, items: "x" }, { items: ["deep"] }, { content: "c", items: [{ content: "nested" }] }, "d", "  "];
+  const { blocks } = plain.restrict([{ id: "l", type: "list", data: { items } }]);
+  assert.deepEqual(blocks.map((block) => (block.data as unknown as { text: string }).text), ["deep", "c", "nested", "d"]);
+  assert.deepEqual(blocks.map((block) => block.id), ["l", "l-1", "l-2", "l-3"]);
+  const empty = plain.restrict([{ type: "list", data: { items: ["  ", { content: "" }] } }]);
+  assert.deepEqual(empty.blocks, [{ type: "paragraph", data: { text: "" } }]);
+});
+
+test("a block without data is left out when its type is not allowed and kept as it is when it is", () => {
+  const plain = createRestrictions({ blockTypes: [] });
+  const bare = { type: "table" } as BlockLike;
+  const result = plain.restrict([bare, { type: "paragraph", data: null as never }]);
+  assert.deepEqual(result.leftOut, [bare]);
+  assert.equal(result.blocks.length, 1);
+  assert.equal(result.blocks[0]?.type, "paragraph");
+});
+
+test("allowed list items lose only the marks the host leaves out, whatever shape they have", () => {
+  const noBold = createRestrictions({ marks: ["italic", "underline", "link"] });
+  const untouched = [null, { content: 5 }, { content: "plain", items: "x" }, "plain"];
+  const same = { type: "list", data: { items: untouched } };
+  assert.equal(noBold.restrict([same]).blocks[0], same);
+  const { blocks } = noBold.restrict([{ type: "list", data: { items: [...untouched, "<strong>a</strong>", { content: "<b>b</b>", items: [{ content: "<strong>c</strong>" }] }, { items: ["<strong>d</strong>"] }] } }]);
+  assert.deepEqual((blocks[0]?.data as { items: unknown[] }).items.slice(4), ["a", { content: "b", items: [{ content: "c", items: undefined }] }, { content: undefined, items: ["d"] }]);
+});

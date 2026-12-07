@@ -1,7 +1,7 @@
 import "./test/dom.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { caretOnEdgeLine, fieldFullySelected } from "./caret.js";
+import { caretOnEdgeLine, fieldFullySelected, selectionOffsets, textPoint } from "./caret.js";
 import { selectText } from "./test/dom.js";
 
 test("text fields report their edge lines from the value and the caret", () => {
@@ -53,5 +53,49 @@ test("rich text fields read the selection geometry, empty under jsdom, and wheth
   assert.equal(caretOnEdgeLine(editable, 1), false);
   editable.textContent = "";
   assert.equal(fieldFullySelected(editable), true);
+  editable.remove();
+});
+
+test("a plain-text offset resolves across text nodes and past the end falls on the root", () => {
+  const field = document.createElement("div");
+  field.innerHTML = "ab<strong>cd</strong>";
+  assert.deepEqual(textPoint(field, 1), [field.firstChild, 1]);
+  assert.deepEqual(textPoint(field, 3), [field.querySelector("strong")?.firstChild, 1]);
+  assert.deepEqual(textPoint(field, 9), [field, 2]);
+  assert.deepEqual(textPoint(field, -1), [field.firstChild, 0]);
+});
+
+test("a missing range has no offsets", () => {
+  assert.equal(selectionOffsets(document.createElement("div"), null), undefined);
+});
+
+test("fields without a text selection are read as wholly unselected", () => {
+  const number = document.createElement("input");
+  number.type = "number";
+  number.value = "42";
+  document.body.append(number);
+  assert.equal(number.selectionStart, null);
+  assert.equal(caretOnEdgeLine(number, -1), true);
+  assert.equal(caretOnEdgeLine(number, 1), true);
+  assert.equal(fieldFullySelected(number), false);
+  number.remove();
+});
+
+test("a caret without height still counts as one line of the field", () => {
+  const editable = document.createElement("div");
+  editable.setAttribute("contenteditable", "true");
+  editable.textContent = "Hello";
+  document.body.append(editable);
+  selectText(editable, 2, 2);
+  const rect = (top: number, height: number, width: number) => ({ top, bottom: top + height, height, width, left: 0, right: width, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
+  const original = Range.prototype.getBoundingClientRect;
+  Range.prototype.getBoundingClientRect = () => rect(0.5, 0, 1);
+  editable.getBoundingClientRect = () => rect(0, 40, 200);
+  try {
+    assert.equal(caretOnEdgeLine(editable, -1), true);
+    assert.equal(caretOnEdgeLine(editable, 1), false);
+  } finally {
+    Range.prototype.getBoundingClientRect = original;
+  }
   editable.remove();
 });

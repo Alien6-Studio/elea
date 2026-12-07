@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { en, type EleaBlock } from "@alien6-studio/elea-content";
 import { createDefaultSanitizer } from "@alien6-studio/elea-content-viewer";
 import { ContentEditor } from "./ContentEditor.js";
-import { parseClipboard, parsePastedHtml, parsePastedText } from "./paste.js";
+import { cleanBlocks, parseClipboard, parsePastedHtml, parsePastedText } from "./paste.js";
 import { ContentProvider } from "./provider.js";
 import { placeCaret, resetSelection, selectText } from "./test/dom.js";
 
@@ -228,4 +228,20 @@ test("clipboard blocks keep their kind: headings, quotes, code, tables, figures 
     { type: "paragraph", data: { text: "in div" } },
     { type: "paragraph", data: { text: "tail" } },
   ]);
+});
+
+test("emphasis that the source marks as normal is not kept, whatever the tag", () => {
+  assert.deepEqual(parsePastedHtml('<em style="font-style:normal">plain</em> <i style="font-style: normal">also</i>', sanitizer), { inline: "plain also", blocks: [] });
+});
+
+test("only the line breaks at the edges of a plain text are dropped, from either end", () => {
+  assert.deepEqual(parsePastedText("\nhead", sanitizer), { inline: "head", blocks: [] });
+  assert.deepEqual(parsePastedText("tail\n", sanitizer), { inline: "tail", blocks: [] });
+  assert.deepEqual(parsePastedText("\n\nboth\n", sanitizer), { inline: "both", blocks: [] });
+});
+
+test("empty table cells are cleaned as empty text", () => {
+  const blocks = [{ type: "table", data: { content: [[null, '<i onclick="x()">kept</i>']] } }];
+  cleanBlocks(blocks, sanitizer);
+  assert.deepEqual(blocks[0]?.data, { content: [["", "<i>kept</i>"]] });
 });

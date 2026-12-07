@@ -2,11 +2,11 @@ import "./test/dom.js";
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { defaultRegistry, en, fr, RICH_HTML_POLICY, type EleaBlock } from "@alien6-studio/elea-content";
+import { cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { defaultRegistry, en, fr, RICH_HTML_POLICY, type BlockLike, type EleaBlock } from "@alien6-studio/elea-content";
 import type { MediaBlockProps } from "./blocks/ImageBlock.js";
 import { ContentEditor } from "./ContentEditor.js";
-import { clipMarkup } from "./editorTextLimit.js";
+import { clipMarkup, fitPastedBlocks, textPrefix, useEditorTextLimit } from "./editorTextLimit.js";
 import { ContentProvider } from "./provider.js";
 import { placeCaret, resetSelection, selectText } from "./test/dom.js";
 import { loadEditorParts } from "./parts.js";
@@ -163,4 +163,49 @@ test("custom blocks count the registry's plain text and a rejected update does n
   assert.equal(count(), "3 / 3 characters");
   fireEvent.click(screen.getByRole("button", { name: "Update card" }));
   assert.deepEqual(changes, [[{ ...original, data: { label: "OK", extra: "preserve" } }]]);
+});
+
+const limitOf = (blocks: EleaBlock[], max = 1000) => renderHook(() => useEditorTextLimit(blocks, max, defaultRegistry)).result.current;
+const block = (type: string, data: Record<string, unknown>): EleaBlock => ({ id: type, type, data });
+
+test("every block type counts the text a reader can type into it", () => {
+  const limit = limitOf([]);
+  assert.ok(limit);
+  const count = (type: string, data: Record<string, unknown>) => limit.text(block(type, data)).length;
+  assert.equal(count("list", { items: ["ab", { content: "c" }, { content: "d", items: ["e"] }] }), 5);
+  assert.equal(count("nestedlist", { items: [{ content: "ab" }] }), 2);
+  assert.equal(count("nestedlist", {}), 0);
+  assert.equal(count("list", {}), 0);
+  assert.equal(count("video", { caption: "abc" }), 3);
+  assert.equal(count("image", { caption: "ab" }), 2);
+  assert.equal(count("code", { code: "abcd" }), 4);
+});
+
+test("a prefix never ends inside a character, and nothing fits in no room", () => {
+  assert.equal(textPrefix("abc", 0), "");
+  assert.equal(textPrefix("😀", 1), "");
+  assert.equal(textPrefix("a😀", 2), "a");
+  assert.equal(textPrefix("a😀", 3), "a😀");
+  assert.equal(clipMarkup("<strong>abc</strong>", 0, RICH_HTML_POLICY), "");
+  assert.equal(clipMarkup("<strong>abc</strong>", 2, RICH_HTML_POLICY), "<strong>ab</strong>");
+});
+
+test("a paste that does not fit is clipped block by block, whatever the block holds", () => {
+  const text = limitOf([])?.text as unknown as (block: BlockLike) => string;
+  const fit = (blocks: EleaBlock[], capacity: number) => fitPastedBlocks(blocks, capacity, text, RICH_HTML_POLICY);
+  assert.deepEqual(fit([block("paragraph", { text: "abcdef" })], 3), [block("paragraph", { text: "abc" })]);
+  assert.deepEqual(fit([block("quote", { text: "abcdef", caption: "xyz" })], 4), [block("quote", { text: "abcd", caption: "" })]);
+  assert.deepEqual(fit([block("quote", { text: "ab", caption: "xyz" })], 3), [block("quote", { text: "ab", caption: "x" })]);
+  assert.deepEqual(fit([block("quote", { text: "😀", caption: "xyz" })], 1), [block("quote", { text: "", caption: "x" })]);
+  assert.deepEqual(fit([block("quote", { text: "😀", caption: "" })], 1), []);
+  assert.deepEqual(fit([block("paragraph", { text: "😀" }), block("paragraph", { text: "after" })], 1), []);
+  assert.deepEqual(fit([block("code", { code: "abcdef" })], 2), [block("code", { code: "ab" })]);
+  assert.deepEqual(fit([block("image", { caption: "abcdef" })], 2), [block("image", { caption: "ab" })]);
+  assert.deepEqual(fit([block("video", { caption: "abcdef" })], 2), [block("video", { caption: "ab" })]);
+  assert.deepEqual(fit([block("list", { items: ["ab", { content: "cd" }, { content: "ef", items: ["gh"] }] })], 3), [block("list", { items: ["ab", { content: "c" }] })]);
+  assert.deepEqual(fit([block("nestedlist", { items: [{ content: "ab", items: [{ content: "cd" }] }] })], 3), [block("nestedlist", { items: [{ content: "ab", items: [{ content: "c" }] }] })]);
+  // No room left, or a block that only exists whole: nothing of it is kept, and nothing after it
+  assert.deepEqual(fit([block("paragraph", { text: "abc" })], 0), []);
+  assert.deepEqual(fit([block("table", { content: [["abcdef"]] }), block("paragraph", { text: "x" })], 2), []);
+  assert.deepEqual(fit([block("paragraph", { text: "ab" }), block("paragraph", { text: "cd" })], 3), [block("paragraph", { text: "ab" }), block("paragraph", { text: "c" })]);
 });

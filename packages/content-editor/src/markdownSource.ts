@@ -88,8 +88,7 @@ function mediaEdit(part: BlockLike, candidate: ProjectedBlock, previous: EleaBlo
   if (!link) {
     // Some resources have a title but no downloadable URL.
     if (type !== "attachment" || part.type !== "paragraph" || standaloneLink(candidate.parsed)) return undefined;
-    const text = asRecord(part.data).text;
-    return { ...previous, data: { ...data, title: htmlToText(typeof text === "string" || typeof text === "number" ? String(text) : "") } };
+    return { ...previous, data: { ...data, title: htmlToText(asRecord(part.data).text as string) } };
   }
   const sameUrl = standaloneLink(candidate.parsed)?.url === link.url;
   if (type === "video") return { ...previous, data: { ...data, url: link.url, caption: link.label } };

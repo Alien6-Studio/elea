@@ -174,3 +174,61 @@ test("formatted pending lines remain visible when reopening paragraphs and quote
   assert.equal(blocks[0], body);
   assert.equal(blocks[1], quote);
 });
+
+const edit = (block: Omit<EleaBlock, "id">, text: string) =>
+  readMarkdownSource(text, createMarkdownSource([{ id: "x", ...block } as EleaBlock]), defaultRegistry).blocks;
+
+test("a pending line break survives in a quote, with or without an attribution, and is ignored in other blocks", () => {
+  const source = (data: Record<string, unknown>, type = "quote") => createMarkdownSource([{ id: "b", type, data }]).text;
+  assert.equal(source({ text: "Words<br>" }), "> Words\n>");
+  assert.equal(source({ text: "Words<br>", caption: "Au" }), "> Words\n>\n> — Au");
+  assert.equal(source({ text: "<br>" }), ">");
+  assert.equal(source({ text: "Title<br>", level: 2 }, "header"), "## Title");
+});
+
+test("a block with no portable body shows a code span of its type, or of a generic name when the type is blank", () => {
+  assert.equal(createMarkdownSource([{ id: "b", type: "`", data: {} }]).text, "`block`");
+  assert.equal(createMarkdownSource([{ id: "b", type: "image", data: {} }]).text, "![]()");
+  assert.equal(createMarkdownSource([{ id: "b", type: "image", data: { caption: 'a "q"' } }]).text, '![a "q"]( "a \\"q\\"")');
+});
+
+test("an attachment without a link is renamed by plain text, and turned into what else is typed", () => {
+  const titled = { type: "attachment", data: { title: "Doc" } };
+  assert.deepEqual(edit(titled, "Renamed"), [{ id: "x", type: "attachment", data: { title: "Renamed" } }]);
+  assert.deepEqual(edit({ type: "attachment", data: { title: "Doc", url: "/d.pdf" } }, "# Head"), [{ id: "x", type: "header", data: { text: "Head", level: 1 } }]);
+});
+
+test("editing the label of a media link keeps its address, and a new address replaces it", () => {
+  const attachment = { type: "attachment", data: { title: "Doc", url: "/d.pdf" } };
+  assert.deepEqual(edit(attachment, "[New](/d.pdf)")[0]?.data, { title: "New", url: "/d.pdf" });
+  assert.deepEqual(edit(attachment, "[New](/n.pdf)")[0]?.data, { title: "New", url: "/n.pdf" });
+  const embed = { type: "embed", data: { source: "/e", embed: "/e", caption: "E" } };
+  assert.deepEqual(edit(embed, "[New](/e)")[0]?.data, { source: "/e", embed: "/e", caption: "New" });
+  assert.deepEqual(edit(embed, "[New](/n)")[0]?.data, { source: "/n", embed: "/n", caption: "New" });
+  const attaches = { type: "attaches", data: { title: "F", file: { url: "/f.zip" } } };
+  assert.deepEqual(edit(attaches, "[New](/f.zip)")[0]?.data, { title: "New", file: { url: "/f.zip" } });
+  assert.deepEqual(edit(attaches, "[New](/n.zip)")[0]?.data, { title: "New", file: { url: "/n.zip" } });
+});
+
+test("a quote body, an image caption, alt text and address are each edited alone", () => {
+  assert.deepEqual(edit({ type: "quote", data: { text: "Words", caption: "Au" } }, "> Edited\n> — Au")[0]?.data, { text: "Edited", caption: "Au" });
+  const image = { type: "image", data: { file: { url: "/i.png" }, alt: "A" } };
+  assert.deepEqual(edit(image, '![A](/i.png "Cap")')[0]?.data, { file: { url: "/i.png" }, alt: "A", caption: "Cap" });
+  assert.deepEqual(edit(image, "![B](/i.png)")[0]?.data, { file: { url: "/i.png" }, alt: "B" });
+  assert.deepEqual(edit(image, "![A](/j.png)")[0]?.data, { file: { url: "/j.png", id: "" }, alt: "A" });
+});
+
+test("a nested list edited into a flat one, or a block into another type, keeps its identity", () => {
+  const nested = { type: "nestedlist", data: { style: "unordered", items: [{ content: "a", items: [] }] } };
+  assert.deepEqual(edit(nested, "- a\n- b"), [{ id: "x", type: "nestedlist", data: { style: "unordered", items: ["a", "b"] } }]);
+  assert.deepEqual(edit({ type: "paragraph", data: { text: "x" } }, "# Head"), [{ id: "x", type: "header", data: { text: "Head", level: 1 } }]);
+});
+
+test("a bracket turned into a link keeps the block, even when the projection dropped some empty markup", () => {
+  const emptyMarkup = { type: "paragraph", data: { text: "[note]<b></b>" } };
+  assert.deepEqual(edit(emptyMarkup, "[note](/url)"), [paragraph("x", '<a href="/url">note</a>')]);
+});
+
+test("a bracket turned into a link keeps the block when the projection changed nothing", () => {
+  assert.deepEqual(edit({ type: "paragraph", data: { text: "[note]" } }, "[note](/url)"), [paragraph("x", '<a href="/url">note</a>')]);
+});

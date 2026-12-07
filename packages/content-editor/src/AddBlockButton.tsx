@@ -98,7 +98,7 @@ export function AddBlockButton({ onAdd, types, mode, onModeChange }: AddBlockBut
       setOpen(true);
       return;
     }
-    const items = Array.from(menu.current?.querySelectorAll("button") ?? []);
+    const items = Array.from(menu.current!.querySelectorAll("button"));
     if (!items.length) return;
     const current = items.indexOf(document.activeElement as HTMLButtonElement);
     let next = (current + (forward ? 1 : -1) + items.length) % items.length;

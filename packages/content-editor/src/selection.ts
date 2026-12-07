@@ -18,7 +18,7 @@ export function blockRun(order: readonly string[], anchor: string, focus: string
 export function neighbourId(order: readonly string[], id: string, direction: -1 | 1): string {
   const index = order.indexOf(id);
   if (index === -1) return id;
-  return order[Math.min(order.length - 1, Math.max(0, index + direction))] ?? id;
+  return order[Math.min(order.length - 1, Math.max(0, index + direction))]!;
 }
 
 /** Writes the selected blocks to a clipboard: Elea blocks, HTML and plain text. */

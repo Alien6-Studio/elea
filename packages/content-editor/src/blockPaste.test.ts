@@ -2,7 +2,10 @@ import "./test/dom.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { EleaBlock } from "@alien6-studio/elea-content";
-import { insertPasted, pasteSite } from "./blockPaste.js";
+import { createDefaultSanitizer } from "@alien6-studio/elea-content-viewer";
+import { insertPasted, pastePayload, pasteSite } from "./blockPaste.js";
+
+const sanitizer = createDefaultSanitizer();
 
 const para = (id: string, text = id): EleaBlock => ({ id, type: "paragraph", data: { text } });
 const ids = (blocks: EleaBlock[]) => blocks.map(block => block.id);
@@ -49,4 +52,14 @@ test("pasted blocks replace a lone empty paragraph", () => {
   const blocks = [para("a", "")];
   const next = insertPasted(blocks, [para("n")], undefined, { current: blocks[0], open: true, field: null });
   assert.deepEqual(ids(next), ["n"]);
+});
+
+test("a clipboard of inline text gives one paragraph, blocks stay as they are and an empty one gives nothing", () => {
+  const site = { current: undefined, open: true, field: null };
+  const clipboard = (formats: Record<string, string>) => ({ getData: (type: string) => formats[type] ?? "" }) as DataTransfer;
+  assert.deepEqual(pastePayload(clipboard({ "text/plain": "one line" }), site, false, sanitizer), { incoming: [{ type: "paragraph", data: { text: "one line" } }], copied: null });
+  assert.deepEqual(pastePayload(clipboard({ "text/html": "<h2>Title</h2>" }), site, false, sanitizer)?.incoming, [{ type: "header", data: { text: "Title", level: 2 } }]);
+  assert.equal(pastePayload(clipboard({ "text/html": "<hr><p><br></p>", "text/plain": "x" }), { ...site, open: false }, true, sanitizer)?.incoming.length, 1);
+  assert.equal(pastePayload(clipboard({ "text/html": "<p><br></p><div></div>" }), site, false, sanitizer), null);
+  assert.equal(pastePayload(clipboard({ "text/plain": "one line" }), { ...site, open: false }, false, sanitizer), null);
 });

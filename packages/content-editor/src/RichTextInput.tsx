@@ -13,8 +13,7 @@ export interface RichTextInputProps {
   id?: string | undefined;
 }
 
-function elementOf(node: Node | null): HTMLElement | null {
-  if (!node) return null;
+function elementOf(node: Node): HTMLElement | null {
   return node.nodeType === Node.TEXT_NODE ? node.parentElement : (node as HTMLElement);
 }
 
@@ -24,11 +23,11 @@ function unwrap(element: Element) {
   element.replaceWith(content);
 }
 
-function fieldRange(editor: HTMLElement | null) {
+function fieldRange(editor: HTMLElement) {
   const selection = globalThis.getSelection();
   if (!selection?.rangeCount) return null;
   const range = selection.getRangeAt(0);
-  return editor?.contains(range.commonAncestorContainer) ? range : null;
+  return editor.contains(range.commonAncestorContainer) ? range : null;
 }
 
 function selectRange(range: Range) {
@@ -61,32 +60,31 @@ export function RichTextInput({ value, onChange, placeholder, disabled = false, 
   }, [value, sanitizer]);
 
   const remainingLength = (range: Range | null) => maxLength === undefined ? Infinity
-    : maxLength - (editorRef.current?.textContent?.length ?? 0) + (range?.toString().length ?? 0);
+    : maxLength - editorRef.current!.textContent.length + (range?.toString().length ?? 0);
 
   const handleInput = () => {
-    if (!editorRef.current) return;
-    lastSetValueRef.current = editorRef.current.innerHTML;
-    onChange(editorRef.current.innerHTML);
+    const html = editorRef.current!.innerHTML;
+    lastSetValueRef.current = html;
+    onChange(html);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (maxLength === undefined || event.ctrlKey || event.metaKey) return;
-    if ([...event.key].length === 1 && event.key.length > remainingLength(fieldRange(editorRef.current))) event.preventDefault();
+    if ([...event.key].length === 1 && event.key.length > remainingLength(fieldRange(editorRef.current!))) event.preventDefault();
   };
 
   const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
     event.preventDefault();
-    const range = fieldRange(editorRef.current);
+    const range = fieldRange(editorRef.current!);
     if (!range || disabled) return;
     const remaining = remainingLength(range);
     if (remaining <= 0) return;
     const html = event.clipboardData.getData("text/html");
     const fragment = html ? range.createContextualFragment(sanitizer.sanitize(html)) : document.createDocumentFragment();
     if (!fragment.hasChildNodes()) fragment.append(event.clipboardData.getData("text/plain"));
-    const text = fragment.textContent ?? "";
+    const text = fragment.textContent;
     if (text.length > remaining) fragment.replaceChildren(text.slice(0, remaining));
-    const last = fragment.lastChild;
-    if (!last) return;
+    const last = fragment.lastChild!;
     range.deleteContents();
     range.insertNode(fragment);
     range.setStartAfter(last);
@@ -147,9 +145,9 @@ export function RichTextInput({ value, onChange, placeholder, disabled = false, 
     <button type="button" className="elea-toolbar__button" title={label} aria-label={label}
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => {
-        const range = fieldRange(editorRef.current) ?? savedRange.current;
-        if (!range || !editorRef.current?.contains(range.commonAncestorContainer)) return;
-        editorRef.current.focus();
+        const range = fieldRange(editorRef.current!) ?? savedRange.current;
+        if (!range || !editorRef.current!.contains(range.commonAncestorContainer)) return;
+        editorRef.current!.focus();
         selectRange(range);
         format(range);
       }}
@@ -183,7 +181,7 @@ export function RichTextInput({ value, onChange, placeholder, disabled = false, 
         onInput={handleInput}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
-        onBlur={() => { savedRange.current = fieldRange(editorRef.current)?.cloneRange() ?? null; }}
+        onBlur={() => { savedRange.current = fieldRange(editorRef.current!)?.cloneRange() ?? null; }}
         className="elea-richtext-input__editable"
         data-placeholder={effectivePlaceholder}
         suppressContentEditableWarning

@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { en, type EleaBlock } from "@alien6-studio/elea-content";
+import { defaultRegistry, en, type EleaBlock } from "@alien6-studio/elea-content";
+import { createDefaultSanitizer } from "@alien6-studio/elea-content-viewer";
 import { ContentEditor } from "./ContentEditor.js";
-import { BLOCKS_CLIPBOARD_TYPE, blockRun, neighbourId, readBlocksFromClipboard } from "./selection.js";
+import { BLOCKS_CLIPBOARD_TYPE, blockRun, neighbourId, readBlocksFromClipboard, splitParagraph, writeBlocksToClipboard } from "./selection.js";
 import { placeCaret, pointAt, resetSelection, selectText } from "./test/dom.js";
 
 afterEach(() => {
@@ -471,4 +472,47 @@ test("Enter and Space on a selection action keep their native button behavior", 
   for (const key of ["Enter", " "]) assert.equal(fireEvent.keyDown(button, { key }), true);
   assert.deepEqual(ids(), ["a", "b", "c", "d"]);
   assert.deepEqual(selected(), ["a", "b"]);
+});
+
+test("a clipboard that refuses the blocks format still receives the HTML and the text", () => {
+  const written: string[] = [];
+  const clipboard = { setData: (type: string) => { if (type === BLOCKS_CLIPBOARD_TYPE) throw new Error("refused"); written.push(type); } };
+  const raw = writeBlocksToClipboard(clipboard, [{ id: "a", type: "paragraph", data: { text: "kept" } }], defaultRegistry, createDefaultSanitizer());
+  assert.deepEqual(written, ["text/html", "text/plain"]);
+  assert.equal(raw, '[{"type":"paragraph","data":{"text":"kept"}}]');
+});
+
+test("HTML that names the blocks attribute without carrying it holds no blocks", () => {
+  assert.equal(readBlocksFromClipboard({ getData: (type) => (type === "text/html" ? "<p>about data-elea-clipboard</p>" : "") }), null);
+});
+
+test("outside the field, a paragraph is kept whole only when it holds something", () => {
+  const block: EleaBlock = { id: "p", type: "paragraph", data: { text: "x" } };
+  const field = document.createElement("div");
+  document.body.append(field);
+  resetSelection();
+  for (const [html, kept] of [["words", true], ['<img src="/a.png">', true], ["<br>", false], ["", false]] as const) {
+    field.innerHTML = html;
+    assert.deepEqual(splitParagraph(field, block), kept ? [block] : [], html);
+  }
+  field.remove();
+});
+
+test("splitting a paragraph at the selection drops the halves that hold nothing", () => {
+  const block: EleaBlock = { id: "p", type: "paragraph", data: { text: "x" } };
+  const field = document.createElement("div");
+  field.setAttribute("contenteditable", "true");
+  document.body.append(field);
+  const split = (html: string, offset: number) => {
+    field.innerHTML = html;
+    placeCaret(field, offset);
+    return splitParagraph(field, block).map((half) => half && (half.data as { text: string }).text);
+  };
+  assert.deepEqual(split("one<br>two", 1), ["one", "<br>two"]);
+  assert.deepEqual(split("one", 0), [null, "one"]);
+  assert.deepEqual(split("one", 1), ["one", null]);
+  assert.deepEqual(split('<img src="/a.png">one', 1), ['<img src="/a.png">', "one"]);
+  assert.deepEqual(split("<strong></strong>one", 1), [null, "one"]);
+  assert.deepEqual(split("<br>one", 1), [null, "one"]);
+  field.remove();
 });

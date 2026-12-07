@@ -37,7 +37,7 @@ function normalizeEmphasis(root: ParentNode): void {
 
 function normalizeSpans(root: ParentNode): void {
   for (const element of Array.from(root.querySelectorAll("span[style]"))) {
-    const style = element.getAttribute("style") ?? "";
+    const style = element.getAttribute("style")!;
     if (/font-weight\s*:\s*(bold|[6-9]00)/i.test(style)) rename(element, "strong");
     else if (/font-style\s*:\s*italic/i.test(style)) rename(element, "em");
     else if (/text-decoration\s*:\s*underline/i.test(style)) rename(element, "u");
@@ -46,10 +46,6 @@ function normalizeSpans(root: ParentNode): void {
 
 function stripNoise(root: ParentNode): void {
   for (const element of Array.from(root.querySelectorAll("*"))) {
-    if (element.tagName.includes(":") || element.tagName === "META" || element.tagName === "STYLE" || element.tagName === "SCRIPT" || element.tagName === "LINK") {
-      element.remove();
-      continue;
-    }
     element.removeAttribute("class");
     element.removeAttribute("id");
     element.removeAttribute("style");
@@ -153,5 +149,5 @@ export function parseClipboard(clipboard: Pick<DataTransfer, "getData">, sanitiz
   }
   const html = clipboard.getData("text/html");
   if (html?.trim()) return parsePastedHtml(html, sanitizer);
-  return parsePastedText(clipboard.getData("text/plain") ?? "", sanitizer);
+  return parsePastedText(clipboard.getData("text/plain"), sanitizer);
 }

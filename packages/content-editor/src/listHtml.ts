@@ -74,7 +74,7 @@ function listItem(item: Element, childStyle: ListData["style"], depth: number): 
   let childrenMarker: ListMarker | undefined;
   for (const node of item.childNodes) {
     if (!isList(node)) {
-      parts.push(node.nodeType === 1 ? (node as Element).outerHTML : (node.textContent ?? ""));
+      parts.push(node.nodeType === 1 ? (node as Element).outerHTML : node.textContent!);
       continue;
     }
     if (!tasks) childrenMarker ??= readListMarker(node);

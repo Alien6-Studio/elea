@@ -78,6 +78,30 @@ test("a part that cannot load is reported, handed to the caller and asked for ag
   }
 });
 
+test("a load that fails after the part is no longer wanted is reported but not handed to the caller", async () => {
+  const reported: unknown[] = [];
+  const scope = globalThis as { reportError?: ((error: unknown) => void) | undefined };
+  const before = scope.reportError;
+  scope.reportError = (error) => reported.push(error);
+  let fail: ((error: Error) => void) | undefined;
+  const source: Part<string> = part(() => new Promise<string>((_resolve, reject) => { fail = reject; }));
+  let failures = 0;
+  function Probe({ wanted }: Readonly<{ wanted: boolean }>) {
+    const [value, waiting] = usePart(source, wanted, () => { failures += 1; });
+    return <output data-waiting={waiting}>{value ?? "none"}</output>;
+  }
+  try {
+    const view = render(<Probe wanted />);
+    assert.equal(screen.getByRole("status").dataset.waiting, "true");
+    view.unmount();
+    await act(async () => { fail?.(new Error("offline")); });
+    assert.equal(reported.length, 1);
+    assert.equal(failures, 0);
+  } finally {
+    scope.reportError = before;
+  }
+});
+
 test("the blocks stay, marked busy, until the Markdown source has loaded", async () => {
   assert.equal(sourcePart.read(), undefined);
   render(<Editor mode="markdown" />);

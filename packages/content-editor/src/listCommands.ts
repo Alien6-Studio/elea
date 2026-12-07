@@ -110,7 +110,7 @@ function unwrapRootItems(field: HTMLElement, selected: ReadonlySet<HTMLLIElement
     }
   });
   flush();
-  return { blocks, focus: focus ?? 0 };
+  return { blocks, focus: focus! };
 }
 
 function hasSelectedParent(item: HTMLLIElement, selected: ReadonlySet<HTMLLIElement>): boolean {
@@ -150,8 +150,8 @@ function setMarker(list: HTMLElement, marker: ListMarker): boolean {
 }
 
 function itemDepth(item: Element): number {
-  const parent = item.parentElement?.parentElement;
-  return parent?.tagName === "LI" ? 1 + itemDepth(parent) : 0;
+  const parent = item.parentElement!.parentElement!;
+  return parent.tagName === "LI" ? 1 + itemDepth(parent) : 0;
 }
 
 function indent(list: HTMLElement, items: readonly HTMLLIElement[]): boolean {
@@ -168,8 +168,8 @@ function indent(list: HTMLElement, items: readonly HTMLLIElement[]): boolean {
 
 function outdent(list: HTMLElement, items: readonly HTMLLIElement[]): boolean {
   const parent = list.parentElement;
-  const last = items.at(-1);
-  if (parent?.tagName !== "LI" || !last) return false;
+  const last = items.at(-1)!;
+  if (parent?.tagName !== "LI") return false;
   if (last.nextElementSibling) {
     const following = list.cloneNode(false) as HTMLElement;
     while (last.nextElementSibling) following.appendChild(last.nextElementSibling);

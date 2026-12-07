@@ -141,7 +141,7 @@ function paragraphScope(editor: HTMLElement, selection: Selection) {
   if (!element || !editor.contains(element)) return null;
   const heading = element.closest("h1,h2,h3,h4,h5,h6,p");
   const current = heading && editor.contains(heading) ? heading : null;
-  const container = current ?? element.closest("div,blockquote,li") ?? editor;
+  const container = current ?? element.closest("div,blockquote,li")!;
   let contents = Array.from(container.childNodes);
   let first = 0;
   if (!current && contents.length) {
@@ -158,7 +158,6 @@ function reconnect({ container, current, replacement, parent, offset, first, cou
   return (node: Node, at: number): [Node, number] => {
     if (node !== container) return [node, Math.min(at, node.nodeType === Node.TEXT_NODE ? (node as Text).length : node.childNodes.length)];
     if (current) return [replacement ?? parent, at + offset];
-    if (at < first) return [container, at];
     if (at > first + count) return [container, at - count + 1];
     return [replacement!, at - first];
   };
@@ -167,7 +166,7 @@ function reconnect({ container, current, replacement, parent, offset, first, cou
 /** The whole block becomes plain lines. */
 function plainField(editor: HTMLElement) {
   // innerText keeps the visual line breaks; some DOM implementations only offer textContent
-  const text = (editor as { innerText?: string }).innerText ?? editor.textContent ?? "";
+  const text = (editor as { innerText?: string }).innerText ?? editor.textContent;
   editor.innerHTML = "";
   text.split("\n").forEach((line, index) => {
     if (index > 0) editor.appendChild(document.createElement("br"));
@@ -177,7 +176,7 @@ function plainField(editor: HTMLElement) {
 
 /** The whole list becomes plain lines, one per item. */
 function plainList(editor: HTMLElement, selection: Selection, list: Element) {
-  const lines = Array.from(list.querySelectorAll("li"), (item) => item.textContent ?? "").filter((line) => line !== "");
+  const lines = Array.from(list.querySelectorAll("li"), (item) => item.textContent).filter((line) => line !== "");
   const nodes = lines.flatMap((line, index) => [...(index > 0 ? [document.createElement("br")] : []), document.createTextNode(line)]);
   list.replaceWith(...nodes);
   const next = document.createRange();
@@ -210,11 +209,11 @@ function plainSelection(editor: HTMLElement, selection: Selection, range: Range)
   selection.addRange(next);
 }
 
-function precedingBreak(range: Range, editor: HTMLElement): Element | null {
+function precedingBreak(range: Range): Element | null {
   if (!range.collapsed) return null;
   const { startContainer, startOffset } = range;
   if (startContainer.nodeType === Node.TEXT_NODE && startOffset > 0) return null;
-  const scope = elementOf(startContainer)?.closest(BLOCK_CONTAINERS) ?? editor;
+  const scope = elementOf(startContainer)!.closest(BLOCK_CONTAINERS)!;
   const walker = document.createTreeWalker(scope, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
     acceptNode: (node) => (node.nodeName === "BR" && (node as HTMLElement).dataset.eleaCaret === undefined) || (node.nodeType === Node.TEXT_NODE && node.textContent)
       ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
@@ -235,16 +234,13 @@ function precedingBreak(range: Range, editor: HTMLElement): Element | null {
  * lines is split at their boundaries, so a wrapper never crosses a block.
  */
 function rangesPerBlock(range: Range, editor: HTMLElement): Range[] {
-  const containerOf = (node: Node) => {
-    const element = node.nodeType === 1 ? (node as Element) : node.parentElement;
-    const block = element?.closest(BLOCK_CONTAINERS);
-    return block && editor.contains(block) && block !== editor ? block : editor;
-  };
+  // The editor is itself a div, so a text node inside it always has a block container within it
+  const containerOf = (node: Text) => node.parentElement!.closest(BLOCK_CONTAINERS)!;
   const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
   const groups: { block: Element; nodes: Text[] }[] = [];
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (!range.intersectsNode(node)) continue;
-    const block = containerOf(node);
+    const block = containerOf(node as Text);
     const group = groups.at(-1);
     if (group?.block === block) group.nodes.push(node as Text);
     else groups.push({ block, nodes: [node as Text] });
@@ -273,7 +269,7 @@ function splitFragmentIntoLines(fragment: DocumentFragment): Node[][] {
   const flush = () => {
     while (current.length > 0) {
       const last = current.at(-1) as Node;
-      if (last.nodeName === "BR" || (last.nodeType === Node.TEXT_NODE && !last.textContent?.trim())) current.pop();
+      if (last.nodeName === "BR" || (last.nodeType === Node.TEXT_NODE && !(last as Text).data.trim())) current.pop();
       else break;
     }
     if (current.length > 0) lines.push(current);
@@ -373,8 +369,7 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
 
   /** Writes a value into the field; the caret goes to the end when the field has focus. */
   const applyValue = (next: string) => {
-    const editor = editorRef.current;
-    if (!editor) return;
+    const editor = editorRef.current!;
     const sentinel = writeContent(editor, next);
     lastValueRef.current = next;
     if (document.activeElement === editor) {
@@ -403,11 +398,10 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, sanitizer]);
 
-  const getActiveFormats = (): ActiveFormats => {
-    const selection = globalThis.getSelection();
-    if (!selection || selection.rangeCount === 0 || !editorRef.current) return EMPTY_FORMATS;
-    const element = elementOf(selection.getRangeAt(0).startContainer);
-    if (!element || !editorRef.current.contains(element)) return EMPTY_FORMATS;
+  // Both callers hold a selection with a range, and the editor is mounted
+  const getActiveFormats = (selection: Selection): ActiveFormats => {
+    const element = elementOf(selection.getRangeAt(0).startContainer)!;
+    if (!editorRef.current!.contains(element)) return EMPTY_FORMATS;
     return {
       bold: !!element.closest("strong, b"),
       italic: !!element.closest("em"),
@@ -428,7 +422,7 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
         const range = selection.getRangeAt(0);
         lastSelectionRef.current = range.cloneRange();
         const rect = typeof range.getBoundingClientRect === "function" ? range.getBoundingClientRect() : null;
-        latest.current.onSelectionChange?.(getActiveFormats(), { collapsed: selection.isCollapsed, rect: rect && (rect.width > 0 || rect.height > 0) ? rect : null });
+        latest.current.onSelectionChange?.(getActiveFormats(selection), { collapsed: selection.isCollapsed, rect: rect && (rect.width > 0 || rect.height > 0) ? rect : null });
       }
     };
     document.addEventListener("selectionchange", saveSelection);
@@ -447,7 +441,7 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
   const applyInputRule = (editor: HTMLDivElement): boolean => {
     const convert = latest.current.onConvert;
     if (!convert || editor.querySelector("*")) return false;
-    const text = editor.textContent ?? "";
+    const text = editor.textContent;
     for (const rule of INPUT_RULES) {
       const match = rule.pattern.exec(text.replaceAll("\u00a0", " "));
       if (match) {
@@ -465,7 +459,7 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
   const reportSlash = (editor: HTMLDivElement) => {
     const slash = latest.current.onSlash;
     if (!slash) return;
-    const text = (editor.textContent ?? "").replaceAll("\u00a0", " ");
+    const text = editor.textContent.replaceAll("\u00a0", " ");
     if (!editor.querySelector("*") && text.startsWith("/") && !text.includes(" ")) {
       const range = editorRange();
       const rect = range && typeof range.getBoundingClientRect === "function" ? range.getBoundingClientRect() : null;
@@ -476,8 +470,7 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
   };
 
   const handleInput = () => {
-    const editor = editorRef.current;
-    if (!editor) return;
+    const editor = editorRef.current!;
     const limit = limitRef.current;
     if (limit && isComposingRef.current) return;
     const html = editableHtml(editor);
@@ -548,12 +541,13 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
       handleInput();
       return;
     }
-    if (!first || !insertBlocks) return;
+    // Without a block handler the paste stays inline, unless it holds nothing at all
+    if (!first) return;
     const after = extractContentAfterCaret(range, editor);
     if (typeof firstText === "string") insertInlineHtml(currentSanitizer.sanitize(restrictHtml(firstText)), range, selection);
     else range.deleteContents();
     handleInput();
-    insertBlocks(typeof firstText === "string" ? rest : pasted.blocks, after);
+    insertBlocks!(typeof firstText === "string" ? rest : pasted.blocks, after);
   };
 
   const extractContentAfterCaret = (range: Range, element: HTMLElement): string => {
@@ -583,10 +577,11 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
 
   const splitParagraph = (range: Range, separator?: Element) => {
     const { onEnter: enter, onChange: change } = latest.current;
-    if (!enter || !editorRef.current) return;
-    const after = extractContentAfterCaret(range, editorRef.current);
+    if (!enter) return;
+    const editor = editorRef.current!;
+    const after = extractContentAfterCaret(range, editor);
     separator?.remove();
-    const before = paragraphHtml(editorRef.current);
+    const before = paragraphHtml(editor);
     lastValueRef.current = before;
     change(before);
     enter(before, stripOuterBlockTag(after));
@@ -684,7 +679,7 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
     const boundary = reconnect({ container, current, replacement, parent, offset, first, count: contents.length });
     selection.setBaseAndExtent(...boundary(anchorNode, anchorOffset), ...boundary(focusNode, focusOffset));
     lastSelectionRef.current = selection.getRangeAt(0).cloneRange();
-    latest.current.onSelectionChange?.(getActiveFormats(), { collapsed: selection.isCollapsed, rect: null });
+    latest.current.onSelectionChange?.(getActiveFormats(selection), { collapsed: selection.isCollapsed, rect: null });
     handleInput();
   };
 
@@ -858,7 +853,7 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
     if (!selection || selection.rangeCount === 0 || !selection.isCollapsed) return false;
     const range = selection.getRangeAt(0);
     const container = range.endContainer;
-    const length = container.nodeType === Node.TEXT_NODE ? (container.textContent?.length ?? 0) : container.childNodes.length;
+    const length = container.nodeType === Node.TEXT_NODE ? (container as Text).length : container.childNodes.length;
     if (range.endOffset !== length) return false;
     let node: Node | null = container;
     while (node && node !== element) {
@@ -871,16 +866,14 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
     return true;
   };
 
-  const insertLineBreak = () => {
-    const selection = globalThis.getSelection();
-    const range = editorRange();
-    const editor = editorRef.current;
-    if (!selection || !range || !editor) return;
+  // Its only caller holds the caret range of this field
+  const insertLineBreak = (range: Range) => {
+    const selection = globalThis.getSelection()!;
     range.deleteContents();
     const br = document.createElement("br");
     range.insertNode(br);
     const tail = document.createRange();
-    tail.selectNodeContents(br.closest(BLOCK_CONTAINERS) ?? editor);
+    tail.selectNodeContents(br.closest(BLOCK_CONTAINERS)!);
     tail.setStartAfter(br);
     const following = tail.cloneContents();
     if (!following.textContent && !following.querySelector("br,img,hr")) {
@@ -895,9 +888,9 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
     handleInput();
   };
 
+  // The selection and its range exist: the caller read the caret from them
   const splitListItemAtCaret = (item: HTMLElement) => {
-    const selection = globalThis.getSelection();
-    if (!selection || selection.rangeCount === 0) return;
+    const selection = globalThis.getSelection()!;
     const range = selection.getRangeAt(0);
     const after = range.cloneRange();
     after.selectNodeContents(item);
@@ -915,9 +908,8 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
 
   /** Backspace at the start of an item: the item leaves the list as plain text, the list splits around it. */
   const ejectListItem = (item: HTMLElement) => {
-    const selection = globalThis.getSelection();
-    const list = item.parentElement;
-    if (!selection || !list) return;
+    const selection = globalThis.getSelection()!;
+    const list = item.parentElement!;
     const fragment = document.createDocumentFragment();
     while (item.firstChild) fragment.appendChild(item.firstChild);
     const siblings = Array.from(list.children);
@@ -943,8 +935,7 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
 
   /** Enter inside a heading: the heading ends, the rest continues as plain text in the same block. */
   const exitHeadingInline = (heading: HTMLElement) => {
-    const selection = globalThis.getSelection();
-    if (!selection || selection.rangeCount === 0) return;
+    const selection = globalThis.getSelection()!;
     const range = selection.getRangeAt(0);
     const after = range.cloneRange();
     after.selectNodeContents(heading);
@@ -963,8 +954,7 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
 
   const handleReturn = (soft: boolean) => {
     const range = editorRange();
-    const editor = editorRef.current;
-    if (!editor || !range) return;
+    if (!range) return;
     if (latest.current.singleLine) {
       if (!soft) splitParagraph(range);
       return;
@@ -978,17 +968,16 @@ export const RichTextField = forwardRef<RichTextFieldHandle, RichTextFieldProps>
       }
       const heading = element?.closest("h1,h2,h3,h4,h5,h6");
       if (heading) { exitHeadingInline(heading as HTMLElement); return; }
-      const separator = latest.current.onEnter && precedingBreak(range, editor);
+      const separator = latest.current.onEnter && precedingBreak(range);
       if (separator) { splitParagraph(range, separator); return; }
     }
-    insertLineBreak();
+    insertLineBreak(range);
   };
 
   // Mobile keyboards can send a beforeinput without a keydown. Use the native
   // event to read inputType. Preventing the desktop keydown suppresses beforeinput.
   useEffect(() => {
-    const editor = editorRef.current;
-    if (!editor) return;
+    const editor = editorRef.current!;
     const onBeforeInput = (event: InputEvent) => {
       if (!event.cancelable || event.defaultPrevented || event.isComposing || isComposingRef.current) return;
       const limit = limitRef.current;
