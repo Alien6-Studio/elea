@@ -44,3 +44,8 @@ test("the core entry compares through the sanitizer of the host", () => {
   assert.match(html, /<ins class="elea-change elea-change--added">Tuesday<\/ins>/);
   assert.doesNotMatch(html, /<script/);
 });
+
+test("a block type no renderer knows is compared as an unknown block", () => {
+  const html = renderToStaticMarkup(<ContentComparison before={{ blocks: [] }} after={{ blocks: [{ type: "mystery", data: {} }] }} />);
+  assert.match(html, /data-elea-change="added"><div class="elea-unknown" data-elea-unknown-type="mystery"><\/div><\/ins>/);
+});

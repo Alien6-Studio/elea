@@ -11,5 +11,5 @@ export const defaultSanitizer: HtmlSanitizer = createDefaultSanitizer();
 
 /** Text content of a sanitized HTML fragment, with entities decoded and whitespace preserved. */
 export function htmlToPlainText(html: string): string {
-  return DOMPurify.sanitize(html, { ALLOWED_TAGS: [], RETURN_DOM: true }).textContent ?? "";
+  return DOMPurify.sanitize(html, { ALLOWED_TAGS: [], RETURN_DOM: true }).textContent;
 }

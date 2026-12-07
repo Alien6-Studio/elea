@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createDocument, en, fr, defaultRegistry } from "@alien6-studio/elea-content";
+import { asDefinition, createDocument, defaultRegistry, en, fr } from "@alien6-studio/elea-content";
 import { ContentView } from "./ContentView.js";
 import { ContentExcerpt } from "./components/ContentExcerpt.js";
 import { ContentSkeleton } from "./components/ContentSkeleton.js";
@@ -331,4 +331,39 @@ test("a host can render photographic assets without losing the text or altering 
   assert.equal(picture.querySelector("img")?.getAttribute("src"),file.url);
   assert.equal(picture.querySelector("img")?.dataset.asset,"archive");
   assert.equal(picture.querySelector("figcaption")?.textContent,"Hong Kong");
+});
+
+test("blocks with missing parts render what they hold, or nothing", () => {
+  const registry = defaultRegistry.with(asDefinition({ type: "mystery", defaults: () => ({}), normalize: (data) => data, toText: (data) => String((data as { text?: string }).text ?? "") }));
+  const html = render(
+    <ContentView
+      data={{ blocks: [
+        block("h", "header", { text: "Bare" }),
+        block("h0", "header", { text: "" }),
+        block("l", "list", { style: "unordered" }),
+        block("m", "list", { style: "checklist", items: [{ content: "t", checked: true, childrenMarker: "square", items: [{ content: "u", checked: false, items: [] }] }] }),
+        block("s", "list", { marker: "square", items: ["a"] }),
+        block("q1", "quote", { text: "Only" }),
+        block("q2", "quote", { caption: "Who" }),
+        block("q3", "quote", {}),
+        block("i", "image", { file: { url: "https://cdn.example/a.jpg" } }),
+        block("v", "video", { url: "https://cdn.example/c.mp4" }),
+        block("t", "table", { content: "x" }),
+        block("u", "mystery", { text: "Kept" }),
+        block("u0", "mystery", {}),
+      ] }}
+      registry={registry}
+    />,
+  );
+  assert.match(html, /<h2 class="elea-heading elea-heading--2">Bare<\/h2>/);
+  for (const id of ["h0", "l", "q3", "t"]) assert.match(html, new RegExp(`data-elea-block-id="${id}" data-elea-block-type="\\w+"></div>`), id);
+  assert.match(html, /<ul class="elea-list elea-list--checklist elea-list--level-0">/);
+  assert.match(html, /<ul class="elea-list elea-list--checklist elea-list--level-1" aria-label="Nested list level 1">/);
+  assert.match(html, /<ul class="elea-list elea-list--unordered elea-list--level-0 elea-list-marker-square">/);
+  assert.match(html, /<blockquote class="elea-quote"><div class="elea-quote__text">Only<\/div><\/blockquote>/);
+  assert.match(html, /<div class="elea-quote__text"><\/div><cite class="elea-quote__caption">— Who<\/cite>/);
+  assert.match(html, /<img src="https:\/\/cdn.example\/a.jpg" alt="" class="elea-image" loading="lazy"\/><\/figure>/);
+  assert.match(html, /<video controls="" class="elea-video__media"><source src="https:\/\/cdn.example\/c.mp4" type="video\/mp4"\/>/);
+  assert.match(html, /<div class="elea-unknown" data-elea-unknown-type="mystery"><p>Kept<\/p><\/div>/);
+  assert.match(html, /<div class="elea-unknown" data-elea-unknown-type="mystery"><\/div>/);
 });

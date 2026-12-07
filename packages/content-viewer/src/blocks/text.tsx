@@ -13,7 +13,7 @@ export function ParagraphBlock({ block, context, meta }: Readonly<BlockRendererP
 
 export function HeaderBlock({ block, context }: Readonly<BlockRendererProps>) {
   const data = block.data as HeaderData;
-  const level = Math.min(6, Math.max(1, data.level ?? 2));
+  const level = Math.min(6, Math.max(1, data.level));
   if (!data.text) return null;
   return <SanitizedHtml as={`h${level}` as "h2"} html={data.text} sanitizer={context.sanitizer} className={`elea-heading elea-heading--${level}`} />;
 }
@@ -64,7 +64,7 @@ function List({ items, style, marker, level, sanitizer, messages }: Readonly<Lis
 
 export function ListBlock({ block, context }: Readonly<BlockRendererProps>) {
   const data = block.data as ListData;
-  return <List items={data.items ?? []} style={asListStyle(data.style)} marker={asListMarker(data.marker)} level={0} sanitizer={context.sanitizer} messages={context.messages} />;
+  return <List items={data.items} style={asListStyle(data.style)} marker={asListMarker(data.marker)} level={0} sanitizer={context.sanitizer} messages={context.messages} />;
 }
 
 export function QuoteBlock({ block, context }: Readonly<BlockRendererProps>) {

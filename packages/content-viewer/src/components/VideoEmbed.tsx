@@ -24,7 +24,9 @@ export function VideoEmbed({ url, title, messages, className }: Readonly<VideoEm
     );
   }
   if (isDirectVideoFile(url)) {
-    const extension = /\.(\w+)(?:[?#]|$)/.exec(url.trim())?.[1]?.toLowerCase() ?? "mp4";
+    // A direct file is one whose path ends in a known extension, read as the URL parser reads it
+    const { pathname } = new URL(url.trim(), "https://relative.invalid/");
+    const extension = pathname.slice(pathname.lastIndexOf(".") + 1).toLowerCase();
     // A QuickTime file goes untyped: browsers that play it turn its declared type down.
     const type = extension === "mov" ? undefined : `video/${extension}`;
     return (
