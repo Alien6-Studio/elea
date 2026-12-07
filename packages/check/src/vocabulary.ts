@@ -49,10 +49,15 @@ class Collector {
   }
 
   readSheet(text: string) {
-    for (const [, name, operator, value] of text.matchAll(/\[data-(elea-[a-z0-9-]+)\s*(?:([~|^$*]?)=\s*["']?([^"'\]\\]*)["']?)?\s*\\?\]/g)) {
-      if (value === undefined) this.add(name!, "");
-      else if (value.includes("${") || (operator && operator !== "~")) this.open(name!);
-      else this.add(name!, value);
+    for (const match of text.matchAll(/\[data-(elea-[a-z0-9-]+)(?![a-z0-9-])([^[\]]*)\]/g)) {
+      const name = match[1]!;
+      // What follows the name is nothing, or an operator and a value, quoted either way or bare; a script escapes the bracket.
+      const condition = match[2]!.replace(/\\$/, "").trim();
+      const operator = /^[~|^$*]?=/.exec(condition)?.[0];
+      const value = operator && condition.slice(operator.length).trim().replace(/^(["'])(.*)\1$/, "$2");
+      if (value === undefined) this.add(name, "");
+      else if (value.includes("${") || (operator !== "=" && operator !== "~=")) this.open(name);
+      else this.add(name, value);
     }
     // A rule for every value but the named ones styles any value: the named ones are variants of a default.
     for (const [, name] of text.matchAll(/\[data-(elea-[a-z0-9-]+)\]:not\(\[data-\1[~|^$*]?=/g)) this.open(name!);

@@ -45,3 +45,15 @@ test("a script names classes, and the classes it completes at run time are prefi
   assert.deepEqual(read.classes, ["elea-card"]);
   assert.deepEqual(read.classPrefixes, ["elea-col-", "elea-tab-"]);
 });
+
+test("attribute selectors are read bare, quoted either way, escaped or open, and in one pass", () => {
+  const read = collectVocabulary([{ path: "a.css", text: `[data-elea-a='x'] [data-elea-a=y] [data-elea-b] [data-elea-c|=z] [data-elea-d="\${v}"] [data-elea-e = "w" \\]` }]);
+  assert.deepEqual(read.attributes["elea-a"], ["x", "y"]);
+  assert.equal(read.attributes["elea-b"], null, "a flag");
+  assert.equal(read.attributes["elea-c"], null);
+  assert.equal(read.attributes["elea-d"], null);
+  assert.deepEqual(read.attributes["elea-e"], ["w"]);
+  const started = performance.now();
+  collectVocabulary([{ path: "a.css", text: `[data-elea-a=${" ".repeat(50_000)}x {` }]);
+  assert.ok(performance.now() - started < 500);
+});
