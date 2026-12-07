@@ -25,6 +25,17 @@ test("ELEA names in a sheet exist", () => {
   const css = `.elea-made-up [data-elea-ground="chalk"] [data-elea-nope] .elea-grid { color: var(--elea-colour); --elea-nope: 1 }
 @media (width > 40rem) { .x { gap: 1rem } }`;
   assert.deepEqual(rules(checkCss(css, "page.css", vocabulary)), ["vocabulary/class", "vocabulary/value", "vocabulary/attribute", "vocabulary/property", "vocabulary/property"]);
+  const quoted = `[data-elea-ground='paper'] [data-elea-ground=ink] [data-elea-ground = "chalk" ] [data-elea-ground~=slate] [data-elea-ground i] [data-elea-groundx] { gap: 0 }`;
+  assert.deepEqual(checkCss(quoted, "page.css", vocabulary).map((f) => f.message), ['data-elea-ground="chalk" is not a value ELEA styles', 'data-elea-ground="slate" is not a value ELEA styles', "data-elea-groundx is not an ELEA attribute"]);
+});
+
+test("a sheet with no rule to close, or a run of words with no value, is read in one pass", () => {
+  const long = "a".repeat(200_000);
+  const started = performance.now();
+  assert.deepEqual(checkCss(`${long} { ${long}`, "page.css", vocabulary), []);
+  assert.deepEqual(checkCss(`.x { ${long} }`, "page.css", vocabulary), []);
+  assert.deepEqual(checkCss(`[data-elea-ground=${" ".repeat(50_000)}x { gap: 0 }`, "page.css", vocabulary), []);
+  assert.ok(performance.now() - started < 1000);
 });
 
 test("too many rules is composing what ELEA composes", () => {

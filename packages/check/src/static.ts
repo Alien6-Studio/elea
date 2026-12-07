@@ -51,7 +51,7 @@ interface Declaration {
 }
 
 function declarations(css: string, base = 0): Declaration[] {
-  return [...css.matchAll(/([-\w]+)\s*:\s*([^;{}]*)/g)].map((match) => ({ property: match[1]!.toLowerCase(), value: match[2]!.trim(), offset: base + match.index }));
+  return [...css.matchAll(/(?<![-\w])([-\w]+)\s*:([^;{}]*)/g)].map((match) => ({ property: match[1]!.toLowerCase(), value: match[2]!.trim(), offset: base + match.index }));
 }
 
 // A token read with a literal fallback still puts that literal on the page when the token is missing, so it counts.
@@ -87,7 +87,7 @@ export function checkCss(css: string, file: string, vocabulary: Vocabulary, opti
   const report = (offset: number, rule: string, message: string) => findings.push({ rule, file, line: lineAt(source.text, source.offset + offset), message });
   const clean = blank(css);
   let rules = 0;
-  for (const match of clean.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+  for (const match of clean.matchAll(/(?<=^|[{}])([^{}]*)\{([^{}]*)\}/g)) {
     const selector = match[1]!.trim();
     const bodyOffset = match.index + match[1]!.length + 1;
     if (selector.startsWith("@")) continue;
@@ -106,9 +106,13 @@ function checkSelector(selector: string, offset: number, report: (offset: number
   for (const [, name] of selector.matchAll(/\.(elea-[a-z0-9_]+(?:-[a-z0-9_]+)*)/g)) {
     if (!knowsClass(vocabulary, name!)) report(offset, "vocabulary/class", `.${name} is not an ELEA class`);
   }
-  for (const match of selector.matchAll(/\[data-(elea-[a-z0-9-]+)\s*(?:[~|^$*]?=\s*["']?([^"'\]]*)["']?)?\]/g)) {
+  for (const match of selector.matchAll(/\[data-(elea-[a-z0-9-]+)(?![a-z0-9-])([^[\]]*)\]/g)) {
+    // What follows the name is nothing, or an operator and a value, quoted either way or bare.
     const name = match[1]!;
-    const value = match[2];
+    const condition = match[2]!.trim();
+    const operator = /^[~|^$*]?=/.exec(condition)?.[0];
+    if (condition && !operator) continue;
+    const value = operator && condition.slice(operator.length).trim().replace(/^(["'])(.*)\1$/, "$2");
     if (!(name in vocabulary.attributes)) report(offset, "vocabulary/attribute", `data-${name} is not an ELEA attribute`);
     else if (value !== undefined && !knowsValue(vocabulary, name, value)) report(offset, "vocabulary/value", `data-${name}="${value}" is not a value ELEA styles`);
   }
