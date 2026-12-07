@@ -16,7 +16,7 @@ function parseHttpUrl(url: string): URL | null {
 }
 
 function extensionOf(parsed: URL): string {
-  const last = parsed.pathname.split("/").pop() ?? "";
+  const last = parsed.pathname.split("/").at(-1)!;
   const dot = last.lastIndexOf(".");
   return dot === -1 ? "" : last.slice(dot + 1).toLowerCase();
 }

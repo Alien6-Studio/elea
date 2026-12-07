@@ -19,7 +19,7 @@ function mediaLine(line: string) {
   const match = MEDIA_LINE.exec(line);
   if (!match) return undefined;
   const literal = (text: string) => decodeHtmlEntities(text.replaceAll(ESCAPED, "$1"));
-  return { image: !!match[1], label: literal(match[2]!), escapedLabel: match[2]!.includes("\\"), href: markdownHref(literal(match[3] ?? match[4] ?? ""), !!match[1]), title: literal(match[5] ?? ""), empty: !(match[3] || match[4]) };
+  return { image: !!match[1], label: literal(match[2]!), escapedLabel: match[2]!.includes("\\"), href: markdownHref(literal(match[3] ?? match[4]!), !!match[1]), title: literal(match[5] ?? ""), empty: !(match[3] || match[4]) };
 }
 
 type Scan = { html: string; end: number } | null;
@@ -126,7 +126,7 @@ function parseHeading(line: string): { level: number; text: string } | null {
   if (level < 1 || level > 6 || !/\s/.test(line[level] ?? "")) return null;
   let end = line.length;
   while (line[end - 1] === "#") end--;
-  const text = (/\s/.test(line[end - 1] ?? "") ? line.slice(level, end) : line.slice(level)).trim();
+  const text = (/\s/.test(line[end - 1]!) ? line.slice(level, end) : line.slice(level)).trim();
   return text ? { level, text } : null;
 }
 
@@ -323,7 +323,7 @@ const readQuote: BlockReader = ({ lines, options }, index, trimmed) => {
   let next = index;
   while (next < lines.length && lines[next]!.trim().startsWith(">")) quoteLines.push(lines[next++]!.trim().replace(/^>\s?/, ""));
   const captionIndex = quoteLines.findIndex((candidate) => /^[—-]\s*\S/.test(candidate));
-  const caption = captionIndex === -1 ? "" : (quoteLines.splice(captionIndex, 1)[0] ?? "").replace(/^[—-]\s*/, "");
+  const caption = captionIndex === -1 ? "" : quoteLines.splice(captionIndex, 1)[0]!.replace(/^[—-]\s*/, "");
   return [{ type: "quote", data: { text: markdownInlineToHtml(joinLines(quoteLines, options.softLineBreaks)), caption } }, next];
 };
 

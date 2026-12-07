@@ -45,7 +45,7 @@ function inlineLink(node: Element, content: string): string {
 
 // Only emit known elements and freshly escaped attributes. Source markup is never inserted in the result.
 function inlineNode(node: Node): string {
-  if (node.nodeType === 3) return escapeHtml(node.textContent ?? "").replaceAll("\u00a0", "&nbsp;");
+  if (node.nodeType === 3) return escapeHtml((node as Text).data).replaceAll("\u00a0", "&nbsp;");
   if (!isElement(node) || ignored(node)) return "";
   const tag = node.tagName;
   if (tag === "BR") return "<br>";
@@ -142,7 +142,7 @@ function elementBlock(element: Element, clean: Clean, nesting: HtmlImportOptions
     case "BLOCKQUOTE":
       return readQuote(element, clean);
     case "PRE": {
-      const code = element.textContent ?? "";
+      const code = element.textContent!;
       return code.trim() ? { type: "code", data: { code } } : null;
     }
     case "TABLE": {
@@ -151,11 +151,8 @@ function elementBlock(element: Element, clean: Clean, nesting: HtmlImportOptions
     }
     case "HR":
       return { type: "delimiter", data: {} };
-    case "FIGURE":
-    case "IMG":
-      return readFigure(element);
     default:
-      return null;
+      return readFigure(element);
   }
 }
 

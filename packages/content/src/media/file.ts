@@ -3,7 +3,7 @@ export type FileKind = "pdf" | "document" | "spreadsheet" | "presentation" | "ar
 /** Broad kind of a file from its MIME type, extension or file name, for icons and filters. */
 export function fileKind(typeOrName: string | null | undefined, ...filenames: (string | undefined)[]): FileKind {
   const value = typeOrName?.trim().toLowerCase() ?? "";
-  const extension = value.includes("/") ? "" : (value.split(".").pop() ?? value);
+  const extension = value.includes("/") ? "" : value.split(".").at(-1)!;
   const has = (...needles: string[]) => needles.some((needle) => value.includes(needle) || extension === needle);
   if (has("pdf")) return "pdf";
   if (has("spreadsheet", "excel", "xlsx", "xls", "csv", "ods")) return "spreadsheet";

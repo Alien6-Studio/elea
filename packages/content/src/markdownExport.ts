@@ -176,7 +176,7 @@ function tableToMarkdown(data: BlockData): string | null {
   const width = Math.max(...cells.map((row) => row.length));
   const line = (row: string[]) => `| ${Array.from({ length: width }, (_, index) => row[index] ?? "").join(" | ")} |`;
   const [head, ...body] = cells;
-  return [line(head ?? []), `| ${Array.from({ length: width }, () => "---").join(" | ")} |`, ...body.map(line)].join("\n");
+  return [line(head!), `| ${Array.from({ length: width }, () => "---").join(" | ")} |`, ...body.map(line)].join("\n");
 }
 
 /** The Markdown of one block, or null when the block has nothing to say. */
