@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRegistry, type BlockRegistry } from "./blocks/registry.js";
 import { compareBlocks, compareHtml } from "./compare.js";
-import { defaultRegistry } from "./blocks/builtin.js";
+import { defaultRegistry, legacyBlocks } from "./blocks/builtin.js";
 import { annotateHierarchy } from "./hierarchy.js";
 import { stripHtmlTags } from "./html/text.js";
 import { markdownInlineToHtml, markdownToBlocks } from "./markdown.js";
@@ -138,4 +138,9 @@ test("static HTML: default asset URLs, uncaptioned quotes and videos; registries
   assert.match(html("video", { url: "https://vimeo.com/1" }), />https:\/\/vimeo.com\/1<\/a><\/figure>/);
   assert.deepEqual(defaultRegistry.defaults("paragraph"), { text: "" });
   assert.equal(defaultRegistry.toText({ type: "list", data: { style: "unordered", items: [{ content: "a" }] } }), "a");
+});
+
+test("legacy block types start empty", () => {
+  const registry = createRegistry(legacyBlocks);
+  for (const { type } of legacyBlocks) assert.deepEqual(registry.defaults(type), {});
 });

@@ -10,6 +10,7 @@ import { observeAmbientFilm } from "./editorial/ambient.js";
 import { bindReaderSteps } from "./editorial/reader.js";
 import { defineExperiment, ExperimentProvider, useExperiment } from "./experiments/index.js";
 import { springCurve } from "./motion/kinematics.js";
+import { en, fr } from "./labels.js";
 import { compileSpatial, parseSpatialModel } from "./spatial/index.js";
 
 test("a caret before every digit stays at the start after the mask adds its separators", () => {
@@ -142,4 +143,10 @@ test("a larger-surface relation is observed in the browser, not solved from trac
 
 test("a token reference must name a string path", () => {
   assert.throws(() => parseSpatialModel({ version: 1, id: "x", unit: "px", gap: 8, regions: [{ id: "a", minInline: { token: 5 } }] }), TypeError);
+});
+
+test("multi-select labels name what they act on, in English and French", () => {
+  for (const { multiSelect } of [en, fr]) {
+    for (const label of [multiSelect.remove, multiSelect.create!, multiSelect.selectGroup!]) assert.match(label("Ann"), /Ann/);
+  }
 });

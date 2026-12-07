@@ -7,6 +7,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { en, type EleaBlock } from "@alien6-studio/elea-content";
 import { ContentEditor } from "./ContentEditor.js";
 import { loadEditorParts } from "./parts.js";
+import { DocumentToolbar } from "./editorChrome.js";
 import { ContentProvider } from "./provider.js";
 import { EMPTY_FORMATS, type RichTextFieldHandle } from "./RichTextField.js";
 import { RichTextInput } from "./RichTextInput.js";
@@ -180,4 +181,19 @@ test("the preview renders a block with the renderer the host gives the viewer", 
     </ContentProvider>,
   );
   assert.equal(screen.getByTestId("chart").textContent, "Sales");
+});
+
+test("the document toolbar sends lists, links and clearing to the focused field", () => {
+  const calls: string[] = [];
+  const handle = {
+    applyInlineFormat: () => {},
+    applyListFormat: (tag) => calls.push(`list:${tag}`),
+    applyBlockFormat: () => {},
+    openLinkInput: () => calls.push("link"),
+    clearFormat: () => calls.push("clear"),
+  } satisfies RichTextFieldHandle as RichTextFieldHandle;
+  render(<DocumentToolbar mode="toolbar" onAdd={() => {}} types={undefined} hasActiveField onActivate={() => {}} editorRef={{ current: handle }}
+    activeFormats={EMPTY_FORMATS} listCommand={undefined} history={null} modePicker={false} />);
+  for (const name of [en.toolbar.bulletList, en.toolbar.link, en.toolbar.removeFormat]) fireEvent.mouseDown(screen.getByRole("button", { name }));
+  assert.deepEqual(calls, ["list:ul", "link", "clear"]);
 });

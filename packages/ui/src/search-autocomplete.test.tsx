@@ -81,3 +81,11 @@ test("automatic first match, clearing, disabled and read-only states follow cont
   rerender(<SearchAutocomplete {...base} value="edition" onValueChange={() => {}} />);
   assert.equal(screen.queryByRole("listbox"), null);
 });
+
+test("a primary press on a suggestion keeps the input focus, any other button keeps its default", () => {
+  render(<Example />);
+  fireEvent.focus(screen.getByRole("combobox", { name: "Find editions" }));
+  const [option] = screen.getAllByRole("option");
+  assert.equal(fireEvent.mouseDown(option!, { button: 0 }), false);
+  assert.equal(fireEvent.mouseDown(option!, { button: 2 }), true);
+});

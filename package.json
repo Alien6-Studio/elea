@@ -20,7 +20,7 @@
     "design:kit": "npm run build:packages && python3 scripts/design-kit.py",
     "lint": "npm run lint -w packages/tokens && npm run lint -w packages/content && npm run lint -w packages/content-viewer && npm run lint -w packages/media && npm run lint -w packages/ui && npm run lint -w packages/content-editor && npm run lint -w packages/observe && npm run lint -w packages/graphics && npm run lint -w packages/check",
     "test": "node --import tsx --test 'packages/*/src/**/*.test.ts' 'packages/*/src/**/*.test.tsx' scripts/release-notes.test.mjs",
-    "test:coverage": "c8 --check-coverage --lines 85 --statements 85 --functions 95 --branches 70 --exclude '**/dist/**' --exclude '**/*.test.*' --exclude '**/scripts/**' --exclude '**/src/test/**' --reporter=lcov --reporter=text npm test",
+    "test:coverage": "node scripts/coverage-build.mjs && c8 --check-coverage --100 --exclude-after-remap --exclude '**/dist/**' --exclude '**/*.test.*' --exclude '**/scripts/**' --exclude '**/src/test/**' --exclude 'coverage/**' --reporter=lcov --reporter=text-summary node --test 'coverage/.build/packages/*/src/**/*.test.js' scripts/release-notes.test.mjs",
     "test:package": "node scripts/check-package.mjs",
     "test:dtcg": "npm ci --prefix docs/examples/dtcg --ignore-scripts && npm test --prefix docs/examples/dtcg",
     "pack": "npm pack -w packages/tokens -w packages/content -w packages/content-viewer -w packages/media -w packages/content-editor -w packages/ui -w packages/observe -w packages/graphics -w packages/check --pack-destination artifacts",

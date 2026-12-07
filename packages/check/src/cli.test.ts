@@ -49,7 +49,8 @@ test("main prints help, refuses unknown options and exits by its findings", asyn
 
 test("the module runs as the command, and only then", async () => {
   const run = promisify(execFile);
-  const cli = fileURLToPath(new URL("./cli.ts", import.meta.url));
+  // The command next to this test, whether the sources run directly or compiled.
+  const cli = fileURLToPath(new URL(`./cli${import.meta.url.slice(import.meta.url.lastIndexOf("."))}`, import.meta.url));
   assert.match((await run(process.execPath, ["--import", "tsx", cli, "--help"])).stdout, /^Usage: elea-check/);
   await assert.rejects(run(process.execPath, ["--import", "tsx", cli, "--nope"]), (error: { code: number; stderr: string }) => error.code === 2 && /Unknown option/.test(error.stderr));
   const imported = await run(process.execPath, ["--import", "tsx", "--input-type=module", "-e", `await import(${JSON.stringify(cli)})`]);
