@@ -11,7 +11,10 @@ export interface MotionBinding {
 
 interface Run {
   readonly plannedMs: number | null;
-  readonly elapsedMs?: number;
+}
+
+interface Stopped extends Run {
+  readonly elapsedMs: number;
 }
 
 type Step = "run" | "start" | "end" | "cancel";
@@ -52,11 +55,11 @@ export function createMotionCollector(bindings: readonly MotionBinding[], contex
 
 function watch({ element, target, intent }: MotionBinding, context: (element: Element) => ObserveContextV1, record: Parameters<MotionCollectorV1["attach"]>[1]): () => void {
   const running = new WeakMap<Element, Map<string, Run>>();
-  const stopped = new WeakMap<Element, Map<string, Run>>();
+  const stopped = new WeakMap<Element, Map<string, Stopped>>();
   // The run a new transition replaced, kept for the frame in which the browser reports the cancellation after it.
   const replaced = new WeakMap<Element, Map<string, Run | undefined>>();
-  const table = (map: WeakMap<Element, Map<string, Run>>, from: Element) => {
-    const found = map.get(from) ?? new Map<string, Run>();
+  const table = <T>(map: WeakMap<Element, Map<string, T>>, from: Element) => {
+    const found = map.get(from) ?? new Map<string, T>();
     map.set(from, found);
     return found;
   };
@@ -78,7 +81,7 @@ function watch({ element, target, intent }: MotionBinding, context: (element: El
       const previous = held.get(key);
       if (previous) {
         held.delete(key);
-        emit("interrupted", source, name, previous.plannedMs, previous.elapsedMs ?? 0);
+        emit("interrupted", source, name, previous.plannedMs, previous.elapsedMs);
       } else {
         fresh.set(key, current.get(key));
         later(() => { fresh.delete(key); });
@@ -97,13 +100,13 @@ function watch({ element, target, intent }: MotionBinding, context: (element: El
       fresh.delete(key);
       emit("interrupted", source, name, before?.plannedMs ?? null, ms(elapsed));
     } else {
-      const run: Run = { plannedMs: current.get(key)?.plannedMs ?? null, elapsedMs: ms(elapsed) };
+      const run: Stopped = { plannedMs: current.get(key)?.plannedMs ?? null, elapsedMs: ms(elapsed) };
       current.delete(key);
       held.set(key, run);
       later(() => {
         if (held.get(key) !== run) return;
         held.delete(key);
-        emit("cancelled", source, name, run.plannedMs, run.elapsedMs ?? 0);
+        emit("cancelled", source, name, run.plannedMs, run.elapsedMs);
       });
     }
   };
