@@ -135,3 +135,34 @@ test("resizing the stage preserves proportional crop coordinates; absent and dis
   assert.equal(screen.queryByRole("button"), null);
   assert.deepEqual(rect(), { x: 0, y: 0, width: 600, height: 400 });
 });
+
+test("a drag captures its pointer, ignores other pointers and buttons, and stops when the format changes", (t) => {
+  const view = render(<Mask ratio={1} />);
+  const move = screen.getByRole("button", { name: labels.move });
+  const capture = t.mock.fn();
+  Object.assign(move, { setPointerCapture: capture });
+  const before = rect();
+  fireEvent.pointerDown(move, { pointerId: 1, isPrimary: true, button: 2, clientX: 0, clientY: 0 });
+  assert.equal(capture.mock.callCount(), 0);
+  fireEvent.pointerDown(move, { pointerId: 1, isPrimary: true, button: 0, clientX: 0, clientY: 0 });
+  assert.deepEqual(capture.mock.calls[0]!.arguments, [1]);
+  fireEvent.pointerDown(move, { pointerId: 2, isPrimary: false, button: 0, clientX: 0, clientY: 0 });
+  fireEvent.pointerMove(move, { pointerId: 2, clientX: 30, clientY: 0 });
+  fireEvent.pointerUp(move, { pointerId: 2 });
+  assert.deepEqual(rect(), before);
+  view.rerender(<Mask ratio={2} />);
+  const locked = rect();
+  fireEvent.pointerMove(move, { pointerId: 1, clientX: 30, clientY: 0 });
+  assert.deepEqual(rect(), locked);
+  fireEvent.pointerUp(move, { pointerId: 1 });
+});
+
+test("the single resize handle follows a right-to-left host", (t) => {
+  t.mock.method(globalThis, "getComputedStyle", () => ({ direction: "rtl" }));
+  render(<Mask />);
+  const before = rect();
+  drag("resize", -20, 10);
+  const after = rect();
+  assert.equal(after.x + after.width, before.x + before.width);
+  assert.equal(after.width, before.width + 20);
+});

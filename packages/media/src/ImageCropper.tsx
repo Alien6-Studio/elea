@@ -91,8 +91,7 @@ export function ImageCropper({ src, file, aspect, shape = "rect", maxZoom = 3, m
   const drag = useRef<{ origin: Point; offset: Point } | null>(null);
 
   useLayoutEffect(() => {
-    const element = containerRef.current;
-    if (!element) return undefined;
+    const element = containerRef.current!;
     const measure = () => setContainerWidth(element.getBoundingClientRect().width || FALLBACK_WIDTH);
     measure();
     if (typeof ResizeObserver === "undefined") return undefined;
@@ -131,8 +130,7 @@ export function ImageCropper({ src, file, aspect, shape = "rect", maxZoom = 3, m
   }, [image, frame, state, onChange]);
 
   const onLoad = () => {
-    const element = imageRef.current;
-    if (!element) return;
+    const element = imageRef.current!;
     setNatural({ width: element.naturalWidth || frame.width, height: element.naturalHeight || frame.height });
   };
 

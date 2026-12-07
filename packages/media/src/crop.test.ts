@@ -166,3 +166,15 @@ test("legacy exports keep their original dimensions and only downscale under max
     assert.deepEqual(output.context.drawImage.mock.calls[0]!.arguments, [stage, 10, 20, 401, 201, 0, 0, ...expected]);
   }
 });
+
+test("exports resolve to null where a canvas cannot draw", async t => {
+  let drawable = 0;
+  const context = { translate() {}, rotate() {}, scale() {}, drawImage() {} };
+  const document = { createElement: () => ({ width: 0, height: 0, getContext: () => (drawable-- > 0 ? context : null) }) };
+  Object.defineProperty(globalThis, "document", { configurable: true, value: document });
+  t.after(() => Reflect.deleteProperty(globalThis, "document"));
+  const rect = { x: 0, y: 0, width: 10, height: 10 };
+  assert.equal(await exportCrop(image as never, rect, 0, { outputSize: { width: 10, height: 10 } }), null);
+  drawable = 1;
+  assert.equal(await exportCrop(image as never, rect, 0), null);
+});

@@ -241,13 +241,14 @@ function spread(rgb: Float32Array, source: PhotoRaster, scale: number) {
       for (let y = 0; y < height; y++) blurLine(plane, scratch, y * width, width, 1, radius);
       for (let x = 0; x < width; x++) blurLine(scratch, plane, x, height, width, radius);
     }
-  return (p: number, c: number) => (planes[3]![p] ? planes[c]![p]! / planes[3]![p] : undefined);
+  // Transforms read only covered pixels, and a covered pixel keeps its own share of the spread coverage.
+  return (p: number, c: number) => planes[c]![p]! / planes[3]![p]!;
 }
 function blur(op: Extract<Operation, { kind: "blur" }>, rgb: Float32Array, source: PhotoRaster): Transform {
   const soft = spread(rgb, source, op.radius), share = region(op.sharp, source);
   return (r, g, b, p, o) => {
     const w = share(p);
-    [r, g, b].forEach((v, c) => (o[c] = lookup(encode, lerp(lookup(decode, v), soft(p, c) ?? lookup(decode, v), w))));
+    [r, g, b].forEach((v, c) => (o[c] = lookup(encode, lerp(lookup(decode, v), soft(p, c), w))));
   };
 }
 function diffuse(op: Extract<Operation, { kind: "diffuse" }>, rgb: Float32Array, source: PhotoRaster): Transform {
@@ -255,7 +256,7 @@ function diffuse(op: Extract<Operation, { kind: "diffuse" }>, rgb: Float32Array,
   return (r, g, b, p, o) =>
     [r, g, b].forEach((v, c) => {
       const x = lookup(decode, v);
-      o[c] = lookup(encode, lerp(x, Math.max(x, soft(p, c) ?? x), op.amount));
+      o[c] = lookup(encode, lerp(x, Math.max(x, soft(p, c)), op.amount));
     });
 }
 /** Averages up to 65 coverage-weighted samples in linear light along the streak, centred on the pixel. */
@@ -265,7 +266,7 @@ function motion(op: Extract<Operation, { kind: "motion" }>, rgb: Float32Array, s
   const samples = Math.min(64, Math.max(2, Math.ceil(length)));
   const theta = (op.angle * Math.PI) / 180, ux = Math.cos(theta) * length, uy = Math.sin(theta) * length;
   const input = rgb.slice(), share = region(op.sharp, source);
-  return (r, g, b, p, o) => {
+  return (_r, _g, _b, p, o) => {
     const w = share(p), x0 = p % width, y0 = Math.floor(p / width);
     o.fill(0);
     let coverage = 0;
@@ -277,7 +278,7 @@ function motion(op: Extract<Operation, { kind: "motion" }>, rgb: Float32Array, s
       coverage += a;
       for (let c = 0; c < 3; c++) o[c] = o[c]! + a * lookup(decode, input[3 * n + c]!);
     }
-    if (!coverage) { o.set([r, g, b]); return; }
+    // The sample nearest the centre lands on the pixel itself, which is covered.
     for (let c = 0; c < 3; c++) o[c] = lookup(encode, o[c]! / coverage);
   };
 }

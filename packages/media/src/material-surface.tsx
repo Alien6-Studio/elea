@@ -35,7 +35,7 @@ export function MaterialSurface({
       if (!entry) return;
       const { width, height } = entry.contentRect;
       if (width <= 0 || height <= 0) return;
-      const density = Math.min(window.devicePixelRatio || 1, 960 / Math.max(width, height), Math.sqrt(320_000 / (width * height)));
+      const density = Math.min(window.devicePixelRatio, 960 / Math.max(width, height), Math.sqrt(320_000 / (width * height)));
       const w = Math.max(1, Math.round(width * density));
       const h = Math.max(1, Math.round(height * density));
       setFrame(old => old.width === w && old.height === h ? old : { width: w, height: h });
