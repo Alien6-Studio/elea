@@ -142,7 +142,7 @@ function elementBlock(element: Element, clean: Clean, nesting: HtmlImportOptions
     case "BLOCKQUOTE":
       return readQuote(element, clean);
     case "PRE": {
-      const code = element.textContent!;
+      const code = element.textContent;
       return code.trim() ? { type: "code", data: { code } } : null;
     }
     case "TABLE": {
