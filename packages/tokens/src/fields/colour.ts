@@ -27,7 +27,7 @@ const encode = (x: number) =>
   Math.abs(x) <= 0.0031308 ? 12.92 * x : Math.sign(x) * (1.055 * Math.abs(x) ** (1 / 2.4) - 0.055);
 export const encodeRGB = (v: Triple) => map(v, encode);
 
-export function colourValue(input: Colour): ColourValue {
+export function colourValue(input: Colour): Required<ColourValue> {
   if (typeof input === "string") {
     if (!/^#[a-f\d]{6}([a-f\d]{2})?$/i.test(input)) throw new TypeError("Use #RRGGBB or #RRGGBBAA");
     const [r, g, b] = channels(input);
@@ -119,7 +119,7 @@ export function pixel(input: Colour): Pixel {
   const c = colourValue(input);
   const rgb = toLinear(c.colorSpace, c.components);
   if (!rgb.every(Number.isFinite)) throw new RangeError("Colour conversion overflow");
-  return { rgb, alpha: c.alpha ?? 1 };
+  return { rgb, alpha: c.alpha };
 }
 
 export function mapGamut(rgb: Triple, mode: GamutMap): Triple {

@@ -157,7 +157,7 @@ export function rasterize(field: Field, frame: Frame, gamut: GamutMap = "clip", 
 }
 
 function cssColour(input: Colour) {
-  const { colorSpace, components, alpha = 1 } = colourValue(input);
+  const { colorSpace, components, alpha } = colourValue(input);
   const channels = components.join(" ");
   if (colorSpace === "oklab" || colorSpace === "oklch") return `${colorSpace}(${channels} / ${alpha})`;
   return `color(${colorSpace} ${channels} / ${alpha})`;

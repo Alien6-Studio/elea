@@ -194,6 +194,7 @@ test("colour themes apply seven independent key colours without replacing the ed
       }
     }
     assert.equal(matchingColorTheme({ ...brand, palette: { ...brand.palette, danger: { seed: "#aabbcc" } } }), undefined);
+    assert.equal(matchingColorTheme({ ...brand, palette: { ...brand.palette, primary: { family: "Ruby", step: 500 } } }), undefined);
   }
 });
 

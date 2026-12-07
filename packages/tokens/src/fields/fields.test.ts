@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compositions, reviewTitles } from "./collection.js";
+import { compositions, getComposition, reviewTitles } from "./collection.js";
 import {
   colourValue,
   compileField,
@@ -16,7 +16,9 @@ import {
   tileShapes,
   toDTCG,
   toLinear,
+  type Colour,
   type Field,
+  type Material,
   type Gradient,
   type Space,
   type Triple,
@@ -314,4 +316,30 @@ test("white ink uses the same numeral drawing and retains the ground through its
   assert.deepEqual(withPattern(gradient, "none", true), gradient);
   const mosaic = withPattern(gradient, "mosaic-bricks");
   assert.deepEqual(withPattern(mosaic, undefined, true), mosaic);
+});
+
+test("edge geometry, transparent and achromatic stops, and every screen drawing are handled or refused", () => {
+  assert.equal(getComposition(compositions[0]!.id), compositions[0]);
+  assert.equal(getComposition("nowhere"), undefined);
+  assert.deepEqual(pixel({ colorSpace: "srgb", components: [0, 0, 0] }).alpha, 1);
+  assert.throws(() => pixel({ colorSpace: "srgb", components: [0, 0, NaN] }), /Invalid colour coordinates/);
+  const clear = { ...base, stops: [{ position: 0, color: "#ff000000" }, { position: 1, color: "#0000ff00" }] };
+  assert.equal(compileField({ ground: "#000000", layers: [clear, clear] }, frame)(0.5, 0.5).alpha, 1);
+  const hue = (from: Colour, to: Colour) =>
+    fromLinear("oklch", compileField(field({ ...base, space: "oklch", stops: [{ position: 0, color: from }, { position: 1, color: to }] }), frame)(0.5, 0.5).rgb)[2];
+  near(hue({ colorSpace: "oklch", components: [0.6, 0.1, 10] }, { colorSpace: "oklch", components: [0.6, 0.1, 350] }), 0, 0.001);
+  near(hue({ colorSpace: "oklch", components: [0.6, 0.1, 40] }, "#777777"), 40, 0.001);
+  assert.throws(() => compileField(field({ ...base, kind: "radial", centre: { x: NaN, y: 0 }, radii: { x: 1, y: 1 } }), frame), /finite centre/);
+  assert.throws(() => compileField(field({ ...base, kind: "radial", centre: { x: 0.5, y: 0.5 }, radii: { x: 0, y: 1 } }), frame), /Radii/);
+  assert.throws(() => compileField({ ground: "#000000", layers: [{ kind: "mesh", rows: [] }] }, frame), /rectangular mesh/);
+  // Without the exact linear bound the region is sampled: the grey stop is met only approximately
+  assert.ok(qualifyRegion({ ground: "#000000", layers: [base, base] }, frame, full, "#808080").minimum < 1.05);
+  assert.ok(qualifyRegion(field({ ...base, stops: [base.stops[0]!, { position: 1, color: "#ffffff80" }] }), frame, full, "#404040").minimum < 1.05);
+  assert.ok(qualifyRegion(field(base), frame, full, "#808080", 4.5, 33, "reduce-chroma").minimum < 1.05);
+  assert.match(cssBackground(field({ ...base, stops: [{ position: 0, color: { colorSpace: "oklab", components: [0.5, 0, 0] } }, base.stops[1]!] }))!, /oklab\(0\.5 0 0 \/ 1\)/);
+  const screen = (material: Record<string, unknown>) => rasterize({ ground: "#ffffff", layers: [], material: { kind: "engraving", frequency: 6, strength: 0.8, seed: 3, ...material } as Material }, { width: 16, height: 16 });
+  assert.throws(() => screen({ kind: "nope" }), /Invalid material settings/);
+  assert.throws(() => screen({ drawing: 3 }), /Unknown screen drawing/);
+  for (const kind of ["engraving", "currents", "aquatint", "strata", "woven"]) assert.equal(screen({ kind }).length, 16 * 16 * 4);
+  assert.throws(() => withPattern(field(base), {}), /Expected a print screen or mosaic/);
 });

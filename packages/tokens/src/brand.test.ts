@@ -238,7 +238,7 @@ test("the open options refuse anything that could leave the declaration", () => 
     { accent: "gold" }, { accent: 4 }, { radius: "1em" }, { radius: "calc(1px)" }, { radius: "-2px" }, { radius: 4 },
     { grounds: { "Wall": "#bdbdb9" } }, { grounds: { wall: "red" } }, { grounds: { "a]{": "#000000" } }, { grounds: ["#000000"] },
     { grounds: { paper: { ground: "#f7f5f4" } } }, { grounds: { paper: { ground: "#f7f5f4", ink: "rose" } } },
-    { grounds: { paper: { ground: "#f7f5f4", ink: "#ebb8b5" } } },
+    { grounds: { paper: { ground: "#f7f5f4", ink: "#ebb8b5" } } }, { grounds: { paper: null } },
   ]) assert.throws(() => makeBrandTheme({ ...editions.Editorial, ...input } as BrandTheme), RangeError, JSON.stringify(input));
 });
 
@@ -284,4 +284,14 @@ test("on a ground where no step of the accent reads, the accent falls back to th
   assert.match(rule, /--elea-color-text-accent: (#fffaf0|var\(--elea-color-secondary-\d+\));/);
   assert.match(rule, /--elea-color-text-link: [^;]+;/);
   assert.match(rule, /--elea-color-border-accent: [^;]+;/);
+});
+
+test("a ground no ramp step reads on falls back to its own text, and an unselected accent writes its darkest step", () => {
+  const { accent: _accent, edition: _edition, ...plain } = editions.Precision;
+  const grey = makeBrandTheme({ ...plain, grounds: { mid: "#777777" } }, "plain").css.split('[data-elea-ground="mid"]').at(-1)!;
+  assert.match(grey, /--elea-color-text-accent: #000000;/);
+  assert.match(grey, /--elea-color-border-accent: var\(--elea-color-primary-\d+\);/);
+  const yellow = makeBrandTheme({ ...editions.Editorial, accent: "#ffd400", grounds: { stone: "#8a8a8a" } }, "yellow");
+  // Step 950 has no shipped variable: without a selected family its value is written out.
+  assert.match(yellow.css.split('[data-elea-ground="stone"]').at(-1)!, /--elea-color-text-accent: #[0-9a-f]{6};/);
 });

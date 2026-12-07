@@ -4,7 +4,7 @@ import { cssDeclarations, cssValue, cssVariableName, inLayer, tailwindVariableNa
 import { flattenTokens, mergeTokens, resolveReference, type TokenGroup } from "./dtcg.js";
 import { cssVar, darkTokens, lightTokens, tokens } from "./index.js";
 import { colorFamilies, defaultColorStep, defaultTertiaryFamily } from "./palette.js";
-import { statusColors, statusRoles } from "./status.js";
+import { defaultStatusProperties, statusColors, statusRoles } from "./status.js";
 
 const tree: TokenGroup = {
   $schema: "x",
@@ -31,6 +31,7 @@ test("resolveReference refuses unknown and circular references", () => {
   assert.equal(resolveReference("plain", tree), "plain");
   assert.equal(resolveReference(12, tree), 12);
   assert.throws(() => resolveReference("{color.missing}", tree), /Unknown token reference/);
+  assert.throws(() => resolveReference("{nowhere.deeper}", tree), /Unknown token reference/);
   const cyclic: TokenGroup = { a: { $value: "{b}" }, b: { $value: "{a}" } };
   assert.throws(() => flattenTokens(cyclic), /Circular token reference/);
 });
@@ -228,4 +229,28 @@ test("a title set closer than its face keeps its first and last line inside its 
   const { readFileSync } = await import("node:fs");
   const editorial = readFileSync(new URL("../editorial.css", import.meta.url), "utf8");
   assert.match(editorial, /line-height: \.94;[^}]*padding-block: var\(--elea-edition-overhang, \.22em\);/);
+});
+
+test("local appearance leaves non-colour pairs out, keeps a fallback that already names its variable and invalidates unassigned roles", () => {
+  const light = [
+    { path: "color.text.default", type: "color", value: "var(--elea-brand-light-color-text-default, #111111)" },
+    { path: "color.text.accent", type: "color", value: "initial" },
+    { path: "size.gap", type: "dimension", value: "1rem" },
+  ];
+  const dark = [
+    { path: "color.text.default", type: "color", value: "#eeeeee" },
+    { path: "color.text.accent", type: "color", value: "#ffcc00" },
+    { path: "size.gap", type: "dimension", value: "2rem" },
+  ];
+  const css = toStylesheet(light, { dark, localAppearance: true });
+  assert.match(css, /--elea-color-text-default: light-dark\(var\(--elea-brand-light-color-text-default, #111111\), var\(--elea-brand-dark-color-text-default, #eeeeee\)\);/);
+  assert.match(css, /:where\(:root\) \{\n    --elea-brand-light-color-text-accent: initial;\n  \}/);
+  assert.match(css, /--elea-color-text-accent: light-dark\(var\(--elea-brand-light-color-text-accent\), /);
+  assert.doesNotMatch(css, /--elea-size-gap: light-dark/);
+});
+
+test("default status properties use a fixed edge in a known appearance and the status edge otherwise", () => {
+  assert.match(JSON.stringify(defaultStatusProperties("danger", true)), /#ffffff/);
+  assert.match(JSON.stringify(defaultStatusProperties("danger", false)), /#000000/);
+  assert.match(JSON.stringify(defaultStatusProperties("danger")), /--elea-_status-edge/);
 });
