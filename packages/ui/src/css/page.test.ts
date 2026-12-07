@@ -40,3 +40,8 @@ test("a button without a size class is md, so its label never touches its edge",
   assert.match(base, /padding: var\(--elea-space-2\) var\(--elea-control-padding-inline, var\(--elea-space-4\)\);/);
   assert.ok(button.indexOf(".elea-button--sm {") > button.indexOf(".elea-button {"), "a size class still overrides the default");
 });
+test("a wordmark sets its mark on the line of its name, as tall as its letters", () => {
+  assert.match(css, /\[data-elea-wordmark\] \{ display: inline-flex; align-items: center; gap: \.2em; white-space: nowrap; \}/);
+  assert.match(css, /\[data-elea-wordmark\] > :where\(svg, img\) \{ flex: none; inline-size: auto; block-size: \.9em; \}/);
+  assert.ok(css.indexOf("[data-elea-wordmark] >") > css.indexOf(":where(img, picture, video, canvas, svg) { display: block;"), "the mark is set after the page reset of pictures");
+});

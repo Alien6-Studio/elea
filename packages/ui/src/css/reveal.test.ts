@@ -25,3 +25,7 @@ test("a smear arrives in stepped jerks, at least two, and its blur clears as it 
   assert.match(css, /transition-timing-function: var\(--elea-reveal-ease, cubic-bezier\(\.2, 0, 0, 1\)\)/);
   assert.match(css, /\[data-elea-reveal="smear"\]:not\(\[data-elea-seen\]\) \{[^}]*filter: blur\(calc\(var\(--elea-reveal-smear, 6px\) \* var\(--elea-motion, 0\)\)\)/);
 });
+test("a bloom stays in place and visible in monochrome, and its colour comes in", () => {
+  assert.match(css, /\[data-elea-reveal="bloom"\]:not\(\[data-elea-seen\]\) \{ filter: grayscale\(var\(--elea-motion, 0\)\); \}/);
+  assert.match(css, /:where\(:not\([^)]*\[data-elea-reveal="bloom"\]\)\) \{ opacity/);
+});

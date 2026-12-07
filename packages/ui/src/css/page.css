@@ -23,6 +23,9 @@
   outline: 2px solid var(--elea-color-focus);
   outline-offset: 3px;
 }
+/* A wordmark sets its mark on the line of its name, as tall as its letters and in their ink, and never breaks between them. */
+[data-elea-wordmark] { display: inline-flex; align-items: center; gap: .2em; white-space: nowrap; }
+[data-elea-wordmark] > :where(svg, img) { flex: none; inline-size: auto; block-size: .9em; }
 .elea-skip {
   position: absolute;
   z-index: 100;
