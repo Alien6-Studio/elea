@@ -1,6 +1,7 @@
 {
   "formatVersion": 1,
   "packages": {
+    "@alien6-studio/elea-check": "0.1.10",
     "@alien6-studio/elea-content": "0.1.9",
     "@alien6-studio/elea-content-editor": "0.1.9",
     "@alien6-studio/elea-content-viewer": "0.1.9",
@@ -11,9 +12,9 @@
     "@alien6-studio/observe": "0.1.9"
   },
   "repository": "https://github.com/Alien6-Studio/elea",
-  "revision": "0e6aa049011875f77ef189b7a37d1b27739d3109",
+  "revision": "49fac28a4c2fba56aea225879ebe8b14d925559a",
   "sha256": {
-    "elea-design-system.zip": "f0fdeffcc1776c70285cae03f893159c028e7106ca160c2568314d03a99f0aab"
+    "elea-design-system.zip": "e7343cb4d8b6897a94f542ec18557536cbf8d0751511178362876d6f4e9deb40"
   },
   "workingTreeModified": false
 }

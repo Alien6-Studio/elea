@@ -443,10 +443,10 @@
   --elea-color-secondary-700: #2f324c;
   --elea-color-secondary-800: #191b28;
   --elea-color-secondary-900: #0e0f16;
-  --elea-radius-sm: 0;
-  --elea-radius-md: 0;
-  --elea-radius-lg: 0;
-  --elea-radius-xl: 0;
+  --elea-radius-sm: 0rem;
+  --elea-radius-md: 0rem;
+  --elea-radius-lg: 0rem;
+  --elea-radius-xl: 0rem;
   --elea-button-radius-sm: initial;
   --elea-button-radius-md: initial;
   --elea-button-radius-lg: initial;
