@@ -74,7 +74,7 @@ export function ChartDrawing({
   function pick(event: PointerEvent<HTMLButtonElement>) {
     const element = ref.current?.querySelector("svg");
     const matrix = element?.getScreenCTM();
-    if (!matrix || !targets.length) return;
+    if (!matrix) return;
     const cursor = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     const clip = scene.clip;
     if (
@@ -95,7 +95,6 @@ export function ChartDrawing({
     select(sameSelection(selection, target.selection) ? null : target.selection);
   }
   function key(event: KeyboardEvent) {
-    if (!targets.length) return;
     const current = active ? targets.indexOf(active) : 0;
     const target = targets[Math.max(0, current)]!;
     switch (event.key) {
@@ -131,19 +130,18 @@ export function ChartDrawing({
     event.preventDefault();
   }
   const marker = shown || selected;
-  const row = shown ? scene.rows[shown.row] : undefined;
   function quantity(value: string | number | null | undefined) {
     if (typeof value !== "number") return labels.missing;
     if (formatValue) return formatValue(value);
     return unit ? value + " " + unit : String(value);
   }
-  function description() {
-    if (!row || !shown) return "";
-    if (shown.selection.kind === "bin")
+  function description(target: ChartTarget) {
+    const row = scene.rows[target.row]!;
+    if (target.selection.kind === "bin")
       return `${row[0]} · ${quantity(row[1])} – ${quantity(row[2])} · ${labels.count} ${row[3]}`;
     const x = row[1]!;
     const coordinate = utc && typeof x === "string" ? Date.parse(x) : x;
-    const formattedX = x === null ? labels.missing : (formatX?.(coordinate) ?? x);
+    const formattedX = formatX?.(coordinate) ?? x;
     const bounds =
       row.length > 3 ? ` · ${labels.lower} ${quantity(row[3])} · ${labels.upper} ${quantity(row[4])}` : "";
     return `${row[0]} · ${formattedX} · ${quantity(row[2])}${bounds}`;
@@ -238,7 +236,7 @@ export function ChartDrawing({
       )}
       {shown && (
         <output role="tooltip" aria-live={focused ? "polite" : "off"} className="elea-chart-tip">
-          {description()}
+          {description(shown)}
         </output>
       )}
     </div>

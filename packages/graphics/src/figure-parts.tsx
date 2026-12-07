@@ -86,8 +86,7 @@ export function useFigureFrame(responsive: boolean, forwardedRef: ForwardedRef<H
   const [width, setWidth] = useState<number>();
   const [dark, setDark] = useState(false);
   useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
+    const node = ref.current!;
     const media = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
     const appearance = () => {
       const host = node.closest<HTMLElement>("[data-theme],[data-elea-mode],[data-color-scheme]");

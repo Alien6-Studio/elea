@@ -105,8 +105,6 @@ export function constructionScene(spec: Construction, inlinePalette?: typeof inl
       12,
     ),
   );
-  return scene;
-
   function drawTrajectories() {
     const radius = Math.min(clip.width * 0.46, clip.height * 0.48);
     for (let i = 0; i < count; i++) {
@@ -162,4 +160,6 @@ export function constructionScene(spec: Construction, inlinePalette?: typeof inl
         scene.marks.push({ kind: "path", d, ...strokeAt(u, v, u), weight: 1.3 });
       }
   }
+
+  return scene;
 }

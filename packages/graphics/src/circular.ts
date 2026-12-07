@@ -113,8 +113,6 @@ export function circularScene(
   let drawn = 0;
   for (const [i, series] of spec.series.entries()) drawSeries(series, i);
   if (!drawn) scene.foreground.push(textMark(...centre, labels?.empty ?? "No observations", ink, 14, "middle"));
-  return scene;
-
   function drawRings() {
     const rings = { Editorial: 2, Instrument: 5, Precision: 4 }[expression];
     for (let i = 1; i <= rings; i++) {
@@ -243,4 +241,6 @@ export function circularScene(
         annotationAt(scene.foreground, scene.clip, ink, point[0], point[1], note.label);
     }
   }
+
+  return scene;
 }

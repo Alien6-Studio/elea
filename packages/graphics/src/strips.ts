@@ -106,8 +106,6 @@ export function bandStrips(
     );
   }
   scene.background.push(textMark(right, height - 7, spec.xLabel ?? "Coordinate", ink, 11, "end"));
-  return scene;
-
   function drawStation(series: Series, i: number) {
     const y = top + i * lane,
       floor = y + lane - 8;
@@ -159,6 +157,8 @@ export function bandStrips(
         row.high ?? null,
       ]);
   }
+
+  return scene;
 }
 function tickAlignment(value: number, last: number) {
   return value === last ? "end" : "middle";
