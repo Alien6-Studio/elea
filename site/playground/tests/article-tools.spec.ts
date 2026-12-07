@@ -34,6 +34,8 @@ test("the guides link to the previous and the next one", async ({ page }) => {
   await pager.getByRole("link", { name: "Guide 8", exact: true }).click();
   await expect(page).toHaveURL(/\/spatial-engine\/$/);
   await pager.getByRole("link", { name: "Guide 10", exact: true }).click();
+  await expect(page).toHaveURL(/\/check\/$/);
+  await pager.getByRole("link", { name: "Guide 11", exact: true }).click();
   await expect(page).toHaveURL(/\/versions\/$/);
 });
 

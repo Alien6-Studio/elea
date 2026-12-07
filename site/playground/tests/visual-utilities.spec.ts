@@ -128,7 +128,7 @@ test("documentation tables fit the reading column at desktop and phone widths", 
   const tables = article.getByRole("table");
   const maskTable = article.getByRole("region", { name: "Class, Visible region", exact: true }).getByRole("table");
   const maskExample = article.locator("pre").filter({ hasText: "--elea-mask-start: 40%" });
-  await expect(tables).toHaveCount(3);
+  await expect(tables).toHaveCount(7);
   for (const width of [1440, 1342, 1152, 1024, 768, 600, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 900 });
     const prose = (await paragraph.boundingBox())!;
