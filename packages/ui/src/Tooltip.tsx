@@ -18,8 +18,7 @@ const EDGE = 8;
 
 /** Puts the hint next to what its wrapper holds, flipped and shifted to stay inside the viewport. */
 function place(bubble: HTMLElement, placement: "top" | "bottom") {
-  const root = bubble.parentElement;
-  if (!root) return;
+  const root = bubble.parentElement as HTMLElement;
   // The top layer escapes every clipping ancestor; without it the fixed position escapes most.
   if ("showPopover" in bubble && !bubble.hasAttribute("popover")) {
     bubble.setAttribute("popover", "manual");

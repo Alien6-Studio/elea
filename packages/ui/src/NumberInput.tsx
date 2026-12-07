@@ -69,6 +69,6 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
         onBlur?.(event);
       }} />
     <span id={unitId}>{unit}</span>
-    {name && <input type="hidden" name={name} form={form} disabled={input.disabled} value={valid ? value ?? "" : ""} />}
+    {name && <input type="hidden" name={name} form={form} disabled={input.disabled} value={valid ? value as number : ""} />}
   </span>;
 });

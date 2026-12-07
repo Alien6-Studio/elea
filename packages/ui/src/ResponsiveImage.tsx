@@ -15,10 +15,14 @@ export interface ResponsiveImageProps extends ImageOptions {
   src: string;
 }
 
+/** React 18 forwards the lowercase HTML attribute. React 19 recognises the DOM property. */
+export function priorityProps(reactVersion: string, fetchPriority: ImageOptions["fetchPriority"]) {
+  return reactVersion.startsWith("18.") ? { fetchpriority: fetchPriority } : { fetchPriority };
+}
+
 /** Shared native image rendering also preserves CardImage's existing optional src and class. */
 export function renderImage({ sources, fetchPriority, alt, ...props }: Readonly<ImageOptions>, ref: Ref<HTMLImageElement>) {
-  // React 18 forwards the lowercase HTML attribute. React 19 recognises the DOM property.
-  const priority = version.startsWith("18.") ? { fetchpriority: fetchPriority } : { fetchPriority };
+  const priority = priorityProps(version, fetchPriority);
   const image = <img {...props} {...priority} alt={alt} ref={ref} />;
   if (!sources?.length) return image;
   return <picture className="elea-responsive-picture">

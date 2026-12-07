@@ -29,9 +29,10 @@ export interface AccordionProps<Value extends string = string> {
 
 function navigate(event: KeyboardEvent<HTMLButtonElement>) {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  const root = event.currentTarget.closest(".elea-accordion");
+  // Triggers only render inside their accordion, so the root always exists.
+  const root = event.currentTarget.closest(".elea-accordion") as Element;
   // A nested accordion keeps its own arrow-key ring.
-  const triggers = Array.from(root?.querySelectorAll<HTMLButtonElement>(".elea-accordion__trigger:enabled") ?? []).filter((trigger) => trigger.closest(".elea-accordion") === root);
+  const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>(".elea-accordion__trigger:enabled")).filter((trigger) => trigger.closest(".elea-accordion") === root);
   const current = triggers.indexOf(event.currentTarget);
   let position: number;
   switch (event.key) {

@@ -38,7 +38,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     const collator = new Intl.Collator(locale);
     return getCountries().map(code => ({
       value: code,
-      label: `${names.of(code) ?? code} (+${getCountryCallingCode(code)})`,
+      label: `${names.of(code) as string} (+${getCountryCallingCode(code)})`,
     })).sort((a, b) => collator.compare(a.label, b.label));
   }, [locale]);
   const format = phoneFormat(country);

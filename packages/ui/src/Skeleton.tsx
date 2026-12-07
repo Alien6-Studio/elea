@@ -21,7 +21,8 @@ export interface SkeletonProps extends Omit<HTMLAttributes<HTMLSpanElement>, "cl
 }
 
 /** React 18 writes `inert` from a string only, React 19 from a boolean only. */
-const INERT = { inert: version.startsWith("18.") ? "" : true } as { inert: boolean };
+export const inertProps = (reactVersion: string) => ({ inert: reactVersion.startsWith("18.") ? "" : true }) as { inert: boolean };
+const INERT = inertProps(version);
 
 /**
  * A placeholder with the shape of content that is loading. It is hidden from assistive

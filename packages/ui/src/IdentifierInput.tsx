@@ -76,7 +76,7 @@ function IdentifierInput({ format, firstRef, label, segmentLabel, value, default
     const focused = group.current?.querySelector<HTMLInputElement>("input[data-segment]:focus");
     if (focused) {
       const index = Math.min(Number(focused.dataset.segment), replacement.widths.length - 1);
-      focusTarget.current = { index, position: focused.selectionStart ?? 0 };
+      focusTarget.current = { index, position: focused.selectionStart as number };
     }
     setEntry(replacement);
   }
@@ -99,10 +99,10 @@ function IdentifierInput({ format, firstRef, label, segmentLabel, value, default
     return () => owner.removeEventListener("reset", reset);
   }, [form, value, defaultValue, format]);
 
-  function write(next: string[], focus?: FocusTarget) {
-    focusTarget.current = focus ?? null;
+  function write(next: string[], focus: FocusTarget) {
+    focusTarget.current = focus;
     const result = next.join("");
-    const prefix = next[0] ?? "";
+    const prefix = next[0] as string;
     const rest = next.slice(1).join("");
     // Keep the current layout while the user replaces the country or network prefix.
     const undecided = !prefix || (prefix.length < 2 && (format === ibanFormat || prefix === "3"));
@@ -178,8 +178,8 @@ function IdentifierInput({ format, firstRef, label, segmentLabel, value, default
     if (isWholeNumber(clean)) { replaceAll(clean); return; }
 
     const input = event.currentTarget;
-    const left = input.value.slice(0, input.selectionStart ?? 0);
-    const right = input.value.slice(input.selectionEnd ?? input.value.length);
+    const left = input.value.slice(0, input.selectionStart as number);
+    const right = input.value.slice(input.selectionEnd as number);
     const text = left + clean + right;
     if (text.length <= editingWidths[index]!) { edit(index, text, left.length + clean.length); return; }
     insertAcross(index, left, clean, right);
@@ -209,7 +209,7 @@ function IdentifierInput({ format, firstRef, label, segmentLabel, value, default
   let offset = 0;
   return <fieldset ref={group} form={form} aria-label={label} aria-describedby={description}
     className={cx("elea-identifier-input", className)}>
-    {format === paymentCardFormat && <CardMark raw={blocks[0] ?? ""} />}
+    {format === paymentCardFormat && <CardMark raw={blocks[0] as string} />}
     <div className="elea-identifier-input__blocks" dir="ltr">
       {editingWidths.map((width, index) => {
         const start = offset;
@@ -223,7 +223,7 @@ function IdentifierInput({ format, firstRef, label, segmentLabel, value, default
           disabled={disabled} required={required && index === 0} readOnly={readOnly} form={form} value={blocks[index] ?? ""}
           placeholder={"·".repeat(width)} onKeyDown={event => navigate(event, index)}
           onPaste={event => paste(event, index)}
-          onChange={event => edit(index, event.currentTarget.value, event.currentTarget.selectionStart ?? event.currentTarget.value.length)} />;
+          onChange={event => edit(index, event.currentTarget.value, event.currentTarget.selectionStart as number)} />;
       })}
     </div>
     {name && <input type="hidden" name={name} form={form} disabled={disabled} value={raw} />}

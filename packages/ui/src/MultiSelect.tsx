@@ -125,7 +125,6 @@ export function MultiSelect({ options, value, onChange, label, labels: own, plac
   }, [expanded, activeId]);
 
   function remove(entry: string) {
-    if (disabled || choices.get(entry)?.disabled) return;
     input.current?.focus();
     onChange(value.filter(item => item !== entry));
   }

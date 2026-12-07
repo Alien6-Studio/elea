@@ -23,7 +23,7 @@ export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, "clas
 function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   const letters = words.length > 1 ? [words[0], words.at(-1)] : words;
-  return letters.map((word) => Array.from(word ?? "")[0] ?? "").join("").toLocaleUpperCase();
+  return letters.map((word) => Array.from(word as string)[0] as string).join("").toLocaleUpperCase();
 }
 
 /** A person or an entity as a picture, falling back to initials when the image is missing or fails. */

@@ -105,7 +105,7 @@ export interface MenuContentProps {
 export function MenuContent({ label, align = "start", header, className, children }: Readonly<MenuContentProps>) {
   const { id, open, edge, close } = useMenu();
   const listRef = useRef<HTMLDivElement>(null);
-  const items = () => Array.from(listRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled, [aria-disabled])') ?? []);
+  const items = () => Array.from((listRef.current as HTMLElement).querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled, [aria-disabled])'));
 
   useEffect(() => {
     if (open) items().at(edge === "first" ? 0 : -1)?.focus();
