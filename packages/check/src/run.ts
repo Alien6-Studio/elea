@@ -56,7 +56,7 @@ export async function checkFiles(target: string, vocabulary: Vocabulary, options
   const findings: Finding[] = [];
   for (const file of kept.filter((file) => !themes.includes(file))) {
     const text = await readFile(file, "utf8");
-    const name = relative(process.cwd(), file) || file;
+    const name = relative(process.cwd(), file);
     findings.push(...(file.endsWith(".css") ? checkCss(text, name, vocabulary, options) : checkHtml(text, name, vocabulary, options)));
   }
   return { findings, pages: kept.filter((file) => /\.html?$/i.test(file)).map((file) => relative(base, file).split("\\").join("/")) };

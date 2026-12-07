@@ -25,7 +25,7 @@ const HELPERS = IN_PAGE.map((f) => f.toString()).join("\n");
 const inPage = (fn: (...args: never[]) => unknown, args = "") => `(() => { const __name = (f) => f; ${HELPERS}\nreturn (${fn.toString()})(${args}); })()`;
 
 // Transitions are cut for the reading: the inks are read with this sheet lifted, and a colour would otherwise ease back.
-const HIDE_TEXT = "*,*::before,*::after{transition:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;text-decoration-color:transparent!important}";
+const HIDE_TEXT = "*,*::before,*::after{transition:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;text-decoration-color:transparent!important}";
 
 export interface PageResult {
   url: string;

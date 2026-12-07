@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { format, main, options } from "./cli.js";
@@ -43,4 +45,13 @@ test("main prints help, refuses unknown options and exits by its findings", asyn
   assert.ok(report.findings.some((f) => f.rule === "color/literal"));
   assert.equal(await main(["/nowhere/at/all"], ...io), 2);
   assert.match(err.pop()!, /^elea-check: ENOENT/);
+});
+
+test("the module runs as the command, and only then", async () => {
+  const run = promisify(execFile);
+  const cli = fileURLToPath(new URL("./cli.ts", import.meta.url));
+  assert.match((await run(process.execPath, ["--import", "tsx", cli, "--help"])).stdout, /^Usage: elea-check/);
+  await assert.rejects(run(process.execPath, ["--import", "tsx", cli, "--nope"]), (error: { code: number; stderr: string }) => error.code === 2 && /Unknown option/.test(error.stderr));
+  const imported = await run(process.execPath, ["--import", "tsx", "--input-type=module", "-e", `await import(${JSON.stringify(cli)})`]);
+  assert.equal(imported.stdout, "");
 });

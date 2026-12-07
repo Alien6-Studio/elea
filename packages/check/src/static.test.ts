@@ -31,6 +31,7 @@ test("too many rules is composing what ELEA composes", () => {
   const css = Array.from({ length: 4 }, (_, i) => `.r${i} { padding: 0 }`).join("\n");
   assert.deepEqual(rules(checkCss(css, "page.css", vocabulary, { maxRules: 3 })), ["style/rules"]);
   assert.deepEqual(checkCss(css, "page.css", vocabulary, { maxRules: 4 }), []);
+  assert.deepEqual(checkCss(`@font-face { font-family: x }\n${css}`, "page.css", vocabulary, { maxRules: 4 }), []);
 });
 
 test("a page uses known attributes, values and classes, and inline styles carry custom properties only", () => {

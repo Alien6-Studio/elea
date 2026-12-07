@@ -107,7 +107,7 @@ function checkSelector(selector: string, offset: number, report: (offset: number
     if (!knowsClass(vocabulary, name!)) report(offset, "vocabulary/class", `.${name} is not an ELEA class`);
   }
   for (const match of selector.matchAll(/\[data-(elea-[a-z0-9-]+)\s*(?:[~|^$*]?=\s*["']?([^"'\]]*)["']?)?\]/g)) {
-    const name = match[1] ?? "";
+    const name = match[1]!;
     const value = match[2];
     if (!(name in vocabulary.attributes)) report(offset, "vocabulary/attribute", `data-${name} is not an ELEA attribute`);
     else if (value !== undefined && !knowsValue(vocabulary, name, value)) report(offset, "vocabulary/value", `data-${name}="${value}" is not a value ELEA styles`);

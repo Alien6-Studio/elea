@@ -39,3 +39,9 @@ test("a theme extends the vocabulary, and a value it opens stays open", () => {
   assert.equal(both.attributes["elea-tone"], null);
   assert.deepEqual(both.attributes["elea-mood"], ["dark"]);
 });
+
+test("a script names classes, and the classes it completes at run time are prefixes", () => {
+  const read = collectVocabulary([{ path: "a.js", text: "const a = \"elea-card\", b = `elea-col-${n}`, c = \"elea-tab-\";" }]);
+  assert.deepEqual(read.classes, ["elea-card"]);
+  assert.deepEqual(read.classPrefixes, ["elea-col-", "elea-tab-"]);
+});

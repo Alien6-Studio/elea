@@ -20,6 +20,13 @@ export function findChrome(given?: string, env = process.env, platform = process
   return (candidates[platform] ?? onPath)().find((path) => existsSync(path));
 }
 
+/** The DevTools socket of the first page of the Chrome writing its port into that profile. */
+async function firstPage(profile: string) {
+  const port = (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0];
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json() as { type: string; webSocketDebuggerUrl: string }[];
+  return targets.find((t) => t.type === "page");
+}
+
 interface Message {
   id?: number;
   method?: string;
@@ -32,7 +39,7 @@ export class Browser {
   private readonly pending = new Map<number, (message: Message) => void>();
   private readonly listeners = new Set<(message: Message) => void>();
 
-  private constructor(private readonly process: ChildProcess, private readonly socket: WebSocket, private readonly profile: string) {
+  private constructor(private readonly process: ChildProcess, private readonly exited: Promise<void>, private readonly socket: WebSocket, private readonly profile: string) {
     socket.addEventListener("message", (event) => {
       const message = JSON.parse(String(event.data)) as Message;
       if (message.id === undefined) this.listeners.forEach((listener) => listener(message));
@@ -46,29 +53,24 @@ export class Browser {
     // A path that does not run fails at once, not after the wait.
     let failed = false;
     child.once("error", () => (failed = true));
-    let port = "";
-    for (let i = 0; i < 80 && !port && !failed; i++) {
+    const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+    // Chrome writes its port once it listens, then opens its first page; until then each step throws and is asked again.
+    let target: { webSocketDebuggerUrl: string } | undefined;
+    for (let i = 0; i < 120 && !target && !failed; i++) {
       await wait(125);
-      port = (await readFile(join(profile, "DevToolsActivePort"), "utf8").catch(() => "")).split("\n")[0] ?? "";
+      target = await firstPage(profile).catch(() => undefined);
     }
-    if (!port) {
+    if (!target) {
       child.kill();
       await rm(profile, { recursive: true, force: true });
       throw new Error(`Chrome did not start: ${path}`);
     }
-    let target: { webSocketDebuggerUrl: string } | undefined;
-    for (let i = 0; i < 40 && !target; i++) {
-      const targets = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json() as Promise<{ type: string; webSocketDebuggerUrl: string }[]>).catch(() => []);
-      target = targets.find((t) => t.type === "page");
-      if (!target) await wait(125);
-    }
-    if (!target) throw new Error("Chrome opened no page");
     const socket = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
       socket.addEventListener("open", resolve);
       socket.addEventListener("error", reject);
     });
-    const browser = new Browser(child, socket, profile);
+    const browser = new Browser(child, exited, socket, profile);
     await browser.send("Page.enable");
     await browser.send("Runtime.enable");
     return browser;
@@ -80,7 +82,7 @@ export class Browser {
       this.pending.set(id, (message) => {
         this.pending.delete(id);
         if (message.error) reject(new Error(`${method}: ${message.error.message}`));
-        else resolve(message.result ?? {});
+        else resolve(message.result!);
       });
       this.socket.send(JSON.stringify({ id, method, params }));
     });
@@ -102,8 +104,8 @@ export class Browser {
 
   /** Evaluates an expression in the page and returns its value. */
   async evaluate<T>(expression: string): Promise<T> {
-    const result = await this.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }) as { result: { value: T }; exceptionDetails?: { exception?: { description?: string }; text: string } };
-    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+    const result = await this.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }) as { result: { value: T }; exceptionDetails?: { exception: { description?: string }; text: string } };
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception.description ?? result.exceptionDetails.text);
     return result.result.value;
   }
 
@@ -132,7 +134,7 @@ export class Browser {
   async close() {
     this.socket.close();
     this.process.kill();
-    await new Promise((resolve) => (this.process.exitCode === null ? this.process.once("exit", resolve) : resolve(undefined)));
+    await this.exited;
     await rm(this.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }

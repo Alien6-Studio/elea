@@ -64,8 +64,8 @@ In the browser, at each width:
 | `page/scroll` | The page scrolls sideways. |
 | `page/image` | An image does not load. |
 | `text/small` | Text under 11px. |
-| `text/contrast` | A line of copy under 4.5:1 on the pixels painted under it (3:1 for large text), read viewport by viewport. |
-| `space/edge`, `space/block`, `space/band`, `space/picture`, `space/beside` | Copy closer than the page margin, its block's inset, its band's padding, the edge of the picture it sits on, or a picture beside it. |
+| `text/contrast` | A line of copy under 4.5:1 on the pixels painted under its own text (3:1 for large text), read viewport by viewport; outlined type is read by its stroke, a line with a tight leading inside its own box. |
+| `space/edge`, `space/block`, `space/band`, `space/picture`, `space/beside` | Copy closer than the page margin, its block's inset, its band's padding, the edge of the picture it sits on, or a picture beside it. Copy is measured by its lines, not by a child block stretched across a row; a tilted block is measured laid flat; copy on an opaque card or cell keeps that ground's inset; a note laid outside its block belongs to the ground around it. |
 
 With `--composition`, on the widest and narrowest captures: `composition/grounds`, `/title`, `/photo`, `/void`,
 `/scales`, `/sheet`, `/layered`, `/flat`, `/neighbours`, and across the pages of one run, `/deja-vu`. The

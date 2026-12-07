@@ -26,4 +26,11 @@ test("refuses what it does not read", () => {
   assert.throws(() => decodePng(new Uint8Array(16)), /not a PNG/);
   assert.throws(() => decodePng(encodePng(1, 1, Uint8Array.from([1, 2, 3, 4]), 6, [0], 1)), /unsupported PNG/);
   assert.throws(() => decodePng(encodePng(1, 1, Uint8Array.from([1]), 3)), /unsupported PNG/);
+  assert.throws(() => decodePng(encodePng(1, 1, Uint8Array.from([1]), 0, [5])), /unknown PNG filter 5/);
+});
+
+test("the Paeth filter predicts from the corner when it is nearest", () => {
+  // left 10, up 200, corner 100: the estimate 110 is nearest the corner
+  const grey = decodePng(encodePng(2, 2, Uint8Array.from([100, 200, 10, 50]), 0, [0, 4]));
+  assert.deepEqual([...grey.data].filter((_, i) => i % 4 === 0), [100, 200, 10, 50]);
 });

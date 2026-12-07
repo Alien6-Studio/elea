@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COMPOSITION, judge, judgeComposition, judgeDejaVu } from "./browser.js";
+import { checkPage, COMPOSITION, judge, judgeComposition, judgeDejaVu } from "./browser.js";
+import type { Browser } from "./chrome.js";
 import type { Measures } from "./probe.js";
+import { encodePng } from "./test/png.js";
 
 const quiet: Measures = { width: 1440, height: 2000, hscroll: false, broken: [], small: [], spacing: { edge: [], picture: [], beside: [], band: [], block: [] }, texts: [] };
 
@@ -43,4 +45,24 @@ test("a page that mostly reuses the layouts of the others is déjà vu", () => {
   ];
   assert.deepEqual(judgeDejaVu(pages).map((f) => f.file), ["a", "b"]);
   assert.match(judgeDejaVu(pages)[0]!.message, /^2 of 2 bands/);
+});
+
+test("one width judges the composition alone, and reads contrast only for copy it measured on the capture", async () => {
+  const ink: [number, number, number, number] = [120, 120, 120, 1];
+  const measures: Measures = { ...quiet, height: 900, texts: [{ id: 0, label: "p «grey»", ink, large: false }], composition: composed };
+  // The copy it measured, copy it did not, and copy outside the capture
+  const boxes = [{ id: 0, x: 0, y: 0, w: 2, h: 2, ink }, { id: 3, x: 0, y: 0, w: 2, h: 2, ink }, { id: 0, x: 50, y: 50, w: 2, h: 2, ink }];
+  const white = encodePng(4, 4, new Uint8Array(64).fill(255));
+  let width = 0;
+  const browser = {
+    open: async (_url: string, at: number) => { width = at; },
+    screenshot: async () => white,
+    evaluate: async (expression: string) => (expression === "innerHeight" ? 900 : /\(\{"composition":true\}\); \}\)\(\)$/.test(expression) ? { ...measures, width } : /\)\(\); \}\)\(\)$/.test(expression) ? boxes : undefined),
+  } as unknown as Browser;
+  const result = await checkPage(browser, "p", { widths: [1440], height: 900, composition: true, settle: 0 });
+  assert.deepEqual(result.findings.map((f) => f.message), ["1440px: copy under 4.5:1 (3:1 large): p «grey» 4.42:1"]);
+  assert.deepEqual(result.signatures, composed.signatures);
+  // Both widths: the narrow one is judged for its title
+  const both = await checkPage(browser, "p", { widths: [390, 1440], height: 900, composition: true, settle: 0 });
+  assert.deepEqual(both.findings.map((f) => f.rule), ["text/contrast", "text/contrast"]);
 });

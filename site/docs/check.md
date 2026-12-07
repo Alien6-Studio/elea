@@ -40,8 +40,8 @@ joins the vocabulary instead of being checked.
 | `page/scroll` | The page scrolls sideways. |
 | `page/image` | An image does not load. |
 | `text/small` | Text is under 11px. |
-| `text/contrast` | A line of copy reads under 4.5:1 (3:1 large) on the pixels painted under it. The text is hidden, the page is captured viewport by viewport, and the worst of the ground's light, dark and median tones is kept. The ink is read in the space the browser gives it (`oklab`, `oklch`, `color()` or rgb), and copy kept for screen readers only (a 1px box or clipped away) is left out. |
-| `space/edge`, `/block`, `/band`, `/picture`, `/beside` | Copy comes closer than the page margin (32px, 16px on a phone), its block's inset, its band's padding, the edge of the picture it sits on, or a picture beside it. |
+| `text/contrast` | A line of copy reads under 4.5:1 (3:1 large) on the pixels painted under it. The text is hidden, the page is captured viewport by viewport, and the worst of the ground's light, dark and median tones is kept. The ink is read in the space the browser gives it (`oklab`, `oklch`, `color()` or rgb), outlined type by its stroke, the ground under the line's own text only (not a mark set inline beside it, nor the neighbour a tight leading spills onto), and copy kept for screen readers only (a 1px box or clipped away) is left out. |
+| `space/edge`, `/block`, `/band`, `/picture`, `/beside` | Copy comes closer than the page margin (32px, 16px on a phone), its block's inset, its band's padding, the edge of the picture it sits on, or a picture beside it. Copy is measured by its lines, not by a child block stretched across a grid row. Copy in a tilted block is measured with the tilt laid flat. Copy on an opaque card or cell (a list item painted as a cell) keeps that ground's inset rather than the band's padding; a tint only marks a row. A note laid wholly outside its block belongs to the ground around it. |
 
 `--composition` adds the judgments of a composed page: at least four grounds,
 a first title three times the body and 32px on a phone, photographs over 22 %

@@ -9,6 +9,7 @@ test("finds the given Chrome, CHROME_PATH, or none where nothing is installed", 
   assert.equal(findChrome("/my/chrome"), "/my/chrome");
   assert.equal(findChrome(undefined, { CHROME_PATH: "/env/chrome" }), "/env/chrome");
   assert.equal(findChrome(undefined, { PATH: "/nowhere" }, "linux"), undefined);
+  assert.equal(findChrome(undefined, {}, "linux"), undefined);
   assert.equal(findChrome(undefined, { PROGRAMFILES: "/nowhere" }, "win32"), undefined);
   assert.equal(typeof (findChrome(undefined, {}, "darwin") ?? ""), "string");
 });
@@ -35,6 +36,8 @@ test("the rendered fixtures: the bad page breaks each rule, the good page none",
     assert.deepEqual(good.findings, []);
     assert.equal(await browser.evaluate<number>("1 + 1"), 2);
     await assert.rejects(browser.evaluate("throw new Error('in page')"), /in page/);
+    await assert.rejects(browser.evaluate("Promise.reject()"), /Uncaught/);
+    await assert.rejects(browser.send("Nothing.here"), /^Error: Nothing\.here: /);
   } finally {
     await browser.close();
     await site.close();

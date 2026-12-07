@@ -27,8 +27,8 @@ import { gzipSync } from "node:zlib";
 // Its motion contract, log and collector are separate sub-paths, about 3.5 kB of the total, loaded only by a host that measures movement.
 // Graphics includes the scene compiler, clipped and directly labelled uncertainty strips, SVG writer and optional React adapter.
 // check is a command line run by Node, never loaded by a page: its static rules, the in-page probe, the Chrome
-// driver and the PNG reader for contrast. Its vocabulary is JSON read from the sources, outside the budget.
-const BUDGETS = { graphics: 18_250, tokens: 26_000, content: 37_200, "content-viewer": 14_450, media: 8_200, "content-editor": 83_600, observe: 8_750, check: 25_750 };
+// driver and the PNG reader for contrast; the probe reads copy by its lines and the ground each block lays. Its vocabulary is JSON read from the sources, outside the budget.
+const BUDGETS = { graphics: 18_250, tokens: 26_000, content: 37_200, "content-viewer": 14_450, media: 8_200, "content-editor": 83_600, observe: 8_750, check: 27_750 };
 const referencePaletteFiles = new Set(["palette.js", "palette.css", "color-themes.js"]);
 // The optional atlas includes nine sets of component shapes, thirteen colour schemes and five surface scales.
 const referencePaletteBudget = 6_225;
@@ -60,7 +60,7 @@ const UI_BUDGETS = {
   editorial: 4_200, plates: 3_900,
   context: 175,
   breadcrumb: 2_300, labels: 1_475, "labels-provider": 500, "link-provider": 400, "date-field": 7_300, "time-field": 4_300, "multi-select": 6_150, "input-formats": 1_600, "input-mask": 1_500, "phone-format": 525, "text-controls": 1_700,
-  "card-network": 325, "identifier-input": 5_000, layout: 5_150, "layout-bare": 5_450, phone: 175, "phone-input": 3_600,
+  "card-network": 325, "identifier-input": 5_000, layout: 5_200, "layout-bare": 5_500, phone: 175, "phone-input": 3_600,
   experiments: 2_500,
   "number-input": 2_500, fold: 200,
   "code-block": 3_575,

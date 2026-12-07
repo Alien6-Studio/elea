@@ -66,6 +66,8 @@
   .elea-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .elea-col-md-1 { grid-column: auto / span 1; } .elea-col-md-2 { grid-column: auto / span 2; } .elea-col-md-3 { grid-column: auto / span 3; } .elea-col-md-4 { grid-column: auto / span 4; } .elea-col-md-5 { grid-column: auto / span 5; } .elea-col-md-6 { grid-column: auto / span 6; } .elea-col-md-7 { grid-column: auto / span 7; } .elea-col-md-8 { grid-column: auto / span 8; }
   .elea-start-md-1 { grid-column-start: 1; } .elea-start-md-2 { grid-column-start: 2; } .elea-start-md-3 { grid-column-start: 3; } .elea-start-md-4 { grid-column-start: 4; } .elea-start-md-5 { grid-column-start: 5; } .elea-start-md-6 { grid-column-start: 6; } .elea-start-md-7 { grid-column-start: 7; } .elea-start-md-8 { grid-column-start: 8; }
+  /* A `fill` stage covers the cell the copy beside it sets, never under --elea-stage-least; a phone keeps its ratio. */
+  [data-elea-stage][data-elea-stage="fill"] { aspect-ratio: auto; max-block-size: none; min-block-size: var(--elea-stage-least, 12rem); contain: size; }
 }
 
 @media (min-width: 72rem) {

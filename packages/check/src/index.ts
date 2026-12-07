@@ -11,7 +11,7 @@ export { serve, type Served } from "./serve.js";
 export { checkCss, checkHtml, defaultStaticOptions, linkedSheets, type Finding, type StaticOptions } from "./static.js";
 export { collectVocabulary, extendVocabulary, knowsClass, knowsProperty, knowsValue, type Source, type Vocabulary } from "./vocabulary.js";
 
-/** The vocabulary of the ELEA version this checker was built with. */
-export function loadVocabulary(): Vocabulary {
-  return JSON.parse(readFileSync(new URL("./vocabulary.json", import.meta.url), "utf8")) as Vocabulary;
+/** The vocabulary of the ELEA version this checker was built with, or one written to another file. */
+export function loadVocabulary(file: URL | string = new URL("./vocabulary.json", import.meta.url)): Vocabulary {
+  return JSON.parse(readFileSync(file, "utf8")) as Vocabulary;
 }

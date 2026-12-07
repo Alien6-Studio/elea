@@ -24,6 +24,13 @@ test("a stage holds one ratio under a height limit and covers it around its focu
   assert.match(css, /\[data-elea-stage\] \{ margin: 0; aspect-ratio: var\(--elea-stage, var\(--elea-direction-stage, 16 \/ 9\)\); inline-size: 100%; max-block-size: var\(--elea-stage-max, 88svh\); min-block-size: 0; overflow: clip; \}/);
   assert.match(css, /object-fit: cover; object-position: var\(--elea-stage-focus, 50% 50%\)/);
 });
+test("a fill stage takes the height of the copy beside it from 48rem and keeps its ratio on a phone", () => {
+  const start = css.indexOf("@media (min-width: 48rem) {");
+  const wide = css.slice(start, css.indexOf("\n}", start));
+  assert.match(wide, /\[data-elea-stage\]\[data-elea-stage="fill"\] \{ aspect-ratio: auto; max-block-size: none; min-block-size: var\(--elea-stage-least, 12rem\); contain: size; \}/);
+  // Stated twice, it outweighs the base stage rule that comes after it
+  assert.ok(css.indexOf("[data-elea-stage] { margin: 0; aspect-ratio") > start);
+});
 test("a row of stages gives each stage a width in its ratio, so all share one height, and stacks them below its break", () => {
   assert.match(css, /\[data-elea-stage-row\] \{ display: flex; flex-wrap: wrap; gap: var\(--elea-stage-gap, 0px\); \}/);
   assert.match(css, /\[data-elea-stage-row\] > :is\(\[data-elea-stage\], \[data-elea-take\]\) \{ flex: var\(--elea-stage, 1\.7778\) 1 max\(0px, \(var\(--elea-stage-break, 560px\) - 100%\) \* 999\); min-inline-size: 0; \}/);
